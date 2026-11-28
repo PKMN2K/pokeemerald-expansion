@@ -309,6 +309,7 @@ def replay(driver, directory, output, draws):
     code = (ROOT/'tools/polished_port/tests/smart_field_ai_fixture.c').read_text()
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
     result = {}
+    status_keys = L_BUTTON | SELECT
     ground_keys = L_BUTTON | SELECT | START
     type_keys = R_BUTTON | SELECT | START
     reactive_keys = L_BUTTON | R_BUTTON | START
@@ -350,7 +351,10 @@ def replay(driver, directory, output, draws):
                       ('types_ground_ring', ground_keys | LEFT), ('types_levitate', ground_keys | UP),
                       ('types_levitate_breaker', ground_keys | UP | A), ('types_air_balloon_breaker', ground_keys | UP | B),
                       ('types_focus_ghost', ground_keys | RIGHT), ('types_rain_absorb', ground_keys | DOWN),
-                      ('types_rain_balloon', ground_keys | DOWN | A)):
+                      ('types_rain_balloon', ground_keys | DOWN | A), ('types_water_absorb', status_keys | UP),
+                      ('types_water_damp', status_keys | DOWN), ('status_insomnia', status_keys | LEFT),
+                      ('status_insomnia_two_badges', status_keys | LEFT | B), ('status_own_tempo', status_keys | RIGHT),
+                      ('status_sleep_dark', status_keys | A), ('status_class_two_badges', status_keys | LEFT | A | B)):
         game = Game(driver, elf, elf, output, directory)
         try:
             game.frames(160)
@@ -360,8 +364,8 @@ def replay(driver, directory, output, draws):
              spore, dream, bell, bond, solar, giga, gust, quake, choice_offset,
              quick, roar, perish, encore, counter_move, coat, reflect, screen, confuse_ray, swagger, sunny_day,
              ice_beam, crunch, focus, seed, baton, foresight, brick_break, psychic, shadow_ball,
-             powder, dark_pulse, bug_buzz, cut, hidden_power, aerial_ace, rock_slide, dragon_rage, dragon_claw, hyper_voice, moonblast, spikes) = struct.unpack(
-                 '<52I', game.read(game.sym['gSmartLayout'], 208))
+             powder, dark_pulse, bug_buzz, cut, hidden_power, aerial_ace, rock_slide, dragon_rage, dragon_claw, hyper_voice, moonblast, spikes,
+             surf, hypnosis) = struct.unpack('<54I', game.read(game.sym['gSmartLayout'], 216))
             names = {recover: 'Recover', rain: 'Rain Dance', light: 'HealingLight', room: 'Trick Room', splash: 'Splash',
                      explosion: 'Explosion', split: 'Pain Split', sleep_talk: 'Sleep Talk', sacred_fire: 'Sacred Fire',
                      spore: 'Spore', dream: 'Dream Eater', bell: 'Heal Bell', bond: 'Destiny Bond', solar: 'Solar Beam', giga: 'Giga Drain', gust: 'Gust', quake: 'Earthquake',
@@ -372,7 +376,8 @@ def replay(driver, directory, output, draws):
                      foresight: 'Foresight', brick_break: 'Brick Break', psychic: 'Psychic', shadow_ball: 'Shadow Ball',
                      powder: 'PoisonPowder', dark_pulse: 'Dark Pulse', bug_buzz: 'Bug Buzz', cut: 'Cut',
                      hidden_power: 'Hidden Power', aerial_ace: 'Aerial Ace', rock_slide: 'Rock Slide',
-                     dragon_rage: 'Dragon Rage', dragon_claw: 'Dragon Claw', hyper_voice: 'Hyper Voice', moonblast: 'Moonblast', spikes: 'Spikes'}
+                     dragon_rage: 'Dragon Rage', dragon_claw: 'Dragon Claw', hyper_voice: 'Hyper Voice', moonblast: 'Moonblast', spikes: 'Spikes',
+                     surf: 'Surf', hypnosis: 'Hypnosis'}
             # Capture the announced move before self-KO or Sleep Talk's called move.
             history = game.sym['gLastPrintedMoves' if key & (SELECT | R_BUTTON | L_BUTTON) else 'gLastMoves']
             game.press(key)
@@ -394,7 +399,9 @@ def replay(driver, directory, output, draws):
                         raise AssertionError((turn, symbol))
                     assert game.read(game.sym['gBattleResults'] + counter, 1)[0] == index, turn
                     is_action = symbol.endswith('Action')
-                    slot = int(not is_action and matchup_replay and (index == 1 or name == 'unseen_protect'))
+                    second_slot = (matchup_replay and (index == 1 or name == 'unseen_protect')
+                                   or name == 'types_water_absorb' and index == 1)
+                    slot = int(not is_action and second_slot)
                     choose_cell(game, 'gActionSelectionCursor' if is_action else 'gMoveSelectionCursor', slot)
                 for _ in range(500):
                     move = int.from_bytes(game.read(history + 2, 2), 'little')

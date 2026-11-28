@@ -62,7 +62,7 @@ const volatile u32 gSmartLayout[] = {
     MOVE_ICE_BEAM, MOVE_CRUNCH, MOVE_FOCUS_ENERGY, MOVE_LEECH_SEED, MOVE_BATON_PASS,
     MOVE_FORESIGHT, MOVE_BRICK_BREAK, MOVE_PSYCHIC, MOVE_SHADOW_BALL,
     MOVE_POISONPOWDER, MOVE_DARK_PULSE, MOVE_BUG_BUZZ, MOVE_CUT, MOVE_HIDDEN_POWER, MOVE_AERIAL_ACE, MOVE_ROCK_SLIDE,
-    MOVE_DRAGON_RAGE, MOVE_DRAGON_CLAW, MOVE_HYPER_VOICE, MOVE_MOONBLAST, MOVE_SPIKES,
+    MOVE_DRAGON_RAGE, MOVE_DRAGON_CLAW, MOVE_HYPER_VOICE, MOVE_MOONBLAST, MOVE_SPIKES, MOVE_SURF, MOVE_HYPNOSIS,
 };
 
 static void CheckScores(void)
@@ -332,6 +332,27 @@ static void SetTypeParties(struct Pokemon *player, struct Pokemon *trainer, u16 
         SetMon(player, (keys & A_BUTTON) ? SPECIES_DRAGONITE : SPECIES_SLOWPOKE, 150, MOVE_SPLASH, MOVE_NONE);
         SetMon(trainer, SPECIES_STARYU, 150, MOVE_ICE_BEAM, MOVE_CRUNCH);
         break;
+    }
+}
+
+static void SetAbsorptionAndStatusParties(u16 keys)
+{
+    struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
+    struct Pokemon *trainer = &gParties[B_TRAINER_OPPONENT_A][0];
+    if (keys & (DPAD_UP | DPAD_DOWN))
+    {
+        u32 waterAbsorb = (keys & DPAD_UP) != 0;
+        SetMon(player, SPECIES_QUAGSIRE, 150, MOVE_PROTECT, MOVE_SPLASH);
+        SetMonData(player, MON_DATA_ABILITY_NUM, &waterAbsorb);
+        SetMon(trainer, SPECIES_STARYU, 150, MOVE_SURF, MOVE_ROCK_SLIDE);
+    }
+    else
+    {
+        enum Species target = (keys & DPAD_LEFT) ? SPECIES_DROWZEE : (keys & DPAD_RIGHT) ? SPECIES_SLOWPOKE : SPECIES_UMBREON;
+        u32 abilitySlot = target == SPECIES_SLOWPOKE; // Own Tempo on Slowpoke, Insomnia on Drowzee.
+        SetMon(player, target, 150, MOVE_SPLASH, MOVE_NONE);
+        SetMonData(player, MON_DATA_ABILITY_NUM, &abilitySlot);
+        SetMon(trainer, SPECIES_STARYU, 150, MOVE_HYPNOSIS, MOVE_CONFUSE_RAY);
     }
 }
 
@@ -607,10 +628,13 @@ void CB2_MoveMachineAudit(void)
     if (!(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
+    bool32 status = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON);
     bool32 ground = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON | START_BUTTON);
     bool32 basic = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON)) == (R_BUTTON | SELECT_BUTTON);
     u32 badges = 0xffff;
-    if (basic || ground)
+    if (status)
+        badges = (keys & B_BUTTON) ? 3 : 15;
+    else if (basic || ground)
         badges = (keys & START_BUTTON) ? 3 : 0;
     else if (!reactive && (keys & (DPAD_UP | DPAD_DOWN)))
         badges = 0;
@@ -618,7 +642,9 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
-    if (ground)
+    if (status)
+        SetAbsorptionAndStatusParties(keys);
+    else if (ground)
         SetGroundParties(keys);
     else if (basic)
         SetBasicParties(keys);
@@ -634,7 +660,9 @@ void CB2_MoveMachineAudit(void)
         SetExplosionParties(keys);
     else
         SetFieldParties(keys, sun);
-    TRAINER_BATTLE_PARAM.opponentA = TRAINER_POLISHED_JOEY;
+    // The Twins gain Status at four badges. Youngsters already have it from their class.
+    TRAINER_BATTLE_PARAM.opponentA = status && (keys & DPAD_LEFT) && !(keys & A_BUTTON)
+                                   ? TRAINER_PC_TWINS_AMYANDMIMI1 : TRAINER_POLISHED_JOEY;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     SetMainCallback2(CB2_InitBattle);
 }

@@ -85,6 +85,26 @@ static uq4_12_t TypeMatchup(enum Type type, enum Ability attacker, enum Ability 
     return total;
 }
 
+static enum Type AbsorbedType(enum Ability ability)
+{
+    switch (ability)
+    {
+    case ABILITY_VOLT_ABSORB:
+    case ABILITY_LIGHTNING_ROD:
+    case ABILITY_MOTOR_DRIVE:
+        return TYPE_ELECTRIC;
+    case ABILITY_DRY_SKIN:
+    case ABILITY_WATER_ABSORB:
+        return TYPE_WATER;
+    case ABILITY_FLASH_FIRE:
+        return TYPE_FIRE;
+    case ABILITY_SAP_SIPPER:
+        return TYPE_GRASS;
+    default:
+        return TYPE_NONE;
+    }
+}
+
 // The source evaluates unmodified move data here, including Hidden Power's unknown type.
 static uq4_12_t SmartMatchup(enum Move move, enum Type type, const struct MatchupMon *user, const struct MatchupMon *target)
 {
@@ -93,10 +113,7 @@ static uq4_12_t SmartMatchup(enum Move move, enum Type type, const struct Matchu
     if ((defender == ABILITY_DAMP && move == MOVE_EXPLOSION)
      || (defender == ABILITY_SOUNDPROOF && (sSmartMoves[move].flags & SMART_SOUND))
      || (defender == ABILITY_BULLETPROOF && (sSmartMoves[move].flags & SMART_BULLET))
-     || (type == TYPE_GRASS && defender == ABILITY_SAP_SIPPER)
-     || (type == TYPE_FIRE && defender == ABILITY_FLASH_FIRE)
-     || (type == TYPE_ELECTRIC && (defender == ABILITY_LIGHTNING_ROD || defender == ABILITY_MOTOR_DRIVE || defender == ABILITY_VOLT_ABSORB))
-     || (type == TYPE_WATER && (defender == ABILITY_DRY_SKIN || defender == ABILITY_WATER_ABSORB)))
+     || (type != TYPE_NONE && type == AbsorbedType(defender)))
         return 0;
     return total;
 }
@@ -130,17 +147,39 @@ void PolishedReadBasicBattle(enum BattlerId user, enum BattlerId target, struct 
     };
 }
 
-void PolishedScoreTypeMoves(enum BattlerId user, enum BattlerId target, u32 limitations, s32 *scores)
+static bool32 StatusMoveBlocked(enum Move move, uq4_12_t matchup, enum Ability ability, bool32 leafGuard, bool32 substitute)
 {
-    static const bool8 scoredTypes[NUMBER_OF_MON_TYPES] = {
-        [TYPE_ICE] = TRUE, [TYPE_DARK] = TRUE, [TYPE_FIGHTING] = TRUE, [TYPE_GHOST] = TRUE, [TYPE_PSYCHIC] = TRUE,
-        [TYPE_FLYING] = TRUE, [TYPE_BUG] = TRUE, [TYPE_STEEL] = TRUE, [TYPE_ROCK] = TRUE, [TYPE_POISON] = TRUE,
-        [TYPE_MYSTERY] = TRUE, [TYPE_DRAGON] = TRUE, [TYPE_FAIRY] = TRUE, [TYPE_NORMAL] = TRUE, [TYPE_GROUND] = TRUE,
-    };
+    switch (move)
+    {
+    case MOVE_SING:
+    case MOVE_HYPNOSIS:
+    case MOVE_SPORE:
+    case MOVE_SLEEP_POWDER:
+        if (!matchup || ability == ABILITY_INSOMNIA || ability == ABILITY_VITAL_SPIRIT)
+            return TRUE;
+        break;
+    case MOVE_SUPERSONIC:
+    case MOVE_CONFUSE_RAY:
+    case MOVE_SWEET_KISS:
+        if (ability == ABILITY_OWN_TEMPO)
+            return TRUE;
+        break;
+    default:
+        return FALSE;
+    }
+    return leafGuard || (substitute && !(sSmartMoves[move].flags & SMART_SOUND));
+}
+
+void PolishedScoreMatchups(enum BattlerId user, enum BattlerId target, u32 limitations, u32 layers, s32 *scores)
+{
     const enum Move *moves = gBattleMons[user].moves;
     struct MatchupMon attacker = ReadActiveMon(user), defender = ReadActiveMon(target);
     enum Ability userAbility = ActiveAbility(&attacker, &defender);
     enum Ability ability = DefendingAbility(&attacker, &defender);
+    enum Type absorbed = AbsorbedType(ability);
+    bool32 leafGuard = ability == ABILITY_LEAF_GUARD && (gBattleWeather & B_WEATHER_SUN)
+                    && userAbility != ABILITY_CLOUD_NINE && defender.item != HOLD_EFFECT_UTILITY_UMBRELLA;
+    bool32 substitute = gBattleMons[target].volatiles.substitute && userAbility != ABILITY_INFILTRATOR;
     // AIGetEnemyMove updates the candidate's data. BATTLE_VARS_MOVE still holds the prior selection.
     u32 selectedFlags = sSmartMoves[gBattleStruct->polishedChoiceMove[user]].flags;
     bool32 powderImmune = ability == ABILITY_OVERCOAT || defender.item == HOLD_EFFECT_SAFETY_GOGGLES
@@ -152,12 +191,20 @@ void PolishedScoreTypeMoves(enum BattlerId user, enum BattlerId target, u32 limi
         const struct SmartMove *move = &sSmartMoves[moves[i]];
         enum Type type = move->type;
         bool32 damaging = (move->flags & SMART_ATTACK) != 0;
-        bool32 scored = scoredTypes[type] || (!damaging && (type == TYPE_GRASS || type == TYPE_WATER));
-        if ((limitations & (1u << i)) || !scored)
+        if ((limitations & (1u << i)) || type == TYPE_NONE)
             continue;
         uq4_12_t matchup = TypeMatchup(type, userAbility, ability, &defender);
-        if (!matchup || previousMoveImmune || (powderImmune && IsPowderMove(moves[i]))
+        // Flash Fire and Lightning Rod also nullify status moves of their type.
+        bool32 absorbedMove = type == absorbed && !gBattleStruct->polishedAiForcedMiss
+                           && (damaging || ability == ABILITY_FLASH_FIRE || ability == ABILITY_LIGHTNING_ROD);
+        if (absorbedMove || previousMoveImmune || (powderImmune && IsPowderMove(moves[i]))
          || (ability == ABILITY_DAMP && moves[i] == MOVE_EXPLOSION))
+            matchup = 0;
+        if ((layers & POLISHED_AI_STATUS) && StatusMoveBlocked(moves[i], matchup, ability, leafGuard, substitute))
+            scores[i] -= 10;
+        if (!(layers & POLISHED_AI_TYPES))
+            continue;
+        if (!matchup)
             scores[i] -= 10;
         else if (matchup > UQ_4_12(1.0))
             scores[i] += damaging;

@@ -182,6 +182,8 @@ static void CheckTrainerTypes(void)
         enum Ability attacker, defender;
         enum Item item;
         bool8 identified;
+        u16 layers;
+        bool8 sun, substitute, forcedMiss;
     } cases[] = {
 /* TYPE CASES */
     };
@@ -201,11 +203,16 @@ static void CheckTrainerTypes(void)
         gBattleMons[B_BATTLER_0].volatiles.foresight = cases[i].identified;
         gBattleMons[B_BATTLER_1].ability = cases[i].attacker;
         gBattleStruct->polishedChoiceMove[B_BATTLER_1] = cases[i].previous;
-        PolishedScoreTypeMoves(B_BATTLER_1, B_BATTLER_0, cases[i].mask, scores);
+        gBattleWeather = cases[i].sun ? B_WEATHER_SUN_NORMAL : 0;
+        gBattleMons[B_BATTLER_0].volatiles.substitute = cases[i].substitute;
+        gBattleStruct->polishedAiForcedMiss = cases[i].forcedMiss;
+        PolishedScoreMatchups(B_BATTLER_1, B_BATTLER_0, cases[i].mask, cases[i].layers, scores);
         for (u32 j = 0; j < MAX_MON_MOVES; j++)
             if (scores[j] != 100 + cases[i].delta[j])
                 gContextResult[6] = 4000 + i;
     }
+    gBattleWeather = 0;
+    gBattleMons[B_BATTLER_0].volatiles.substitute = FALSE;
     gMain.inBattle = FALSE;
     gBattleTypeFlags = 0;
     TRAINER_BATTLE_PARAM.opponentA = 0;

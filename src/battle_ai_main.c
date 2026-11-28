@@ -1060,8 +1060,8 @@ static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler)
             PolishedScoreSetup(gBattleMons[battler].moves, gAiLogicData->moveLimitations[battler],
                               IsBattlersFirstTurn(opposingBattler), IS_BATTLER_OF_TYPE(battler, TYPE_GHOST),
                               gAiThinkingStruct->score);
-        if (layers & POLISHED_AI_TYPES)
-            PolishedScoreTypeMoves(battler, opposingBattler, gAiLogicData->moveLimitations[battler], gAiThinkingStruct->score);
+        if (layers & (POLISHED_AI_TYPES | POLISHED_AI_STATUS))
+            PolishedScoreMatchups(battler, opposingBattler, gAiLogicData->moveLimitations[battler], layers, gAiThinkingStruct->score);
         if (layers & POLISHED_AI_SMART)
         {
             enum HoldEffect holdEffect = GetBattlerHoldEffect(battler);

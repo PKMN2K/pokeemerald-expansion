@@ -503,6 +503,8 @@ static bool32 HandleEndTurnFutureSight(enum BattlerId battler)
         gBattleStruct->eventState.atkCanceler = CANCELER_TARGET_FAILURE;
         if (gCurrentMove == MOVE_FUTURE_SIGHT && UsesPolishedBattleRules(gBattlerAttacker, gBattlerTarget))
         {
+            if (POLISHED_JOHTO_DEMO)
+                gBattleStruct->polishedAiForcedMiss = FALSE;
             // This entry skips CancelerClearFlags and CancelerNoTarget. Do not
             // inherit their loop state from a charging move or an end-turn item.
             gBattleStruct->eventState.moveEndBlock = 0;

@@ -89,6 +89,8 @@ static enum CancelerResult CancelerClearFlags(struct BattleCalcValues *cv)
     for (enum BattlerId battler = 0; battler < gBattlersCount; battler++)
         gSpecialStatuses[battler].polishedBerserkPending = FALSE;
     sPolishedSwitch = POLISHED_SWITCH_NONE;
+    if (POLISHED_JOHTO_DEMO)
+        gBattleStruct->polishedAiForcedMiss = FALSE;
     gBattleStruct->polishedPendingItemLoss = 0;
     gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_UNCHECKED;
     gBattleStruct->polishedDisobedientBattlers &= ~(1u << cv->battlerAtk);
@@ -2482,6 +2484,9 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 && UsesPolishedRoarHitRules(cv);
             if (sourceRoarMisses || !CanBreakThroughSemiInvulnerablity(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->abilities[cv->battlerDef], cv->move))
             {
+                if (POLISHED_JOHTO_DEMO)
+                    gBattleStruct->polishedAiForcedMiss = gBattleMons[cv->battlerDef].volatiles.semiInvulnerable == STATE_ON_AIR
+                                                       || gBattleMons[cv->battlerDef].volatiles.semiInvulnerable == STATE_UNDERGROUND;
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_FAILED;
                 if (cv->moveEffect == EFFECT_FLING)
                     BattleScriptCall(BattleScript_TargetAvoidsAttackConsumeFlingItem);
@@ -2526,6 +2531,8 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
               && gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL
               && UsesPolishedRoarHitRules(cv)) || IsBattlerProtected(cv))
             {
+                if (POLISHED_JOHTO_DEMO)
+                    gBattleStruct->polishedAiForcedMiss = TRUE;
                 SetOrClearRageVolatile();
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_PROTECTED;
                 if (cv->moveEffect == EFFECT_FLING)
@@ -2548,7 +2555,11 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             // Do not publish a target failure or consume the user's Policy
             // yet: bounceback can carry this same failure to the reflector.
             if (cv->move == MOVE_PAIN_SPLIT && gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL)
+            {
+                if (POLISHED_JOHTO_DEMO)
+                    gBattleStruct->polishedAiForcedMiss = TRUE;
                 gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_PROTECTED;
+            }
             else if (cv->move == MOVE_SWAGGER
              && IsSubstituteProtected(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->move))
                 gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_SUBSTITUTE;
