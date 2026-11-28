@@ -7,7 +7,8 @@ from build_battle_suite import ROOT, authenticated_sources, source
 
 
 SCORED_TYPES = {'ICE': 11, 'DARK': 11, 'FIGHTING': 17, 'GHOST': 10, 'PSYCHIC': 21,
-                'FLYING': 12, 'BUG': 8, 'STEEL': 8, 'ROCK': 8, 'POISON': 9, 'UNKNOWN_T': 3, 'DRAGON': 6, 'FAIRY': 7}
+                'FLYING': 12, 'BUG': 8, 'STEEL': 8, 'ROCK': 8, 'POISON': 9, 'UNKNOWN_T': 3, 'DRAGON': 6, 'FAIRY': 7,
+                'NORMAL': 70, 'GROUND': 8}
 
 
 def read_chart(text):
@@ -53,9 +54,9 @@ def cases():
             moves[name] = (kind, int(power))
             if effect == 'EFFECT_EXPLOSION':
                 explosions.add(name)
-            if kind in SCORED_TYPES or (kind == 'NORMAL' and category != 'STATUS') or (kind == 'GRASS' and category == 'STATUS'):
+            if kind in SCORED_TYPES or (kind in ('GRASS', 'WATER') and category == 'STATUS'):
                 group[name] = kind
-    assert Counter(group.values()) == {**SCORED_TYPES, 'NORMAL': 31, 'GRASS': 4}
+    assert Counter(group.values()) == {**SCORED_TYPES, 'GRASS': 4, 'WATER': 1}
     fixtures = ROOT / 'tools/polished_port/fixtures/battle_logic'
     charts = (read_chart(files['data/types/type_matchups.asm']), read_chart((fixtures / 'inverse_type_matchups.asm').read_text()))
     types = sorted(charts[0])
@@ -75,6 +76,8 @@ def cases():
             active = 'NONE'
         nullified = ((active == 'SOUNDPROOF' and previous in sounds) or (active == 'BULLETPROOF' and previous in bullets))
         powder_immune = 'GRASS' in defenses or item == 'SAFETY_GOGGLES' or active == 'OVERCOAT'
+        airborne = item != 'IRON_BALL' and (active == 'LEVITATE' or item == 'AIR_BALLOON'
+                   or ('FLYING' in defenses and not inverse and item != 'RING_TARGET'))
         attacks = {moves[move][0] for j, move in enumerate(slots) if move in moves and moves[move][1] and not mask & (1 << j)}
         deltas = []
         for i, move in enumerate(slots):
@@ -82,7 +85,8 @@ def cases():
             delta = 0
             if move in group and not mask & (1 << i):
                 value = matchup(charts[inverse].get(kind, ()), defenses, bypass_ghost, item == 'RING_TARGET')
-                if value == 0 or nullified or (move in powders and powder_immune) or (active == 'DAMP' and move in explosions):
+                if (value == 0 or nullified or (kind == 'GROUND' and airborne)
+                        or (move in powders and powder_immune) or (active == 'DAMP' and move in explosions)):
                     delta = -10
                 elif value > 10 and power:
                     delta = 1
@@ -151,3 +155,17 @@ def cases():
                                            (0, 2, 4, 6, 8, 12, 14, 15), (False, True)):
         yield row(('RETURN', 'EXTREMESPEED', 'SWEET_KISS', 'DRAGON_CLAW'), defenses, inverse, mask)
         yield row(('LEECH_SEED', 'DRAGONBREATH', 'DAZZLINGLEAM', 'CHARM'), defenses, inverse, mask)
+
+    for defenses, item, defender, attacker, inverse in product(
+            (('FLYING', 'FLYING'), ('ELECTRIC', 'FLYING'), ('FLYING', 'ELECTRIC'), ('GRASS', 'FLYING'), ('FIRE', 'FIRE')),
+            ('NONE', 'IRON_BALL', 'AIR_BALLOON', 'RING_TARGET'), ('NONE', 'LEVITATE'), ('NONE', 'MOLD_BREAKER', 'NEUTRALIZING_GAS'),
+            (False, True)):
+        yield row(('EARTHQUAKE', 'EARTH_POWER', 'SPIKES', 'TACKLE'), defenses, inverse,
+                  attacker=attacker, defender=defender, item=item)
+    for defenses, inverse, mask in product((('GHOST', 'STEEL'), ('GROUND', 'ROCK'), ('WATER', 'DRAGON')),
+                                           (False, True), (0, 1, 2, 4, 8, 12, 15)):
+        yield row(('RECOVER', 'SWORDS_DANCE', 'RAIN_DANCE', 'MUD_SLAP'), defenses, inverse, mask)
+    for previous, attacker, defender in product(('NONE', 'HEAL_BELL', 'PERISH_SONG', 'SHADOW_BALL'),
+                                                ('NONE', 'MOLD_BREAKER'), ('SOUNDPROOF', 'BULLETPROOF', 'WATER_ABSORB', 'DRY_SKIN')):
+        yield row(('HEAL_BELL', 'RAIN_DANCE', 'SPLASH', 'PROTECT'), ('WATER', 'WATER'),
+                  previous=previous, attacker=attacker, defender=defender)

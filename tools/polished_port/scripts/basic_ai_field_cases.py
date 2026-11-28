@@ -15,7 +15,19 @@ ACTIVE_FLAGS = {
     'DESTINY_BOND': 'destinyBond',
 }
 SCENARIOS = ('basic_screens', 'basic_confusion', 'basic_weather', 'basic_seed_focus', 'types_foresight')
-BATTLES = {name + suffix for name in SCENARIOS for suffix in ('', '_next')} | {
+# Scores are listed in the same order as the trainer's usable move slots.
+GROUND_BATTLES = {
+    'types_flying': ((90, 90, 100), 'Quick Attack'),
+    'types_iron_ball': ((100, 101, 100), 'Earthquake'),
+    'types_ground_ring': ((100, 101, 100), 'Earthquake'),
+    'types_levitate': ((90, 90, 100), 'Quick Attack'),
+    'types_levitate_breaker': ((100, 101, 100), 'Earthquake'),
+    'types_air_balloon_breaker': ((90, 90, 100), 'Quick Attack'),
+    'types_focus_ghost': ((90, 100), 'Rain Dance'),
+    'types_rain_absorb': ((99, 100), 'Earthquake'),
+    'types_rain_balloon': ((99, 90), 'Rain Dance'),
+}
+BATTLES = {name + suffix for name in SCENARIOS for suffix in ('', '_next')} | GROUND_BATTLES.keys() | {
     'basic_egg_hp', 'basic_no_reserves', 'types_dragon', 'types_psychic',
     'types_umbreon', 'types_umbreon_ring', 'types_wyrdeer', 'types_wyrdeer_ring', 'types_powder', 'types_goggles',
     'types_bug_dark', 'types_cut_fairy', 'types_hidden_power', 'types_rock', 'types_damp', 'types_no_damp',
@@ -156,8 +168,11 @@ def check_battles(results):
     check('basic_no_reserves', (90, 90), ('Roar', 'Baton Pass'))
     check('types_dragon', (101, 100), ('Ice Beam',))
     check('types_psychic', (99, 101), ('Crunch',))
-    check('types_foresight', (100, 90), ('Foresight',))
-    check('types_foresight_next', (90, 100), ('Brick Break',))
+    check('types_foresight', (90, 90), ('Foresight', 'Brick Break'))
+    if results['types_foresight']['move'] == 'Foresight':
+        check('types_foresight_next', (90, 100), ('Brick Break',))
+    else:
+        check('types_foresight_next', (90, 90), ('Foresight', 'Brick Break'))
     check('types_umbreon', (90, 99), ('Shadow Ball',))
     check('types_umbreon_ring', (100, 99), ('Psychic',))
     check('types_wyrdeer', (90, 100), ('Brick Break',))
@@ -176,3 +191,5 @@ def check_battles(results):
     check('types_spore_sipper', (100, 99, 90), ('Spore',))
     check('types_spore_goggles', (90, 99, 90), ('Bug Buzz',))
     check('types_pixilate', (90, 101), ('Moonblast',))
+    for name, (scores, move) in GROUND_BATTLES.items():
+        check(name, scores, (move,))

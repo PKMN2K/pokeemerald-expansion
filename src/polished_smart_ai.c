@@ -59,8 +59,13 @@ static enum Ability DefendingAbility(const struct MatchupMon *user, const struct
     return ability;
 }
 
-static uq4_12_t ChartMatchup(enum Type type, enum Ability attacker, const struct MatchupMon *target)
+static uq4_12_t TypeMatchup(enum Type type, enum Ability attacker, enum Ability defender, const struct MatchupMon *target)
 {
+    // Polished Crystal tests the active battler's airborne state separately from the type chart.
+    if (type == TYPE_GROUND && target->item != HOLD_EFFECT_IRON_BALL
+     && (defender == ABILITY_LEVITATE || target->item == HOLD_EFFECT_AIR_BALLOON
+      || (target->activeFlying && target->item != HOLD_EFFECT_RING_TARGET && GetTypeModifier(TYPE_GROUND, TYPE_FLYING) == 0)))
+        return 0;
     uq4_12_t total = UQ_4_12(1.0);
     for (u32 i = 0; i < ARRAY_COUNT(target->types); i++)
     {
@@ -69,6 +74,8 @@ static uq4_12_t ChartMatchup(enum Type type, enum Ability attacker, const struct
          || (i == 2 && defense == target->types[1]))
             continue;
         uq4_12_t mod = GetTypeModifier(type, defense);
+        if (!mod && type == TYPE_GROUND && defense == TYPE_FLYING)
+            continue; // The normal source chart has no Ground/Flying entry. Inver's chart has 2x.
         if (!mod && (target->item == HOLD_EFFECT_RING_TARGET || (defense == TYPE_GHOST
          && (type == TYPE_NORMAL || type == TYPE_FIGHTING)
          && (target->identified || attacker == ABILITY_SCRAPPY || attacker == ABILITY_MINDS_EYE))))
@@ -81,12 +88,8 @@ static uq4_12_t ChartMatchup(enum Type type, enum Ability attacker, const struct
 // The source evaluates unmodified move data here, including Hidden Power's unknown type.
 static uq4_12_t SmartMatchup(enum Move move, enum Type type, const struct MatchupMon *user, const struct MatchupMon *target)
 {
-    uq4_12_t total = ChartMatchup(type, ActiveAbility(user, target), target);
     enum Ability defender = DefendingAbility(user, target);
-    if (type == TYPE_GROUND && target->item != HOLD_EFFECT_IRON_BALL
-     && (defender == ABILITY_LEVITATE || target->item == HOLD_EFFECT_AIR_BALLOON
-      || (target->activeFlying && target->item != HOLD_EFFECT_RING_TARGET && GetTypeModifier(TYPE_GROUND, TYPE_FLYING) == 0)))
-        return 0;
+    uq4_12_t total = TypeMatchup(type, ActiveAbility(user, target), defender, target);
     if ((defender == ABILITY_DAMP && move == MOVE_EXPLOSION)
      || (defender == ABILITY_SOUNDPROOF && (sSmartMoves[move].flags & SMART_SOUND))
      || (defender == ABILITY_BULLETPROOF && (sSmartMoves[move].flags & SMART_BULLET))
@@ -132,7 +135,7 @@ void PolishedScoreTypeMoves(enum BattlerId user, enum BattlerId target, u32 limi
     static const bool8 scoredTypes[NUMBER_OF_MON_TYPES] = {
         [TYPE_ICE] = TRUE, [TYPE_DARK] = TRUE, [TYPE_FIGHTING] = TRUE, [TYPE_GHOST] = TRUE, [TYPE_PSYCHIC] = TRUE,
         [TYPE_FLYING] = TRUE, [TYPE_BUG] = TRUE, [TYPE_STEEL] = TRUE, [TYPE_ROCK] = TRUE, [TYPE_POISON] = TRUE,
-        [TYPE_MYSTERY] = TRUE, [TYPE_DRAGON] = TRUE, [TYPE_FAIRY] = TRUE,
+        [TYPE_MYSTERY] = TRUE, [TYPE_DRAGON] = TRUE, [TYPE_FAIRY] = TRUE, [TYPE_NORMAL] = TRUE, [TYPE_GROUND] = TRUE,
     };
     const enum Move *moves = gBattleMons[user].moves;
     struct MatchupMon attacker = ReadActiveMon(user), defender = ReadActiveMon(target);
@@ -149,10 +152,10 @@ void PolishedScoreTypeMoves(enum BattlerId user, enum BattlerId target, u32 limi
         const struct SmartMove *move = &sSmartMoves[moves[i]];
         enum Type type = move->type;
         bool32 damaging = (move->flags & SMART_ATTACK) != 0;
-        bool32 scored = scoredTypes[type] || (type == TYPE_NORMAL && damaging) || (type == TYPE_GRASS && !damaging);
+        bool32 scored = scoredTypes[type] || (!damaging && (type == TYPE_GRASS || type == TYPE_WATER));
         if ((limitations & (1u << i)) || !scored)
             continue;
-        uq4_12_t matchup = ChartMatchup(type, userAbility, &defender);
+        uq4_12_t matchup = TypeMatchup(type, userAbility, ability, &defender);
         if (!matchup || previousMoveImmune || (powderImmune && IsPowderMove(moves[i]))
          || (ability == ABILITY_DAMP && moves[i] == MOVE_EXPLOSION))
             scores[i] -= 10;
