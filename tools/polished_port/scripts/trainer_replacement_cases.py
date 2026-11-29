@@ -20,6 +20,11 @@ class Case(NamedTuple):
     hidden_move: str = 'NONE'
     second_species: str = 'RATTATA'
     share_level: int = 0
+    player_species: str = 'PSYDUCK'
+    player_ability_slot: int = 0
+    player_item: str = 'NONE'
+    first_extra_moves: tuple[str, str, str] = ('NONE', 'NONE', 'NONE')
+    fourth_pp: int = 1
 
 
 def cases():
@@ -29,14 +34,18 @@ def cases():
     attacks = [line[5:].split(',') for line in default_lines(files['data/moves/moves.asm'])
                if line.startswith('move ')]
     attacks = [row for row in attacks if int(row[2])]
-    for i, row in enumerate(attacks[:48]):
+    covered = attacks[:96]
+    assert (covered[47][0], covered[48][0], covered[-1][0]) == ('BLIZZARD', 'PSYBEAM', 'DREAM_EATER')
+    for i, row in enumerate(covered):
         name, kind = row[0].strip(), row[3].strip()
         move = moves[name].removeprefix('MOVE_')
         # Against Psyduck, the Rattata reserves have equal defensive matchups.
-        # Compare the tested attack with neutral Tackle. Keep the earlier slot on ties.
+        # In batch two use resisted Water Gun so the winning score also exposes
+        # resisted attacks. The earlier reserve wins a tie in either batch.
         effectiveness = matchup(chart[kind], ('WATER',), False, False)
         tested_score = 10 + (effectiveness > 10) - (effectiveness < 10) - (effectiveness == 0)
-        options = [(move, tested_score), ('TACKLE', 10)]
+        benchmark = ('TACKLE', 10) if i < 48 else ('WATER_GUN', 9)
+        options = [(move, tested_score), benchmark]
         if i % 2:
             options.reverse()
         winner = max(range(2), key=lambda slot: options[slot][1])
@@ -52,11 +61,24 @@ def cases():
     yield Case('exp_share_grass', 'TACKLE', 'TACKLE', 2, 9, share_level=50)
     yield Case('exp_share_max_level', 'TACKLE', 'TACKLE', 2, 10, share_level=100)
 
+    yield Case('levitate_dig', 'TACKLE', 'DIG', 2, 10, player_species='WEEZING')
+    yield Case('iron_ball_dig', 'TACKLE', 'DIG', 3, 11, player_species='WEEZING', player_item='IRON_BALL')
+    yield Case('guts_rock_blast', 'ROCK_BLAST', 'ROCK_THROW', 2, 9, player_species='URSALUNA')
+    yield Case('bulletproof_rock_blast', 'ROCK_BLAST', 'ROCK_THROW', 3, 9,
+               player_species='URSALUNA', player_ability_slot=1)
+    # With four status moves the release scores offense as neutral. It reads
+    # all four move IDs and ignores PP when a damaging move occupies the last slot.
+    yield Case('four_status_moves', 'SPLASH', 'BUBBLE_BEAM', 2, 10, first_extra_moves=('LEER', 'GROWL', 'DEFENSE_CURL'))
+    yield Case('fourth_move_no_pp', 'SPLASH', 'TACKLE', 2, 11, first_extra_moves=('LEER', 'GROWL', 'THUNDER'),
+               fourth_pp=0)
+
 
 def fixture(rows):
     return '\n'.join(
         f'    {{MOVE_{r.first}, MOVE_{r.second}, MOVE_{r.player_move}, MOVE_{r.hidden_move}, '
-        f'SPECIES_{r.second_species}, {r.share_level}}},' for r in rows)
+        f'SPECIES_{r.second_species}, {r.share_level}, SPECIES_{r.player_species}, {r.player_ability_slot}, '
+        f'ITEM_{r.player_item}, {{{", ".join("MOVE_" + m for m in r.first_extra_moves)}}}, {r.fourth_pp}}},'
+        for r in rows)
 
 
 def replay(driver, elf, directory, output, rows):

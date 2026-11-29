@@ -708,6 +708,11 @@ static const struct ReplacementCase
     enum Move first, second, playerMove, hiddenMove;
     enum Species secondSpecies;
     u8 shareLevel;
+    enum Species playerSpecies;
+    u8 playerAbilitySlot;
+    enum Item playerItem;
+    enum Move firstExtraMoves[MAX_MON_MOVES - 1];
+    u8 fourthPP;
 } sReplacementCases[] = {
     /* REPLACEMENT CASES */
 };
@@ -716,12 +721,18 @@ static void SetReplacementParties(const struct ReplacementCase *trial)
 {
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
     struct Pokemon *player = gParties[B_TRAINER_PLAYER];
-    SetMon(player, SPECIES_PSYDUCK, 150, trial->playerMove, trial->hiddenMove);
+    SetMon(player, trial->playerSpecies, 150, trial->playerMove, trial->hiddenMove);
+    SetMonData(player, MON_DATA_ABILITY_NUM, &trial->playerAbilitySlot);
+    SetMonData(player, MON_DATA_HELD_ITEM, &trial->playerItem);
     u32 speed = 200;
     SetMonData(player, MON_DATA_SPEED, &speed);
     SetMon(&trainer[0], SPECIES_MAGIKARP, 1, MOVE_SPLASH, MOVE_NONE);
     SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_VINE_WHIP, MOVE_NONE);
     SetMon(&trainer[2], SPECIES_RATTATA, 150, trial->first, MOVE_NONE);
+    for (u32 i = 0; i < ARRAY_COUNT(trial->firstExtraMoves); i++)
+        SetMonMoveSlot(&trainer[2], trial->firstExtraMoves[i], i + 1);
+    if (trial->firstExtraMoves[MAX_MON_MOVES - 2] != MOVE_NONE)
+        SetMonData(&trainer[2], MON_DATA_PP4, &trial->fourthPP);
     SetMon(&trainer[3], trial->secondSpecies, 150, trial->second, MOVE_NONE);
     if (trial->secondSpecies == SPECIES_QUAGSIRE)
     {
