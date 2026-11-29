@@ -28,6 +28,7 @@ GROUND_BATTLES = {
     'types_rain_balloon': ((99, 90), 'Rain Dance'),
 }
 BATTLES = {name + suffix for name in SCENARIOS for suffix in ('', '_next')} | GROUND_BATTLES.keys() | {
+    'risky_sheer_force', 'risky_torrent', 'risky_sheer_force_equal', 'risky_drain', 'risky_drain_ooze',
     'risky_below', 'risky_equal', 'risky_seven_badges', 'risky_class', 'status_limber', 'status_fire', 'status_steel', 'status_steel_ring',
     'types_water_damp', 'status_class_two_badges', 'status_insomnia', 'status_insomnia_two_badges', 'status_own_tempo', 'status_sleep_dark',
     'basic_egg_hp', 'basic_no_reserves', 'types_dragon', 'types_psychic',
@@ -213,3 +214,9 @@ def check_battles(results):
     check('status_fire', (89, 100), ('Crunch',))
     check('status_steel', (80, 100), ('Crunch',))
     check('status_steel_ring', (100, 100), ('Toxic', 'Crunch'))
+
+    check('risky_sheer_force', (105, 100), ('Water Pulse',))
+    for name in ('risky_torrent', 'risky_sheer_force_equal'):
+        check(name, (100, 100), ('Water Pulse', 'Giga Drain'))
+    for name in ('risky_drain', 'risky_drain_ooze'):
+        check(name, (100, 105), ('Giga Drain',))

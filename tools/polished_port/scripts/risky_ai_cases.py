@@ -3,7 +3,7 @@ from collections import Counter
 from itertools import product
 import re
 
-from build_battle_suite import authenticated_sources, source
+from build_battle_suite import ROOT, attacks, authenticated_sources, source
 from type_ai_cases import read_chart, matchup
 
 
@@ -15,7 +15,13 @@ def cases(draws):
     effects = re.findall(r'^\s*db (EFFECT_\w+)', battle['data/battle/ai/risky_effects.asm']['text'], re.M)
     assert effects == ['EFFECT_EXPLOSION']
     groups = {'EFFECT_NORMAL_HIT': 32, 'EFFECT_PRIORITY_HIT': 6, 'EFFECT_HYPER_BEAM': 2, 'EFFECT_EXPLOSION': 1}
+    hit_effects = {'EFFECT_FLINCH_HIT': 12, 'EFFECT_SP_DEF_DOWN_HIT': 8, 'EFFECT_PARALYZE_HIT': 7,
+                   'EFFECT_CONFUSE_HIT': 6, 'EFFECT_LEECH_HIT': 6, 'EFFECT_BURN_HIT': 5, 'EFFECT_POISON_HIT': 4}
+    groups.update(hit_effects)
+    _, _, scripts = attacks.inventory()
     counts = Counter()
+    hit_moves = []
+    sheer_force = set()
     moves = {}
     categories = {}
     for line in source.default_lines(files['data/moves/moves.asm']):
@@ -25,6 +31,10 @@ def cases(draws):
             if effect in groups:
                 moves[name] = kind, int(power), category
                 counts[effect] += 1
+                if effect in hit_effects:
+                    hit_moves.append(name)
+                if 'effectchance' in scripts[effect]['commands'] or 'selfeffectchance' in scripts[effect]['commands']:
+                    sheer_force.add(name)
     assert counts == groups
     lists = {key: set(re.findall(r'^\s*db (\w+)$', battle[f'data/moves/{key}_moves.asm']['text'], re.M))
              for key in ('punching', 'launcher', 'slicing')}
@@ -33,6 +43,11 @@ def cases(draws):
                if category == ('SPECIAL' if name in exceptions else 'PHYSICAL')}
     suppressed = set(re.findall(r'^\s*db (\w+)$', battle['data/abilities/mold_breaker_suppressed_abilities.asm']['text'], re.M))
     sounds = set(re.findall(r'^\s*db (\w+)$', files['data/moves/sound_moves.asm'], re.M))
+
+    bullet_list = (ROOT / 'tools/polished_port/fixtures/battle_logic/bullet_moves.asm').read_text()
+    bullets = set(re.findall(r'^\s*db (\w+)$', bullet_list, re.M))
+    absorbs = dict(re.findall(r'^\s*db (\w+),\s*(\w+)$',
+                             battle['data/abilities/type_nullification_abilities.asm']['text'], re.M))
 
     def damage(move, user_type, target_type, attacker, defender, previous, held, forced):
         kind, power, category = moves[move]
@@ -44,6 +59,8 @@ def cases(draws):
         value = 22 * power * (100 if physical else 120)
         if attacker == 'TECHNICIAN' and power <= 60:
             value = value * 3 // 2
+        if attacker == 'SHEER_FORCE' and move in sheer_force:
+            value = value * 13 // 10
         if kind == 'NORMAL' and attacker in ('PIXILATE', 'GALVANIZE'):
             kind = 'FAIRY' if attacker == 'PIXILATE' else 'ELECTRIC'
             value = value * 6 // 5
@@ -57,8 +74,11 @@ def cases(draws):
             value = value * 13 // 10
         if held == 'PUNCHING_GLOVE' and previous in lists['punching']:
             value = value * 11 // 10
-        if ((not forced and (kind, defender) in (('WATER','WATER_ABSORB'), ('GRASS','SAP_SIPPER'), ('ELECTRIC','LIGHTNING_ROD')))
-                or move == 'EXPLOSION' and defender == 'DAMP' or defender == 'SOUNDPROOF' and previous in sounds):
+        if (not forced and absorbs.get(defender) == kind
+                or kind == 'GROUND' and (defender == 'LEVITATE' or target_type == 'FLYING')
+                or move == 'EXPLOSION' and defender == 'DAMP'
+                or defender == 'SOUNDPROOF' and previous in sounds
+                or defender == 'BULLETPROOF' and previous in bullets):
             return 0
         effectiveness = matchup(chart[kind], (target_type,), False, False)
         if not effectiveness:
@@ -116,3 +136,24 @@ def cases(draws):
             for diff in (-1, 0):
                 yield row((move, 'SPLASH', 'NONE', 'NONE'), max(1, value + diff), 50, seeds[200], 0,
                           'FAIRY', 'NORMAL', attack, defense, prev_move, held, forced)
+
+    # Sheer Force reads the candidate's effect script, even on the first turn.
+    # Draining HP is part of the hit and spends no secondary-effect draw.
+    for move in hit_moves:
+        target_type = 'PSYCHIC' if moves[move][0] == 'GHOST' else 'NORMAL'
+        for defender, previous in (('SHIELD_DUST', 'ABSORB'), ('NEUTRALIZING_GAS', 'FIRE_PUNCH')):
+            expected = damage(move, 'MYSTERY', target_type, 'SHEER_FORCE', defender, previous, 'NONE', False)
+            for hp in (expected - 1, expected):
+                yield row((move, 'GIGA_DRAIN', 'FIRE_PUNCH', 'NONE'), hp, target_type=target_type,
+                          attacker='SHEER_FORCE', defender=defender, previous=previous)
+
+    for slots, defender, previous in (
+            (('FOCUS_BLAST', 'ZAP_CANNON', 'SLUDGE_BOMB', 'BITE'), 'BULLETPROOF', 'SHADOW_BALL'),
+            (('BUG_BUZZ', 'ROCK_SLIDE', 'HURRICANE', 'DARK_PULSE'), 'SOUNDPROOF', 'GROWL'),
+            (('EARTH_POWER', 'ACID', 'PSYCHIC_M', 'GUNK_SHOT'), 'LEVITATE', 'NONE'),
+            (('WATERFALL', 'SCALD', 'WATER_PULSE', 'GIGA_DRAIN'), 'WATER_ABSORB', 'NONE'),
+            (('FIRE_PUNCH', 'EMBER', 'FLAMETHROWER', 'FIRE_BLAST'), 'FLASH_FIRE', 'NONE'),
+            (('THUNDERPUNCH', 'SPARK', 'THUNDERBOLT', 'THUNDERSHOCK'), 'MOTOR_DRIVE', 'NONE'),
+            (('GIGA_DRAIN', 'DRAINING_KISS', 'LEECH_LIFE', 'DRAIN_PUNCH'), 'LIQUID_OOZE', 'NONE')):
+        for attacker, prior, mask in product(('NONE', 'MOLD_BREAKER'), sorted({previous, 'NONE'}), (0, 5, 10)):
+            yield row(slots, 1, mask=mask, attacker=attacker, defender=defender, previous=prior)

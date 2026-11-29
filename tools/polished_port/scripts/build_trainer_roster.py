@@ -186,6 +186,11 @@ def smart_move_data():
     assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == 'b5e148463a4ea229fbe28cb673cae15a9636265e'
     bullets = members(raw.decode())
     assert len(useful) == 23 and len(encore) == 21
+    risky_damage_effects = {
+        'EFFECT_NORMAL_HIT', 'EFFECT_PRIORITY_HIT', 'EFFECT_HYPER_BEAM', 'EFFECT_EXPLOSION',
+        'EFFECT_FLINCH_HIT', 'EFFECT_SP_DEF_DOWN_HIT', 'EFFECT_PARALYZE_HIT', 'EFFECT_CONFUSE_HIT',
+        'EFFECT_LEECH_HIT', 'EFFECT_BURN_HIT', 'EFFECT_POISON_HIT',
+    }
     lines = [MARK, 'static const struct SmartMove sSmartMoves[MOVES_COUNT_ALL] = {']
     for line in archive.source.default_lines(source_files['data/moves/moves.asm']):
         if not line.startswith('move '):
@@ -194,8 +199,7 @@ def smart_move_data():
         flags = [tag for enabled, tag in ((int(power), 'SMART_ATTACK'), (category == 'SPECIAL', 'SMART_SPECIAL'),
                  (name in useful, 'SMART_USEFUL'), (name in encore, 'SMART_ENCORE'), (name in sounds, 'SMART_SOUND'),
                  (effect == 'EFFECT_PRIORITY_HIT', 'SMART_PRIORITY'), (name in bullets, 'SMART_BULLET'),
-                 (effect in {'EFFECT_NORMAL_HIT', 'EFFECT_PRIORITY_HIT', 'EFFECT_HYPER_BEAM', 'EFFECT_EXPLOSION'},
-                  'RISKY_DAMAGE')) if enabled]
+                 (effect in risky_damage_effects, 'RISKY_DAMAGE')) if enabled]
         move_type = 'TYPE_' + ('MYSTERY' if kind == 'UNKNOWN_T' else kind)
         lines.append(f'    [{moves[name]}] = {{{move_type}, {" | ".join(flags) or "0"}}},')
     assert len(lines) == 257

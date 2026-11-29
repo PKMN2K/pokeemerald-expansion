@@ -63,7 +63,7 @@ const volatile u32 gSmartLayout[] = {
     MOVE_FORESIGHT, MOVE_BRICK_BREAK, MOVE_PSYCHIC, MOVE_SHADOW_BALL,
     MOVE_POISONPOWDER, MOVE_DARK_PULSE, MOVE_BUG_BUZZ, MOVE_CUT, MOVE_HIDDEN_POWER, MOVE_AERIAL_ACE, MOVE_ROCK_SLIDE,
     MOVE_DRAGON_RAGE, MOVE_DRAGON_CLAW, MOVE_HYPER_VOICE, MOVE_MOONBLAST, MOVE_SPIKES, MOVE_SURF, MOVE_HYPNOSIS,
-    MOVE_THUNDER_WAVE, MOVE_WILL_O_WISP, MOVE_TOXIC,
+    MOVE_THUNDER_WAVE, MOVE_WILL_O_WISP, MOVE_TOXIC, MOVE_WATER_PULSE,
 };
 
 static void CheckScores(void)
@@ -355,6 +355,31 @@ static void SetAbsorptionAndStatusParties(u16 keys)
         SetMonData(player, MON_DATA_ABILITY_NUM, &abilitySlot);
         SetMon(trainer, SPECIES_STARYU, 150, MOVE_HYPNOSIS, MOVE_CONFUSE_RAY);
     }
+}
+
+static void SetDamagingEffectParties(u16 keys)
+{
+    struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
+    struct Pokemon *trainer = &gParties[B_TRAINER_OPPONENT_A][0];
+    u32 stat = 100;
+    u32 ability = 0;
+    if (keys & DPAD_RIGHT)
+    {
+        // Water Pulse predicts 42 damage with Torrent at full HP, 54 with Sheer Force.
+        u32 hp = (keys & DPAD_DOWN) ? 53 : 54;
+        ability = (keys & A_BUTTON) ? 2 : 0;
+        SetMon(player, SPECIES_SMEARGLE, hp, MOVE_SPLASH, MOVE_NONE);
+    }
+    else
+    {
+        u32 liquidOoze = (keys & B_BUTTON) != 0;
+        SetMon(player, SPECIES_TENTACOOL, 34, MOVE_SPLASH, MOVE_NONE);
+        SetMonData(player, MON_DATA_ABILITY_NUM, &liquidOoze);
+    }
+    SetMon(trainer, SPECIES_FERALIGATR, 150, MOVE_WATER_PULSE, MOVE_GIGA_DRAIN);
+    SetMonData(trainer, MON_DATA_ABILITY_NUM, &ability);
+    SetMonData(trainer, MON_DATA_SPATK, &stat);
+    SetMonData(player, MON_DATA_SPDEF, &stat);
 }
 
 static void SetKnockoutAndStatusParties(u16 keys)
@@ -664,11 +689,16 @@ void CB2_MoveMachineAudit(void)
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
     bool32 knockoutTrial = reactive && (keys & SELECT_BUTTON) && (keys & (A_BUTTON | B_BUTTON))
                       && (keys & (DPAD_UP | DPAD_DOWN | DPAD_LEFT | DPAD_RIGHT));
+    u16 directions = keys & (DPAD_UP | DPAD_DOWN | DPAD_LEFT | DPAD_RIGHT);
+    bool32 damagingEffects = knockoutTrial && (directions == DPAD_RIGHT || directions == (DPAD_DOWN | DPAD_RIGHT)
+                                                || directions == (DPAD_DOWN | DPAD_LEFT));
     bool32 status = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON);
     bool32 ground = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON | START_BUTTON);
     bool32 basic = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON)) == (R_BUTTON | SELECT_BUTTON);
     u32 badges = 0xffff;
-    if (knockoutTrial && (keys & DPAD_UP))
+    if (damagingEffects)
+        badges = 0xff;
+    else if (knockoutTrial && (keys & DPAD_UP))
         badges = (keys & DPAD_LEFT) ? 0x7f : (keys & DPAD_RIGHT) ? 0 : 0xff;
     else if (knockoutTrial)
         badges = 15;
@@ -682,7 +712,9 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
-    if (knockoutTrial)
+    if (damagingEffects)
+        SetDamagingEffectParties(keys);
+    else if (knockoutTrial)
         SetKnockoutAndStatusParties(keys);
     else if (status)
         SetAbsorptionAndStatusParties(keys);
@@ -705,7 +737,7 @@ void CB2_MoveMachineAudit(void)
     // The Twins gain Status at four badges. Youngsters already have it from their class.
     TRAINER_BATTLE_PARAM.opponentA = status && (keys & DPAD_LEFT) && !(keys & A_BUTTON)
                                    ? TRAINER_PC_TWINS_AMYANDMIMI1 : TRAINER_POLISHED_JOEY;
-    if (knockoutTrial && (keys & DPAD_RIGHT))
+    if (knockoutTrial && (keys & DPAD_UP) && (keys & DPAD_RIGHT))
         TRAINER_BATTLE_PARAM.opponentA = TRAINER_PC_BLACKBELT_T_KENJI1;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     SetMainCallback2(CB2_InitBattle);
