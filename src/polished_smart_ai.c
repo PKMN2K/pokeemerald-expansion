@@ -10,9 +10,9 @@
 #include "polished_trainers.h"
 #include "random.h"
 
-enum SmartMoveFlags
+enum TrainerMoveFlags
 {
-    SMART_ATTACK = 1, SMART_SPECIAL = 2, SMART_USEFUL = 4, SMART_ENCORE = 8, SMART_SOUND = 16, SMART_PRIORITY = 32, SMART_BULLET = 64,
+    SMART_ATTACK = 1, SMART_SPECIAL = 2, SMART_USEFUL = 4, SMART_ENCORE = 8, SMART_SOUND = 16, SMART_PRIORITY = 32, SMART_BULLET = 64, RISKY_DAMAGE = 128,
 };
 
 struct SmartMove
@@ -147,10 +147,48 @@ void PolishedReadBasicBattle(enum BattlerId user, enum BattlerId target, struct 
     };
 }
 
-static bool32 StatusMoveBlocked(enum Move move, uq4_12_t matchup, enum Ability ability, bool32 leafGuard, bool32 substitute)
+// AIGetEnemyMove loads the candidate data, while Soundproof and Bulletproof
+// read BATTLE_VARS_MOVE (the trainer's previous selection).
+static uq4_12_t TrainerMoveMatchup(enum Move move, enum Type type, enum BattlerId user, enum BattlerId target,
+                                   enum Ability attacker, enum Ability ability, const struct MatchupMon *defender)
+{
+    u32 previousFlags = sSmartMoves[gBattleStruct->polishedChoiceMove[user]].flags;
+    if ((ability == ABILITY_SOUNDPROOF && (previousFlags & SMART_SOUND))
+     || (ability == ABILITY_BULLETPROOF && (previousFlags & SMART_BULLET))
+     || (ability == ABILITY_DAMP && move == MOVE_EXPLOSION))
+        return 0;
+    if (IsPowderMove(move) && (ability == ABILITY_OVERCOAT || defender->item == HOLD_EFFECT_SAFETY_GOGGLES
+     || IS_BATTLER_OF_TYPE(target, TYPE_GRASS)))
+        return 0;
+    if (type == AbsorbedType(ability) && !gBattleStruct->polishedAiForcedMiss
+     && ((sSmartMoves[move].flags & SMART_ATTACK) || ability == ABILITY_FLASH_FIRE || ability == ABILITY_LIGHTNING_ROD))
+        return 0;
+    return TypeMatchup(type, attacker, ability, defender);
+}
+
+static bool32 StatusMoveBlocked(enum Move move, enum BattlerId target, uq4_12_t matchup, enum Ability ability, bool32 leafGuard, bool32 substitute)
 {
     switch (move)
     {
+    case MOVE_POISON_POWDER:
+    case MOVE_TOXIC:
+        if (!matchup || IS_BATTLER_OF_TYPE(target, TYPE_POISON) || ability == ABILITY_IMMUNITY)
+            return TRUE;
+        break;
+    case MOVE_THUNDER_WAVE:
+    case MOVE_GLARE:
+    case MOVE_STUN_SPORE:
+        if (!matchup || IS_BATTLER_OF_TYPE(target, TYPE_ELECTRIC) || ability == ABILITY_LIMBER)
+            return TRUE;
+        break;
+    case MOVE_WILL_O_WISP:
+        if (IS_BATTLER_OF_TYPE(target, TYPE_FIRE) || ability == ABILITY_WATER_VEIL)
+            return TRUE;
+        break;
+    case MOVE_ATTRACT:
+        if (ability == ABILITY_OBLIVIOUS)
+            return TRUE;
+        break;
     case MOVE_SING:
     case MOVE_HYPNOSIS:
     case MOVE_SPORE:
@@ -176,16 +214,9 @@ void PolishedScoreMatchups(enum BattlerId user, enum BattlerId target, u32 limit
     struct MatchupMon attacker = ReadActiveMon(user), defender = ReadActiveMon(target);
     enum Ability userAbility = ActiveAbility(&attacker, &defender);
     enum Ability ability = DefendingAbility(&attacker, &defender);
-    enum Type absorbed = AbsorbedType(ability);
     bool32 leafGuard = ability == ABILITY_LEAF_GUARD && (gBattleWeather & B_WEATHER_SUN)
                     && userAbility != ABILITY_CLOUD_NINE && defender.item != HOLD_EFFECT_UTILITY_UMBRELLA;
     bool32 substitute = gBattleMons[target].volatiles.substitute && userAbility != ABILITY_INFILTRATOR;
-    // AIGetEnemyMove updates the candidate's data. BATTLE_VARS_MOVE still holds the prior selection.
-    u32 selectedFlags = sSmartMoves[gBattleStruct->polishedChoiceMove[user]].flags;
-    bool32 powderImmune = ability == ABILITY_OVERCOAT || defender.item == HOLD_EFFECT_SAFETY_GOGGLES
-                       || IS_BATTLER_OF_TYPE(target, TYPE_GRASS);
-    bool32 previousMoveImmune = (ability == ABILITY_SOUNDPROOF && (selectedFlags & SMART_SOUND))
-                             || (ability == ABILITY_BULLETPROOF && (selectedFlags & SMART_BULLET));
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
         const struct SmartMove *move = &sSmartMoves[moves[i]];
@@ -193,14 +224,8 @@ void PolishedScoreMatchups(enum BattlerId user, enum BattlerId target, u32 limit
         bool32 damaging = (move->flags & SMART_ATTACK) != 0;
         if ((limitations & (1u << i)) || type == TYPE_NONE)
             continue;
-        uq4_12_t matchup = TypeMatchup(type, userAbility, ability, &defender);
-        // Flash Fire and Lightning Rod also nullify status moves of their type.
-        bool32 absorbedMove = type == absorbed && !gBattleStruct->polishedAiForcedMiss
-                           && (damaging || ability == ABILITY_FLASH_FIRE || ability == ABILITY_LIGHTNING_ROD);
-        if (absorbedMove || previousMoveImmune || (powderImmune && IsPowderMove(moves[i]))
-         || (ability == ABILITY_DAMP && moves[i] == MOVE_EXPLOSION))
-            matchup = 0;
-        if ((layers & POLISHED_AI_STATUS) && StatusMoveBlocked(moves[i], matchup, ability, leafGuard, substitute))
+        uq4_12_t matchup = TrainerMoveMatchup(moves[i], type, user, target, userAbility, ability, &defender);
+        if ((layers & POLISHED_AI_STATUS) && StatusMoveBlocked(moves[i], target, matchup, ability, leafGuard, substitute))
             scores[i] -= 10;
         if (!(layers & POLISHED_AI_TYPES))
             continue;
@@ -281,10 +306,10 @@ bool32 PolishedSmartCanSwitch(enum BattlerId battler)
          && !gBattleMons[battler].volatiles.escapePrevention);
 }
 
-static u16 PriorityDamage(enum Move move, enum BattlerId a, enum BattlerId d,
+static u16 TrainerDamage(enum Move move, enum BattlerId a, enum BattlerId d,
                           const struct MatchupMon *user, const struct MatchupMon *target)
 {
-    struct DamageContext ctx = {.move = move, .baseMove = move, .chosenMove = move, .battlerAtk = a,
+    struct DamageContext ctx = {.move = move, .baseMove = move, .chosenMove = gBattleStruct->polishedChoiceMove[a], .battlerAtk = a,
                                 .battlerDef = d, .moveType = sSmartMoves[move].type, .weather = GetWeather(), .aiCalc = TRUE};
     ctx.abilities[a] = ActiveAbility(user, target);
     ctx.abilities[d] = DefendingAbility(user, target);
@@ -293,11 +318,27 @@ static u16 PriorityDamage(enum Move move, enum BattlerId a, enum BattlerId d,
     bool32 ate = ctx.moveType == TYPE_NORMAL && (ctx.abilities[a] == ABILITY_PIXILATE || ctx.abilities[a] == ABILITY_GALVANIZE);
     if (ate)
         ctx.moveType = ctx.abilities[a] == ABILITY_PIXILATE ? TYPE_FAIRY : TYPE_ELECTRIC;
-    ctx.typeEffectivenessModifier = SmartMatchup(move, ctx.moveType, user, target);
+    ctx.typeEffectivenessModifier = TrainerMoveMatchup(move, ctx.moveType, a, d, ctx.abilities[a], ctx.abilities[d], target);
     if (!ctx.typeEffectivenessModifier)
         return 0;
     // AIDamageCalc omits critical and random damage rolls and includes Parental Bond's second hit.
-    return PolishedPriorityDamageBeforeRoll(&ctx, GetMovePower(move), ate);
+    return PolishedTrainerDamageBeforeRoll(&ctx, GetMovePower(move), ate);
+}
+
+void PolishedScoreRiskyMoves(enum BattlerId user, enum BattlerId target, u32 limitations, s32 *scores)
+{
+    struct MatchupMon attacker = ReadActiveMon(user), defender = ReadActiveMon(target);
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        enum Move move = gBattleMons[user].moves[i];
+        if ((limitations & (1u << i)) || !(sSmartMoves[move].flags & RISKY_DAMAGE))
+            continue;
+        // At exactly half HP Explosion still draws. Only bytes 200 through 255 proceed.
+        if (move == MOVE_EXPLOSION && (2 * gBattleMons[user].hp > gBattleMons[user].maxHP || (Random() & 255) < 200))
+            continue;
+        if (TrainerDamage(move, user, target, &attacker, &defender) > gBattleMons[target].hp)
+            scores[i] += 5;
+    }
 }
 
 void PolishedReadSmartBattle(enum BattlerId user, enum BattlerId target, struct PolishedSmartAiContext *context)
@@ -323,7 +364,7 @@ void PolishedReadSmartBattle(enum BattlerId user, enum BattlerId target, struct 
     {
         enum Move move = gBattleMons[user].moves[i];
         if (sSmartMoves[move].flags & SMART_PRIORITY)
-            context->priorityDamage[i] = PriorityDamage(move, user, target, &enemy, &player);
+            context->priorityDamage[i] = TrainerDamage(move, user, target, &enemy, &player);
     }
 }
 

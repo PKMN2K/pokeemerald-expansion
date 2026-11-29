@@ -193,7 +193,9 @@ def smart_move_data():
         name, effect, power, kind, _, _, _, category = (x.strip() for x in line[5:].split(','))
         flags = [tag for enabled, tag in ((int(power), 'SMART_ATTACK'), (category == 'SPECIAL', 'SMART_SPECIAL'),
                  (name in useful, 'SMART_USEFUL'), (name in encore, 'SMART_ENCORE'), (name in sounds, 'SMART_SOUND'),
-                 (effect == 'EFFECT_PRIORITY_HIT', 'SMART_PRIORITY'), (name in bullets, 'SMART_BULLET')) if enabled]
+                 (effect == 'EFFECT_PRIORITY_HIT', 'SMART_PRIORITY'), (name in bullets, 'SMART_BULLET'),
+                 (effect in {'EFFECT_NORMAL_HIT', 'EFFECT_PRIORITY_HIT', 'EFFECT_HYPER_BEAM', 'EFFECT_EXPLOSION'},
+                  'RISKY_DAMAGE')) if enabled]
         move_type = 'TYPE_' + ('MYSTERY' if kind == 'UNKNOWN_T' else kind)
         lines.append(f'    [{moves[name]}] = {{{move_type}, {" | ".join(flags) or "0"}}},')
     assert len(lines) == 257

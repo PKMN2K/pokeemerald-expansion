@@ -219,6 +219,61 @@ static void CheckTrainerTypes(void)
     FreeBattleResources();
 }
 
+static void CheckTrainerRisky(void)
+{
+    static const struct {
+        enum Move moves[MAX_MON_MOVES];
+        u8 scores[MAX_MON_MOVES];
+        u16 targetHP, userHP, seed, next;
+        u8 mask;
+        enum Type userType, targetType;
+        enum Ability attacker, defender;
+        enum Move previous;
+        enum Item held;
+        bool8 forcedMiss;
+    } cases[] = {
+/* RISKY CASES */
+    };
+    AllocateBattleResources();
+    gMain.inBattle = TRUE;
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    gBattlersCount = 2;
+    gBattlerPositions[B_BATTLER_0] = B_POSITION_PLAYER_LEFT;
+    gBattlerPositions[B_BATTLER_1] = B_POSITION_OPPONENT_LEFT;
+    struct BattlePokemon *user = &gBattleMons[B_BATTLER_1], *target = &gBattleMons[B_BATTLER_0];
+    *user = (struct BattlePokemon){.species = SPECIES_STARYU, .level = 50, .attack = 100, .spAttack = 120, .maxHP = 100};
+    *target = (struct BattlePokemon){.species = SPECIES_SMEARGLE, .level = 50, .defense = 100, .spDefense = 80, .maxHP = 300};
+    for (u32 i = 0; i < NUM_BATTLE_STATS; i++)
+        user->statStages[i] = target->statStages[i] = DEFAULT_STAT_STAGE;
+    for (u32 i = 0; i < ARRAY_COUNT(cases) && !gContextResult[6]; i++)
+    {
+        s32 scores[MAX_MON_MOVES] = {100, 100, 100, 100};
+        memcpy(user->moves, cases[i].moves, sizeof(user->moves));
+        user->hp = cases[i].userHP;
+        target->hp = cases[i].targetHP;
+        user->types[0] = user->types[1] = cases[i].userType;
+        target->types[0] = target->types[1] = cases[i].targetType;
+        user->types[2] = target->types[2] = TYPE_MYSTERY;
+        user->ability = cases[i].attacker;
+        target->ability = cases[i].defender;
+        user->item = cases[i].held;
+        gBattleStruct->polishedChoiceMove[B_BATTLER_1] = cases[i].previous;
+        gBattleStruct->polishedAiForcedMiss = cases[i].forcedMiss;
+        u16 ime = REG_IME;
+        REG_IME = 0;
+        SeedRng(cases[i].seed);
+        PolishedScoreRiskyMoves(B_BATTLER_1, B_BATTLER_0, cases[i].mask, scores);
+        u16 next = Random();
+        REG_IME = ime;
+        for (u32 j = 0; j < MAX_MON_MOVES; j++)
+            if (scores[j] != cases[i].scores[j] || next != cases[i].next)
+                gContextResult[6] = 20000 + i;
+    }
+    gMain.inBattle = FALSE;
+    gBattleTypeFlags = 0;
+    FreeBattleResources();
+}
+
 static void CheckTrainerTies(void)
 {
     static const struct {enum Move moves[4]; s32 scores[4]; u16 mask, seed, slot, next;} cases[] = {
@@ -491,6 +546,8 @@ void CB2_MoveMachineAudit(void)
         CheckSetup();
     if (!gContextResult[6])
         CheckTrainerTypes();
+    if (!gContextResult[6])
+        CheckTrainerRisky();
     CheckWildGender();
     if (!gContextResult[2])
         CheckFactories();

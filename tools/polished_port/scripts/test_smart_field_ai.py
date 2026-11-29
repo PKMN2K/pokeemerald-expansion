@@ -313,6 +313,7 @@ def replay(driver, directory, output, draws):
     ground_keys = L_BUTTON | SELECT | START
     type_keys = R_BUTTON | SELECT | START
     reactive_keys = L_BUTTON | R_BUTTON | START
+    knockout_keys = reactive_keys | SELECT
     for name, key in (('low', A), ('full', B), ('low_control', UP), ('full_control', DOWN),
                       ('sun', LEFT), ('sun_umbrella', RIGHT), ('faster', START | A), ('player_scarf', START | B),
                       ('player_reserve', SELECT | A), ('fainted_reserve', SELECT | B),
@@ -354,7 +355,11 @@ def replay(driver, directory, output, draws):
                       ('types_rain_balloon', ground_keys | DOWN | A), ('types_water_absorb', status_keys | UP),
                       ('types_water_damp', status_keys | DOWN), ('status_insomnia', status_keys | LEFT),
                       ('status_insomnia_two_badges', status_keys | LEFT | B), ('status_own_tempo', status_keys | RIGHT),
-                      ('status_sleep_dark', status_keys | A), ('status_class_two_badges', status_keys | LEFT | A | B)):
+                      ('status_sleep_dark', status_keys | A), ('status_class_two_badges', status_keys | LEFT | A | B),
+                      ('risky_below', knockout_keys | UP | A), ('risky_equal', knockout_keys | UP | B),
+                      ('risky_seven_badges', knockout_keys | UP | LEFT | A), ('risky_class', knockout_keys | UP | RIGHT | A),
+                      ('status_limber', knockout_keys | DOWN | A), ('status_fire', knockout_keys | DOWN | B),
+                      ('status_steel', knockout_keys | LEFT | A), ('status_steel_ring', knockout_keys | LEFT | B)):
         game = Game(driver, elf, elf, output, directory)
         try:
             game.frames(160)
@@ -365,7 +370,7 @@ def replay(driver, directory, output, draws):
              quick, roar, perish, encore, counter_move, coat, reflect, screen, confuse_ray, swagger, sunny_day,
              ice_beam, crunch, focus, seed, baton, foresight, brick_break, psychic, shadow_ball,
              powder, dark_pulse, bug_buzz, cut, hidden_power, aerial_ace, rock_slide, dragon_rage, dragon_claw, hyper_voice, moonblast, spikes,
-             surf, hypnosis) = struct.unpack('<54I', game.read(game.sym['gSmartLayout'], 216))
+             surf, hypnosis, thunder_wave, will_o_wisp, toxic) = struct.unpack('<57I', game.read(game.sym['gSmartLayout'], 228))
             names = {recover: 'Recover', rain: 'Rain Dance', light: 'HealingLight', room: 'Trick Room', splash: 'Splash',
                      explosion: 'Explosion', split: 'Pain Split', sleep_talk: 'Sleep Talk', sacred_fire: 'Sacred Fire',
                      spore: 'Spore', dream: 'Dream Eater', bell: 'Heal Bell', bond: 'Destiny Bond', solar: 'Solar Beam', giga: 'Giga Drain', gust: 'Gust', quake: 'Earthquake',
@@ -377,7 +382,7 @@ def replay(driver, directory, output, draws):
                      powder: 'PoisonPowder', dark_pulse: 'Dark Pulse', bug_buzz: 'Bug Buzz', cut: 'Cut',
                      hidden_power: 'Hidden Power', aerial_ace: 'Aerial Ace', rock_slide: 'Rock Slide',
                      dragon_rage: 'Dragon Rage', dragon_claw: 'Dragon Claw', hyper_voice: 'Hyper Voice', moonblast: 'Moonblast', spikes: 'Spikes',
-                     surf: 'Surf', hypnosis: 'Hypnosis'}
+                     surf: 'Surf', hypnosis: 'Hypnosis', thunder_wave: 'Thunder Wave', will_o_wisp: 'Will-O-Wisp', toxic: 'Toxic'}
             # Capture the announced move before self-KO or Sleep Talk's called move.
             history = game.sym['gLastPrintedMoves' if key & (SELECT | R_BUTTON | L_BUTTON) else 'gLastMoves']
             game.press(key)

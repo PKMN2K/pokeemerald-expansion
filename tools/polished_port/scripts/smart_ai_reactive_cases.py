@@ -140,13 +140,13 @@ BATTLES = {'priority_below', 'priority_equal', 'priority_faster', 'perish_first'
 
 def check_battles(battles):
     fixed = {
-        'priority_below': ('Quick Attack', (103,102)), 'priority_equal': ('Recover', (100,102)),
-        'priority_faster': ('Recover', (100,102)), 'perish_first': ('Perish Song',(103,89)),
+        'priority_below': ('Quick Attack', (108,102)), 'priority_equal': ('Recover', (100,102)),
+        'priority_faster': ('Quick Attack', (105,102)), 'perish_first': ('Perish Song',(103,89)),
         'roar_first': ('Perish Song',(90,103)), 'perish_alone': ('Perish Song',(95,90)),
         'encore_history': ('Destiny Bond',(90,99)),
         'fire_reserve': ('Recover',(100,102)), 'grass_reserve': ('Recover',(100,102)),
         'fire_reserve_next': ('Roar',(100,98)), 'grass_reserve_next': ('Roar',(99,98)),
-        'bond_damage': ('Quick Attack',(103,102)), 'single_damage': ('Recover',(100,102)),
+        'bond_damage': ('Quick Attack',(108,102)), 'single_damage': ('Recover',(100,102)),
     }
     for name, (move, scores) in fixed.items():
         b = battles[name]

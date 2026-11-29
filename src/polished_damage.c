@@ -119,14 +119,16 @@ static bool32 MovesAfterTarget(struct DamageContext *ctx)
     return HasBattlerActedThisTurn(ctx->battlerDef);
 }
 
-static u32 OffensiveAbility(struct DamageContext *ctx, u32 value, u32 power, bool32 ateBoost, bool32 smartPreview)
+static u32 OffensiveAbility(struct DamageContext *ctx, u32 value, u32 power, bool32 ateBoost, bool32 trainerPreview)
 {
     enum BattlerId a = ctx->battlerAtk, d = ctx->battlerDef;
     enum Ability ability = ctx->abilities[a];
     bool32 physical = IsBattleMovePhysical(ctx->move);
     u32 numerator = 1, denominator = 1;
     enum Type type = ctx->moveType;
-    u32 flags = sPolishedDamageFlags[ctx->move];
+    // MoveBoostAbility reads BATTLE_VARS_MOVE. The effect and category still belong to the candidate.
+    enum Move selected = trainerPreview ? ctx->chosenMove : ctx->move;
+    u32 flags = selected < MOVES_COUNT ? sPolishedDamageFlags[selected] : 0;
     switch (ability)
     {
     case ABILITY_TECHNICIAN:
@@ -157,11 +159,11 @@ static u32 OffensiveAbility(struct DamageContext *ctx, u32 value, u32 power, boo
             { numerator = 3; denominator = 4; }
         break;
     case ABILITY_SHEER_FORCE:
-        if (flags & 8) { numerator = 13; denominator = 10; }
+        if (sPolishedDamageFlags[ctx->move] & 8) { numerator = 13; denominator = 10; }
         break;
     case ABILITY_ANALYTIC:
         // AIDamageCalc runs before DetermineMoveOrder and reads the previous turn's order.
-        if (ctx->move != MOVE_FUTURE_SIGHT && (smartPreview
+        if (ctx->move != MOVE_FUTURE_SIGHT && (trainerPreview
          ? (!gBattleResults.battleTurnCounter || gBattlerByTurnOrder[0] != a) : MovesAfterTarget(ctx)))
             { numerator = 13; denominator = 10; }
         break;
@@ -176,7 +178,8 @@ static u32 OffensiveAbility(struct DamageContext *ctx, u32 value, u32 power, boo
         // Source ToughClawsAbility uses CheckContactMove, whose Protective
         // Pads branch excludes contact here as well as for reactive effects.
         if (ctx->holdEffects[a] != HOLD_EFFECT_PROTECTIVE_PADS
-         && IsMoveMakingContact(a, d, ability, ctx->holdEffects[a], ctx->move))
+         && (trainerPreview ? DoesContactStatusMoveMakeContact(a, d, selected, FALSE)
+                          : IsMoveMakingContact(a, d, ability, ctx->holdEffects[a], ctx->move)))
             { numerator = 13; denominator = 10; }
         break;
     case ABILITY_MEGA_LAUNCHER:
@@ -190,7 +193,7 @@ static u32 OffensiveAbility(struct DamageContext *ctx, u32 value, u32 power, boo
             { numerator = 13; denominator = 10; }
         break;
     case ABILITY_RECKLESS:
-        if (flags & 16)
+        if (selected != MOVE_STRUGGLE && (sPolishedDamageFlags[ctx->move] & 16))
             { numerator = 6; denominator = 5; }
         break;
     case ABILITY_GUTS:
@@ -235,7 +238,7 @@ static u32 DefensiveAbility(struct DamageContext *ctx, u32 value, bool32 physica
     return value;
 }
 
-static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondHit, bool32 ateBoost, bool32 smartPreview)
+static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondHit, bool32 ateBoost, bool32 trainerPreview)
 {
     enum BattlerId a = ctx->battlerAtk, d = ctx->battlerDef;
     const struct BattlePokemon *user = &gBattleMons[a], *target = &gBattleMons[d];
@@ -258,7 +261,7 @@ static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondH
         break;
     default: break;
     }
-    if (!smartPreview)
+    if (!trainerPreview)
         gBattleMovePower = power;
     if (power == 0)
         return 1;
@@ -286,7 +289,7 @@ static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondH
         damage = PolishedDamageStage(damage, attackStage);
     if (ctx->abilities[a] != ABILITY_UNAWARE && (!ctx->isCrit || defenseStage < DEFAULT_STAT_STAGE))
         damage = PolishedDamageStage(damage, 12 - defenseStage);
-    damage = OffensiveAbility(ctx, damage, power, ateBoost, smartPreview);
+    damage = OffensiveAbility(ctx, damage, power, ateBoost, trainerPreview);
     damage = DefensiveAbility(ctx, damage, physicalDefense);
     if (physical && (user->status1 & STATUS1_BURN) && ctx->abilities[a] != ABILITY_GUTS)
         damage = PolishedDamageScale(damage, 1, 2);
@@ -318,8 +321,12 @@ static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondH
             damage = PolishedDamageScale(damage, 5 + min(5, gBattleStruct->polishedMetronomeCount[a]), 5);
         break;
     case HOLD_EFFECT_PUNCHING_GLOVE:
-        if (sPolishedDamageFlags[ctx->move] & 1) damage = PolishedDamageScale(damage, 11, 10);
+    {
+        enum Move selected = trainerPreview ? ctx->chosenMove : ctx->move;
+        if (selected < MOVES_COUNT && (sPolishedDamageFlags[selected] & 1))
+            damage = PolishedDamageScale(damage, 11, 10);
         break;
+    }
     default: break;
     }
     if (targetItem == HOLD_EFFECT_ASSAULT_VEST && !physicalDefense)
@@ -373,7 +380,7 @@ u32 PolishedDamageBeforeRoll(struct DamageContext *ctx, u32 power)
 }
 
 #if POLISHED_JOHTO_DEMO
-u16 PolishedPriorityDamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 ateBoost)
+u16 PolishedTrainerDamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 ateBoost)
 {
     u32 damage = DamageBeforeRoll(ctx, power, FALSE, ateBoost, TRUE);
     if (ctx->abilities[ctx->battlerAtk] == ABILITY_PARENTAL_BOND)

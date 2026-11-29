@@ -28,6 +28,7 @@ GROUND_BATTLES = {
     'types_rain_balloon': ((99, 90), 'Rain Dance'),
 }
 BATTLES = {name + suffix for name in SCENARIOS for suffix in ('', '_next')} | GROUND_BATTLES.keys() | {
+    'risky_below', 'risky_equal', 'risky_seven_badges', 'risky_class', 'status_limber', 'status_fire', 'status_steel', 'status_steel_ring',
     'types_water_damp', 'status_class_two_badges', 'status_insomnia', 'status_insomnia_two_badges', 'status_own_tempo', 'status_sleep_dark',
     'basic_egg_hp', 'basic_no_reserves', 'types_dragon', 'types_psychic',
     'types_umbreon', 'types_umbreon_ring', 'types_wyrdeer', 'types_wyrdeer_ring', 'types_powder', 'types_goggles',
@@ -179,7 +180,7 @@ def check_battles(results):
     check('types_wyrdeer', (90, 100), ('Brick Break',))
     check('types_wyrdeer_ring', (101, 100), ('Shadow Ball',))
     check('types_powder', (100, 99, 90), ('PoisonPowder',))
-    check('types_goggles', (90, 99, 90), ('Dark Pulse',))
+    check('types_goggles', (80, 99, 90), ('Dark Pulse',))
     check('types_bug_dark', (101, 100), ('Bug Buzz',))
     check('types_cut_fairy', (99, 101), ('Cut',))
     check('types_hidden_power', (100, 101), ('Aerial Ace',))
@@ -203,3 +204,12 @@ def check_battles(results):
     check('status_class_two_badges', (90, 100), ('Confuse Ray',))
     check('status_own_tempo', (100, 90), ('Hypnosis',))
     check('status_sleep_dark', (80, 100), ('Confuse Ray',))
+
+    check('risky_below', (105, 100), ('Surf',))
+    check('risky_equal', (100, 100), ('Surf', 'Quick Attack'))
+    check('risky_seven_badges', (100, 100), ('Surf', 'Quick Attack'))
+    check('risky_class', (105, 100), ('Surf',))
+    check('status_limber', (90, 100), ('Crunch',))
+    check('status_fire', (89, 100), ('Crunch',))
+    check('status_steel', (80, 100), ('Crunch',))
+    check('status_steel_ring', (100, 100), ('Toxic', 'Crunch'))

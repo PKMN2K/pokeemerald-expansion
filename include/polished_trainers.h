@@ -49,6 +49,7 @@ struct PolishedBasicAiContext
     bool8 trickRoom, userGhost, oppositeGender, futureSight, userPartyHP, targetPartyHP;
 };
 void PolishedReadBasicBattle(enum BattlerId user, enum BattlerId target, struct PolishedBasicAiContext *ctx);
+void PolishedScoreRiskyMoves(enum BattlerId user, enum BattlerId target, u32 limitations, s32 *scores);
 void PolishedScoreMatchups(enum BattlerId user, enum BattlerId target, u32 limitations, u32 layers, s32 *scores);
 void PolishedScoreBasicMoves(const struct BattlePokemon *user, const struct BattlePokemon *target,
                             u32 limitations, const struct PolishedBasicAiContext *ctx, s32 *scores);

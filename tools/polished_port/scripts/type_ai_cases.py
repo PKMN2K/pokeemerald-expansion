@@ -46,7 +46,7 @@ def cases():
     mapped = source.move_targets(files)
     mapped['NONE'] = 'MOVE_NONE'
     moves = {}
-    sleep, confusion = set(), set()
+    by_effect = {}
     explosions = set()
     for line in source.default_lines(files['data/moves/moves.asm']):
         if line.startswith('move '):
@@ -55,16 +55,21 @@ def cases():
             if effect == 'EFFECT_EXPLOSION':
                 explosions.add(name)
             assert (category == 'STATUS') == (int(power) == 0)
-            if effect == 'EFFECT_SLEEP':
-                sleep.add(name)
-            elif effect == 'EFFECT_CONFUSE':
-                confusion.add(name)
+            if category == 'STATUS':
+                by_effect.setdefault(effect.removeprefix('EFFECT_'), set()).add(name)
     assert Counter(kind for kind, _ in moves.values()) == SCORED_TYPES and len(moves) == 255
-    assert sleep == {'SING', 'SLEEP_POWDER', 'SPORE', 'HYPNOSIS'}
-    assert confusion == {'SUPERSONIC', 'CONFUSE_RAY', 'SWEET_KISS'}
-    status_moves = sleep | confusion
-    assert not any('HELD_PREVENT_SLEEP' in line or 'HELD_PREVENT_CONFUSE' in line
-                   for line in source.default_lines(files['data/items/attributes.asm']))
+    sleep, confusion = by_effect['SLEEP'], by_effect['CONFUSE']
+    poison = by_effect['POISON'] | by_effect['TOXIC']
+    paralyze = by_effect['PARALYZE']
+    burn, attract = by_effect['BURN'], by_effect['ATTRACT']
+    status_moves = sleep | confusion | poison | paralyze | burn | attract
+    battle = authenticated_sources()
+    status_asm = battle['engine/battle/ai/scoring.asm']['text'].split('AI_Status:', 1)[1].split('AI_Risky:', 1)[0]
+    routed = set(re.findall(r'^\s*cp EFFECT_(\w+)', status_asm, re.M))
+    assert status_moves == set().union(*(by_effect.get(effect, set()) for effect in routed)) and len(status_moves) == 14
+    assert poison == {'POISONPOWDER', 'TOXIC'} and paralyze == {'GLARE', 'STUN_SPORE', 'THUNDER_WAVE'}
+    assert burn == {'WILL_O_WISP'} and attract == {'ATTRACT'}
+    assert not any('HELD_PREVENT_' in line for line in source.default_lines(files['data/items/attributes.asm']))
     fixtures = ROOT / 'tools/polished_port/fixtures/battle_logic'
     charts = (read_chart(files['data/types/type_matchups.asm']), read_chart((fixtures / 'inverse_type_matchups.asm').read_text()))
     types = sorted(charts[0])
@@ -73,7 +78,6 @@ def cases():
     sounds = set(re.findall(r'^\s*db (\w+)$', files['data/moves/sound_moves.asm'], re.M))
     powders = set(re.findall(r'^\s*db (\w+)$', files['data/moves/powder_moves.asm'], re.M))
     bullets = set(re.findall(r'^\s*db (\w+)$', (fixtures / 'bullet_moves.asm').read_text(), re.M))
-    battle = authenticated_sources()
     entries = battle['data/abilities/type_nullification_abilities.asm']['text']
     absorbs = dict(re.findall(r'^\s*db (\w+),\s*(\w+)$', entries, re.M))
     assert len(absorbs) == 7
@@ -111,6 +115,10 @@ def cases():
                 if 'STATUS' in layers and move in status_moves:
                     blocked = (move in sleep and (not value or active in ('VITAL_SPIRIT', 'INSOMNIA'))
                                or move in confusion and active == 'OWN_TEMPO'
+                               or move in poison and (not value or 'POISON' in defenses or active == 'IMMUNITY')
+                               or move in paralyze and (not value or 'ELECTRIC' in defenses or active == 'LIMBER')
+                               or move in burn and ('FIRE' in defenses or active == 'WATER_VEIL')
+                               or move in attract and active == 'OBLIVIOUS'
                                or active == 'LEAF_GUARD' and sun and item != 'UTILITY_UMBRELLA' and attacker != 'CLOUD_NINE'
                                or substitute and move not in sounds and not (attacker == 'INFILTRATOR' and defender != 'NEUTRALIZING_GAS'))
                     if blocked:
@@ -221,3 +229,15 @@ def cases():
                 yield row(slots, ('NORMAL', 'NORMAL'), sun=sun, defender='LEAF_GUARD', attacker=attacker, item=item, layers=layers)
             for previous, defender in product(('NONE', 'GROWL', 'SHADOW_BALL'), ('SOUNDPROOF', 'BULLETPROOF')):
                 yield row(slots, ('NORMAL', 'NORMAL'), previous=previous, defender=defender, layers=layers)
+
+        for slots in (('TOXIC', 'POISONPOWDER', 'WILL_O_WISP', 'ATTRACT'),
+                      ('THUNDER_WAVE', 'STUN_SPORE', 'GLARE', 'THUNDERBOLT')):
+            for defense, item, attacker, inverse in product(('POISON', 'STEEL', 'ELECTRIC', 'GROUND', 'GRASS', 'FIRE', 'GHOST'),
+                                                          ('NONE', 'RING_TARGET', 'SAFETY_GOGGLES', 'LUM_BERRY'),
+                                                          ('NONE', 'CORROSION'), (False, True)):
+                yield row(slots, ('NORMAL', defense), inverse, layers=layers, attacker=attacker, item=item)
+            for defender, attacker, sub in product(('IMMUNITY', 'LIMBER', 'WATER_VEIL', 'OBLIVIOUS', 'FLASH_FIRE', 'LIGHTNING_ROD'),
+                                                  ('NONE', 'MOLD_BREAKER', 'NEUTRALIZING_GAS', 'INFILTRATOR'), (False, True)):
+                yield row(slots, ('NORMAL', 'NORMAL'), layers=layers, defender=defender, attacker=attacker, substitute=sub)
+            for sun, item in product((False, True), ('NONE', 'UTILITY_UMBRELLA')):
+                yield row(slots, ('NORMAL', 'NORMAL'), layers=layers, defender='LEAF_GUARD', sun=sun, item=item)
