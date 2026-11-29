@@ -12,6 +12,7 @@ import build_battle_completion_plan as plan
 import build_battle_suite as coverage
 import build_trainer_attributes as trainers
 import run_attack_suite as battle
+from trainer_move_history_cases import CALLED_MOVES
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -153,6 +154,8 @@ def check_probe(path, rom_hash, pin):
             raise ValueError('missing full source trainer, portrait, or saved flag evidence')
     if path.parent.name == 'suite3-contexts':
         smart = data['smart_field_ai']
+        if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
+            raise ValueError('missing trainer observations of Sleep Talk and its called moves')
         expected = {
             'low': ([102, 99], 'Recover'), 'full': ([88, 101], 'Rain Dance'),
             'low_control': ([100, 100], None), 'full_control': ([90, 100], 'Rain Dance'),
@@ -178,7 +181,7 @@ def check_probe(path, rom_hash, pin):
                 raise ValueError(f'incorrect Smart trainer scores or move in {name}')
         if (not all(row['link_records_reloaded'] for row in data['outcomes'].values())
                 or data['trainer_type_cases'] != 12773 or data['trainer_risky_cases'] != 2290
-                or data['trainer_aggressive_cases'] != 23472 or data['trainer_setup_cases'] != 640
+                or data['trainer_aggressive_cases'] != 30346 or data['trainer_setup_cases'] != 640
                 or data['legendary_blocked'] != ['Run', 'Teleport', 'Roar']):
             raise ValueError('missing Pay Day, link standings, trainer scoring or legendary exit evidence')
         if (data['seeded_reward_cases'] < 127 or data['wild_factory_cases'] < 96

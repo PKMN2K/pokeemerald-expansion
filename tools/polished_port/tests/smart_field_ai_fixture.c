@@ -64,7 +64,7 @@ const volatile u32 gSmartLayout[] = {
     MOVE_POISONPOWDER, MOVE_DARK_PULSE, MOVE_BUG_BUZZ, MOVE_CUT, MOVE_HIDDEN_POWER, MOVE_AERIAL_ACE, MOVE_ROCK_SLIDE,
     MOVE_DRAGON_RAGE, MOVE_DRAGON_CLAW, MOVE_HYPER_VOICE, MOVE_MOONBLAST, MOVE_SPIKES, MOVE_SURF, MOVE_HYPNOSIS,
     MOVE_THUNDER_WAVE, MOVE_WILL_O_WISP, MOVE_TOXIC, MOVE_WATER_PULSE, MOVE_DOUBLE_KICK, MOVE_BONEMERANG, MOVE_MAGNITUDE,
-    MOVE_SEISMIC_TOSS, MOVE_NIGHT_SHADE, MOVE_SUPER_FANG,
+    MOVE_SEISMIC_TOSS, MOVE_NIGHT_SHADE, MOVE_SUPER_FANG, MOVE_KNOCK_OFF,
 };
 
 static void CheckScores(void)
@@ -698,6 +698,21 @@ static void SetReactiveParties(u16 keys)
     }
 }
 
+// In the history menu L supplies bit 3 of the case number, avoiding the soft-reset chord.
+static EWRAM_DATA bool8 sSelectHistoryCase = FALSE;
+const volatile u16 gHistoryCalledMoves[] = { /* CALLED MOVES */ };
+
+static void SetHistoryParties(enum Move called)
+{
+    struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
+    SetMon(player, SPECIES_SMEARGLE, 150, MOVE_SLEEP_TALK, called);
+    SetMonMoveSlot(player, MOVE_FLY, 2);
+    SetMonMoveSlot(player, MOVE_SOLAR_BEAM, 3);
+    u32 asleep = STATUS1_SLEEP_TURN(4);
+    SetMonData(player, MON_DATA_STATUS, &asleep);
+    SetMon(&gParties[B_TRAINER_OPPONENT_A][0], SPECIES_STARYU, 150, MOVE_SPLASH, MOVE_NONE);
+}
+
 void CB2_MoveMachineAudit(void)
 {
     (void)gSmartLayout[0];
@@ -713,8 +728,15 @@ void CB2_MoveMachineAudit(void)
         gSmartAudit[0] = ARRAY_COUNT(sCases);
     }
     u16 keys = gMain.newKeys;
+    if (!sSelectHistoryCase && keys == START_BUTTON)
+    {
+        sSelectHistoryCase = TRUE;
+        return;
+    }
+    u32 historyIndex = (keys & ~L_BUTTON) | ((keys & L_BUTTON) ? 8 : 0);
+    bool32 historyCase = sSelectHistoryCase && historyIndex && historyIndex <= ARRAY_COUNT(gHistoryCalledMoves);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
-    if (!(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
+    if (!historyCase && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
     bool32 knockoutTrial = reactive && (keys & SELECT_BUTTON) && (keys & (A_BUTTON | B_BUTTON))
@@ -724,15 +746,15 @@ void CB2_MoveMachineAudit(void)
                         && (directions & (DPAD_UP | DPAD_DOWN)) && (directions & (DPAD_LEFT | DPAD_RIGHT));
     bool32 aggressiveTrial = knockoutTrial && (keys & B_BUTTON)
                         && (directions == DPAD_RIGHT || directions == (DPAD_UP | DPAD_LEFT));
-    u16 fixedDamageKeys = L_BUTTON | R_BUTTON | START_BUTTON | A_BUTTON | B_BUTTON;
-    bool32 fixedDamageTrial = directions && (keys & ~directions) == fixedDamageKeys;
+    u16 damageKeys = L_BUTTON | R_BUTTON | START_BUTTON | A_BUTTON | B_BUTTON;
+    bool32 damageTrial = directions && (keys & ~directions) == damageKeys;
     bool32 damagingEffects = knockoutTrial && (directions == DPAD_RIGHT || directions == (DPAD_DOWN | DPAD_RIGHT)
                                                 || directions == (DPAD_DOWN | DPAD_LEFT));
     bool32 status = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON);
     bool32 ground = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON | START_BUTTON);
     bool32 basic = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON)) == (R_BUTTON | SELECT_BUTTON);
     u32 badges = 0xffff;
-    if (aggressiveTrial || fixedDamageTrial || damagingEffects || combinedPower)
+    if (aggressiveTrial || damageTrial || damagingEffects || combinedPower)
         badges = 0xff;
     else if (knockoutTrial && (keys & DPAD_UP))
         badges = (keys & DPAD_LEFT) ? 0x7f : (keys & DPAD_RIGHT) ? 0 : 0xff;
@@ -748,13 +770,22 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
-    if (combinedPower)
+    if (historyCase)
+        SetHistoryParties(gHistoryCalledMoves[historyIndex - 1]);
+    else if (combinedPower)
         SetCombinedPowerParties(keys);
-    else if (fixedDamageTrial)
+    else if (damageTrial)
     {
         struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
         struct Pokemon *trainer = &gParties[B_TRAINER_OPPONENT_A][0];
-        if (directions & (DPAD_UP | DPAD_DOWN))
+        if ((directions & DPAD_LEFT) && (directions & (DPAD_UP | DPAD_DOWN)))
+        {
+            enum Item item = (directions & DPAD_UP) ? ITEM_POTION : ITEM_NONE;
+            SetMon(player, SPECIES_SMEARGLE, 150, MOVE_SPLASH, MOVE_NONE);
+            SetMonData(player, MON_DATA_HELD_ITEM, &item);
+            SetMon(trainer, SPECIES_STARYU, 150, MOVE_KNOCK_OFF, MOVE_ROCK_SLIDE);
+        }
+        else if (directions & (DPAD_UP | DPAD_DOWN))
         {
             SetMon(player, SPECIES_SMEARGLE, (keys & DPAD_UP) ? 100 : 99, MOVE_SPLASH, MOVE_NONE);
             SetMon(trainer, SPECIES_RATICATE, 150, MOVE_SEISMIC_TOSS, MOVE_SUPER_FANG);

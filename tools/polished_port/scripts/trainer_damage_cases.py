@@ -134,6 +134,10 @@ def aggressive_cases(draws):
         'OUTRAGE': 54, 'GIGA_DRAIN': 102, 'ROLLOUT': 15, 'FALSE_SWIPE': 19, 'SPARK': 60, 'BUG_BITE': 28,
         'STEEL_WING': 16, 'RETURN': 29, 'PSYSTRIKE': 54, 'BUG_BUZZ': 61, 'SACRED_FIRE': 23, 'MAGNITUDE': 32,
         'DYNAMICPUNCH': 46, 'MEGAHORN': 54, 'DRAGONBREATH': 41, 'PURSUIT': 19, 'RAPID_SPIN': 24,
+        'SHADOW_CLAW': 32, 'IRON_TAIL': 23, 'METAL_CLAW': 12, 'AURA_SPHERE': 54, 'HURRICANE': 74,
+        'KNOCK_OFF': 30, 'HIDDEN_POWER': 48, 'CROSS_CHOP': 46, 'AQUA_JET': 9, 'CRUNCH': 37, 'EXTREMESPEED':
+        37, 'ANCIENTPOWER': 41, 'SHADOW_BALL': 54, 'FUTURE_SIGHT': 81, 'BRICK_BREAK': 35, 'WHIRLPOOL': 14,
+        'DARK_PULSE': 54, 'MOONBLAST': 64, 'PLAY_ROUGH': 41, 'DISARMING_VOICE': 28, 'STRUGGLE': 24,
     }
     for first, second in product(damage, repeat=2):
         scores = (99, 100, 100, 100) if damage[first] <= damage[second] else (100, 100, 99, 100)
@@ -180,6 +184,13 @@ def aggressive_cases(draws):
             ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'target': 'GRASS', 'ability': 'SKILL_LINK'}, (99, 100, 99, 99)),
             ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'target': 'GRASS', 'item': 'LOADED_DICE'}, (99, 100, 99, 99)),
             ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'item': 'LOADED_DICE', 'mask': 8}, (100, 99, 99, 100)),
+            ('SHADOW_CLAW SHADOW_BALL STRUGGLE FUTURE_SIGHT', {'target': 'NORMAL'}, (89, 89, 99, 100)),
+            ('DARK_PULSE DISARMING_VOICE AURA_SPHERE SHADOW_BALL', {'defender': 'SOUNDPROOF', 'previous': 'GROWL'}, (89, 89, 89, 100)),
+            ('DARK_PULSE DISARMING_VOICE AURA_SPHERE SHADOW_BALL', {'defender': 'BULLETPROOF'}, (99, 99, 99, 100)),
+            ('HIDDEN_POWER AURA_SPHERE STRUGGLE CROSS_CHOP', {'target': 'GHOST', 'charged': True}, (100, 89, 99, 89)),
+            ('HIDDEN_POWER AURA_SPHERE STRUGGLE CROSS_CHOP', {'target': 'GHOST'}, (99, 89, 100, 89)),
+            ('KNOCK_OFF ROCK_SLIDE STRUGGLE SHADOW_CLAW', {'charged': True}, (100, 99, 99, 99)),
+            ('KNOCK_OFF ROCK_SLIDE STRUGGLE SHADOW_CLAW', {}, (99, 100, 99, 99)),
             ('REVERSAL RETURN PSYSTRIKE GYRO_BALL', {}, (99, 99, 100, 99)),
             ('REVERSAL RETURN PSYSTRIKE GYRO_BALL', {'charged': True}, (100, 99, 99, 99)),
             ('THIEF PURSUIT FACADE SLASH', {}, (99, 99, 99, 100)),

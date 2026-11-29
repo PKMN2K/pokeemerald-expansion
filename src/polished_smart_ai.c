@@ -13,7 +13,7 @@
 
 enum TrainerMoveFlags
 {
-    SMART_ATTACK = 1, SMART_SPECIAL = 2, SMART_USEFUL = 4, SMART_ENCORE = 8, SMART_SOUND = 16, SMART_PRIORITY = 32, SMART_BULLET = 64, AGGRESSIVE_DAMAGE = 128,
+    SMART_ATTACK = 1, SMART_SPECIAL = 2, SMART_USEFUL = 4, SMART_ENCORE = 8, SMART_SOUND = 16, SMART_PRIORITY = 32, SMART_BULLET = 64,
 };
 
 struct SmartMove
@@ -331,27 +331,15 @@ static u16 TrainerDamage(enum Move move, enum BattlerId a, enum BattlerId d,
 void PolishedScoreAggressiveMoves(enum BattlerId user, enum BattlerId target, u32 limitations, s32 *scores)
 {
     const enum Move *moves = gBattleMons[user].moves;
-    u32 candidates = 0;
+    struct MatchupMon attacker = ReadActiveMon(user), defender = ReadActiveMon(target);
+    u32 candidates = 0, bestSlot = 0, highest = 0;
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
         enum Move move = moves[i];
         if ((limitations & (1u << i)) || !(sSmartMoves[move].flags & SMART_ATTACK)
             || move == MOVE_COUNTER || move == MOVE_MIRROR_COAT)
             continue;
-        // Ranking is relative to the entire usable set. Only run a reviewed comparison.
-        if (!(sSmartMoves[move].flags & AGGRESSIVE_DAMAGE))
-            return;
         candidates |= 1u << i;
-    }
-    if (!candidates)
-        return;
-
-    struct MatchupMon attacker = ReadActiveMon(user), defender = ReadActiveMon(target);
-    u32 bestSlot = 0, highest = 0;
-    for (u32 i = 0; i < MAX_MON_MOVES; i++)
-    {
-        if (!(candidates & (1u << i)))
-            continue;
         u32 damage = TrainerDamage(moves[i], user, target, &attacker, &defender);
         if (damage >= highest) // The source also retains the last slot when all estimates are zero.
         {

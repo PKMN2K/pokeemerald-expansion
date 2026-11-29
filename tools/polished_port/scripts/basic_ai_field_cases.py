@@ -28,6 +28,7 @@ GROUND_BATTLES = {
     'types_rain_balloon': ((99, 90), 'Rain Dance'),
 }
 BATTLES = {name + suffix for name in SCENARIOS for suffix in ('', '_next')} | GROUND_BATTLES.keys() | {
+    'aggressive_knock_off_item', 'aggressive_knock_off_empty',
     'aggressive_fixed_tie', 'aggressive_fixed_immunity', 'aggressive_fang_tie', 'aggressive_fang_below',
     'aggressive_normal', 'aggressive_ghost', 'risky_double_kick', 'risky_double_kick_equal', 'risky_magnitude_bond', 'risky_magnitude_equal',
     'risky_sheer_force', 'risky_torrent', 'risky_sheer_force_equal', 'risky_drain', 'risky_drain_ooze',
@@ -222,6 +223,8 @@ def check_battles(results):
         check(name, (100, 99), ('Water Pulse',))
     for name in ('risky_drain', 'risky_drain_ooze'):
         check(name, (99, 105), ('Giga Drain',))
+    check('aggressive_knock_off_item', (100, 99), ('Knock Off',))
+    check('aggressive_knock_off_empty', (99, 100), ('Rock Slide',))
     check('aggressive_fang_tie', (99, 100), ('Super Fang',))
     check('aggressive_fang_below', (100, 99), ('Seismic Toss',))
     check('aggressive_fixed_tie', (99, 100), ('Night Shade',))

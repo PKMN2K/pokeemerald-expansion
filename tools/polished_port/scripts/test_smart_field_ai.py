@@ -4,6 +4,7 @@ from typing import NamedTuple
 import re
 import struct
 
+from trainer_move_history_cases import CALLED_MOVES, replay_history
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -307,6 +308,7 @@ def cases(draws):
 def replay(driver, directory, output, draws):
     rows = list(cases(draws))
     code = (ROOT/'tools/polished_port/tests/smart_field_ai_fixture.c').read_text()
+    code = code.replace('/* CALLED MOVES */', ', '.join('MOVE_' + move for move in CALLED_MOVES))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
     result = {}
     status_keys = L_BUTTON | SELECT
@@ -365,6 +367,8 @@ def replay(driver, directory, output, draws):
                       ('risky_sheer_force_equal', knockout_keys | RIGHT | A),
                       ('risky_drain', knockout_keys | DOWN | LEFT | A),
                       ('risky_drain_ooze', knockout_keys | DOWN | LEFT | B),
+                      ('aggressive_knock_off_item', reactive_keys | A | B | UP | LEFT),
+                      ('aggressive_knock_off_empty', reactive_keys | A | B | DOWN | LEFT),
                       ('aggressive_fang_tie', reactive_keys | A | B | UP),
                       ('aggressive_fang_below', reactive_keys | A | B | DOWN),
                       ('aggressive_fixed_tie', reactive_keys | A | B | LEFT),
@@ -386,7 +390,7 @@ def replay(driver, directory, output, draws):
              ice_beam, crunch, focus, seed, baton, foresight, brick_break, psychic, shadow_ball,
              powder, dark_pulse, bug_buzz, cut, hidden_power, aerial_ace, rock_slide, dragon_rage, dragon_claw, hyper_voice, moonblast, spikes,
              surf, hypnosis, thunder_wave, will_o_wisp, toxic, water_pulse, double_kick, bonemerang, magnitude,
-             seismic_toss, night_shade, super_fang) = struct.unpack('<64I', game.read(game.sym['gSmartLayout'], 256))
+             seismic_toss, night_shade, super_fang, knock_off) = struct.unpack('<65I', game.read(game.sym['gSmartLayout'], 260))
             names = {recover: 'Recover', rain: 'Rain Dance', light: 'HealingLight', room: 'Trick Room', splash: 'Splash',
                      explosion: 'Explosion', split: 'Pain Split', sleep_talk: 'Sleep Talk', sacred_fire: 'Sacred Fire',
                      spore: 'Spore', dream: 'Dream Eater', bell: 'Heal Bell', bond: 'Destiny Bond', solar: 'Solar Beam', giga: 'Giga Drain', gust: 'Gust', quake: 'Earthquake',
@@ -400,7 +404,7 @@ def replay(driver, directory, output, draws):
                      dragon_rage: 'Dragon Rage', dragon_claw: 'Dragon Claw', hyper_voice: 'Hyper Voice', moonblast: 'Moonblast', spikes: 'Spikes',
                      surf: 'Surf', hypnosis: 'Hypnosis', thunder_wave: 'Thunder Wave', will_o_wisp: 'Will-O-Wisp', toxic: 'Toxic',
                      water_pulse: 'Water Pulse', double_kick: 'Double Kick', bonemerang: 'Bonemerang', magnitude: 'Magnitude',
-                     seismic_toss: 'Seismic Toss', night_shade: 'Night Shade', super_fang: 'Super Fang'}
+                     seismic_toss: 'Seismic Toss', night_shade: 'Night Shade', super_fang: 'Super Fang', knock_off: 'Knock Off'}
             # Capture the announced move before self-KO or Sleep Talk's called move.
             history = game.sym['gLastPrintedMoves' if key & (SELECT | R_BUTTON | L_BUTTON) else 'gLastMoves']
             game.press(key)
@@ -467,4 +471,4 @@ def replay(driver, directory, output, draws):
     tactics_cases.check_battles(result)
     matchup_cases.check_battles(result)
     reactive_cases.check_battles(result)
-    return dict(cases=len(rows), battles=result)
+    return dict(cases=len(rows), battles=result, sleep_talk_reveals=replay_history(driver, elf, directory, output))

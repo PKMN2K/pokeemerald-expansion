@@ -186,30 +186,6 @@ def smart_move_data():
     assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == 'b5e148463a4ea229fbe28cb673cae15a9636265e'
     bullets = members(raw.decode())
     assert len(useful) == 23 and len(encore) == 21
-    aggressive_moves = {
-        'TACKLE', 'SCRATCH', 'QUICK_ATTACK', 'SURF', 'WATER_GUN', 'BITE', 'EMBER', 'VINE_WHIP',
-        'THUNDERSHOCK', 'ACROBATICS', 'KARATE_CHOP', 'DOUBLE_SLAP', 'AERIAL_ACE', 'DRAGON_CLAW', 'PAY_DAY',
-        'FIRE_PUNCH', 'ICE_PUNCH', 'THUNDERPUNCH', 'X_SCISSOR', 'NIGHT_SLASH', 'AIR_SLASH', 'CUT', 'GUST',
-        'WING_ATTACK', 'SUCKER_PUNCH', 'FLY', 'DAZZLINGLEAM', 'VOLT_SWITCH', 'STOMP', 'DOUBLE_KICK',
-        'FLARE_BLITZ', 'STONE_EDGE', 'FOCUS_BLAST', 'HEADBUTT', 'HORN_ATTACK', 'HEX', 'BODY_SLAM', 'WRAP',
-        'TAKE_DOWN', 'THRASH', 'DOUBLE_EDGE', 'POISON_STING', 'U_TURN', 'PIN_MISSILE', 'SONIC_BOOM', 'ACID',
-        'FLAMETHROWER', 'HYDRO_PUMP', 'ICE_BEAM', 'BLIZZARD', 'PSYBEAM', 'BUBBLE_BEAM', 'AURORA_BEAM',
-        'HYPER_BEAM', 'PECK', 'DRILL_PECK', 'CLOSE_COMBAT',
-        'LOW_KICK', 'SEISMIC_TOSS', 'STRENGTH', 'ABSORB', 'MEGA_DRAIN', 'RAZOR_LEAF', 'SOLAR_BEAM',
-        'PETAL_DANCE', 'DRAGON_RAGE', 'FIRE_SPIN', 'THUNDERBOLT', 'THUNDER', 'ROCK_THROW', 'EARTHQUAKE',
-        'AVALANCHE', 'DIG', 'CONFUSION', 'PSYCHIC_M', 'RAGE', 'NIGHT_SHADE', 'DRAGON_PULSE', 'ROCK_BLAST',
-        'AQUA_TAIL', 'FLASH_CANNON', 'SCALD', 'LICK', 'GUNK_SHOT', 'VENOSHOCK', 'EARTH_POWER', 'FIRE_BLAST',
-        'WATERFALL', 'ICICLE_CRASH', 'SWIFT', 'IRON_HEAD', 'ICICLE_SPEAR', 'BULLDOZE', 'HI_JUMP_KICK',
-        'DREAM_EATER', 'POISON_JAB', 'BULLET_PUNCH', 'LEECH_LIFE', 'DRAINING_KISS', 'BRAVE_BIRD',
-        'WATER_PULSE', 'DIZZY_PUNCH', 'EXTRASENSORY', 'CRABHAMMER', 'EXPLOSION',
-        'FURY_STRIKES', 'BONEMERANG', 'ROCK_SLIDE', 'HYPER_FANG', 'TRI_ATTACK', 'SUPER_FANG', 'SLASH',
-        'GIGA_IMPACT', 'DRAIN_PUNCH', 'THIEF', 'ZEN_HEADBUTT', 'FACADE', 'FLAME_CHARGE', 'HYPER_VOICE',
-        'GYRO_BALL', 'ENERGY_BALL', 'AEROBLAST', 'SEED_BOMB', 'REVERSAL', 'ASTONISH', 'ICE_SHARD',
-        'MACH_PUNCH', 'FEINT_ATTACK', 'SLUDGE_BOMB', 'MUD_SLAP', 'OCTAZOOKA', 'ZAP_CANNON', 'ICY_WIND',
-        'POWER_GEM', 'WILD_CHARGE', 'POWER_WHIP', 'OUTRAGE', 'GIGA_DRAIN', 'ROLLOUT', 'FALSE_SWIPE', 'SPARK',
-        'BUG_BITE', 'STEEL_WING', 'RETURN', 'PSYSTRIKE', 'BUG_BUZZ', 'SACRED_FIRE', 'MAGNITUDE',
-        'DYNAMICPUNCH', 'MEGAHORN', 'DRAGONBREATH', 'PURSUIT', 'RAPID_SPIN',
-    }
     lines = [MARK, 'static const struct SmartMove sSmartMoves[MOVES_COUNT_ALL] = {']
     for line in archive.source.default_lines(source_files['data/moves/moves.asm']):
         if not line.startswith('move '):
@@ -217,8 +193,7 @@ def smart_move_data():
         name, effect, power, kind, _, _, _, category = (x.strip() for x in line[5:].split(','))
         flags = [tag for enabled, tag in ((int(power), 'SMART_ATTACK'), (category == 'SPECIAL', 'SMART_SPECIAL'),
                  (name in useful, 'SMART_USEFUL'), (name in encore, 'SMART_ENCORE'), (name in sounds, 'SMART_SOUND'),
-                 (effect == 'EFFECT_PRIORITY_HIT', 'SMART_PRIORITY'), (name in bullets, 'SMART_BULLET'),
-                 (name in aggressive_moves, 'AGGRESSIVE_DAMAGE')) if enabled]
+                 (effect == 'EFFECT_PRIORITY_HIT', 'SMART_PRIORITY'), (name in bullets, 'SMART_BULLET')) if enabled]
         move_type = 'TYPE_' + ('MYSTERY' if kind == 'UNKNOWN_T' else kind)
         lines.append(f'    [{moves[name]}] = {{{move_type}, {" | ".join(flags) or "0"}}},')
     assert len(lines) == 257
