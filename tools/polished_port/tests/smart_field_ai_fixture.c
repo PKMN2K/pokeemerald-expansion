@@ -64,6 +64,7 @@ const volatile u32 gSmartLayout[] = {
     MOVE_POISONPOWDER, MOVE_DARK_PULSE, MOVE_BUG_BUZZ, MOVE_CUT, MOVE_HIDDEN_POWER, MOVE_AERIAL_ACE, MOVE_ROCK_SLIDE,
     MOVE_DRAGON_RAGE, MOVE_DRAGON_CLAW, MOVE_HYPER_VOICE, MOVE_MOONBLAST, MOVE_SPIKES, MOVE_SURF, MOVE_HYPNOSIS,
     MOVE_THUNDER_WAVE, MOVE_WILL_O_WISP, MOVE_TOXIC, MOVE_WATER_PULSE, MOVE_DOUBLE_KICK, MOVE_BONEMERANG, MOVE_MAGNITUDE,
+    MOVE_SEISMIC_TOSS, MOVE_NIGHT_SHADE,
 };
 
 static void CheckScores(void)
@@ -723,13 +724,15 @@ void CB2_MoveMachineAudit(void)
                         && (directions & (DPAD_UP | DPAD_DOWN)) && (directions & (DPAD_LEFT | DPAD_RIGHT));
     bool32 aggressiveTrial = knockoutTrial && (keys & B_BUTTON)
                         && (directions == DPAD_RIGHT || directions == (DPAD_UP | DPAD_LEFT));
+    u16 fixedDamageKeys = L_BUTTON | R_BUTTON | START_BUTTON | A_BUTTON | B_BUTTON;
+    bool32 fixedDamageTrial = keys == (fixedDamageKeys | DPAD_LEFT) || keys == (fixedDamageKeys | DPAD_RIGHT);
     bool32 damagingEffects = knockoutTrial && (directions == DPAD_RIGHT || directions == (DPAD_DOWN | DPAD_RIGHT)
                                                 || directions == (DPAD_DOWN | DPAD_LEFT));
     bool32 status = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON);
     bool32 ground = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON | START_BUTTON);
     bool32 basic = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON)) == (R_BUTTON | SELECT_BUTTON);
     u32 badges = 0xffff;
-    if (aggressiveTrial || damagingEffects || combinedPower)
+    if (aggressiveTrial || fixedDamageTrial || damagingEffects || combinedPower)
         badges = 0xff;
     else if (knockoutTrial && (keys & DPAD_UP))
         badges = (keys & DPAD_LEFT) ? 0x7f : (keys & DPAD_RIGHT) ? 0 : 0xff;
@@ -747,6 +750,12 @@ void CB2_MoveMachineAudit(void)
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     if (combinedPower)
         SetCombinedPowerParties(keys);
+    else if (fixedDamageTrial)
+    {
+        SetMon(&gParties[B_TRAINER_PLAYER][0], (keys & DPAD_LEFT) ? SPECIES_DROWZEE : SPECIES_SMEARGLE,
+               150, MOVE_SPLASH, MOVE_NONE);
+        SetMon(&gParties[B_TRAINER_OPPONENT_A][0], SPECIES_GENGAR, 150, MOVE_SEISMIC_TOSS, MOVE_NIGHT_SHADE);
+    }
     else if (aggressiveTrial)
         SetAggressiveParties(keys);
     else if (damagingEffects)

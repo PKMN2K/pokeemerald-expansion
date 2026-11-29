@@ -178,7 +178,7 @@ def check_probe(path, rom_hash, pin):
                 raise ValueError(f'incorrect Smart trainer scores or move in {name}')
         if (not all(row['link_records_reloaded'] for row in data['outcomes'].values())
                 or data['trainer_type_cases'] != 12773 or data['trainer_risky_cases'] != 2290
-                or data['trainer_aggressive_cases'] != 3273 or data['trainer_setup_cases'] != 640
+                or data['trainer_aggressive_cases'] != 11065 or data['trainer_setup_cases'] != 640
                 or data['legendary_blocked'] != ['Run', 'Teleport', 'Roar']):
             raise ValueError('missing Pay Day, link standings, trainer scoring or legendary exit evidence')
         if (data['seeded_reward_cases'] < 127 or data['wild_factory_cases'] < 96

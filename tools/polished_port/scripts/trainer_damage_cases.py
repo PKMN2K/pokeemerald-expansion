@@ -116,7 +116,16 @@ def aggressive_cases(draws):
         'POISON_STING': 8, 'U_TURN': 32, 'PIN_MISSILE': 35, 'BITE': 28, 'SONIC_BOOM': 20, 'ACID': 28,
         'EMBER': 14, 'FLAMETHROWER': 30, 'WATER_GUN': 14, 'HYDRO_PUMP': 37, 'SURF': 30, 'ICE_BEAM': 30,
         'BLIZZARD': 37, 'PSYBEAM': 44, 'BUBBLE_BEAM': 22, 'AURORA_BEAM': 22, 'HYPER_BEAM': 101, 'PECK': 17,
-        'DRILL_PECK': 37, 'CLOSE_COMBAT': 54, 'THUNDERSHOCK': 56, 'QUICK_ATTACK': 19,
+        'DRILL_PECK': 37, 'CLOSE_COMBAT': 54, 'LOW_KICK': 37, 'SEISMIC_TOSS': 50, 'STRENGTH': 37, 'ABSORB':
+        30, 'MEGA_DRAIN': 56, 'RAZOR_LEAF': 52, 'SOLAR_BEAM': 162, 'PETAL_DANCE': 162, 'DRAGON_RAGE': 40,
+        'FIRE_SPIN': 14, 'THUNDERSHOCK': 56, 'THUNDERBOLT': 122, 'THUNDER': 148, 'ROCK_THROW': 24,
+        'EARTHQUAKE': 46, 'AVALANCHE': 14, 'DIG': 41, 'CONFUSION': 35, 'PSYCHIC': 61, 'QUICK_ATTACK': 19,
+        'RAGE': 10, 'NIGHT_SHADE': 50, 'DRAGON_PULSE': 58, 'ROCK_BLAST': 35, 'AQUA_TAIL': 20, 'FLASH_CANNON':
+        27, 'SCALD': 24, 'LICK': 15, 'GUNK_SHOT': 54, 'VENOSHOCK': 44, 'EARTH_POWER': 61, 'FIRE_BLAST': 37,
+        'WATERFALL': 18, 'ICICLE_CRASH': 19, 'SWIFT': 41, 'IRON_HEAD': 18, 'ICICLE_SPEAR': 17, 'BULLDOZE':
+        28, 'HI_JUMP_KICK': 59, 'DREAM_EATER': 68, 'POISON_JAB': 37, 'BULLET_PUNCH': 9, 'LEECH_LIFE': 37,
+        'DRAINING_KISS': 35, 'BRAVE_BIRD': 54, 'WATER_PULSE': 20, 'DIZZY_PUNCH': 32, 'EXTRASENSORY': 54,
+        'CRABHAMMER': 23, 'EXPLOSION': 112,
     }
     for first, second in product(damage, repeat=2):
         scores = (99, 100, 100, 100) if damage[first] <= damage[second] else (100, 100, 99, 100)
@@ -147,6 +156,22 @@ def aggressive_cases(draws):
             ('VOLT_SWITCH THUNDERPUNCH HYDRO_PUMP BUBBLE_BEAM', {'target': 'GROUND'}, (89, 89, 100, 99)),
             ('FLAMETHROWER FIRE_PUNCH ICE_PUNCH DRAGON_CLAW', {'defender': 'FLASH_FIRE'}, (89, 89, 99, 100)),
             ('FLAMETHROWER FIRE_PUNCH ICE_PUNCH DRAGON_CLAW', {'defender': 'FLASH_FIRE', 'ability': 'MOLD_BREAKER'}, (99, 99, 99, 100)),
+            ('SEISMIC_TOSS NIGHT_SHADE DRAGON_RAGE SONIC_BOOM', {}, (99, 100, 99, 99)),
+            ('SEISMIC_TOSS NIGHT_SHADE DRAGON_RAGE SONIC_BOOM', {'target': 'GHOST'}, (89, 100, 99, 89)),
+            ('SEISMIC_TOSS NIGHT_SHADE DRAGON_RAGE SONIC_BOOM', {'target': 'NORMAL'}, (100, 89, 99, 99)),
+            ('SEISMIC_TOSS NIGHT_SHADE DRAGON_RAGE SONIC_BOOM', {'target': 'FAIRY', 'ability': 'PARENTAL_BOND'}, (99, 100, 89, 99)),
+            ('EXPLOSION HYPER_BEAM DRAGON_PULSE AQUA_TAIL', {}, (100, 99, 99, 99)),
+            ('EXPLOSION HYPER_BEAM DRAGON_PULSE AQUA_TAIL', {'defender': 'DAMP'}, (89, 100, 99, 99)),
+            ('EXPLOSION HYPER_BEAM DRAGON_PULSE AQUA_TAIL', {'defender': 'DAMP', 'ability': 'MOLD_BREAKER'}, (100, 99, 99, 99)),
+            ('EARTHQUAKE DIG EARTH_POWER BULLDOZE', {'defender': 'LEVITATE'}, (89, 89, 89, 100)),
+            ('EARTHQUAKE DIG EARTH_POWER BULLDOZE', {'defender': 'LEVITATE', 'ability': 'MOLD_BREAKER'}, (99, 99, 100, 99)),
+            ('EARTHQUAKE VENOSHOCK WATER_PULSE SCALD', {}, (100, 99, 99, 99)),
+            ('EARTHQUAKE VENOSHOCK WATER_PULSE SCALD', {'charged': True}, (99, 100, 99, 99)),
+            ('PETAL_DANCE SOLAR_BEAM MEGA_DRAIN CRABHAMMER', {'defender': 'SAP_SIPPER'}, (89, 89, 89, 100)),
+            ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'target': 'GRASS'}, (99, 100, 99, 99)),
+            ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'target': 'GRASS', 'ability': 'SKILL_LINK'}, (99, 100, 99, 99)),
+            ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'target': 'GRASS', 'item': 'LOADED_DICE'}, (99, 100, 99, 99)),
+            ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'item': 'LOADED_DICE', 'mask': 8}, (100, 99, 99, 100)),
             ('FOCUS_BLAST HYPER_BEAM PSYBEAM BLIZZARD', {'defender': 'BULLETPROOF', 'previous': 'SHADOW_BALL'}, (89, 89, 89, 100))):
         yield row(draws, slots.split(), scores, 100, aggressive=True, **state)
 
