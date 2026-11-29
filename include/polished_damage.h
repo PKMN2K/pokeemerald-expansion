@@ -9,6 +9,7 @@ u16 PolishedTrainerDamageBeforeRoll(struct DamageContext *ctx, bool32 ateBoost);
 #endif
 u32 PolishedDamageAfterRoll(struct DamageContext *ctx, u32 damage);
 u32 PolishedBattleWeight(enum Species species);
+u32 PolishedReversalPower(u32 hp, u32 maxHP);
 u32 PolishedLowKickPower(u32 weight);
 u32 PolishedGyroBallPower(u32 userSpeed, u32 targetSpeed);
 bool32 IsPolishedFutureSightImpact(enum BattlerId user, enum BattlerId target, enum Move move);

@@ -186,19 +186,7 @@ def smart_move_data():
     assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == 'b5e148463a4ea229fbe28cb673cae15a9636265e'
     bullets = members(raw.decode())
     assert len(useful) == 23 and len(encore) == 21
-    risky_damage_effects = {
-        'EFFECT_NORMAL_HIT', 'EFFECT_PRIORITY_HIT', 'EFFECT_HYPER_BEAM', 'EFFECT_EXPLOSION',
-        'EFFECT_FLINCH_HIT', 'EFFECT_SP_DEF_DOWN_HIT', 'EFFECT_PARALYZE_HIT', 'EFFECT_CONFUSE_HIT',
-        'EFFECT_LEECH_HIT', 'EFFECT_BURN_HIT', 'EFFECT_POISON_HIT',
-        'EFFECT_ALWAYS_HIT', 'EFFECT_FREEZE_HIT', 'EFFECT_SWITCH_HIT', 'EFFECT_TRAP', 'EFFECT_RAMPAGE',
-        'EFFECT_SPEED_DOWN_HIT', 'EFFECT_ATTACK_DOWN_HIT', 'EFFECT_ACCURACY_DOWN_HIT',
-        'EFFECT_DEFENSE_DOWN_HIT', 'EFFECT_FLY', 'EFFECT_DOUBLE_HIT', 'EFFECT_PAY_DAY',
-        'EFFECT_SUCKER_PUNCH', 'EFFECT_STOMP', 'EFFECT_BODY_SLAM', 'EFFECT_CLOSE_COMBAT',
-        'EFFECT_SOLAR_BEAM', 'EFFECT_THUNDER', 'EFFECT_MAGNITUDE', 'EFFECT_DREAM_EATER',
-        'EFFECT_TRI_ATTACK', 'EFFECT_THIEF', 'EFFECT_SPEED_UP_HIT', 'EFFECT_FALSE_SWIPE',
-        'EFFECT_BUG_BITE', 'EFFECT_DEFENSE_UP_HIT', 'EFFECT_SACRED_FIRE', 'EFFECT_ATTACK_UP_HIT',
-        'EFFECT_ALL_UP_HIT', 'EFFECT_SP_ATK_DOWN_HIT',
-    }
+    aggressive_moves = {'TACKLE', 'SCRATCH', 'QUICK_ATTACK', 'SURF', 'WATER_GUN', 'BITE', 'EMBER', 'VINE_WHIP', 'THUNDERSHOCK'}
     lines = [MARK, 'static const struct SmartMove sSmartMoves[MOVES_COUNT_ALL] = {']
     for line in archive.source.default_lines(source_files['data/moves/moves.asm']):
         if not line.startswith('move '):
@@ -207,7 +195,7 @@ def smart_move_data():
         flags = [tag for enabled, tag in ((int(power), 'SMART_ATTACK'), (category == 'SPECIAL', 'SMART_SPECIAL'),
                  (name in useful, 'SMART_USEFUL'), (name in encore, 'SMART_ENCORE'), (name in sounds, 'SMART_SOUND'),
                  (effect == 'EFFECT_PRIORITY_HIT', 'SMART_PRIORITY'), (name in bullets, 'SMART_BULLET'),
-                 (effect in risky_damage_effects, 'RISKY_DAMAGE')) if enabled]
+                 (name in aggressive_moves, 'AGGRESSIVE_DAMAGE')) if enabled]
         move_type = 'TYPE_' + ('MYSTERY' if kind == 'UNKNOWN_T' else kind)
         lines.append(f'    [{moves[name]}] = {{{move_type}, {" | ".join(flags) or "0"}}},')
     assert len(lines) == 257

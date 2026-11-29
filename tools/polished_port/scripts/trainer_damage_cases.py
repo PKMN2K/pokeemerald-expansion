@@ -1,0 +1,125 @@
+"""Trainer scoring fixtures measured with AI_Risky and AI_Aggressive in Polished Crystal v3.2.3."""
+from itertools import product
+
+
+# A level-50 Staryu (100 Attack, 120 Sp. Atk) faces a Water-type Smeargle
+# (100 Defense, 80 Sp. Def). Columns are no ability, Technician and Parental Bond.
+DAMAGE = {
+    "ACROBATICS": (52, 76, 64),
+    "DOUBLE_SLAP": (21, 31, 21),
+    "GUST": (28, 41, 35),
+    "FLARE_BLITZ": (27, 27, 33),
+    "HEX": (44, 44, 55),
+    "TAKE_DOWN": (41, 41, 51),
+    "DOUBLE_EDGE": (54, 54, 67),
+    "PIN_MISSILE": (35, 35, 35),
+    "SONIC_BOOM": (20, 20, 40),
+    "LOW_KICK": (37, 37, 46),
+    "COUNTER": (2, 2, 3),
+    "SEISMIC_TOSS": (50, 50, 100),
+    "DRAGON_RAGE": (40, 40, 80),
+    "EARTHQUAKE": (46, 46, 57),
+    "AVALANCHE": (14, 20, 17),
+    "RAGE": (10, 15, 12),
+    "NIGHT_SHADE": (50, 50, 100),
+    "ROCK_BLAST": (35, 35, 35),
+    "VENOSHOCK": (44, 44, 55),
+    "ICICLE_SPEAR": (17, 17, 17),
+    "HI_JUMP_KICK": (59, 59, 73),
+    "BRAVE_BIRD": (54, 54, 67),
+    "POLISHED_FURY_STRIKES": (28, 41, 28),
+    "SUPER_FANG": (50, 50, 100),
+    "FACADE": (32, 32, 40),
+    "GYRO_BALL": (5, 7, 6),
+    "REVERSAL": (10, 15, 12),
+    "WILD_CHARGE": (82, 82, 102),
+    "ROLLOUT": (15, 21, 18),
+    "RETURN": (29, 29, 36),
+    "PSYSTRIKE": (54, 54, 67),
+    "PURSUIT": (19, 28, 23),
+    "RAPID_SPIN": (24, 35, 30),
+    "KNOCK_OFF": (30, 30, 37),
+    "HIDDEN_POWER": (48, 48, 60),
+    "MIRROR_COAT": (2, 2, 3),
+    "FUTURE_SIGHT": (81, 81, 101),
+    "BRICK_BREAK": (35, 35, 43),
+    "STRUGGLE": (24, 35, 48),
+}
+
+MULTI_HIT = {"DOUBLE_SLAP": 28, "PIN_MISSILE": 46, "ROCK_BLAST": 46,
+             "ICICLE_SPEAR": 23, "POLISHED_FURY_STRIKES": 37}
+
+
+def row(draws, slots, scores, hp, *, ability='NONE', defender='NONE', target='WATER',
+        previous='NONE', item='NONE', seed=7, mask=0, charged=False, aggressive=False):
+    rng = draws(seed)
+    for i, move in enumerate(slots):
+        if move in MULTI_HIT and not mask & (1 << i) and ability != 'SKILL_LINK':
+            if item == 'LOADED_DICE':
+                next(rng)
+            else:
+                while next(rng) & 255 >= 252:
+                    pass
+    return ('{{' + ', '.join('MOVE_' + m for m in slots) + '}, {' + ', '.join(map(str, scores))
+            + f'}}, {hp}, {3 if charged else 100}, {seed}, {next(rng)}, {mask}, TYPE_MYSTERY, TYPE_{target}, '
+            + f'ABILITY_{ability}, ABILITY_{defender}, MOVE_{previous}, ITEM_{item}, FALSE, '
+            + f'{int(charged)}, {int(aggressive)}' + '},')
+
+
+def remaining_risky_cases(draws):
+    def boundary(move, damage, **state):
+        # A disabled copy must neither score nor consume RNG.
+        for hp in sorted({max(1, damage - 1), max(1, damage), damage + 1}):
+            yield row(draws, (move, 'SPLASH', move, 'NONE'), (100 + 5 * (damage > hp), 100, 100, 100),
+                      hp, mask=4, **state)
+
+    for move, values in DAMAGE.items():
+        for ability, damage in zip(('NONE', 'TECHNICIAN', 'PARENTAL_BOND'), values):
+            if move == 'SUPER_FANG':
+                for hp in (1, 2, 3, 100, 299):
+                    predicted = max(1, hp // 2) * (2 if ability == 'PARENTAL_BOND' else 1)
+                    yield row(draws, (move, 'NONE', 'NONE', 'NONE'), (100 + 5 * (predicted > hp), 100, 100, 100),
+                              hp, ability=ability)
+            else:
+                yield from boundary(move, damage, ability=ability)
+
+    # Poison on both battlers, Light Screen, an item on each side, a pending switch,
+    # Defense Curl, max friendship, all odd DVs, low user HP and a faster defender.
+    for move, damage in {'ACROBATICS': 26, 'HEX': 46, 'FACADE': 64, 'VENOSHOCK': 46, 'RETURN': 46,
+                         'PURSUIT': 38, 'KNOCK_OFF': 45, 'HIDDEN_POWER': 25, 'GYRO_BALL': 34,
+                         'REVERSAL': 90, 'LOW_KICK': 37, 'BRICK_BREAK': 35, 'ROLLOUT': 15,
+                         'PSYSTRIKE': 28, 'AVALANCHE': 14}.items():
+        yield from boundary(move, damage, charged=True, item='POTION', defender='LIGHT_METAL')
+
+    rejection = next(s for s in range(65536) if next(draws(s)) & 255 >= 252)
+    for move, four_hits in MULTI_HIT.items():
+        for ability, item in product(('NONE', 'SKILL_LINK'), ('NONE', 'LOADED_DICE')):
+            yield from boundary(move, four_hits if item == 'LOADED_DICE' else DAMAGE[move][0],
+                                ability=ability, item=item, seed=rejection)
+
+    for move, target, damage in (('SEISMIC_TOSS', 'GHOST', 0), ('SONIC_BOOM', 'GHOST', 0),
+                                 ('NIGHT_SHADE', 'NORMAL', 0), ('DRAGON_RAGE', 'FAIRY', 0),
+                                 ('STRUGGLE', 'GHOST', 48), ('DOUBLE_SLAP', 'GHOST', 0),
+                                 ('HIDDEN_POWER', 'GHOST', 0)):
+        yield from boundary(move, damage, target=target, ability='PARENTAL_BOND', seed=rejection)
+
+
+def aggressive_cases(draws):
+    damage = {'TACKLE': 19, 'SCRATCH': 19, 'QUICK_ATTACK': 19, 'SURF': 30, 'WATER_GUN': 14,
+              'BITE': 28, 'EMBER': 14, 'VINE_WHIP': 42, 'THUNDERSHOCK': 56}
+    for first, second in product(damage, repeat=2):
+        scores = (99, 100, 100, 100) if damage[first] <= damage[second] else (100, 100, 99, 100)
+        # The fourth, disabled attack would otherwise participate in the comparison.
+        yield row(draws, (first, 'SPLASH', second, 'EARTHQUAKE'), scores, 100, aggressive=True, mask=8)
+
+    for slots, target, ability, defender, previous, scores in (
+            ('TACKLE SCRATCH QUICK_ATTACK SPLASH', 'GHOST', 'NONE', 'NONE', 'NONE', (89, 89, 100, 100)),
+            ('SURF WATER_GUN TACKLE BITE', 'WATER', 'NONE', 'WATER_ABSORB', 'NONE', (89, 89, 99, 100)),
+            ('SCRATCH SURF EMBER THUNDERSHOCK', 'NORMAL', 'NONE', 'SOUNDPROOF', 'GROWL', (89, 89, 89, 100)),
+            ('TACKLE SCRATCH EMBER VINE_WHIP', 'GHOST', 'PIXILATE', 'NONE', 'NONE', (89, 89, 100, 99)),
+            ('COUNTER WATER_GUN MIRROR_COAT SURF', 'WATER', 'NONE', 'NONE', 'NONE', (100, 99, 100, 100)),
+            ('THUNDERSHOCK BITE SURF EMBER', 'GROUND', 'NONE', 'NONE', 'NONE', (89, 99, 100, 99)),
+            ('QUICK_ATTACK EMBER TACKLE SURF', 'GRASS', 'NONE', 'FLASH_FIRE', 'NONE', (99, 89, 99, 100)),
+            ('TACKLE QUICK_ATTACK VINE_WHIP BITE', 'NORMAL', 'NONE', 'SAP_SIPPER', 'NONE', (99, 99, 89, 100))):
+        yield row(draws, slots.split(), scores, 100, target=target, ability=ability, defender=defender,
+                  previous=previous, aggressive=True)

@@ -6727,6 +6727,21 @@ static const u8 sFlailHpScaleToPowerTable[] =
     48, 20
 };
 
+u32 PolishedReversalPower(u32 hp, u32 maxHP)
+{
+    u32 numerator = hp * 48;
+    if (maxHP > 255)
+    {
+        numerator >>= 2;
+        maxHP >>= 2;
+    }
+    u32 fraction = numerator / max(1, maxHP);
+    for (u32 i = 0; i + 2 < ARRAY_COUNT(sFlailHpScaleToPowerTable); i += 2)
+        if (fraction <= sFlailHpScaleToPowerTable[i])
+            return sFlailHpScaleToPowerTable[i + 1];
+    return 20;
+}
+
 // format: min. weight (hectograms), base power
 static const u16 sWeightToDamageTable[] =
 {

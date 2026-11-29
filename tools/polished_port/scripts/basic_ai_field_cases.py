@@ -207,8 +207,8 @@ def check_battles(results):
     check('status_own_tempo', (100, 90), ('Hypnosis',))
     check('status_sleep_dark', (80, 100), ('Confuse Ray',))
 
-    check('risky_below', (105, 100), ('Surf',))
-    check('risky_equal', (100, 100), ('Surf', 'Quick Attack'))
+    check('risky_below', (105, 99), ('Surf',))
+    check('risky_equal', (100, 99), ('Surf',))
     check('risky_seven_badges', (100, 100), ('Surf', 'Quick Attack'))
     check('risky_class', (105, 100), ('Surf',))
     check('status_limber', (90, 100), ('Crunch',))

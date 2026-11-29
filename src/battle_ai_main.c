@@ -1096,6 +1096,8 @@ static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler)
         }
         PolishedScoreTrainerPolicies(layers, gBattleMons[battler].moves, gAiLogicData->moveLimitations[battler],
                                      gBattleMons[battler].hp, gBattleMons[battler].maxHP, TRUE, gAiThinkingStruct->score);
+        if (layers & POLISHED_AI_AGGRESSIVE)
+            PolishedScoreAggressiveMoves(battler, opposingBattler, gAiLogicData->moveLimitations[battler], gAiThinkingStruct->score);
         if (layers & POLISHED_AI_RISKY)
             PolishedScoreRiskyMoves(battler, opposingBattler, gAiLogicData->moveLimitations[battler], gAiThinkingStruct->score);
     }

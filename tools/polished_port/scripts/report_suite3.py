@@ -177,8 +177,10 @@ def check_probe(path, rom_hash, pin):
             if battle['scores'] != scores or (move is not None and battle['move'] != move):
                 raise ValueError(f'incorrect Smart trainer scores or move in {name}')
         if (not all(row['link_records_reloaded'] for row in data['outcomes'].values())
-                or data['trainer_type_cases'] != 12773 or data['trainer_risky_cases'] != 1819 or data['trainer_setup_cases'] != 640 or data['legendary_blocked'] != ['Run', 'Teleport', 'Roar']):
-            raise ValueError('missing Pay Day, link standings, Setup scoring or legendary exit evidence')
+                or data['trainer_type_cases'] != 12773 or data['trainer_risky_cases'] != 2290
+                or data['trainer_aggressive_cases'] != 89 or data['trainer_setup_cases'] != 640
+                or data['legendary_blocked'] != ['Run', 'Teleport', 'Roar']):
+            raise ValueError('missing Pay Day, link standings, trainer scoring or legendary exit evidence')
         if (data['seeded_reward_cases'] < 127 or data['wild_factory_cases'] < 96
                 or data['roamer_movement_cases'] < 280 or data['roamer_encounter_bytes'] != 256
                 or data['simultaneous_beasts'] != 2 or data['wild_gender_cases'] != 576 or data['trainer_tie_cases'] != 192 or data['trainer_policy_cases'] != 256

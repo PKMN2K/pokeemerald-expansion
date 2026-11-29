@@ -230,7 +230,7 @@ static void CheckTrainerRisky(void)
         enum Ability attacker, defender;
         enum Move previous;
         enum Item held;
-        bool8 forcedMiss;
+        bool8 forcedMiss, charged, aggressive;
     } cases[] = {
 /* RISKY CASES */
     };
@@ -249,6 +249,17 @@ static void CheckTrainerRisky(void)
     {
         s32 scores[MAX_MON_MOVES] = {100, 100, 100, 100};
         memcpy(user->moves, cases[i].moves, sizeof(user->moves));
+        bool32 charged = cases[i].charged;
+        user->maxHP = charged ? 300 : 100;
+        user->speed = charged ? 20 : 100;
+        target->speed = charged ? 150 : 80;
+        user->friendship = charged ? 255 : 100;
+        user->hpIV = user->attackIV = user->defenseIV = user->speedIV = user->spAttackIV = user->spDefenseIV = charged ? 30 : 0;
+        user->status1 = target->status1 = charged ? STATUS1_POISON : 0;
+        target->item = charged ? ITEM_POTION : ITEM_NONE;
+        gSideStatuses[B_SIDE_PLAYER] = charged ? SIDE_STATUS_LIGHTSCREEN : 0;
+        gBattleStruct->battlerState[B_BATTLER_0].pursuitTarget = charged;
+        user->volatiles.defenseCurl = charged;
         user->hp = cases[i].userHP;
         target->hp = cases[i].targetHP;
         user->types[0] = user->types[1] = cases[i].userType;
@@ -262,7 +273,10 @@ static void CheckTrainerRisky(void)
         u16 ime = REG_IME;
         REG_IME = 0;
         SeedRng(cases[i].seed);
-        PolishedScoreRiskyMoves(B_BATTLER_1, B_BATTLER_0, cases[i].mask, scores);
+        if (cases[i].aggressive)
+            PolishedScoreAggressiveMoves(B_BATTLER_1, B_BATTLER_0, cases[i].mask, scores);
+        else
+            PolishedScoreRiskyMoves(B_BATTLER_1, B_BATTLER_0, cases[i].mask, scores);
         u16 next = Random();
         REG_IME = ime;
         for (u32 j = 0; j < MAX_MON_MOVES; j++)

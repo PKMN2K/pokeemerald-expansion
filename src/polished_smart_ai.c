@@ -1,6 +1,7 @@
 #include "global.h"
 #if POLISHED_JOHTO_DEMO
 #include "battle.h"
+#include "battle_main.h"
 #include "battle_controllers.h"
 #include "battle_ai_util.h"
 #include "battle_util.h"
@@ -12,7 +13,7 @@
 
 enum TrainerMoveFlags
 {
-    SMART_ATTACK = 1, SMART_SPECIAL = 2, SMART_USEFUL = 4, SMART_ENCORE = 8, SMART_SOUND = 16, SMART_PRIORITY = 32, SMART_BULLET = 64, RISKY_DAMAGE = 128,
+    SMART_ATTACK = 1, SMART_SPECIAL = 2, SMART_USEFUL = 4, SMART_ENCORE = 8, SMART_SOUND = 16, SMART_PRIORITY = 32, SMART_BULLET = 64, AGGRESSIVE_DAMAGE = 128,
 };
 
 struct SmartMove
@@ -316,13 +317,57 @@ static u16 TrainerDamage(enum Move move, enum BattlerId a, enum BattlerId d,
     ctx.holdEffects[a] = user->item;
     ctx.holdEffects[d] = target->item;
     bool32 ate = ctx.moveType == TYPE_NORMAL && (ctx.abilities[a] == ABILITY_PIXILATE || ctx.abilities[a] == ABILITY_GALVANIZE);
+    if (move == MOVE_HIDDEN_POWER)
+        ctx.moveType = GetDynamicMoveType(NULL, move, a, ctx.abilities[a], ctx.holdEffects[a], MON_IN_BATTLE);
     if (ate)
         ctx.moveType = ctx.abilities[a] == ABILITY_PIXILATE ? TYPE_FAIRY : TYPE_ELECTRIC;
     ctx.typeEffectivenessModifier = TrainerMoveMatchup(move, ctx.moveType, a, d, ctx.abilities[a], ctx.abilities[d], target);
-    if (!ctx.typeEffectivenessModifier)
-        return 0;
-    // AIDamageCalc omits critical and random damage rolls and includes Parental Bond's second hit.
+    // Struggle returns before BattleCommand_stab applies the matchup.
+    if (move == MOVE_STRUGGLE)
+        ctx.typeEffectivenessModifier = UQ_4_12(1.0);
     return PolishedTrainerDamageBeforeRoll(&ctx, ate);
+}
+
+void PolishedScoreAggressiveMoves(enum BattlerId user, enum BattlerId target, u32 limitations, s32 *scores)
+{
+    const enum Move *moves = gBattleMons[user].moves;
+    u32 candidates = 0;
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        enum Move move = moves[i];
+        if ((limitations & (1u << i)) || !(sSmartMoves[move].flags & SMART_ATTACK)
+            || move == MOVE_COUNTER || move == MOVE_MIRROR_COAT)
+            continue;
+        // Ranking is relative to the entire usable set. Only run a reviewed comparison.
+        if (!(sSmartMoves[move].flags & AGGRESSIVE_DAMAGE))
+            return;
+        candidates |= 1u << i;
+    }
+    if (!candidates)
+        return;
+
+    struct MatchupMon attacker = ReadActiveMon(user), defender = ReadActiveMon(target);
+    u32 bestSlot = 0, highest = 0;
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        if (!(candidates & (1u << i)))
+            continue;
+        u32 damage = TrainerDamage(moves[i], user, target, &attacker, &defender);
+        if (damage >= highest) // The source also retains the last slot when all estimates are zero.
+        {
+            bestSlot = i;
+            highest = damage;
+        }
+    }
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        if (i == bestSlot || !(candidates & (1u << i)))
+            continue;
+        enum Move move = moves[i];
+        uq4_12_t matchup = TrainerMoveMatchup(move, sSmartMoves[move].type, user, target,
+                                              ActiveAbility(&attacker, &defender), DefendingAbility(&attacker, &defender), &defender);
+        scores[i] -= matchup ? 1 : 11;
+    }
 }
 
 void PolishedScoreRiskyMoves(enum BattlerId user, enum BattlerId target, u32 limitations, s32 *scores)
@@ -331,7 +376,7 @@ void PolishedScoreRiskyMoves(enum BattlerId user, enum BattlerId target, u32 lim
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
         enum Move move = gBattleMons[user].moves[i];
-        if ((limitations & (1u << i)) || !(sSmartMoves[move].flags & RISKY_DAMAGE))
+        if ((limitations & (1u << i)) || !(sSmartMoves[move].flags & SMART_ATTACK))
             continue;
         // At exactly half HP Explosion still draws. Only bytes 200 through 255 proceed.
         if (move == MOVE_EXPLOSION && (2 * gBattleMons[user].hp > gBattleMons[user].maxHP || (Random() & 255) < 200))

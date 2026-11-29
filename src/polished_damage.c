@@ -5,6 +5,8 @@
 #include "item.h"
 #include "pokemon.h"
 #include "polished_damage.h"
+#include "polished_battle.h"
+#include "random.h"
 #include "data/polished_damage.h"
 #include "data/polished_dynamic_damage.h"
 
@@ -238,6 +240,17 @@ static u32 DefensiveAbility(struct DamageContext *ctx, u32 value, bool32 physica
     return value;
 }
 
+static u32 PursuitAndKnockOffDamage(struct DamageContext *ctx, u32 damage)
+{
+    enum BattlerId d = ctx->battlerDef;
+    if (ctx->move == MOVE_PURSUIT && gBattleStruct->battlerState[d].pursuitTarget)
+        return min(65535, damage * 2);
+    if (ctx->move == MOVE_KNOCK_OFF && gBattleMons[d].item != ITEM_NONE
+     && CanBattlerGetOrLoseItem(d, ctx->battlerAtk, gBattleMons[d].item))
+        return (u16)(damage + damage / 2);
+    return damage;
+}
+
 static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondHit, bool32 ateBoost, bool32 trainerPreview)
 {
     enum BattlerId a = ctx->battlerAtk, d = ctx->battlerDef;
@@ -364,12 +377,12 @@ static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondH
         || (ctx->move == MOVE_VENOSHOCK && (target->status1 & STATUS1_PSN_ANY))
         || (ctx->move == MOVE_AVALANCHE && (gProtectStructs[a].revengeDoubled & (1u << d)));
     if (twice) damage = min(65535, damage * 2);
-    if (ctx->move == MOVE_ROLLOUT && !(user->status1 & STATUS1_SLEEP))
+    if (!trainerPreview && ctx->move == MOVE_ROLLOUT && !(user->status1 & STATUS1_SLEEP))
     {
         u32 n = user->volatiles.rolloutTimer + user->volatiles.defenseCurl;
         while (n--) damage = min(65535, damage * 2);
     }
-    return damage;
+    return trainerPreview ? PursuitAndKnockOffDamage(ctx, damage) : damage;
 }
 
 u32 PolishedDamageBeforeRoll(struct DamageContext *ctx, u32 power)
@@ -382,15 +395,73 @@ u32 PolishedDamageBeforeRoll(struct DamageContext *ctx, u32 power)
 #if POLISHED_JOHTO_DEMO
 u16 PolishedTrainerDamageBeforeRoll(struct DamageContext *ctx, bool32 ateBoost)
 {
-    // AIDamageCalc combines both strikes before Technician and skips the Parental Bond pass.
-    bool32 doubleHit = ctx->move == MOVE_DOUBLE_KICK || ctx->move == MOVE_BONEMERANG;
+    enum BattlerId a = ctx->battlerAtk, d = ctx->battlerDef;
+    const struct BattlePokemon *user = &gBattleMons[a], *target = &gBattleMons[d];
+    bool32 bond = ctx->abilities[a] == ABILITY_PARENTAL_BOND;
     u32 power = GetMovePower(ctx->move);
-    if (doubleHit)
+    u32 damage;
+    switch (ctx->move)
+    {
+    case MOVE_DOUBLE_SLAP:
+    case MOVE_PIN_MISSILE:
+    case MOVE_ROCK_BLAST:
+    case MOVE_ICICLE_SPEAR:
+    case MOVE_POLISHED_FURY_STRIKES:
+        // startloop still samples the hit count even though the estimate uses a fixed multiplier.
+        if (ctx->abilities[a] != ABILITY_SKILL_LINK)
+        {
+            if (ctx->holdEffects[a] == HOLD_EFFECT_LOADED_DICE)
+                Random();
+            else
+                PolishedRandomRange(6);
+        }
+        // AIDamageCalc's "inc b" clears the Skill Link comparison's zero flag.
+        // Skill Link skips the draw but still estimates three hits without Loaded Dice.
+        power *= ctx->holdEffects[a] == HOLD_EFFECT_LOADED_DICE ? 4 : 3;
+        bond = FALSE;
+        break;
+    case MOVE_DOUBLE_KICK:
+    case MOVE_BONEMERANG:
         power *= 2;
-    else if (ctx->move == MOVE_MAGNITUDE)
+        bond = FALSE;
+        break;
+    case MOVE_MAGNITUDE:
         power = 70;
-    u32 damage = DamageBeforeRoll(ctx, power, FALSE, ateBoost, TRUE);
-    if (!doubleHit && ctx->abilities[ctx->battlerAtk] == ABILITY_PARENTAL_BOND)
+        break;
+    case MOVE_RETURN:
+        power = PolishedReturnPower(user->friendship);
+        break;
+    case MOVE_GYRO_BALL:
+        power = PolishedGyroBallPower(GetBattlerTotalSpeedStat(a, ctx->abilities[a], ctx->holdEffects[a]),
+                                     GetBattlerTotalSpeedStat(d, ctx->abilities[d], ctx->holdEffects[d]));
+        break;
+    case MOVE_LOW_KICK:
+        power = PolishedLowKickPower(PolishedBattleWeight(target->species) >> (ctx->abilities[d] == ABILITY_LIGHT_METAL));
+        break;
+    case MOVE_REVERSAL:
+        power = PolishedReversalPower(user->hp, user->maxHP);
+        break;
+    case MOVE_SEISMIC_TOSS:
+    case MOVE_NIGHT_SHADE:
+    case MOVE_DRAGON_RAGE:
+    case MOVE_SONIC_BOOM:
+    case MOVE_SUPER_FANG:
+        if (!ctx->typeEffectivenessModifier)
+            return 0;
+        if (ctx->move == MOVE_SEISMIC_TOSS || ctx->move == MOVE_NIGHT_SHADE)
+            damage = user->level;
+        else if (ctx->move == MOVE_SUPER_FANG)
+            damage = max(1, target->hp / 2);
+        else
+            damage = GetMoveFixedHPDamage(ctx->move);
+        return damage * (bond ? 2 : 1);
+    default:
+        break;
+    }
+    if (!ctx->typeEffectivenessModifier)
+        return 0;
+    damage = DamageBeforeRoll(ctx, power, FALSE, ateBoost, TRUE);
+    if (bond)
         damage += DamageBeforeRoll(ctx, power, TRUE, ateBoost, TRUE);
     return min(damage, 65535);
 }
@@ -399,13 +470,9 @@ u16 PolishedTrainerDamageBeforeRoll(struct DamageContext *ctx, bool32 ateBoost)
 u32 PolishedDamageAfterRoll(struct DamageContext *ctx, u32 damage)
 {
     enum BattlerId d = ctx->battlerDef;
-    bool32 twice = (ctx->move == MOVE_PURSUIT && gBattleStruct->battlerState[d].pursuitTarget)
-        || (ctx->move == MOVE_GUST && gBattleMons[d].volatiles.semiInvulnerable == STATE_ON_AIR)
+    bool32 twice = (ctx->move == MOVE_GUST && gBattleMons[d].volatiles.semiInvulnerable == STATE_ON_AIR)
         || ((ctx->move == MOVE_EARTHQUAKE || ctx->move == MOVE_MAGNITUDE) && gBattleMons[d].volatiles.semiInvulnerable == STATE_UNDERGROUND)
         || ((ctx->move == MOVE_STOMP || ctx->move == MOVE_BODY_SLAM) && gBattleMons[d].volatiles.minimize);
     if (twice) damage = min(65535, damage * 2);
-    if (ctx->move == MOVE_KNOCK_OFF && gBattleMons[d].item != ITEM_NONE
-     && CanBattlerGetOrLoseItem(d, ctx->battlerAtk, gBattleMons[d].item))
-        damage = (u16)(damage + damage / 2);
-    return max(1, damage);
+    return max(1, PursuitAndKnockOffDamage(ctx, damage));
 }
