@@ -364,7 +364,11 @@ def replay(driver, directory, output, draws):
                       ('risky_torrent', knockout_keys | DOWN | RIGHT | B),
                       ('risky_sheer_force_equal', knockout_keys | RIGHT | A),
                       ('risky_drain', knockout_keys | DOWN | LEFT | A),
-                      ('risky_drain_ooze', knockout_keys | DOWN | LEFT | B)):
+                      ('risky_drain_ooze', knockout_keys | DOWN | LEFT | B),
+                      ('risky_double_kick', knockout_keys | UP | LEFT),
+                      ('risky_double_kick_equal', knockout_keys | UP | RIGHT),
+                      ('risky_magnitude_bond', knockout_keys | DOWN | LEFT),
+                      ('risky_magnitude_equal', knockout_keys | DOWN | RIGHT)):
         game = Game(driver, elf, elf, output, directory)
         try:
             game.frames(160)
@@ -375,7 +379,7 @@ def replay(driver, directory, output, draws):
              quick, roar, perish, encore, counter_move, coat, reflect, screen, confuse_ray, swagger, sunny_day,
              ice_beam, crunch, focus, seed, baton, foresight, brick_break, psychic, shadow_ball,
              powder, dark_pulse, bug_buzz, cut, hidden_power, aerial_ace, rock_slide, dragon_rage, dragon_claw, hyper_voice, moonblast, spikes,
-             surf, hypnosis, thunder_wave, will_o_wisp, toxic, water_pulse) = struct.unpack('<58I', game.read(game.sym['gSmartLayout'], 232))
+             surf, hypnosis, thunder_wave, will_o_wisp, toxic, water_pulse, double_kick, bonemerang, magnitude) = struct.unpack('<61I', game.read(game.sym['gSmartLayout'], 244))
             names = {recover: 'Recover', rain: 'Rain Dance', light: 'HealingLight', room: 'Trick Room', splash: 'Splash',
                      explosion: 'Explosion', split: 'Pain Split', sleep_talk: 'Sleep Talk', sacred_fire: 'Sacred Fire',
                      spore: 'Spore', dream: 'Dream Eater', bell: 'Heal Bell', bond: 'Destiny Bond', solar: 'Solar Beam', giga: 'Giga Drain', gust: 'Gust', quake: 'Earthquake',
@@ -388,7 +392,7 @@ def replay(driver, directory, output, draws):
                      hidden_power: 'Hidden Power', aerial_ace: 'Aerial Ace', rock_slide: 'Rock Slide',
                      dragon_rage: 'Dragon Rage', dragon_claw: 'Dragon Claw', hyper_voice: 'Hyper Voice', moonblast: 'Moonblast', spikes: 'Spikes',
                      surf: 'Surf', hypnosis: 'Hypnosis', thunder_wave: 'Thunder Wave', will_o_wisp: 'Will-O-Wisp', toxic: 'Toxic',
-                     water_pulse: 'Water Pulse'}
+                     water_pulse: 'Water Pulse', double_kick: 'Double Kick', bonemerang: 'Bonemerang', magnitude: 'Magnitude'}
             # Capture the announced move before self-KO or Sleep Talk's called move.
             history = game.sym['gLastPrintedMoves' if key & (SELECT | R_BUTTON | L_BUTTON) else 'gLastMoves']
             game.press(key)

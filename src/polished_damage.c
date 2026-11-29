@@ -380,10 +380,17 @@ u32 PolishedDamageBeforeRoll(struct DamageContext *ctx, u32 power)
 }
 
 #if POLISHED_JOHTO_DEMO
-u16 PolishedTrainerDamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 ateBoost)
+u16 PolishedTrainerDamageBeforeRoll(struct DamageContext *ctx, bool32 ateBoost)
 {
+    // AIDamageCalc combines both strikes before Technician and skips the Parental Bond pass.
+    bool32 doubleHit = ctx->move == MOVE_DOUBLE_KICK || ctx->move == MOVE_BONEMERANG;
+    u32 power = GetMovePower(ctx->move);
+    if (doubleHit)
+        power *= 2;
+    else if (ctx->move == MOVE_MAGNITUDE)
+        power = 70;
     u32 damage = DamageBeforeRoll(ctx, power, FALSE, ateBoost, TRUE);
-    if (ctx->abilities[ctx->battlerAtk] == ABILITY_PARENTAL_BOND)
+    if (!doubleHit && ctx->abilities[ctx->battlerAtk] == ABILITY_PARENTAL_BOND)
         damage += DamageBeforeRoll(ctx, power, TRUE, ateBoost, TRUE);
     return min(damage, 65535);
 }

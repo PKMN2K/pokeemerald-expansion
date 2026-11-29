@@ -15,8 +15,18 @@ def cases(draws):
     effects = re.findall(r'^\s*db (EFFECT_\w+)', battle['data/battle/ai/risky_effects.asm']['text'], re.M)
     assert effects == ['EFFECT_EXPLOSION']
     groups = {'EFFECT_NORMAL_HIT': 32, 'EFFECT_PRIORITY_HIT': 6, 'EFFECT_HYPER_BEAM': 2, 'EFFECT_EXPLOSION': 1}
-    hit_effects = {'EFFECT_FLINCH_HIT': 12, 'EFFECT_SP_DEF_DOWN_HIT': 8, 'EFFECT_PARALYZE_HIT': 7,
-                   'EFFECT_CONFUSE_HIT': 6, 'EFFECT_LEECH_HIT': 6, 'EFFECT_BURN_HIT': 5, 'EFFECT_POISON_HIT': 4}
+    hit_effects = {
+        'EFFECT_FLINCH_HIT': 12, 'EFFECT_SP_DEF_DOWN_HIT': 8, 'EFFECT_PARALYZE_HIT': 7,
+        'EFFECT_CONFUSE_HIT': 6, 'EFFECT_LEECH_HIT': 6, 'EFFECT_BURN_HIT': 5, 'EFFECT_POISON_HIT': 4,
+        'EFFECT_ALWAYS_HIT': 5, 'EFFECT_FREEZE_HIT': 3, 'EFFECT_SWITCH_HIT': 2, 'EFFECT_TRAP': 3,
+        'EFFECT_RAMPAGE': 3, 'EFFECT_SPEED_DOWN_HIT': 3, 'EFFECT_ATTACK_DOWN_HIT': 2,
+        'EFFECT_ACCURACY_DOWN_HIT': 2, 'EFFECT_DEFENSE_DOWN_HIT': 2, 'EFFECT_FLY': 2, 'EFFECT_DOUBLE_HIT': 2,
+        'EFFECT_PAY_DAY': 1, 'EFFECT_SUCKER_PUNCH': 1, 'EFFECT_STOMP': 1, 'EFFECT_BODY_SLAM': 1,
+        'EFFECT_CLOSE_COMBAT': 1, 'EFFECT_SOLAR_BEAM': 1, 'EFFECT_THUNDER': 1, 'EFFECT_MAGNITUDE': 1,
+        'EFFECT_DREAM_EATER': 1, 'EFFECT_TRI_ATTACK': 1, 'EFFECT_THIEF': 1, 'EFFECT_SPEED_UP_HIT': 1,
+        'EFFECT_FALSE_SWIPE': 1, 'EFFECT_BUG_BITE': 1, 'EFFECT_DEFENSE_UP_HIT': 1, 'EFFECT_SACRED_FIRE': 1,
+        'EFFECT_ATTACK_UP_HIT': 1, 'EFFECT_ALL_UP_HIT': 1, 'EFFECT_SP_ATK_DOWN_HIT': 1,
+    }
     groups.update(hit_effects)
     _, _, scripts = attacks.inventory()
     counts = Counter()
@@ -55,6 +65,11 @@ def cases(draws):
             defender = 'NONE'
         if defender == 'NEUTRALIZING_GAS':
             attacker = 'NONE'
+        double_hit = move in ('DOUBLE_KICK', 'BONEMERANG')
+        if double_hit:
+            power *= 2
+        elif move == 'MAGNITUDE':
+            power = 70
         physical = category == 'PHYSICAL'
         value = 22 * power * (100 if physical else 120)
         if attacker == 'TECHNICIAN' and power <= 60:
@@ -88,7 +103,7 @@ def cases(draws):
         if kind == user_type:
             modifier += modifier // 2
         damage = max(1, value * modifier // 16)
-        if attacker == 'PARENTAL_BOND':
+        if attacker == 'PARENTAL_BOND' and not double_hit:
             damage += max(1, value * modifier // 64)
         return damage
 
@@ -157,3 +172,11 @@ def cases(draws):
             (('GIGA_DRAIN', 'DRAINING_KISS', 'LEECH_LIFE', 'DRAIN_PUNCH'), 'LIQUID_OOZE', 'NONE')):
         for attacker, prior, mask in product(('NONE', 'MOLD_BREAKER'), sorted({previous, 'NONE'}), (0, 5, 10)):
             yield row(slots, 1, mask=mask, attacker=attacker, defender=defender, previous=prior)
+
+    # The preview scores combined power for a two-strike move and uses 70 for Magnitude.
+    # Against a neutral target these boundaries distinguish Technician and Parental Bond.
+    for move, ability in product(('DOUBLE_KICK', 'BONEMERANG', 'MAGNITUDE'),
+                                 ('NONE', 'TECHNICIAN', 'PARENTAL_BOND', 'SKILL_LINK')):
+        expected = damage(move, 'MYSTERY', 'WATER', ability, 'NONE', 'NONE', 'NONE', False)
+        for hp in (expected - 1, expected, expected + 1):
+            yield row((move, 'FALSE_SWIPE', move, 'NONE'), hp, mask=4, attacker=ability, target_type='WATER')

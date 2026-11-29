@@ -322,7 +322,7 @@ static u16 TrainerDamage(enum Move move, enum BattlerId a, enum BattlerId d,
     if (!ctx.typeEffectivenessModifier)
         return 0;
     // AIDamageCalc omits critical and random damage rolls and includes Parental Bond's second hit.
-    return PolishedTrainerDamageBeforeRoll(&ctx, GetMovePower(move), ate);
+    return PolishedTrainerDamageBeforeRoll(&ctx, ate);
 }
 
 void PolishedScoreRiskyMoves(enum BattlerId user, enum BattlerId target, u32 limitations, s32 *scores)
