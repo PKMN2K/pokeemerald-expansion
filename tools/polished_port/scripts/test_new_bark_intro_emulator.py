@@ -47,6 +47,8 @@ def layout():
         "mom_contact": "FLAG_POLISHED_HAS_MOM_CONTACT", "dst": "FLAG_POLISHED_DAYLIGHT_SAVING",
         "time_offset": "offsetof(struct SaveBlock2, localTimeOffset)", "time_size": "sizeof(struct Time)",
         "battle_pp": "offsetof(struct BattlePokemon, pp)",
+        "battle_accuracy": "offsetof(struct BattlePokemon, statStages[STAT_ACC])",
+        "neutral_stat_stage": "DEFAULT_STAT_STAGE",
         "learn_move_opcode": "B_SCR_OP_YESNOBOXLEARNMOVE",
         "stop_learning_opcode": "B_SCR_OP_YESNOBOXSTOPLEARNINGMOVE",
         "yes_no_opcode": "B_SCR_OP_YESNOBOX",

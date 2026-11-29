@@ -110,9 +110,16 @@ def settle(game, report):
             if name and observed is not None:
                 active = game.read(game.sym["gBattlerPartyIndexes"], 2)[0]
                 mon = party(game, details=True)[active]
-                if 0 < mon["hp"] <= 20 and count(game, constants()["ITEM_POTION"]):
+                if 0 < mon["hp"] < mon["max_hp"] and mon["hp"] <= 20 and count(game, constants()["ITEM_POTION"]):
                     battle_item(game, constants()["ITEM_POTION"], active)
                     continue
+                if name == "Falkner":
+                    # Use the X Accuracy collected in Sprout Tower when Mud-Slap lowers accuracy.
+                    accuracy = game.read(game.sym["gBattleMons"] + layout()["battle_accuracy"], 1)[0]
+                    x_accuracy = constants()["ITEM_X_ACCURACY"]
+                    if accuracy < layout()["neutral_stat_stage"] and count(game, x_accuracy):
+                        battle_item(game, x_accuracy, active)
+                        continue
             if observed is None:
                 observed = party(game, enemy=True, details=True)
                 if name:
