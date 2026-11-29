@@ -382,6 +382,18 @@ static void SetDamagingEffectParties(u16 keys)
     SetMonData(player, MON_DATA_SPDEF, &stat);
 }
 
+static void SetAggressiveParties(u16 keys)
+{
+    struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
+    struct Pokemon *trainer = &gParties[B_TRAINER_OPPONENT_A][0];
+    u32 technician = 1, stat = 100;
+    SetMon(player, (keys & DPAD_LEFT) ? SPECIES_GENGAR : SPECIES_SMEARGLE, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMon(trainer, SPECIES_PERSIAN, 150, MOVE_DOUBLE_KICK, MOVE_AERIAL_ACE);
+    SetMonData(trainer, MON_DATA_ABILITY_NUM, &technician);
+    SetMonData(trainer, MON_DATA_ATK, &stat);
+    SetMonData(player, MON_DATA_DEF, &stat);
+}
+
 static void SetCombinedPowerParties(u16 keys)
 {
     struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
@@ -709,13 +721,15 @@ void CB2_MoveMachineAudit(void)
     u16 directions = keys & (DPAD_UP | DPAD_DOWN | DPAD_LEFT | DPAD_RIGHT);
     bool32 combinedPower = reactive && (keys & SELECT_BUTTON) && !(keys & (A_BUTTON | B_BUTTON))
                         && (directions & (DPAD_UP | DPAD_DOWN)) && (directions & (DPAD_LEFT | DPAD_RIGHT));
+    bool32 aggressiveTrial = knockoutTrial && (keys & B_BUTTON)
+                        && (directions == DPAD_RIGHT || directions == (DPAD_UP | DPAD_LEFT));
     bool32 damagingEffects = knockoutTrial && (directions == DPAD_RIGHT || directions == (DPAD_DOWN | DPAD_RIGHT)
                                                 || directions == (DPAD_DOWN | DPAD_LEFT));
     bool32 status = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON);
     bool32 ground = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON | START_BUTTON)) == (L_BUTTON | SELECT_BUTTON | START_BUTTON);
     bool32 basic = (keys & (L_BUTTON | R_BUTTON | SELECT_BUTTON)) == (R_BUTTON | SELECT_BUTTON);
     u32 badges = 0xffff;
-    if (damagingEffects || combinedPower)
+    if (aggressiveTrial || damagingEffects || combinedPower)
         badges = 0xff;
     else if (knockoutTrial && (keys & DPAD_UP))
         badges = (keys & DPAD_LEFT) ? 0x7f : (keys & DPAD_RIGHT) ? 0 : 0xff;
@@ -733,6 +747,8 @@ void CB2_MoveMachineAudit(void)
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     if (combinedPower)
         SetCombinedPowerParties(keys);
+    else if (aggressiveTrial)
+        SetAggressiveParties(keys);
     else if (damagingEffects)
         SetDamagingEffectParties(keys);
     else if (knockoutTrial)

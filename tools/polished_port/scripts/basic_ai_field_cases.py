@@ -28,7 +28,7 @@ GROUND_BATTLES = {
     'types_rain_balloon': ((99, 90), 'Rain Dance'),
 }
 BATTLES = {name + suffix for name in SCENARIOS for suffix in ('', '_next')} | GROUND_BATTLES.keys() | {
-    'risky_double_kick', 'risky_double_kick_equal', 'risky_magnitude_bond', 'risky_magnitude_equal',
+    'aggressive_normal', 'aggressive_ghost', 'risky_double_kick', 'risky_double_kick_equal', 'risky_magnitude_bond', 'risky_magnitude_equal',
     'risky_sheer_force', 'risky_torrent', 'risky_sheer_force_equal', 'risky_drain', 'risky_drain_ooze',
     'risky_below', 'risky_equal', 'risky_seven_badges', 'risky_class', 'status_limber', 'status_fire', 'status_steel', 'status_steel_ring',
     'types_water_damp', 'status_class_two_badges', 'status_insomnia', 'status_insomnia_two_badges', 'status_own_tempo', 'status_sleep_dark',
@@ -221,6 +221,8 @@ def check_battles(results):
         check(name, (100, 100), ('Water Pulse', 'Giga Drain'))
     for name in ('risky_drain', 'risky_drain_ooze'):
         check(name, (100, 105), ('Giga Drain',))
+    check('aggressive_normal', (100, 99), ('Double Kick',))
+    check('aggressive_ghost', (89, 100), ('Aerial Ace',))
     check('risky_double_kick', (105, 100), ('Double Kick',))
     check('risky_double_kick_equal', (100, 100), ('Double Kick', 'Magnitude'))
     check('risky_magnitude_bond', (105, 105), ('Bonemerang', 'Magnitude'))

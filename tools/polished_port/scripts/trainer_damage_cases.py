@@ -105,8 +105,19 @@ def remaining_risky_cases(draws):
 
 
 def aggressive_cases(draws):
-    damage = {'TACKLE': 19, 'SCRATCH': 19, 'QUICK_ATTACK': 19, 'SURF': 30, 'WATER_GUN': 14,
-              'BITE': 28, 'EMBER': 14, 'VINE_WHIP': 42, 'THUNDERSHOCK': 56}
+    # AIDamageCalc results against the Water-type target in the shared damage fixture.
+    damage = {
+        'ACROBATICS': 52, 'KARATE_CHOP': 24, 'DOUBLE_SLAP': 21, 'AERIAL_ACE': 28, 'DRAGON_CLAW': 37,
+        'PAY_DAY': 19, 'FIRE_PUNCH': 17, 'ICE_PUNCH': 17, 'THUNDERPUNCH': 70, 'SCRATCH': 19, 'X_SCISSOR': 37,
+        'NIGHT_SLASH': 32, 'AIR_SLASH': 51, 'CUT': 14, 'GUST': 28, 'WING_ATTACK': 28, 'SUCKER_PUNCH': 32,
+        'FLY': 41, 'DAZZLING_GLEAM': 54, 'VOLT_SWITCH': 96, 'VINE_WHIP': 42, 'STOMP': 30, 'DOUBLE_KICK': 28,
+        'FLARE_BLITZ': 27, 'STONE_EDGE': 46, 'FOCUS_BLAST': 81, 'HEADBUTT': 32, 'HORN_ATTACK': 30, 'HEX': 44,
+        'TACKLE': 19, 'BODY_SLAM': 39, 'WRAP': 8, 'TAKE_DOWN': 41, 'THRASH': 54, 'DOUBLE_EDGE': 54,
+        'POISON_STING': 8, 'U_TURN': 32, 'PIN_MISSILE': 35, 'BITE': 28, 'SONIC_BOOM': 20, 'ACID': 28,
+        'EMBER': 14, 'FLAMETHROWER': 30, 'WATER_GUN': 14, 'HYDRO_PUMP': 37, 'SURF': 30, 'ICE_BEAM': 30,
+        'BLIZZARD': 37, 'PSYBEAM': 44, 'BUBBLE_BEAM': 22, 'AURORA_BEAM': 22, 'HYPER_BEAM': 101, 'PECK': 17,
+        'DRILL_PECK': 37, 'CLOSE_COMBAT': 54, 'THUNDERSHOCK': 56, 'QUICK_ATTACK': 19,
+    }
     for first, second in product(damage, repeat=2):
         scores = (99, 100, 100, 100) if damage[first] <= damage[second] else (100, 100, 99, 100)
         # The fourth, disabled attack would otherwise participate in the comparison.
@@ -123,3 +134,26 @@ def aggressive_cases(draws):
             ('TACKLE QUICK_ATTACK VINE_WHIP BITE', 'NORMAL', 'NONE', 'SAP_SIPPER', 'NONE', (99, 99, 89, 100))):
         yield row(draws, slots.split(), scores, 100, target=target, ability=ability, defender=defender,
                   previous=previous, aggressive=True)
+
+    rejection = next(s for s in range(65536) if next(draws(s)) & 255 >= 252)
+    for slots, state, scores in (
+            ('ACROBATICS FLY SPLASH COUNTER', {}, (100, 99, 100, 100)),
+            ('ACROBATICS FLY SPLASH COUNTER', {'item': 'POTION'}, (99, 100, 100, 100)),
+            ('STONE_EDGE HEX MIRROR_COAT SPLASH', {}, (100, 99, 100, 100)),
+            ('STONE_EDGE HEX MIRROR_COAT SPLASH', {'charged': True}, (99, 100, 100, 100)),
+            ('SONIC_BOOM PAY_DAY QUICK_ATTACK SPLASH', {}, (100, 99, 99, 100)),
+            ('SONIC_BOOM PAY_DAY QUICK_ATTACK SPLASH', {'ability': 'TECHNICIAN'}, (99, 99, 100, 100)),
+            ('SONIC_BOOM PAY_DAY DOUBLE_SLAP SPLASH', {'target': 'GHOST', 'seed': rejection}, (89, 89, 100, 100)),
+            ('VOLT_SWITCH THUNDERPUNCH HYDRO_PUMP BUBBLE_BEAM', {'target': 'GROUND'}, (89, 89, 100, 99)),
+            ('FLAMETHROWER FIRE_PUNCH ICE_PUNCH DRAGON_CLAW', {'defender': 'FLASH_FIRE'}, (89, 89, 99, 100)),
+            ('FLAMETHROWER FIRE_PUNCH ICE_PUNCH DRAGON_CLAW', {'defender': 'FLASH_FIRE', 'ability': 'MOLD_BREAKER'}, (99, 99, 99, 100)),
+            ('FOCUS_BLAST HYPER_BEAM PSYBEAM BLIZZARD', {'defender': 'BULLETPROOF', 'previous': 'SHADOW_BALL'}, (89, 89, 89, 100))):
+        yield row(draws, slots.split(), scores, 100, aggressive=True, **state)
+
+    # Rank both multi-hit attacks in slot order. Loaded Dice changes the winner,
+    # while Skill Link and disabled slots change how many random bytes are used.
+    slots = ('PIN_MISSILE', 'HYDRO_PUMP', 'DOUBLE_SLAP', 'SPLASH')
+    for ability, item in product(('NONE', 'SKILL_LINK'), ('NONE', 'LOADED_DICE')):
+        scores = (100, 99, 99, 100) if item == 'LOADED_DICE' else (99, 100, 99, 100)
+        yield row(draws, slots, scores, 100, ability=ability, item=item, seed=rejection, aggressive=True)
+    yield row(draws, slots, (100, 100, 100, 100), 100, mask=3, seed=rejection, aggressive=True)

@@ -186,7 +186,16 @@ def smart_move_data():
     assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == 'b5e148463a4ea229fbe28cb673cae15a9636265e'
     bullets = members(raw.decode())
     assert len(useful) == 23 and len(encore) == 21
-    aggressive_moves = {'TACKLE', 'SCRATCH', 'QUICK_ATTACK', 'SURF', 'WATER_GUN', 'BITE', 'EMBER', 'VINE_WHIP', 'THUNDERSHOCK'}
+    aggressive_moves = {
+        'TACKLE', 'SCRATCH', 'QUICK_ATTACK', 'SURF', 'WATER_GUN', 'BITE', 'EMBER', 'VINE_WHIP',
+        'THUNDERSHOCK', 'ACROBATICS', 'KARATE_CHOP', 'DOUBLE_SLAP', 'AERIAL_ACE', 'DRAGON_CLAW', 'PAY_DAY',
+        'FIRE_PUNCH', 'ICE_PUNCH', 'THUNDERPUNCH', 'X_SCISSOR', 'NIGHT_SLASH', 'AIR_SLASH', 'CUT', 'GUST',
+        'WING_ATTACK', 'SUCKER_PUNCH', 'FLY', 'DAZZLINGLEAM', 'VOLT_SWITCH', 'STOMP', 'DOUBLE_KICK',
+        'FLARE_BLITZ', 'STONE_EDGE', 'FOCUS_BLAST', 'HEADBUTT', 'HORN_ATTACK', 'HEX', 'BODY_SLAM', 'WRAP',
+        'TAKE_DOWN', 'THRASH', 'DOUBLE_EDGE', 'POISON_STING', 'U_TURN', 'PIN_MISSILE', 'SONIC_BOOM', 'ACID',
+        'FLAMETHROWER', 'HYDRO_PUMP', 'ICE_BEAM', 'BLIZZARD', 'PSYBEAM', 'BUBBLE_BEAM', 'AURORA_BEAM',
+        'HYPER_BEAM', 'PECK', 'DRILL_PECK', 'CLOSE_COMBAT',
+    }
     lines = [MARK, 'static const struct SmartMove sSmartMoves[MOVES_COUNT_ALL] = {']
     for line in archive.source.default_lines(source_files['data/moves/moves.asm']):
         if not line.startswith('move '):

@@ -365,6 +365,8 @@ def replay(driver, directory, output, draws):
                       ('risky_sheer_force_equal', knockout_keys | RIGHT | A),
                       ('risky_drain', knockout_keys | DOWN | LEFT | A),
                       ('risky_drain_ooze', knockout_keys | DOWN | LEFT | B),
+                      ('aggressive_normal', knockout_keys | RIGHT | B),
+                      ('aggressive_ghost', knockout_keys | UP | LEFT | B),
                       ('risky_double_kick', knockout_keys | UP | LEFT),
                       ('risky_double_kick_equal', knockout_keys | UP | RIGHT),
                       ('risky_magnitude_bond', knockout_keys | DOWN | LEFT),
