@@ -125,7 +125,15 @@ def aggressive_cases(draws):
         'WATERFALL': 18, 'ICICLE_CRASH': 19, 'SWIFT': 41, 'IRON_HEAD': 18, 'ICICLE_SPEAR': 17, 'BULLDOZE':
         28, 'HI_JUMP_KICK': 59, 'DREAM_EATER': 68, 'POISON_JAB': 37, 'BULLET_PUNCH': 9, 'LEECH_LIFE': 37,
         'DRAINING_KISS': 35, 'BRAVE_BIRD': 54, 'WATER_PULSE': 20, 'DIZZY_PUNCH': 32, 'EXTRASENSORY': 54,
-        'CRABHAMMER': 23, 'EXPLOSION': 112,
+        'CRABHAMMER': 23, 'EXPLOSION': 112, 'POLISHED_FURY_STRIKES': 28, 'BONEMERANG': 46, 'ROCK_SLIDE': 35,
+        'HYPER_FANG': 37, 'TRI_ATTACK': 54, 'SUPER_FANG': 50, 'SLASH': 32, 'GIGA_IMPACT': 68, 'DRAIN_PUNCH':
+        35, 'THIEF': 28, 'ZEN_HEADBUTT': 37, 'FACADE': 32, 'FLAME_CHARGE': 12, 'HYPER_VOICE': 61,
+        'GYRO_BALL': 5, 'ENERGY_BALL': 122, 'AEROBLAST': 68, 'SEED_BOMB': 74, 'REVERSAL': 10, 'ASTONISH': 15,
+        'ICE_SHARD': 9, 'MACH_PUNCH': 19, 'FEINT_ATTACK': 28, 'SLUDGE_BOMB': 61, 'MUD_SLAP': 15, 'OCTAZOOKA':
+        25, 'ZAP_CANNON': 162, 'ICY_WIND': 19, 'POWER_GEM': 54, 'WILD_CHARGE': 82, 'POWER_WHIP': 108,
+        'OUTRAGE': 54, 'GIGA_DRAIN': 102, 'ROLLOUT': 15, 'FALSE_SWIPE': 19, 'SPARK': 60, 'BUG_BITE': 28,
+        'STEEL_WING': 16, 'RETURN': 29, 'PSYSTRIKE': 54, 'BUG_BUZZ': 61, 'SACRED_FIRE': 23, 'MAGNITUDE': 32,
+        'DYNAMICPUNCH': 46, 'MEGAHORN': 54, 'DRAGONBREATH': 41, 'PURSUIT': 19, 'RAPID_SPIN': 24,
     }
     for first, second in product(damage, repeat=2):
         scores = (99, 100, 100, 100) if damage[first] <= damage[second] else (100, 100, 99, 100)
@@ -172,6 +180,14 @@ def aggressive_cases(draws):
             ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'target': 'GRASS', 'ability': 'SKILL_LINK'}, (99, 100, 99, 99)),
             ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'target': 'GRASS', 'item': 'LOADED_DICE'}, (99, 100, 99, 99)),
             ('ROCK_BLAST ICICLE_SPEAR DRAGON_RAGE SEISMIC_TOSS', {'seed': rejection, 'item': 'LOADED_DICE', 'mask': 8}, (100, 99, 99, 100)),
+            ('REVERSAL RETURN PSYSTRIKE GYRO_BALL', {}, (99, 99, 100, 99)),
+            ('REVERSAL RETURN PSYSTRIKE GYRO_BALL', {'charged': True}, (100, 99, 99, 99)),
+            ('THIEF PURSUIT FACADE SLASH', {}, (99, 99, 99, 100)),
+            ('THIEF PURSUIT FACADE SLASH', {'charged': True}, (99, 99, 100, 99)),
+            ('GYRO_BALL ICICLE_SPEAR ICE_SHARD MACH_PUNCH', {}, (99, 99, 99, 100)),
+            ('GYRO_BALL ICICLE_SPEAR ICE_SHARD MACH_PUNCH', {'charged': True}, (100, 99, 99, 99)),
+            ('HYPER_VOICE BUG_BUZZ TRI_ATTACK SLUDGE_BOMB', {'defender': 'SOUNDPROOF', 'previous': 'GROWL'}, (89, 89, 89, 100)),
+            ('HYPER_VOICE BUG_BUZZ TRI_ATTACK SLUDGE_BOMB', {'defender': 'SOUNDPROOF', 'previous': 'GROWL', 'ability': 'MOLD_BREAKER'}, (99, 99, 99, 100)),
             ('FOCUS_BLAST HYPER_BEAM PSYBEAM BLIZZARD', {'defender': 'BULLETPROOF', 'previous': 'SHADOW_BALL'}, (89, 89, 89, 100))):
         yield row(draws, slots.split(), scores, 100, aggressive=True, **state)
 
@@ -182,3 +198,18 @@ def aggressive_cases(draws):
         scores = (100, 99, 99, 100) if item == 'LOADED_DICE' else (99, 100, 99, 100)
         yield row(draws, slots, scores, 100, ability=ability, item=item, seed=rejection, aggressive=True)
     yield row(draws, slots, (100, 100, 100, 100), 100, mask=3, seed=rejection, aggressive=True)
+
+    slots = ('POLISHED_FURY_STRIKES', 'BONEMERANG', 'ROCK_SLIDE', 'MAGNITUDE')
+    for state in ({}, {'item': 'LOADED_DICE'}, {'ability': 'SKILL_LINK'}, {'ability': 'PARENTAL_BOND'}):
+        yield row(draws, slots, (99, 100, 99, 99), 100, seed=rejection, aggressive=True, **state)
+    yield row(draws, slots, (99, 89, 100, 89), 100, seed=rejection, aggressive=True, defender='LEVITATE')
+    yield row(draws, slots, (89, 100, 100, 99), 100, seed=rejection, aggressive=True, target='GHOST', mask=2)
+
+    # Seismic Toss deals 50. Super Fang halves current HP and wins a tie from slot two.
+    slots = ('SEISMIC_TOSS', 'SUPER_FANG', 'DRAGON_RAGE', 'SONIC_BOOM')
+    for hp in (1, 99, 100, 101, 102, 299):
+        scores = (100, 99, 99, 99) if hp < 100 else (99, 100, 99, 99)
+        yield row(draws, slots, scores, hp, aggressive=True)
+    for hp, scores in ((99, (100, 99, 99, 99)), (101, (99, 100, 99, 99))):
+        yield row(draws, slots, scores, hp, ability='PARENTAL_BOND', aggressive=True)
+    yield row(draws, slots, (89, 89, 100, 89), 299, target='GHOST', aggressive=True)

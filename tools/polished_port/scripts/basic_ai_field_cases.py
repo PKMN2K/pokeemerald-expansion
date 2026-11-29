@@ -28,7 +28,7 @@ GROUND_BATTLES = {
     'types_rain_balloon': ((99, 90), 'Rain Dance'),
 }
 BATTLES = {name + suffix for name in SCENARIOS for suffix in ('', '_next')} | GROUND_BATTLES.keys() | {
-    'aggressive_fixed_tie', 'aggressive_fixed_immunity',
+    'aggressive_fixed_tie', 'aggressive_fixed_immunity', 'aggressive_fang_tie', 'aggressive_fang_below',
     'aggressive_normal', 'aggressive_ghost', 'risky_double_kick', 'risky_double_kick_equal', 'risky_magnitude_bond', 'risky_magnitude_equal',
     'risky_sheer_force', 'risky_torrent', 'risky_sheer_force_equal', 'risky_drain', 'risky_drain_ooze',
     'risky_below', 'risky_equal', 'risky_seven_badges', 'risky_class', 'status_limber', 'status_fire', 'status_steel', 'status_steel_ring',
@@ -217,16 +217,18 @@ def check_battles(results):
     check('status_steel', (80, 100), ('Crunch',))
     check('status_steel_ring', (100, 100), ('Toxic', 'Crunch'))
 
-    check('risky_sheer_force', (105, 100), ('Water Pulse',))
+    check('risky_sheer_force', (105, 99), ('Water Pulse',))
     for name in ('risky_torrent', 'risky_sheer_force_equal'):
-        check(name, (100, 100), ('Water Pulse', 'Giga Drain'))
+        check(name, (100, 99), ('Water Pulse',))
     for name in ('risky_drain', 'risky_drain_ooze'):
-        check(name, (100, 105), ('Giga Drain',))
+        check(name, (99, 105), ('Giga Drain',))
+    check('aggressive_fang_tie', (99, 100), ('Super Fang',))
+    check('aggressive_fang_below', (100, 99), ('Seismic Toss',))
     check('aggressive_fixed_tie', (99, 100), ('Night Shade',))
     check('aggressive_fixed_immunity', (100, 89), ('Seismic Toss',))
     check('aggressive_normal', (100, 99), ('Double Kick',))
     check('aggressive_ghost', (89, 100), ('Aerial Ace',))
-    check('risky_double_kick', (105, 100), ('Double Kick',))
-    check('risky_double_kick_equal', (100, 100), ('Double Kick', 'Magnitude'))
-    check('risky_magnitude_bond', (105, 105), ('Bonemerang', 'Magnitude'))
-    check('risky_magnitude_equal', (105, 100), ('Bonemerang',))
+    check('risky_double_kick', (105, 99), ('Double Kick',))
+    check('risky_double_kick_equal', (100, 99), ('Double Kick',))
+    check('risky_magnitude_bond', (105, 104), ('Bonemerang',))
+    check('risky_magnitude_equal', (105, 99), ('Bonemerang',))
