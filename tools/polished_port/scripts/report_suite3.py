@@ -13,6 +13,7 @@ import build_battle_suite as coverage
 import build_trainer_attributes as trainers
 import run_attack_suite as battle
 from trainer_move_history_cases import CALLED_MOVES
+import trainer_replacement_cases as replacements
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -154,6 +155,9 @@ def check_probe(path, rom_hash, pin):
             raise ValueError('missing full source trainer, portrait, or saved flag evidence')
     if path.parent.name == 'suite3-contexts':
         smart = data['smart_field_ai']
+        replacement_rows = list(replacements.cases())
+        if len(replacement_rows) != 53 or smart['replacements'] != {r.name: [r.expected_slot, r.score] for r in replacement_rows}:
+            raise ValueError('missing trainer replacement slots or matchup scores')
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')
         expected = {

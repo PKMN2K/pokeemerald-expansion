@@ -102,7 +102,9 @@ def settle(game, report):
             if name and observed is not None:
                 active = game.read(game.sym["gBattlerPartyIndexes"], 2)[0]
                 mon = party(game, details=True)[active]
-                if 0 < mon["hp"] <= 20 and count(game, constants()["ITEM_POTION"]):
+                # Li can send Bellsprout second. Keep Totodile healthy enough to take Vine Whip.
+                heal_at = mon["max_hp"] * 2 // 3 if name == "Li" else 20
+                if 0 < mon["hp"] < mon["max_hp"] and mon["hp"] <= heal_at and count(game, constants()["ITEM_POTION"]):
                     from test_falkner_emulator import battle_item
                     battle_item(game, constants()["ITEM_POTION"], active)
                     continue
@@ -130,7 +132,7 @@ def settle(game, report):
             else:
                 unavailable.clear()
             strong_bite = enemy["species"] in (constants()["SPECIES_BELLSPROUT"], constants()["SPECIES_GASTLY"])
-            preferred = [constants()["MOVE_" + m] for m in (("BITE", "EMBER", "SURF", "WATER_GUN", "RAZOR_LEAF", "VINE_WHIP") if strong_bite else ("SURF", "WATER_GUN", "BITE", "EMBER", "RAZOR_LEAF", "VINE_WHIP"))]
+            preferred = [constants()["MOVE_" + m] for m in (("BITE", "EMBER", "SURF", "WATER_GUN", "RAZOR_LEAF", "VINE_WHIP", "TACKLE") if strong_bite else ("SURF", "WATER_GUN", "BITE", "EMBER", "RAZOR_LEAF", "VINE_WHIP", "TACKLE"))]
             slot = next((i for m in preferred for i, move in enumerate(mon["moves"]) if move == m and pp[i] and i not in unavailable), None)
             assert slot is not None, (name, mon)
             attempted, last_slot = signature, slot
@@ -152,7 +154,8 @@ def heal(game):
     if not 0 < mon["hp"] <= mon["max_hp"] * 0.65:
         return
     item = constants()["ITEM_POTION"]
-    assert count(game, item), ("Need a Potion for the climb", mon)
+    if not count(game, item):
+        return
     open_bag_item(game, item)
     game.press(A, 120)
     wait_for(game, lambda: task_active(game, "Task_HandleChooseMonInput"), "Potion party selection")

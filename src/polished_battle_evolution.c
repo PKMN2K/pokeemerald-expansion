@@ -65,6 +65,9 @@ void PolishedReloadBattleMonAfterEvolution(enum BattlerId battler, bool32 evolve
     // In particular, do not copy a bench recipient over the active battler or
     // reset stat stages, status counters, substitute, or the opponent's data.
     battleMon->species = GetMonData(mon, MON_DATA_SPECIES);
+#if POLISHED_JOHTO_DEMO
+    gBattleStruct->polishedAiRewardBaseSpecies = battleMon->species;
+#endif
     CopyMonLevelAndBaseStatsToBattleMon(battler, mon, TRUE);
     battleMon->status1 = GetMonData(mon, MON_DATA_STATUS);
     battleMon->personality = GetMonData(mon, MON_DATA_PERSONALITY);

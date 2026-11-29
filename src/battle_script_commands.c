@@ -2290,6 +2290,10 @@ static void Cmd_getexp(void)
     switch (gBattleScripting.getexpState)
     {
     case 0: // check if should receive exp at all
+#if POLISHED_JOHTO_DEMO
+        if (!IsOnPlayerSide(gBattlerFainted))
+            gBattleStruct->polishedAiRewardBaseSpecies = SPECIES_NONE;
+#endif
         if (IsOnPlayerSide(gBattlerFainted)
             || IsAiVsAiBattle()
             || !BattleTypeAllowsExp())
@@ -2406,7 +2410,13 @@ static void Cmd_getexp(void)
                 gBattleScripting.getexpState = 5;
                 gBattleStruct->battlerExpReward = 0;
                 if (sourceRewards)
+                {
                     PolishedGainBattleEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
+#if POLISHED_JOHTO_DEMO
+                    // GiveBattleEVs reads the defeated species. A level-100 recipient skips EXP.
+                    gBattleStruct->polishedAiRewardBaseSpecies = faintedSpecies;
+#endif
+                }
                 else if (B_MAX_LEVEL_EV_GAINS >= GEN_5)
                     MonGainEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
             }
@@ -2480,7 +2490,13 @@ static void Cmd_getexp(void)
                     }
 
                     if (sourceRewards)
+                    {
                         PolishedGainBattleEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
+#if POLISHED_JOHTO_DEMO
+                        // GiveExperiencePoints reads this recipient's growth data after EVs.
+                        gBattleStruct->polishedAiRewardBaseSpecies = GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_SPECIES);
+#endif
+                    }
                     else
                         MonGainEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
                 }

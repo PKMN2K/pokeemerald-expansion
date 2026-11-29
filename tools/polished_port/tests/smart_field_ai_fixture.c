@@ -698,9 +698,46 @@ static void SetReactiveParties(u16 keys)
     }
 }
 
-// In the history menu L supplies bit 3 of the case number, avoiding the soft-reset chord.
-static EWRAM_DATA bool8 sSelectHistoryCase = FALSE;
+// Standalone Select and Start open indexed cases. L represents bit 3 to avoid soft reset.
+enum IndexedCases { CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS };
+static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 const volatile u16 gHistoryCalledMoves[] = { /* CALLED MOVES */ };
+
+static const struct ReplacementCase
+{
+    enum Move first, second, playerMove, hiddenMove;
+    enum Species secondSpecies;
+    u8 shareLevel;
+} sReplacementCases[] = {
+    /* REPLACEMENT CASES */
+};
+
+static void SetReplacementParties(const struct ReplacementCase *trial)
+{
+    struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
+    struct Pokemon *player = gParties[B_TRAINER_PLAYER];
+    SetMon(player, SPECIES_PSYDUCK, 150, trial->playerMove, trial->hiddenMove);
+    u32 speed = 200;
+    SetMonData(player, MON_DATA_SPEED, &speed);
+    SetMon(&trainer[0], SPECIES_MAGIKARP, 1, MOVE_SPLASH, MOVE_NONE);
+    SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_VINE_WHIP, MOVE_NONE);
+    SetMon(&trainer[2], SPECIES_RATTATA, 150, trial->first, MOVE_NONE);
+    SetMon(&trainer[3], trial->secondSpecies, 150, trial->second, MOVE_NONE);
+    if (trial->secondSpecies == SPECIES_QUAGSIRE)
+    {
+        u32 waterAbsorbSlot = 1;
+        SetMonData(&trainer[3], MON_DATA_ABILITY_NUM, &waterAbsorbSlot);
+    }
+    if (trial->shareLevel)
+    {
+        SetMon(&player[1], SPECIES_TANGELA, 150, MOVE_SPLASH, MOVE_NONE);
+        enum Item item = ITEM_EXP_SHARE;
+        SetMonData(&player[1], MON_DATA_HELD_ITEM, &item);
+        SetMonData(&player[1], MON_DATA_LEVEL, &trial->shareLevel);
+        gPartiesCount[B_TRAINER_PLAYER] = 2;
+    }
+    gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
+}
 
 static void SetHistoryParties(enum Move called)
 {
@@ -728,15 +765,16 @@ void CB2_MoveMachineAudit(void)
         gSmartAudit[0] = ARRAY_COUNT(sCases);
     }
     u16 keys = gMain.newKeys;
-    if (!sSelectHistoryCase && keys == START_BUTTON)
+    if (sIndexedCases == CASES_NONE && (keys == START_BUTTON || keys == SELECT_BUTTON))
     {
-        sSelectHistoryCase = TRUE;
+        sIndexedCases = keys == START_BUTTON ? CASES_HISTORY : CASES_REPLACEMENTS;
         return;
     }
-    u32 historyIndex = (keys & ~L_BUTTON) | ((keys & L_BUTTON) ? 8 : 0);
-    bool32 historyCase = sSelectHistoryCase && historyIndex && historyIndex <= ARRAY_COUNT(gHistoryCalledMoves);
+    u32 caseIndex = (keys & ~L_BUTTON) | ((keys & L_BUTTON) ? 8 : 0);
+    bool32 historyCase = sIndexedCases == CASES_HISTORY && caseIndex && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves);
+    bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
-    if (!historyCase && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
+    if (!replacementCase && !historyCase && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
     bool32 knockoutTrial = reactive && (keys & SELECT_BUTTON) && (keys & (A_BUTTON | B_BUTTON))
@@ -770,8 +808,10 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
-    if (historyCase)
-        SetHistoryParties(gHistoryCalledMoves[historyIndex - 1]);
+    if (replacementCase)
+        SetReplacementParties(&sReplacementCases[caseIndex - 1]);
+    else if (historyCase)
+        SetHistoryParties(gHistoryCalledMoves[caseIndex - 1]);
     else if (combinedPower)
         SetCombinedPowerParties(keys);
     else if (damageTrial)

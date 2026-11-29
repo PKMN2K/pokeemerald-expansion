@@ -38,7 +38,12 @@ void PolishedRecordPlayerMove(enum Move move);
 extern u8 gPolishedAiSwitchScore;
 bool32 PolishedSmartUserIsFaster(const struct PolishedSmartAiContext *context);
 void PolishedReadSmartBattle(enum BattlerId user, enum BattlerId target, struct PolishedSmartAiContext *context);
-u8 PolishedBestReserveScore(enum BattlerId user, enum BattlerId target);
+struct PolishedReserve
+{
+    u8 partyIndex;
+    u8 score;
+};
+struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species rewardBase);
 bool32 PolishedSmartCanSwitch(enum BattlerId battler);
 s32 PolishedScoreReactiveMove(const struct BattlePokemon *user, const struct BattlePokemon *target, u32 slot,
                              struct PolishedSmartAiContext *context);

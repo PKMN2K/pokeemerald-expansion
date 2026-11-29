@@ -273,12 +273,12 @@ static s32 BestAttackingMatchup(const enum Move *moves, bool32 inferStab, const 
     return best ? -1 : -2;
 }
 
-u8 PolishedBestReserveScore(enum BattlerId user, enum BattlerId target)
+struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species rewardBase)
 {
     struct MatchupMon player = ReadActiveMon(target);
     struct MatchupMon reserve = ReadActiveMon(user);
     struct Pokemon *party = GetBattlerParty(user);
-    u8 best = 0;
+    struct PolishedReserve best = {.partyIndex = PARTY_SIZE};
     for (u32 i = 0; i < gPartiesCount[GetBattlerTrainer(user)]; i++)
     {
         if (i == gBattlerPartyIndexes[user] || !GetMonData(&party[i], MON_DATA_HP) || GetMonData(&party[i], MON_DATA_IS_EGG))
@@ -287,14 +287,19 @@ u8 PolishedBestReserveScore(enum BattlerId user, enum BattlerId target)
         enum Move moves[MAX_MON_MOVES];
         for (u32 m = 0; m < MAX_MON_MOVES; m++)
             moves[m] = GetMonData(&party[i], MON_DATA_MOVE1 + m);
-        reserve.types[0] = GetSpeciesType(species, 0);
-        reserve.types[1] = GetSpeciesType(species, 1);
+        // GetSwitchScores passes wBaseType to every defensive matchup. GetAbility
+        // reads the candidate's ability directly and preserves those type bytes.
+        enum Species defensiveSpecies = rewardBase != SPECIES_NONE ? rewardBase : species;
+        reserve.types[0] = GetSpeciesType(defensiveSpecies, 0);
+        reserve.types[1] = GetSpeciesType(defensiveSpecies, 1);
         reserve.types[2] = TYPE_MYSTERY;
         reserve.ability = GetMonAbility(&party[i]);
         reserve.item = GetItemHoldEffect(GetMonData(&party[i], MON_DATA_HELD_ITEM));
         s32 score = 10 + BestAttackingMatchup(moves, FALSE, &reserve, &player)
                        - BestAttackingMatchup(gPolishedPlayerUsedMoves, TRUE, &player, &reserve);
-        best = max(best, score);
+        // GetSwitchScores keeps the earliest living reserve on a tie.
+        if (score > best.score)
+            best = (struct PolishedReserve){.partyIndex = i, .score = score};
     }
     return best;
 }
@@ -392,7 +397,7 @@ void PolishedReadSmartBattle(enum BattlerId user, enum BattlerId target, struct 
         context->targetMatchup = SmartMatchup(context->targetLastMove, sSmartMoves[context->targetLastMove].type, &player, &enemy);
     context->switchScore = gPolishedAiSwitchScore;
     if (context->userReserve)
-        context->bestReserveScore = PolishedBestReserveScore(user, target);
+        context->bestReserveScore = PolishedBestReserve(user, target, SPECIES_NONE).score;
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
         enum Move move = gBattleMons[user].moves[i];

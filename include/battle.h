@@ -765,6 +765,9 @@ struct BattleStruct
     u8 polishedConversionMoveCursor;
     bool8 polishedBossEntryDone;
     u8 polishedPendingItemLoss;
+#if POLISHED_JOHTO_DEMO
+    enum Species polishedAiRewardBaseSpecies; // Base types left by the most recent knockout reward.
+#endif
 };
 
 struct AiBattleData

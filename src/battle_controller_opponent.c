@@ -560,13 +560,21 @@ static void OpponentHandleChoosePokemon(enum BattlerId battler)
         if (IsDoubleBattle())
             SetBattlerAiData(GetBattlerAtPosition(B_POSITION_PLAYER_RIGHT), gAiLogicData);
 
+        chosenMonId = gBattleStruct->monToSwitchIntoId[battler];
 #if POLISHED_JOHTO_DEMO
         if (!IsDoubleBattle() && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
          && !(gBattleTypeFlags & (BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED | BATTLE_TYPE_SECRET_BASE))
          && PolishedGetTrainerItems(TRAINER_BATTLE_PARAM.opponentA) != NULL)
-            gPolishedAiSwitchScore = PolishedBestReserveScore(battler, GetOppositeBattler(battler));
+        {
+            enum Species rewardBase = gBattleMons[battler].hp ? SPECIES_NONE : gBattleStruct->polishedAiRewardBaseSpecies;
+            struct PolishedReserve best = PolishedBestReserve(battler, GetOppositeBattler(battler), rewardBase);
+            gPolishedAiSwitchScore = best.score;
+            if (chosenMonId == PARTY_SIZE && rewardBase != SPECIES_NONE)
+                chosenMonId = best.partyIndex;
+        }
 #endif
-        chosenMonId = GetMostSuitableMonToSwitchInto(battler, switchType);
+        if (chosenMonId == PARTY_SIZE)
+            chosenMonId = GetMostSuitableMonToSwitchInto(battler, switchType);
         if (chosenMonId == PARTY_SIZE) // Advanced logic failed so we pick the next available battler
         {
             enum BattlerId battler1, battler2;

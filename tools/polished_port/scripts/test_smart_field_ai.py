@@ -5,6 +5,7 @@ import re
 import struct
 
 from trainer_move_history_cases import CALLED_MOVES, replay_history
+import trainer_replacement_cases as replacements
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -309,6 +310,8 @@ def replay(driver, directory, output, draws):
     rows = list(cases(draws))
     code = (ROOT/'tools/polished_port/tests/smart_field_ai_fixture.c').read_text()
     code = code.replace('/* CALLED MOVES */', ', '.join('MOVE_' + move for move in CALLED_MOVES))
+    replacement_rows = list(replacements.cases())
+    code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
     result = {}
     status_keys = L_BUTTON | SELECT
@@ -471,4 +474,5 @@ def replay(driver, directory, output, draws):
     tactics_cases.check_battles(result)
     matchup_cases.check_battles(result)
     reactive_cases.check_battles(result)
-    return dict(cases=len(rows), battles=result, sleep_talk_reveals=replay_history(driver, elf, directory, output))
+    return dict(cases=len(rows), battles=result, sleep_talk_reveals=replay_history(driver, elf, directory, output),
+                replacements=replacements.replay(driver, elf, directory, output, replacement_rows))
