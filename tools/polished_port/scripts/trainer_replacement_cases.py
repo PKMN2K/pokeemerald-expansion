@@ -4,6 +4,7 @@ from typing import NamedTuple
 from build_pokemon_learnsets import default_lines, move_targets, sources
 from test_johto_demo_emulator import A, START, Game
 from test_new_bark_battle_emulator import choose_cell, controller
+from test_new_bark_intro_emulator import layout
 from type_ai_cases import matchup, read_chart
 
 
@@ -26,6 +27,7 @@ class Case(NamedTuple):
     first_extra_moves: tuple[str, str, str] = ('NONE', 'NONE', 'NONE')
     fourth_pp: int = 1
     second_ability_slot: int = 0
+    inverse: bool = False
 
 
 def cases():
@@ -35,21 +37,25 @@ def cases():
     attacks = [line[5:].split(',') for line in default_lines(files['data/moves/moves.asm'])
                if line.startswith('move ')]
     attacks = [row for row in attacks if int(row[2])]
-    covered = attacks[:144]
-    assert [covered[i][0] for i in (47, 48, 95, 96, 143)] == [
-        'BLIZZARD', 'PSYBEAM', 'DREAM_EATER', 'POISON_JAB', 'STEEL_WING']
-    for i, row in enumerate(covered):
+    assert len(attacks) == len({row[0] for row in attacks}) == 176
+    assert [attacks[i][0] for i in (47, 48, 95, 96, 143, 144, -1)] == [
+        'BLIZZARD', 'PSYBEAM', 'DREAM_EATER', 'POISON_JAB', 'STEEL_WING', 'RETURN', 'STRUGGLE']
+    for i, row in enumerate(attacks):
         name, kind = row[0].strip(), row[3].strip()
         move = moves[name].removeprefix('MOVE_')
         if i < 96:
             player, types, base = 'PSYDUCK', ('WATER',), 10
             benchmark = ('TACKLE', 10) if i < 48 else ('WATER_GUN', 9)
-        else:
+        elif i < 144:
             # Both reserves face Gengar's inferred super-effective Ghost attack.
             # Immune Tackle exposes all four possible offensive matchup scores.
             player, types, base = 'GENGAR', ('GHOST', 'POISON'), 9
             benchmark = ('TACKLE', 7)
-        effectiveness = matchup(chart[kind], types, False, False)
+        else:
+            player, types, base = 'AZUMARILL', ('WATER', 'FAIRY'), 10
+            benchmark = ('DRAGON_PULSE', 8)
+        # Hidden Power and Struggle have no type-chart entries in the release.
+        effectiveness = matchup(() if kind == 'UNKNOWN_T' else chart[kind], types, False, False)
         tested_score = base + (effectiveness > 10) - (effectiveness < 10) - (effectiveness == 0)
         options = [(move, tested_score), benchmark]
         if i % 2:
@@ -89,12 +95,27 @@ def cases():
     yield Case('mold_breaker_bonemerang', 'WATER_PULSE', 'BONEMERANG', 3, 10,
                player_species='GENGAR', player_ability_slot=1, second_species='PINSIR', second_ability_slot=1)
 
+    # Play each matchup with Joey and Inver, keeping the parties and revealed move identical.
+    for regular, inverse_slot, inverse_score in (
+            (Case('dragon_fairy', 'DRAGONBREATH', 'SHADOW_CLAW', 3, 10, player_species='AZUMARILL'), 2, 10),
+            (Case('return_ghost', 'RETURN', 'SHADOW_BALL', 3, 10, player_species='GENGAR'), 2, 10),
+            (Case('hidden_power_ghost', 'HIDDEN_POWER', 'EXTREMESPEED', 2, 9, player_species='GENGAR'), 3, 10),
+            (Case('struggle_ghost', 'STRUGGLE', 'BRICK_BREAK', 2, 9, player_species='GENGAR'), 3, 10),
+            (Case('magnitude_flying', 'MAGNITUDE', 'AQUA_JET', 3, 10, player_species='PIDGEOT'), 2, 11),
+            (Case('magnitude_balloon', 'MAGNITUDE', 'AQUA_JET', 3, 10, player_species='PIDGEOT', player_item='AIR_BALLOON'), 3, 10),
+            (Case('mirror_coat_dark', 'MIRROR_COAT', 'STRUGGLE', 3, 10, player_species='UMBREON'), 2, 10),
+            (Case('shadow_ball_bulletproof', 'SHADOW_BALL', 'EXTREMESPEED', 3, 10,
+                  player_species='URSALUNA', player_ability_slot=1), 3, 10)):
+        yield regular
+        yield regular._replace(name='inverse_' + regular.name, inverse=True, expected_slot=inverse_slot, score=inverse_score)
+
 
 def fixture(rows):
     return '\n'.join(
         f'    {{MOVE_{r.first}, MOVE_{r.second}, MOVE_{r.player_move}, MOVE_{r.hidden_move}, '
         f'SPECIES_{r.second_species}, {r.share_level}, SPECIES_{r.player_species}, {r.player_ability_slot}, '
-        f'ITEM_{r.player_item}, {{{", ".join("MOVE_" + m for m in r.first_extra_moves)}}}, {r.fourth_pp}, {r.second_ability_slot}}},'
+        f'ITEM_{r.player_item}, {{{", ".join("MOVE_" + m for m in r.first_extra_moves)}}}, '
+        f'{r.fourth_pp}, {r.second_ability_slot}, {int(r.inverse)}}},'
         for r in rows)
 
 
@@ -120,6 +141,8 @@ def replay(driver, elf, directory, output, rows):
             for _ in range(500):
                 slot = int.from_bytes(game.read(game.sym['gBattlerPartyIndexes'] + 2, 2), 'little')
                 if slot:
+                    lead_hp = game.u32(game.sym['gEnemyPartyPtr']) + layout()['hp']
+                    assert game.read(lead_hp, 2) == bytes(2), (case.name, 'lead switched before fainting')
                     score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
                     assert (slot, score) == (case.expected_slot, case.score), (case, slot, score)
                     results[case.name] = [slot, score]

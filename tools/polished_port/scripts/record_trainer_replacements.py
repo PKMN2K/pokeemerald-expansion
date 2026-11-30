@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Replay GetSwitchScores in the v3.2.3 release ROM using PyBoy and its .sym file."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+
+from pyboy import PyBoy
+
+from build_battle_suite import authenticated_sources
+from build_pokemon_base_data import MANIFEST as BASE_DATA
+from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
+from build_wild_gender import ROM_DIGEST, SYM_DIGEST
+from trainer_replacement_cases import cases
+
+FIXTURE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json'
+
+
+def source_tables():
+    battle = authenticated_sources()
+    abilities = re.findall(r'^\s*const (\w+)\b', battle['constants/ability_constants.asm']['text'], re.M)
+
+    def hex_ids(path):
+        return {name: int(number, 16) for name, number in
+                re.findall(r'^\s*const (\w+)\s+; ([0-9a-f]+)\b', battle[path]['text'], re.M | re.I)}
+
+    types = hex_ids('constants/type_constants.asm')
+    items = hex_ids('constants/item_constants.asm')
+    items['NONE'] = items['NO_ITEM']
+    moves = {row['target_move'].removeprefix('MOVE_'): row['source_id']
+             for row in json.loads(MOVE_IDENTITIES.read_text())['records']}
+    species = {row['source_species']: row for row in json.loads(BASE_DATA.read_text())['records']
+               if row['source_form'] == 'PLAIN_FORM'}
+    return moves, species, types, abilities, items
+
+
+def record(rom_path, sym_path):
+    rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
+    if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
+        raise ValueError('The ROM and symbols must match the pinned v3.2.3 release.')
+    labels = {name: (int(bank, 16), int(address, 16)) for bank, address, name in
+              re.findall(r'^([0-9a-f]+):([0-9a-f]+) (\S+)$', symbols.decode(), re.M | re.I)}
+    moves, species, types, abilities, items = source_tables()
+    emu = PyBoy(io.BytesIO(rom), window='null', sound_emulated=False)
+    memory = emu.memory
+
+    def put(label, *values):
+        address = labels[label][1]
+        memory[address:address + len(values)] = list(values)
+
+    def mon_types(name):
+        return [types[t.removeprefix('TYPE_')] for t in species[name]['types']]
+
+    results = {}
+    try:
+        memory[0xff50] = 1  # Unmap the boot ROM.
+        initial = io.BytesIO()
+        emu.save_state(initial)
+        for case in cases():
+            initial.seek(0)
+            emu.load_state(initial)
+            memory[0xffff] = 0  # Disable interrupts during the call.
+            memory[0xff70] = 1  # The party and base data are in WRAM bank 1.
+            memory[0xc000:0xe000] = bytes(0x2000)
+            put('wInitialOptions', 0x82)  # Abilities and the physical/special split.
+            put('wBattleType', 10 if case.inverse else 0)  # BATTLETYPE_INVERSE / NORMAL
+            put('wOTPartyCount', 4)
+            put('wCurOTMon', 0)
+            player = species[case.player_species]
+            put('wBattleMonSpecies', player['source_table_index'] & 255)
+            put('wBattleMonForm', 1 | (0x20 if player['source_table_index'] > 255 else 0))
+            put('wPlayerAbility', abilities.index(player['abilities'][case.player_ability_slot].removeprefix('ABILITY_')))
+            put('wBattleMonItem', items[case.player_item])
+            put('wBattleMonType', *mon_types(case.player_species))
+            put('wEnemyMonSpecies', species['MAGIKARP']['source_table_index'])
+            put('wEnemyMonType', *mon_types('MAGIKARP'))
+            # EXP leaves the final recipient's base types. An EV-only award
+            # leaves the defeated Magikarp's types instead.
+            reward_species = {50: 'TANGELA', 100: 'MAGIKARP'}.get(case.share_level, case.player_species)
+            put('wBaseType', *mon_types(reward_species))
+            put('wPlayerUsedMoves', moves[case.player_move], 0, 0, 0)
+            put('wCurPlayerMove', moves[case.player_move])
+            put('wCurEnemyMove', moves['SPLASH'])
+            party = [('MAGIKARP', 0, ('SPLASH',), 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
+                     ('RATTATA', 150, (case.first, *case.first_extra_moves), 0),
+                     (case.second_species, 150, (case.second,), case.second_ability_slot)]
+            for slot, (name, hp, attacks, ability_slot) in enumerate(party, 1):
+                label = f'wOTPartyMon{slot}'
+                number = species[name]['source_table_index']
+                put(label + 'Species', number & 255)
+                put(label + 'Form', 1 | (0x20 if number > 255 else 0))
+                put(label + 'HP', 0, hp)  # Big endian.
+                put(label + 'Ability', ability_slot << 6)
+                put(label + 'Moves', *(moves[m] for m in attacks))
+                pp = [0 if move == 'NONE' else 10 for move in attacks]
+                if len(attacks) == 4 and attacks[3] != 'NONE':
+                    pp[3] = case.fourth_pp
+                put(label + 'PP', *pp)
+
+            bank, entry = labels['GetSwitchScores']
+            memory[0x2000] = bank  # Select MBC3 ROM bank.
+            put('hROMBank', bank)
+            # Return to a two-byte loop in WRAM, without changing cartridge code.
+            memory[0xc080:0xc082] = [0x18, 0xfe]
+            memory[0xc0f0:0xc0f2] = [0x80, 0xc0]
+            emu.register_file.SP = 0xc0f0
+            emu.register_file.PC = entry
+            for _ in range(12):
+                emu.tick(1, False)
+                if emu.register_file.PC == 0xc080:
+                    break
+            else:
+                raise RuntimeError(f'GetSwitchScores did not return for {case.name}')
+            results[case.name] = [memory[labels[name][1]] for name in ('wEnemySwitchMonParam', 'wEnemyAISwitchScore')]
+    finally:
+        emu.stop(save=False)
+    return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                routine='GetSwitchScores', choices=results)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('rom', type=Path)
+    parser.add_argument('symbols', type=Path)
+    parser.add_argument('--write', action='store_true', help='Update the checked-in release observations.')
+    args = parser.parse_args()
+    observed = record(args.rom, args.symbols)
+    if args.write:
+        # One [party slot, score] pair per line keeps successive recordings easy to review.
+        formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
+        FIXTURE.write_text(formatted + '\n')
+    elif observed != json.loads(FIXTURE.read_text()):
+        raise ValueError('Release results differ from the recorded fixture.')
+    print(f'Verified {len(observed["choices"])} replacement cases against Polished Crystal v3.2.3.')

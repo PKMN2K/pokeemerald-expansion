@@ -714,6 +714,7 @@ static const struct ReplacementCase
     enum Move firstExtraMoves[MAX_MON_MOVES - 1];
     u8 fourthPP;
     u8 secondAbilitySlot;
+    bool8 inverse;
 } sReplacementCases[] = {
     /* REPLACEMENT CASES */
 };
@@ -728,6 +729,9 @@ static void SetReplacementParties(const struct ReplacementCase *trial)
     u32 speed = 200;
     SetMonData(player, MON_DATA_SPEED, &speed);
     SetMon(&trainer[0], SPECIES_MAGIKARP, 1, MOVE_SPLASH, MOVE_NONE);
+    // Inver carries a Full Restore. Start Magikarp at full HP to isolate the KO.
+    u32 magikarpMaxHP = 1;
+    SetMonData(&trainer[0], MON_DATA_MAX_HP, &magikarpMaxHP);
     SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_VINE_WHIP, MOVE_NONE);
     SetMon(&trainer[2], SPECIES_RATTATA, 150, trial->first, MOVE_NONE);
     for (u32 i = 0; i < ARRAY_COUNT(trial->firstExtraMoves); i++)
@@ -873,6 +877,8 @@ void CB2_MoveMachineAudit(void)
                                    ? TRAINER_PC_TWINS_AMYANDMIMI1 : TRAINER_POLISHED_JOEY;
     if (knockoutTrial && (keys & DPAD_UP) && (keys & DPAD_RIGHT))
         TRAINER_BATTLE_PARAM.opponentA = TRAINER_PC_BLACKBELT_T_KENJI1;
+    if (replacementCase)
+        TRAINER_BATTLE_PARAM.opponentA = sReplacementCases[caseIndex - 1].inverse ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     SetMainCallback2(CB2_InitBattle);
 }

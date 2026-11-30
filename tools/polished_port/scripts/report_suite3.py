@@ -155,7 +155,7 @@ def check_probe(path, rom_hash, pin):
     if path.parent.name == 'suite3-contexts':
         smart = data['smart_field_ai']
         reference = json.loads((coverage.ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json').read_text())
-        if reference['source_commit'] != pin or len(reference['choices']) != 163 or smart['replacements'] != reference['choices']:
+        if reference['source_commit'] != pin or len(reference['choices']) != 211 or smart['replacements'] != reference['choices']:
             raise ValueError('trainer replacement slots or scores differ from the pinned ROM')
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')
