@@ -780,6 +780,10 @@ static void SetTransformParties(u32 index)
     u32 abilitySlot = mode == 0 ? 0 : 2, speed = 500;
     SetMon(ditto, SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
     SetMonData(ditto, MON_DATA_ABILITY_NUM, &abilitySlot);
+    // Imposter still copies on entry. Keep the opponent from using a copied
+    // move such as Sing before the player's selected move can be announced.
+    if (enemyDitto && !armored)
+        SetMonData(ditto, MON_DATA_STATUS, &(u32){STATUS1_SLEEP_TURN(4)});
     SetMon(target, armored ? SPECIES_MEWTWO_ARMORED : SPECIES_SMEARGLE, 150, MOVE_SPLASH, MOVE_NONE);
     SetMonData(enemyDitto ? target : ditto, MON_DATA_SPEED, &speed);
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
