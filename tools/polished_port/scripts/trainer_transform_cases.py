@@ -13,8 +13,8 @@ MODES = ('player_transform', 'player_imposter', 'enemy_imposter')
 
 
 def move_sets():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:97]
-    assert [row['source_id'] for row in records] == list(range(1, 97))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:145]
+    assert [row['source_id'] for row in records] == list(range(1, 145))
     return [records[i:i + 4] for i in range(0, len(records), 4)]
 
 
@@ -22,9 +22,42 @@ def fixture(groups):
     return '\n'.join('    {' + ', '.join(row['target_move'] for row in group) + '},' for group in groups)
 
 
-def check_announcements(game, history, copied):
+def battle_message(game):
+    raw = game.read(game.sym['gDisplayedStringBattle'], 128).split(b'\xff', 1)[0]
+    return ''.join(ENGLISH.get(b, ' ') for b in raw)
+
+
+def check_metronome_call(game, history, move, moves):
+    for _ in range(500):
+        first, called, third, fourth = struct.unpack('<4H', game.read(history, 8))
+        assert (first, third, fourth) == (move, 0, 0), ('Metronome history', first, called, third, fourth)
+        if called:
+            current = int.from_bytes(game.read(game.sym['gCurrentMove'], 2), 'little')
+            assert called not in moves and called == current, ('Metronome called move', called, current, moves)
+            return
+        assert not controller(game, 'HandleInputChooseAction'), 'Metronome ended before the called move was revealed'
+        game.press(A, 6)
+    raise AssertionError('Metronome did not reveal its called move')
+
+
+def check_failed_transform(game, history, move):
+    saw_failure = False
+    for _ in range(500):
+        known = struct.unpack('<4H', game.read(history, 8))
+        assert known == (move, 0, 0, 0), ('failed Transform changed move history', known)
+        saw_failure |= 'But it failed!' in battle_message(game)
+        if controller(game, 'HandleInputChooseAction'):
+            assert saw_failure, 'missing failure message against transformed Ditto'
+            return
+        game.press(A, 6)
+    raise AssertionError('failed Transform did not return to the action menu')
+
+
+def check_announcements(game, history, copied, names):
+    followups = []
     game.snapshot('opposing-imposter-menu')
-    for slot, move in enumerate(struct.unpack('<4H', copied)):
+    moves = struct.unpack('<4H', copied)
+    for slot, move in enumerate(moves):
         if not move:
             continue
         game.restore('opposing-imposter-menu')
@@ -39,6 +72,13 @@ def check_announcements(game, history, copied):
             game.press(A, 6)
         else:
             raise AssertionError((slot, move, 'move was never announced'))
+        if names and names[slot] == 'METRONOME':
+            check_metronome_call(game, history, move, moves)
+            followups.append('METRONOME')
+        elif names and names[slot] == 'TRANSFORM':
+            check_failed_transform(game, history, move)
+            followups.append('TRANSFORM')
+    return followups
 
 
 def replay(driver, elf, directory, output, groups):
@@ -52,6 +92,7 @@ def replay(driver, elf, directory, output, groups):
         history = game.sym['gPolishedPlayerUsedMoves']
         result = {mode: {'moves': [], 'blocked_by_armor': False} for mode in MODES}
         result['enemy_imposter']['announced_moves'] = []
+        result['enemy_imposter']['followups'] = []
         for group in range(len(groups) + 1):
             armored = group == len(groups)
             copied = game.read(game.sym['gTransformSets'] + group * 8, 8)
@@ -71,8 +112,7 @@ def replay(driver, elf, directory, output, groups):
                     if game.read(game.sym['sPolishedTransformEntryPending'], 1) == b'\x01':
                         assert not armored and game.read(moves, 8) == copied, (mode, names, 'copied slots')
                         assert known == old_history, (mode, names, 'premature move reveal', known)
-                        raw = game.read(game.sym['gDisplayedStringBattle'], 128).split(b'\xff', 1)[0]
-                        saw_transform_message |= 'transformed' in ''.join(ENGLISH.get(b, ' ') for b in raw)
+                        saw_transform_message |= 'transformed' in battle_message(game)
                     if controller(game, 'HandleInputChooseAction'):
                         if manual and not selected:
                             assert known == bytes(8), (mode, names, 'revealed before selecting Transform')
@@ -88,7 +128,7 @@ def replay(driver, elf, directory, output, groups):
                         continue
                     if controller(game, 'HandleInputChooseMove') and not selected:
                         if enemy:
-                            check_announcements(game, history, copied)
+                            result[mode]['followups'].extend(check_announcements(game, history, copied, names))
                             result[mode]['announced_moves'].extend(names)
                             break
                         game.press(A, 1)  # Select slot one through the real move menu.
