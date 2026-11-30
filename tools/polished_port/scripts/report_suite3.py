@@ -164,6 +164,10 @@ def check_probe(path, rom_hash, pin):
             raise ValueError('trainer replacement slots or scores differ from the pinned ROM')
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')
+        copied = [row['source_move'] for row in identities['records'] if 1 <= row['source_id'] <= 48]
+        transform = dict(moves=copied, blocked_by_armor=True)
+        if smart['transform_reveals'] != dict(player_transform=transform, player_imposter=transform, enemy_imposter=transform):
+            raise ValueError('missing trainer observations of Transform, Imposter or Armored Mewtwo')
         expected = {
             'low': ([102, 99], 'Recover'), 'full': ([88, 101], 'Rain Dance'),
             'low_control': ([100, 100], None), 'full_control': ([90, 100], 'Rain Dance'),

@@ -702,6 +702,11 @@ static void SetReactiveParties(u16 keys)
 enum IndexedCases { CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS };
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 const volatile u16 gHistoryCalledMoves[] = { /* CALLED MOVES */ };
+const u16 gTransformSets[][MAX_MON_MOVES] = {
+    /* TRANSFORM SETS */
+    {MOVE_SPLASH}, // Armored Mewtwo prevents both Transform and Imposter.
+};
+const volatile u32 gTransformLayout[] = {sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, moves), MOVE_TRANSFORM};
 
 static const struct ReplacementCase
 {
@@ -765,9 +770,28 @@ static void SetHistoryParties(enum Move called)
     SetMon(&gParties[B_TRAINER_OPPONENT_A][0], SPECIES_STARYU, 150, MOVE_SPLASH, MOVE_NONE);
 }
 
+static void SetTransformParties(u32 index)
+{
+    u32 group = index / 3, mode = index % 3;
+    bool32 enemyDitto = mode == 2;
+    bool32 armored = group == ARRAY_COUNT(gTransformSets) - 1;
+    struct Pokemon *ditto = &gParties[enemyDitto ? B_TRAINER_OPPONENT_A : B_TRAINER_PLAYER][0];
+    struct Pokemon *target = &gParties[enemyDitto ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A][0];
+    u32 abilitySlot = mode == 0 ? 0 : 2, speed = 500;
+    SetMon(ditto, SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
+    SetMonData(ditto, MON_DATA_ABILITY_NUM, &abilitySlot);
+    SetMon(target, armored ? SPECIES_MEWTWO_ARMORED : SPECIES_SMEARGLE, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(enemyDitto ? target : ditto, MON_DATA_SPEED, &speed);
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+        SetMonMoveSlot(target, gTransformSets[group][i], i);
+    if (armored)
+        SetMonData(target, MON_DATA_HELD_ITEM, &(enum Item){ITEM_POLISHED_ARMOR_SUIT});
+}
+
 void CB2_MoveMachineAudit(void)
 {
     (void)gSmartLayout[0];
+    (void)gTransformLayout[0];
     if (!gSmartAudit[0])
     {
         SetSaveBlocksPointers(0);
@@ -787,9 +811,11 @@ void CB2_MoveMachineAudit(void)
     }
     u32 caseIndex = (keys & ~L_BUTTON) | ((keys & L_BUTTON) ? 8 : 0);
     bool32 historyCase = sIndexedCases == CASES_HISTORY && caseIndex && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves);
+    bool32 transformCase = sIndexedCases == CASES_HISTORY && caseIndex > ARRAY_COUNT(gHistoryCalledMoves)
+                        && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves) + 3 * ARRAY_COUNT(gTransformSets);
     bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
-    if (!replacementCase && !historyCase && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
+    if (!replacementCase && !historyCase && !transformCase && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
     bool32 knockoutTrial = reactive && (keys & SELECT_BUTTON) && (keys & (A_BUTTON | B_BUTTON))
@@ -827,6 +853,8 @@ void CB2_MoveMachineAudit(void)
         SetReplacementParties(&sReplacementCases[caseIndex - 1]);
     else if (historyCase)
         SetHistoryParties(gHistoryCalledMoves[caseIndex - 1]);
+    else if (transformCase)
+        SetTransformParties(caseIndex - ARRAY_COUNT(gHistoryCalledMoves) - 1);
     else if (combinedPower)
         SetCombinedPowerParties(keys);
     else if (damageTrial)
