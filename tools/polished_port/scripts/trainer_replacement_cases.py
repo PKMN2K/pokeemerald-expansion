@@ -114,10 +114,15 @@ def cases():
     # Both reserves know the same status move. Only the first also knows
     # Water Gun, which Psyduck resists. The status-only reserve scores as neutral.
     status_moves = [row[0] for row in move_rows if int(row[2]) == 0]
-    assert len(status_moves) == 79 and (status_moves[0], status_moves[47]) == ('SWORDS_DANCE', 'REST')
-    for name in status_moves[:48]:
+    assert len(status_moves) == 79 and status_moves[47:49] == ['REST', 'BULK_UP'] and status_moves[-1] == 'NASTY_PLOT'
+    for index, name in enumerate(status_moves):
         move = moves[name].removeprefix('MOVE_')
-        yield Case(name, move, move, 3, 10, first_extra_moves=('WATER_GUN', 'NONE', 'NONE'))
+        regular = Case(name, move, move, 3, 10, first_extra_moves=('WATER_GUN', 'NONE', 'NONE'))
+        yield regular
+        if index >= 48:
+            # In an inverse battle Water Gun beats the status-only reserve.
+            # Psyduck's inferred Water attack also gains the same matchup bonus.
+            yield regular._replace(name='inverse_' + name, inverse=True, expected_slot=2)
 
     # The EV-only share leaves Magikarp's Water typing in the reward buffer.
     # Until Chinchou reveals all four moves its inferred Electric attack favors Volt Absorb.
