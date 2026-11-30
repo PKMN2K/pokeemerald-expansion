@@ -225,9 +225,9 @@ jobs:
         timeout-minutes: 5
         run: python3 tools/polished_port/scripts/test_battle_systems_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/battle-systems
 
-      - name: Verify wild construction, trainer medicine and postbattle rewards in production
+      - name: Verify Suite 3 production battles, trainer AI and rewards
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
-        timeout-minutes: 6
+        timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/suite3-contexts
 
       - name: Verify Conversion choices over a two-GBA serial cable
