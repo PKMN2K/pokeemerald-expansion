@@ -4,7 +4,7 @@ from typing import NamedTuple
 from build_pokemon_learnsets import default_lines, move_targets, sources
 from test_johto_demo_emulator import A, START, Game
 from test_new_bark_battle_emulator import choose_cell, controller
-from test_new_bark_intro_emulator import layout
+from test_new_bark_intro_emulator import layout, party
 from type_ai_cases import matchup, read_chart
 
 
@@ -28,15 +28,17 @@ class Case(NamedTuple):
     fourth_pp: int = 1
     second_ability_slot: int = 0
     inverse: bool = False
+    player_extra_moves: tuple[str, str] = ('NONE', 'NONE')
+    lead_in_slots: tuple[int, ...] = ()
 
 
 def cases():
     files = sources()
     moves = move_targets(files)
     chart = read_chart(files['data/types/type_matchups.asm'])
-    attacks = [line[5:].split(',') for line in default_lines(files['data/moves/moves.asm'])
-               if line.startswith('move ')]
-    attacks = [row for row in attacks if int(row[2])]
+    move_rows = [line[5:].split(',') for line in default_lines(files['data/moves/moves.asm'])
+                 if line.startswith('move ')]
+    attacks = [row for row in move_rows if int(row[2])]
     assert len(attacks) == len({row[0] for row in attacks}) == 176
     assert [attacks[i][0] for i in (47, 48, 95, 96, 143, 144, -1)] == [
         'BLIZZARD', 'PSYBEAM', 'DREAM_EATER', 'POISON_JAB', 'STEEL_WING', 'RETURN', 'STRUGGLE']
@@ -109,13 +111,33 @@ def cases():
         yield regular
         yield regular._replace(name='inverse_' + regular.name, inverse=True, expected_slot=inverse_slot, score=inverse_score)
 
+    # Both reserves know the same status move. Only the first also knows
+    # Water Gun, which Psyduck resists. The status-only reserve scores as neutral.
+    status_moves = [row[0] for row in move_rows if int(row[2]) == 0]
+    assert len(status_moves) == 79 and (status_moves[0], status_moves[47]) == ('SWORDS_DANCE', 'REST')
+    for name in status_moves[:48]:
+        move = moves[name].removeprefix('MOVE_')
+        yield Case(name, move, move, 3, 10, first_extra_moves=('WATER_GUN', 'NONE', 'NONE'))
+
+    # The EV-only share leaves Magikarp's Water typing in the reward buffer.
+    # Until Chinchou reveals all four moves its inferred Electric attack favors Volt Absorb.
+    for name, lead_in, ability_slot, expected_slot, score in (
+            ('one_known', (), 0, 3, 11), ('three_known', (1, 2), 0, 3, 11),
+            ('repeat_known', (1, 2, 1), 0, 3, 11), ('four_known', (1, 2, 3), 0, 2, 11),
+            ('illuminate_one_known', (), 1, 2, 9), ('illuminate_four_known', (1, 2, 3), 1, 2, 11),
+            ('water_absorb_one_known', (), 2, 2, 9), ('water_absorb_four_known', (1, 2, 3), 2, 3, 12)):
+        yield Case(name, 'TACKLE', 'TACKLE', expected_slot, score, 'WATER_GUN', 'AGILITY', 'LANTURN',
+                   share_level=100, player_species='CHINCHOU', player_extra_moves=('DOUBLE_TEAM', 'LIGHT_SCREEN'),
+                   lead_in_slots=lead_in, second_ability_slot=ability_slot)
+
 
 def fixture(rows):
     return '\n'.join(
         f'    {{MOVE_{r.first}, MOVE_{r.second}, MOVE_{r.player_move}, MOVE_{r.hidden_move}, '
         f'SPECIES_{r.second_species}, {r.share_level}, SPECIES_{r.player_species}, {r.player_ability_slot}, '
         f'ITEM_{r.player_item}, {{{", ".join("MOVE_" + m for m in r.first_extra_moves)}}}, '
-        f'{r.fourth_pp}, {r.second_ability_slot}, {int(r.inverse)}}},'
+        f'{r.fourth_pp}, {r.second_ability_slot}, {int(r.inverse)}, '
+        f'{{{", ".join("MOVE_" + m for m in r.player_extra_moves)}}}}},'
         for r in rows)
 
 
@@ -129,20 +151,27 @@ def replay(driver, elf, directory, output, rows):
         for index, case in enumerate(rows, 1):
             game.restore('replacement-selection')
             game.press((index & ~START) | (L_BUTTON if index & START else 0))
-            for menu, cursor in (('HandleInputChooseAction', 'gActionSelectionCursor'),
-                                 ('HandleInputChooseMove', 'gMoveSelectionCursor')):
-                for _ in range(500):
-                    if controller(game, menu):
-                        break
-                    game.press(A, 6)
-                else:
-                    raise AssertionError((case.name, menu))
-                choose_cell(game, cursor, 0)
+            turns = (*case.lead_in_slots, 0)
+            for move_slot in turns:
+                for menu, cursor, cell in (('HandleInputChooseAction', 'gActionSelectionCursor', 0),
+                                           ('HandleInputChooseMove', 'gMoveSelectionCursor', move_slot)):
+                    for _ in range(500):
+                        if controller(game, menu):
+                            break
+                        game.press(A, 6)
+                    else:
+                        raise AssertionError((case.name, menu, move_slot))
+                    choose_cell(game, cursor, cell)
             for _ in range(500):
                 slot = int.from_bytes(game.read(game.sym['gBattlerPartyIndexes'] + 2, 2), 'little')
                 if slot:
                     lead_hp = game.u32(game.sym['gEnemyPartyPtr']) + layout()['hp']
                     assert game.read(lead_hp, 2) == bytes(2), (case.name, 'lead switched before fainting')
+                    if case.player_extra_moves != ('NONE', 'NONE'):
+                        moves = party(game, details=True)[0]['moves']
+                        known = list(dict.fromkeys(moves[i] for i in turns))
+                        expected = b''.join(move.to_bytes(2, 'little') for move in known).ljust(8, b'\0')
+                        assert game.read(game.sym['gPolishedPlayerUsedMoves'], 8) == expected, case.name
                     score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
                     assert (slot, score) == (case.expected_slot, case.score), (case, slot, score)
                     results[case.name] = [slot, score]

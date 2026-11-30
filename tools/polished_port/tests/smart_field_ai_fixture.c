@@ -715,6 +715,7 @@ static const struct ReplacementCase
     u8 fourthPP;
     u8 secondAbilitySlot;
     bool8 inverse;
+    enum Move playerExtraMoves[2];
 } sReplacementCases[] = {
     /* REPLACEMENT CASES */
 };
@@ -724,6 +725,8 @@ static void SetReplacementParties(const struct ReplacementCase *trial)
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
     struct Pokemon *player = gParties[B_TRAINER_PLAYER];
     SetMon(player, trial->playerSpecies, 150, trial->playerMove, trial->hiddenMove);
+    SetMonMoveSlot(player, trial->playerExtraMoves[0], 2);
+    SetMonMoveSlot(player, trial->playerExtraMoves[1], 3);
     SetMonData(player, MON_DATA_ABILITY_NUM, &trial->playerAbilitySlot);
     SetMonData(player, MON_DATA_HELD_ITEM, &trial->playerItem);
     u32 speed = 200;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay GetSwitchScores in the v3.2.3 release ROM using PyBoy and its .sym file."""
+"""Replay UpdateUsedMoves and GetSwitchScores in the v3.2.3 ROM with PyBoy."""
 import argparse
 import hashlib
 import io
@@ -53,6 +53,21 @@ def record(rom_path, sym_path):
     def mon_types(name):
         return [types[t.removeprefix('TYPE_')] for t in species[name]['types']]
 
+    def call(routine, case_name):
+        bank, entry = labels[routine]
+        memory[0x2000] = bank  # Select MBC3 ROM bank.
+        put('hROMBank', bank)
+        # Return to a two-byte loop in WRAM, without changing cartridge code.
+        memory[0xc080:0xc082] = [0x18, 0xfe]
+        memory[0xc0f0:0xc0f2] = [0x80, 0xc0]
+        emu.register_file.SP = 0xc0f0
+        emu.register_file.PC = entry
+        for _ in range(12):
+            emu.tick(1, False)
+            if emu.register_file.PC == 0xc080:
+                return
+        raise RuntimeError(f'{routine} did not return for {case_name}')
+
     results = {}
     try:
         memory[0xff50] = 1  # Unmap the boot ROM.
@@ -80,7 +95,10 @@ def record(rom_path, sym_path):
             # leaves the defeated Magikarp's types instead.
             reward_species = {50: 'TANGELA', 100: 'MAGIKARP'}.get(case.share_level, case.player_species)
             put('wBaseType', *mon_types(reward_species))
-            put('wPlayerUsedMoves', moves[case.player_move], 0, 0, 0)
+            player_moves = (case.player_move, case.hidden_move, *case.player_extra_moves)
+            for slot in (*case.lead_in_slots, 0):
+                emu.register_file.A = moves[player_moves[slot]]
+                call('UpdateUsedMoves', case.name)
             put('wCurPlayerMove', moves[case.player_move])
             put('wCurEnemyMove', moves['SPLASH'])
             party = [('MAGIKARP', 0, ('SPLASH',), 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
@@ -92,27 +110,15 @@ def record(rom_path, sym_path):
                 put(label + 'Species', number & 255)
                 put(label + 'Form', 1 | (0x20 if number > 255 else 0))
                 put(label + 'HP', 0, hp)  # Big endian.
-                put(label + 'Ability', ability_slot << 6)
+                # Source personality bits 5–6 store first, second and hidden as 1, 2 and 3.
+                put(label + 'Ability', (ability_slot + 1) << 5)
                 put(label + 'Moves', *(moves[m] for m in attacks))
                 pp = [0 if move == 'NONE' else 10 for move in attacks]
                 if len(attacks) == 4 and attacks[3] != 'NONE':
                     pp[3] = case.fourth_pp
                 put(label + 'PP', *pp)
 
-            bank, entry = labels['GetSwitchScores']
-            memory[0x2000] = bank  # Select MBC3 ROM bank.
-            put('hROMBank', bank)
-            # Return to a two-byte loop in WRAM, without changing cartridge code.
-            memory[0xc080:0xc082] = [0x18, 0xfe]
-            memory[0xc0f0:0xc0f2] = [0x80, 0xc0]
-            emu.register_file.SP = 0xc0f0
-            emu.register_file.PC = entry
-            for _ in range(12):
-                emu.tick(1, False)
-                if emu.register_file.PC == 0xc080:
-                    break
-            else:
-                raise RuntimeError(f'GetSwitchScores did not return for {case.name}')
+            call('GetSwitchScores', case.name)
             results[case.name] = [memory[labels[name][1]] for name in ('wEnemySwitchMonParam', 'wEnemyAISwitchScore')]
     finally:
         emu.stop(save=False)
