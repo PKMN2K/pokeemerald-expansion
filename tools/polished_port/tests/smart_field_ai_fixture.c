@@ -713,6 +713,7 @@ static const struct ReplacementCase
     enum Item playerItem;
     enum Move firstExtraMoves[MAX_MON_MOVES - 1];
     u8 fourthPP;
+    u8 secondAbilitySlot;
 } sReplacementCases[] = {
     /* REPLACEMENT CASES */
 };
@@ -734,11 +735,7 @@ static void SetReplacementParties(const struct ReplacementCase *trial)
     if (trial->firstExtraMoves[MAX_MON_MOVES - 2] != MOVE_NONE)
         SetMonData(&trainer[2], MON_DATA_PP4, &trial->fourthPP);
     SetMon(&trainer[3], trial->secondSpecies, 150, trial->second, MOVE_NONE);
-    if (trial->secondSpecies == SPECIES_QUAGSIRE)
-    {
-        u32 waterAbsorbSlot = 1;
-        SetMonData(&trainer[3], MON_DATA_ABILITY_NUM, &waterAbsorbSlot);
-    }
+    SetMonData(&trainer[3], MON_DATA_ABILITY_NUM, &trial->secondAbilitySlot);
     if (trial->shareLevel)
     {
         SetMon(&player[1], SPECIES_TANGELA, 150, MOVE_SPLASH, MOVE_NONE);

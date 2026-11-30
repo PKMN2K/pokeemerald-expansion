@@ -25,6 +25,7 @@ class Case(NamedTuple):
     player_item: str = 'NONE'
     first_extra_moves: tuple[str, str, str] = ('NONE', 'NONE', 'NONE')
     fourth_pp: int = 1
+    second_ability_slot: int = 0
 
 
 def cases():
@@ -34,28 +35,33 @@ def cases():
     attacks = [line[5:].split(',') for line in default_lines(files['data/moves/moves.asm'])
                if line.startswith('move ')]
     attacks = [row for row in attacks if int(row[2])]
-    covered = attacks[:96]
-    assert (covered[47][0], covered[48][0], covered[-1][0]) == ('BLIZZARD', 'PSYBEAM', 'DREAM_EATER')
+    covered = attacks[:144]
+    assert [covered[i][0] for i in (47, 48, 95, 96, 143)] == [
+        'BLIZZARD', 'PSYBEAM', 'DREAM_EATER', 'POISON_JAB', 'STEEL_WING']
     for i, row in enumerate(covered):
         name, kind = row[0].strip(), row[3].strip()
         move = moves[name].removeprefix('MOVE_')
-        # Against Psyduck, the Rattata reserves have equal defensive matchups.
-        # In batch two use resisted Water Gun so the winning score also exposes
-        # resisted attacks. The earlier reserve wins a tie in either batch.
-        effectiveness = matchup(chart[kind], ('WATER',), False, False)
-        tested_score = 10 + (effectiveness > 10) - (effectiveness < 10) - (effectiveness == 0)
-        benchmark = ('TACKLE', 10) if i < 48 else ('WATER_GUN', 9)
+        if i < 96:
+            player, types, base = 'PSYDUCK', ('WATER',), 10
+            benchmark = ('TACKLE', 10) if i < 48 else ('WATER_GUN', 9)
+        else:
+            # Both reserves face Gengar's inferred super-effective Ghost attack.
+            # Immune Tackle exposes all four possible offensive matchup scores.
+            player, types, base = 'GENGAR', ('GHOST', 'POISON'), 9
+            benchmark = ('TACKLE', 7)
+        effectiveness = matchup(chart[kind], types, False, False)
+        tested_score = base + (effectiveness > 10) - (effectiveness < 10) - (effectiveness == 0)
         options = [(move, tested_score), benchmark]
         if i % 2:
             options.reverse()
         winner = max(range(2), key=lambda slot: options[slot][1])
-        yield Case(name, options[0][0], options[1][0], 2 + winner, options[winner][1])
+        yield Case(name, options[0][0], options[1][0], 2 + winner, options[winner][1], player_species=player)
 
     # The release uses the last EXP recipient's base types for every reserve.
     # Quagsire still uses its own Water Absorb. Concealed Ice Punch has no effect.
     yield Case('shared_types', 'TACKLE', 'TACKLE', 2, 11, 'WATER_GUN', second_species='TANGELA')
-    yield Case('unrevealed_ice', 'TACKLE', 'TACKLE', 3, 12, 'WATER_GUN', 'ICE_PUNCH', 'QUAGSIRE')
-    yield Case('revealed_ice', 'TACKLE', 'TACKLE', 2, 11, 'ICE_PUNCH', 'WATER_GUN', 'QUAGSIRE')
+    yield Case('unrevealed_ice', 'TACKLE', 'TACKLE', 3, 12, 'WATER_GUN', 'ICE_PUNCH', 'QUAGSIRE', second_ability_slot=1)
+    yield Case('revealed_ice', 'TACKLE', 'TACKLE', 2, 11, 'ICE_PUNCH', 'WATER_GUN', 'QUAGSIRE', second_ability_slot=1)
     # Off-field Tangela takes the last share. At level 100 it receives only EVs,
     # leaving the defeated Magikarp's Water type in the base-data buffer.
     yield Case('exp_share_grass', 'TACKLE', 'TACKLE', 2, 9, share_level=50)
@@ -72,22 +78,35 @@ def cases():
     yield Case('fourth_move_no_pp', 'SPLASH', 'TACKLE', 2, 11, first_extra_moves=('LEER', 'GROWL', 'THUNDER'),
                fourth_pp=0)
 
+    yield Case('damp_explosion', 'EXPLOSION', 'TACKLE', 3, 10)
+    yield Case('cloud_nine_explosion', 'EXPLOSION', 'TACKLE', 2, 10, player_ability_slot=1)
+    yield Case('soundproof_hyper_voice', 'HYPER_VOICE', 'SLASH', 3, 11, player_species='VOLTORB')
+    yield Case('static_hyper_voice', 'HYPER_VOICE', 'SLASH', 2, 11, player_species='VOLTORB', player_ability_slot=1)
+    yield Case('bulletproof_energy_ball', 'ENERGY_BALL', 'GIGA_DRAIN', 3, 11, player_species='URSALUNA', player_ability_slot=1)
+    yield Case('guts_energy_ball', 'ENERGY_BALL', 'GIGA_DRAIN', 2, 11, player_species='URSALUNA')
+    yield Case('levitate_bonemerang', 'WATER_PULSE', 'BONEMERANG', 2, 9,
+               player_species='GENGAR', player_ability_slot=1, second_species='PINSIR')
+    yield Case('mold_breaker_bonemerang', 'WATER_PULSE', 'BONEMERANG', 3, 10,
+               player_species='GENGAR', player_ability_slot=1, second_species='PINSIR', second_ability_slot=1)
+
 
 def fixture(rows):
     return '\n'.join(
         f'    {{MOVE_{r.first}, MOVE_{r.second}, MOVE_{r.player_move}, MOVE_{r.hidden_move}, '
         f'SPECIES_{r.second_species}, {r.share_level}, SPECIES_{r.player_species}, {r.player_ability_slot}, '
-        f'ITEM_{r.player_item}, {{{", ".join("MOVE_" + m for m in r.first_extra_moves)}}}, {r.fourth_pp}}},'
+        f'ITEM_{r.player_item}, {{{", ".join("MOVE_" + m for m in r.first_extra_moves)}}}, {r.fourth_pp}, {r.second_ability_slot}}},'
         for r in rows)
 
 
 def replay(driver, elf, directory, output, rows):
     results = {}
-    for index, case in enumerate(rows, 1):
-        game = Game(driver, elf, elf, output, directory)
-        try:
-            game.frames(160)
-            game.press(SELECT)
+    game = Game(driver, elf, elf, output, directory)
+    try:
+        game.frames(160)
+        game.press(SELECT)
+        game.snapshot('replacement-selection')
+        for index, case in enumerate(rows, 1):
+            game.restore('replacement-selection')
             game.press((index & ~START) | (L_BUTTON if index & START else 0))
             for menu, cursor in (('HandleInputChooseAction', 'gActionSelectionCursor'),
                                  ('HandleInputChooseMove', 'gMoveSelectionCursor')):
@@ -108,6 +127,6 @@ def replay(driver, elf, directory, output, rows):
                 game.press(A, 6)
             else:
                 raise AssertionError((case.name, 'no replacement entered'))
-        finally:
-            game.close()
+    finally:
+        game.close()
     return results
