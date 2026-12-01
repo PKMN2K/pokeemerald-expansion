@@ -706,7 +706,10 @@ const u16 gTransformSets[][MAX_MON_MOVES] = {
     /* TRANSFORM SETS */
     {MOVE_SPLASH}, // Armored Mewtwo prevents both Transform and Imposter.
 };
-const volatile u32 gTransformLayout[] = {sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, moves), MOVE_TRANSFORM};
+const volatile u32 gTransformLayout[] = {
+    sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, moves), MOVE_TRANSFORM,
+    offsetof(struct BattlePokemon, types), TYPE_FIGHTING,
+};
 
 static const struct ReplacementCase
 {

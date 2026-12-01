@@ -13,8 +13,8 @@ MODES = ('player_transform', 'player_imposter', 'enemy_imposter')
 
 
 def move_sets():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:145]
-    assert [row['source_id'] for row in records] == list(range(1, 145))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:193]
+    assert [row['source_id'] for row in records] == list(range(1, 193))
     return [records[i:i + 4] for i in range(0, len(records), 4)]
 
 
@@ -53,7 +53,25 @@ def check_failed_transform(game, history, move):
     raise AssertionError('failed Transform did not return to the action menu')
 
 
-def check_announcements(game, history, copied, names):
+def check_conversion_choice(game, history, move, slot, player_types, fighting):
+    assert fighting not in game.read(player_types, 2), 'Conversion must start with a different type'
+    selected = False
+    for _ in range(500):
+        known = struct.unpack('<4H', game.read(history, 8))
+        assert known == (move, 0, 0, 0), ('Conversion type choice revealed another move', known)
+        if controller(game, 'HandleInputChooseAction'):
+            assert selected, 'Conversion skipped the type choice'
+            assert game.read(player_types, 2) == bytes([fighting, fighting]), 'Bulk Up did not supply the Fighting type'
+            return
+        if not selected and controller(game, 'HandleInputChooseMove'):
+            choose_cell(game, 'gMoveSelectionCursor', slot)
+            selected = True
+        else:
+            game.press(A, 6)
+    raise AssertionError('Conversion did not return to the action menu')
+
+
+def check_announcements(game, history, copied, names, player_types, fighting):
     followups = []
     game.snapshot('opposing-imposter-menu')
     moves = struct.unpack('<4H', copied)
@@ -78,6 +96,9 @@ def check_announcements(game, history, copied, names):
         elif names and names[slot] == 'TRANSFORM':
             check_failed_transform(game, history, move)
             followups.append('TRANSFORM')
+        elif names and names[slot] == 'CONVERSION':
+            check_conversion_choice(game, history, move, names.index('BULK_UP'), player_types, fighting)
+            followups.append('CONVERSION')
     return followups
 
 
@@ -87,7 +108,9 @@ def replay(driver, elf, directory, output, groups):
         game.frames(160)
         game.press(START)
         game.snapshot('transform-selection')
-        mon_size, move_offset, transform = struct.unpack('<3I', game.read(game.sym['gTransformLayout'], 12))
+        layout = game.read(game.sym['gTransformLayout'], 20)
+        mon_size, move_offset, transform, type_offset, fighting = struct.unpack('<5I', layout)
+        player_types = game.sym['gBattleMons'] + type_offset
         ditto_moves = struct.pack('<4H', transform, 0, 0, 0)
         history = game.sym['gPolishedPlayerUsedMoves']
         result = {mode: {'moves': [], 'blocked_by_armor': False} for mode in MODES}
@@ -113,7 +136,9 @@ def replay(driver, elf, directory, output, groups):
                         assert not armored and game.read(moves, 8) == copied, (mode, names, 'copied slots')
                         assert known == old_history, (mode, names, 'premature move reveal', known)
                         saw_transform_message |= 'transformed' in battle_message(game)
-                    if controller(game, 'HandleInputChooseAction'):
+                    # The trainer can answer Transform with Explosion and end the battle before another menu.
+                    battle_ended = manual and selected and game.read(game.sym['gBattleOutcome'], 1)[0] in (1, 2, 3)
+                    if controller(game, 'HandleInputChooseAction') or battle_ended:
                         if manual and not selected:
                             assert known == bytes(8), (mode, names, 'revealed before selecting Transform')
                             game.press(A, 6)
@@ -128,7 +153,8 @@ def replay(driver, elf, directory, output, groups):
                         continue
                     if controller(game, 'HandleInputChooseMove') and not selected:
                         if enemy:
-                            result[mode]['followups'].extend(check_announcements(game, history, copied, names))
+                            followups = check_announcements(game, history, copied, names, player_types, fighting)
+                            result[mode]['followups'].extend(followups)
                             result[mode]['announced_moves'].extend(names)
                             break
                         game.press(A, 1)  # Select slot one through the real move menu.
