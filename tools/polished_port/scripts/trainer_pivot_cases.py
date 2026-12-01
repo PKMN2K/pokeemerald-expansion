@@ -5,14 +5,14 @@ import struct
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from test_johto_demo_emulator import A, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
-from trainer_transform_cases import battle_message, finish_announced_turn, select_next_move, wait_for_reveal
+from trainer_transform_cases import battle_message, check_metronome_call, finish_announced_turn, select_next_move, wait_for_reveal
 
 SELECT, L_BUTTON = 4, 512
 
 
 def move_pairs():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:97]
-    assert [r['source_id'] for r in records] == list(range(1, 97))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:145]
+    assert [r['source_id'] for r in records] == list(range(1, 145))
     return list(zip(records[::2], records[1::2]))
 
 
@@ -67,7 +67,7 @@ def replay(driver, elf, directory, output, pairs):
         slot_offset, moves_offset, growl, baton_pass, splash = struct.unpack('<5I', layout)
         psyduck_moves = struct.pack('<4H', growl, baton_pass, 0, 0)
         magikarp_moves = struct.pack('<4H', splash, 0, 0, 0)
-        observed = []
+        observed, followups = [], []
         for index, pair in enumerate(pairs):
             names = [r['source_move'] for r in pair]
             game.restore('pivot-selection')
@@ -83,8 +83,26 @@ def replay(driver, elf, directory, output, pairs):
             assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == copied, (names, 'Imposter reveal')
             select_next_move(game, 0)  # Ditto uses the copied Splash while Smeargle passes.
             finish_trainer_pass(game, history, copied, names)
+            before_pass = copied
+            if 'METRONOME' in names:
+                select_next_move(game, 1 + names.index('METRONOME'))
+                moves = struct.unpack('<4H', copied)
+                known = check_metronome_call(game, history, moves, moves)
+                finish_announced_turn(game, history, known)
+                before_pass = struct.pack('<4H', *known)
+                followups.append('METRONOME')
+            if 'TRANSFORM' in names:
+                # Copy Magikarp, then replay the same decision to exercise Baton Pass as well.
+                game.snapshot('before-second-transform')
+                select_next_move(game, 1 + names.index('TRANSFORM'))
+                known = (splash, 0, 0, 0)
+                wait_for_reveal(game, history, struct.unpack('<4H', copied), known)
+                finish_announced_turn(game, history, known)
+                assert game.read(game.sym['gBattleMons'] + moves_offset, 8) == magikarp_moves, (names, 'second Transform')
+                game.restore('before-second-transform')
+                followups.append('TRANSFORM')
             select_next_move(game, 3)  # Ditto now uses the copied Baton Pass.
-            choose_player_reserve(game, history, slot_offset, names, before=copied, after=bytes(8), incoming=1)
+            choose_player_reserve(game, history, slot_offset, names, before=before_pass, after=bytes(8), incoming=1)
             select_next_move(game, 0)
             wait_for_reveal(game, history, (0, 0, 0, 0), (growl, 0, 0, 0))
             finish_announced_turn(game, history, (growl, 0, 0, 0))
@@ -93,6 +111,6 @@ def replay(driver, elf, directory, output, pairs):
                                   before=psyduck_moves, after=magikarp_moves, incoming=0)
             assert game.read(game.sym['gBattleMons'] + moves_offset, 8) == magikarp_moves, (names, 'returning Ditto moves')
             observed.extend(names)
-        return observed
+        return dict(baton_pass_knowledge=observed, baton_pass_followups=followups)
     finally:
         game.close()

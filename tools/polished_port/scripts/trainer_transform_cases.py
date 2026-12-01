@@ -38,14 +38,16 @@ def battle_message(game):
     return ''.join(ENGLISH.get(b, ' ') for b in raw)
 
 
-def check_metronome_call(game, history, move, moves):
+def check_metronome_call(game, history, remembered, moves):
+    before = remembered + (0,) * (4 - len(remembered))
+    retained = remembered[-3:]
     for _ in range(500):
-        first, called, third, fourth = struct.unpack('<4H', game.read(history, 8))
-        assert (first, third, fourth) == (move, 0, 0), ('Metronome history', first, called, third, fourth)
-        if called:
+        known = struct.unpack('<4H', game.read(history, 8))
+        if known != before:
             current = int.from_bytes(game.read(game.sym['gCurrentMove'], 2), 'little')
-            assert called not in moves and called == current, ('Metronome called move', called, current, moves)
-            return
+            expected = retained + (current,) + (0,) * (3 - len(retained))
+            assert current and current not in moves and known == expected, ('Metronome called move', known, expected, moves)
+            return known
         assert not controller(game, 'HandleInputChooseAction'), 'Metronome ended before the called move was revealed'
         game.press(A, 6)
     raise AssertionError('Metronome did not reveal its called move')
@@ -144,7 +146,7 @@ def check_announcements(game, history, copied, names, layout):
         choose_cell(game, 'gMoveSelectionCursor', slot)
         wait_for_reveal(game, history, (0, 0, 0, 0), (move, 0, 0, 0))
         if names and names[slot] == 'METRONOME':
-            check_metronome_call(game, history, move, moves)
+            check_metronome_call(game, history, (move,), moves)
             followups.append('METRONOME')
         elif names and names[slot] == 'TRANSFORM':
             finish_announced_turn(game, history, (move, 0, 0, 0), expect_failure=True)

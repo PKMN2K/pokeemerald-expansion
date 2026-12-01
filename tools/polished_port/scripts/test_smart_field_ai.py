@@ -483,4 +483,4 @@ def replay(driver, directory, output, draws):
     return dict(cases=len(rows), battles=result, sleep_talk_reveals=replay_history(driver, elf, directory, output),
                 replacements=replacements.replay(driver, elf, directory, output, replacement_rows),
                 transform_reveals=transforms.replay(driver, elf, directory, output, transform_sets),
-                baton_pass_knowledge=pivots.replay(driver, elf, directory, output, pivot_pairs))
+                **pivots.replay(driver, elf, directory, output, pivot_pairs))
