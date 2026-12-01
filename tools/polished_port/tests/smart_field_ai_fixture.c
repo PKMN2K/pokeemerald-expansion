@@ -714,7 +714,9 @@ const volatile u32 gTransformLayout[] = {
 const u16 gPivotSets[][MAX_MON_MOVES] = {
     /* PIVOT SETS */
 };
-const volatile u32 gPivotLayout[] = {offsetof(struct PartyMenu, slotId), MOVE_GROWL};
+const volatile u32 gPivotLayout[] = {
+    offsetof(struct PartyMenu, slotId), offsetof(struct BattlePokemon, moves), MOVE_GROWL, MOVE_BATON_PASS, MOVE_SPLASH,
+};
 
 static const struct ReplacementCase
 {
@@ -811,7 +813,7 @@ static void SetPivotParties(u32 index)
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
     SetMon(&player[0], SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
     SetMonData(&player[0], MON_DATA_ABILITY_NUM, &(u32){2});
-    SetMon(&player[1], SPECIES_PSYDUCK, 150, MOVE_GROWL, MOVE_NONE);
+    SetMon(&player[1], SPECIES_PSYDUCK, 150, MOVE_GROWL, MOVE_BATON_PASS);
     SetMon(&trainer[0], SPECIES_SMEARGLE, 150, MOVE_SPLASH, MOVE_NONE);
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {

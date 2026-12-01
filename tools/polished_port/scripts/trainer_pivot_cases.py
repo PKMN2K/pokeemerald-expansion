@@ -5,14 +5,14 @@ import struct
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from test_johto_demo_emulator import A, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
-from trainer_transform_cases import battle_message, select_next_move, wait_for_reveal
+from trainer_transform_cases import battle_message, finish_announced_turn, select_next_move, wait_for_reveal
 
 SELECT, L_BUTTON = 4, 512
 
 
 def move_pairs():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:49]
-    assert [r['source_id'] for r in records] == list(range(1, 49))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:97]
+    assert [r['source_id'] for r in records] == list(range(1, 97))
     return list(zip(records[::2], records[1::2]))
 
 
@@ -34,11 +34,11 @@ def finish_trainer_pass(game, history, copied, names):
     raise AssertionError((names, 'no action after trainer pivot'))
 
 
-def choose_player_reserve(game, history, copied, slot_offset, names):
+def choose_player_reserve(game, history, slot_offset, names, *, before, after, incoming):
     chose_reserve = False
     for _ in range(1000):
         if task_active(game, 'Task_HandleChooseMonInput'):
-            assert game.read(history, 8) == copied, (names, 'history cleared before party choice')
+            assert game.read(history, 8) == before, (names, 'move history at party choice', incoming)
             if game.read(game.sym['gPartyMenu'] + slot_offset, 1)[0] == 1:
                 game.press(A, 12)
                 chose_reserve = True
@@ -46,8 +46,9 @@ def choose_player_reserve(game, history, copied, slot_offset, names):
                 game.press(RIGHT, 12)
         elif controller(game, 'HandleInputChooseAction'):
             assert chose_reserve, (names, 'player reserve was never selected')
-            assert struct.unpack('<2H', game.read(game.sym['gBattlerPartyIndexes'], 4)) == (1, 1), (names, 'player pivot')
-            assert game.read(history, 8) == bytes(8), (names, 'incoming player kept old history')
+            active = struct.unpack('<2H', game.read(game.sym['gBattlerPartyIndexes'], 4))
+            assert active == (incoming, 1), (names, 'player pivot', incoming, active)
+            assert game.read(history, 8) == after, (names, 'move history after player pivot', incoming)
             return
         else:
             game.press(A, 6)
@@ -62,7 +63,10 @@ def replay(driver, elf, directory, output, pairs):
         game.snapshot('pivot-selection')
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
-        slot_offset, growl = struct.unpack('<2I', game.read(game.sym['gPivotLayout'], 8))
+        layout = game.read(game.sym['gPivotLayout'], 20)
+        slot_offset, moves_offset, growl, baton_pass, splash = struct.unpack('<5I', layout)
+        psyduck_moves = struct.pack('<4H', growl, baton_pass, 0, 0)
+        magikarp_moves = struct.pack('<4H', splash, 0, 0, 0)
         observed = []
         for index, pair in enumerate(pairs):
             names = [r['source_move'] for r in pair]
@@ -80,9 +84,14 @@ def replay(driver, elf, directory, output, pairs):
             select_next_move(game, 0)  # Ditto uses the copied Splash while Smeargle passes.
             finish_trainer_pass(game, history, copied, names)
             select_next_move(game, 3)  # Ditto now uses the copied Baton Pass.
-            choose_player_reserve(game, history, copied, slot_offset, names)
+            choose_player_reserve(game, history, slot_offset, names, before=copied, after=bytes(8), incoming=1)
             select_next_move(game, 0)
             wait_for_reveal(game, history, (0, 0, 0, 0), (growl, 0, 0, 0))
+            finish_announced_turn(game, history, (growl, 0, 0, 0))
+            select_next_move(game, 1)  # Psyduck passes back to Ditto, which copies Magikarp.
+            choose_player_reserve(game, history, slot_offset, names,
+                                  before=psyduck_moves, after=magikarp_moves, incoming=0)
+            assert game.read(game.sym['gBattleMons'] + moves_offset, 8) == magikarp_moves, (names, 'returning Ditto moves')
             observed.extend(names)
         return observed
     finally:
