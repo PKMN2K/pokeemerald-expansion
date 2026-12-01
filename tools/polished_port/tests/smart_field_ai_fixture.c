@@ -708,7 +708,7 @@ const u16 gTransformSets[][MAX_MON_MOVES] = {
 };
 const volatile u32 gTransformLayout[] = {
     sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, moves), MOVE_TRANSFORM,
-    offsetof(struct BattlePokemon, types), TYPE_FIGHTING,
+    offsetof(struct BattlePokemon, types), TYPE_FIGHTING, offsetof(struct BattlePokemon, pp), MOVE_STRUGGLE,
 };
 
 static const struct ReplacementCase
@@ -790,7 +790,12 @@ static void SetTransformParties(u32 index)
     SetMon(target, armored ? SPECIES_MEWTWO_ARMORED : SPECIES_SMEARGLE, 150, MOVE_SPLASH, MOVE_NONE);
     SetMonData(enemyDitto ? target : ditto, MON_DATA_SPEED, &speed);
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
         SetMonMoveSlot(target, gTransformSets[group][i], i);
+        // Let the player exhaust all four moves through Fight before the forced Struggle.
+        if (enemyDitto && gTransformSets[group][0] == MOVE_SUNNY_DAY)
+            SetMonData(target, MON_DATA_PP1 + i, &(u8){1});
+    }
     if (armored)
         SetMonData(target, MON_DATA_HELD_ITEM, &(enum Item){ITEM_POLISHED_ARMOR_SUIT});
 }

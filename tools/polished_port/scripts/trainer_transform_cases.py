@@ -1,6 +1,7 @@
 """Observe which moves a trainer learns when either side transforms in a Johto single."""
 import json
 import struct
+from typing import NamedTuple
 
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from test_johto_demo_emulator import A, START, Game
@@ -12,9 +13,19 @@ from trainer_move_history_cases import CALLED_MOVES
 MODES = ('player_transform', 'player_imposter', 'enemy_imposter')
 
 
+class TransformLayout(NamedTuple):
+    mon_size: int
+    moves_offset: int
+    transform: int
+    types_offset: int
+    fighting: int
+    pp_offset: int
+    struggle: int
+
+
 def move_sets():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:241]
-    assert [row['source_id'] for row in records] == list(range(1, 241))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:]
+    assert [row['source_id'] for row in records] == list(range(1, 256))
     return [records[i:i + 4] for i in range(0, len(records), 4)]
 
 
@@ -104,7 +115,24 @@ def check_conversion_choice(game, history, move, slot, player_types, fighting):
     raise AssertionError('Conversion did not return to the action menu')
 
 
-def check_announcements(game, history, copied, names, player_types, fighting):
+def check_forced_struggle(game, history, moves, layout):
+    player_pp = game.sym['gBattleMons'] + layout.pp_offset
+    known = (moves[0], 0, 0, 0)
+    for slot in range(1, 4):
+        finish_announced_turn(game, history, known)
+        assert game.read(player_pp, 4) == bytes([0] * slot + [1] * (4 - slot)), ('remaining PP', slot)
+        select_next_move(game, slot)
+        expected = moves[:slot + 1] + (0,) * (3 - slot)
+        wait_for_reveal(game, history, known, expected)
+        known = expected
+    finish_announced_turn(game, history, known)
+    assert game.read(player_pp, 4) == bytes(4)
+    choose_cell(game, 'gActionSelectionCursor', 0)
+    wait_for_reveal(game, history, moves, (*moves[1:], layout.struggle))
+    assert int.from_bytes(game.read(game.sym['gCurrentMove'], 2), 'little') == layout.struggle
+
+
+def check_announcements(game, history, copied, names, layout):
     followups = []
     game.snapshot('opposing-imposter-menu')
     moves = struct.unpack('<4H', copied)
@@ -122,11 +150,15 @@ def check_announcements(game, history, copied, names, player_types, fighting):
             finish_announced_turn(game, history, (move, 0, 0, 0), expect_failure=True)
             followups.append('TRANSFORM')
         elif names and names[slot] == 'CONVERSION':
-            check_conversion_choice(game, history, move, names.index('BULK_UP'), player_types, fighting)
+            player_types = game.sym['gBattleMons'] + layout.types_offset
+            check_conversion_choice(game, history, move, names.index('BULK_UP'), player_types, layout.fighting)
             followups.append('CONVERSION')
         elif names and names[slot] == 'SLEEP_TALK':
             check_sleep_talk_history(game, history, moves, slot, names.index('HEAL_BELL'))
             followups.append('SLEEP_TALK')
+        elif names and names[slot] == 'SUNNY_DAY':
+            check_forced_struggle(game, history, moves, layout)
+            followups.append('STRUGGLE')
     return followups
 
 
@@ -136,10 +168,8 @@ def replay(driver, elf, directory, output, groups):
         game.frames(160)
         game.press(START)
         game.snapshot('transform-selection')
-        layout = game.read(game.sym['gTransformLayout'], 20)
-        mon_size, move_offset, transform, type_offset, fighting = struct.unpack('<5I', layout)
-        player_types = game.sym['gBattleMons'] + type_offset
-        ditto_moves = struct.pack('<4H', transform, 0, 0, 0)
+        layout = TransformLayout(*struct.unpack('<7I', game.read(game.sym['gTransformLayout'], 28)))
+        ditto_moves = struct.pack('<4H', layout.transform, 0, 0, 0)
         history = game.sym['gPolishedPlayerUsedMoves']
         result = {mode: {'moves': [], 'blocked_by_armor': False} for mode in MODES}
         result['enemy_imposter']['announced_moves'] = []
@@ -148,13 +178,16 @@ def replay(driver, elf, directory, output, groups):
             armored = group == len(groups)
             copied = game.read(game.sym['gTransformSets'] + group * 8, 8)
             names = [] if armored else [r['source_move'] for r in groups[group]]
+            if not armored:
+                slots = struct.unpack('<4H', copied)
+                assert all(slots[:len(names)]) and not any(slots[len(names):]), ('occupied move slots', names, slots)
             for mode_index, mode in enumerate(MODES):
                 manual = mode == 'player_transform'
                 enemy = mode == 'enemy_imposter'
                 game.restore('transform-selection')
                 index = len(CALLED_MOVES) + group * len(MODES) + mode_index + 1
                 game.press((index & ~START) | (512 if index & START else 0), 1)
-                moves = game.sym['gBattleMons'] + enemy * mon_size + move_offset
+                moves = game.sym['gBattleMons'] + enemy * layout.mon_size + layout.moves_offset
                 old_history = ditto_moves if manual else bytes(8)
                 saw_transform_message = False
                 selected = False
@@ -181,7 +214,7 @@ def replay(driver, elf, directory, output, groups):
                         continue
                     if controller(game, 'HandleInputChooseMove') and not selected:
                         if enemy:
-                            followups = check_announcements(game, history, copied, names, player_types, fighting)
+                            followups = check_announcements(game, history, copied, names, layout)
                             result[mode]['followups'].extend(followups)
                             result[mode]['announced_moves'].extend(names)
                             break
