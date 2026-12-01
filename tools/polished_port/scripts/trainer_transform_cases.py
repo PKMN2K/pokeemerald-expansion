@@ -99,12 +99,12 @@ def check_sleep_talk_history(game, history, moves, sleep_slot, bell_slot):
     finish_announced_turn(game, history, both, expect_failure=True)
 
 
-def check_conversion_choice(game, history, move, slot, player_types, fighting):
+def check_conversion_choice(game, history, expected, slot, player_types, fighting):
     assert fighting not in game.read(player_types, 2), 'Conversion must start with a different type'
     selected = False
     for _ in range(500):
         known = struct.unpack('<4H', game.read(history, 8))
-        assert known == (move, 0, 0, 0), ('Conversion type choice revealed another move', known)
+        assert known == expected, ('Conversion type choice changed move history', expected, known)
         if controller(game, 'HandleInputChooseAction'):
             assert selected, 'Conversion skipped the type choice'
             assert game.read(player_types, 2) == bytes([fighting, fighting]), 'Bulk Up did not supply the Fighting type'
@@ -153,7 +153,7 @@ def check_announcements(game, history, copied, names, layout):
             followups.append('TRANSFORM')
         elif names and names[slot] == 'CONVERSION':
             player_types = game.sym['gBattleMons'] + layout.types_offset
-            check_conversion_choice(game, history, move, names.index('BULK_UP'), player_types, layout.fighting)
+            check_conversion_choice(game, history, (move, 0, 0, 0), names.index('BULK_UP'), player_types, layout.fighting)
             followups.append('CONVERSION')
         elif names and names[slot] == 'SLEEP_TALK':
             check_sleep_talk_history(game, history, moves, slot, names.index('HEAL_BELL'))

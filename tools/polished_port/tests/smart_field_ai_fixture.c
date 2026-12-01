@@ -715,7 +715,8 @@ const u16 gPivotSets[][MAX_MON_MOVES] = {
     /* PIVOT SETS */
 };
 const volatile u32 gPivotLayout[] = {
-    offsetof(struct PartyMenu, slotId), offsetof(struct BattlePokemon, moves), MOVE_GROWL, MOVE_BATON_PASS, MOVE_SPLASH,
+    offsetof(struct PartyMenu, slotId), MOVE_GROWL, MOVE_BATON_PASS, MOVE_SPLASH,
+    offsetof(struct BattlePokemon, statStages[STAT_ATK]), TYPE_WATER,
 };
 
 static const struct ReplacementCase

@@ -5,14 +5,15 @@ import struct
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from test_johto_demo_emulator import A, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
-from trainer_transform_cases import battle_message, check_metronome_call, finish_announced_turn, select_next_move, wait_for_reveal
+from trainer_transform_cases import (TransformLayout, battle_message, check_conversion_choice, check_metronome_call,
+                                     finish_announced_turn, select_next_move, wait_for_reveal)
 
 SELECT, L_BUTTON = 4, 512
 
 
 def move_pairs():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:145]
-    assert [r['source_id'] for r in records] == list(range(1, 145))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:193]
+    assert [r['source_id'] for r in records] == list(range(1, 193))
     return list(zip(records[::2], records[1::2]))
 
 
@@ -63,8 +64,12 @@ def replay(driver, elf, directory, output, pairs):
         game.snapshot('pivot-selection')
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
-        layout = game.read(game.sym['gPivotLayout'], 20)
-        slot_offset, moves_offset, growl, baton_pass, splash = struct.unpack('<5I', layout)
+        transform = TransformLayout(*struct.unpack('<7I', game.read(game.sym['gTransformLayout'], 28)))
+        layout = game.read(game.sym['gPivotLayout'], 24)
+        slot_offset, growl, baton_pass, splash, atk_stage_offset, water = struct.unpack('<6I', layout)
+        player = game.sym['gBattleMons']
+        player_types = player + transform.types_offset
+        atk_def = player + atk_stage_offset
         psyduck_moves = struct.pack('<4H', growl, baton_pass, 0, 0)
         magikarp_moves = struct.pack('<4H', splash, 0, 0, 0)
         observed, followups = [], []
@@ -98,18 +103,41 @@ def replay(driver, elf, directory, output, pairs):
                 known = (splash, 0, 0, 0)
                 wait_for_reveal(game, history, struct.unpack('<4H', copied), known)
                 finish_announced_turn(game, history, known)
-                assert game.read(game.sym['gBattleMons'] + moves_offset, 8) == magikarp_moves, (names, 'second Transform')
+                assert game.read(player + transform.moves_offset, 8) == magikarp_moves, (names, 'second Transform')
                 game.restore('before-second-transform')
                 followups.append('TRANSFORM')
+            if 'SPLASH' in names:
+                # Slot one was spent before the trainer passed. Now spend the second copy.
+                pp = player + transform.pp_offset
+                assert game.read(pp, 4) == bytes([4, 5, 5, 5]), (names, 'first Splash PP')
+                select_next_move(game, 1 + names.index('SPLASH'))
+                finish_announced_turn(game, history, struct.unpack('<4H', copied))
+                assert game.read(pp, 4) == bytes([4, 5, 4, 5]), (names, 'second Splash PP')
+                followups.append('SPLASH')
+            if 'CONVERSION' in names:
+                known = struct.unpack('<4H', copied)
+                bulk_up_slot = 1 + names.index('BULK_UP')
+                stages = game.read(atk_def, 2)
+                select_next_move(game, 1 + names.index('CONVERSION'))
+                check_conversion_choice(game, history, known, bulk_up_slot, player_types, transform.fighting)
+                assert game.read(atk_def, 2) == stages, (names, 'selecting a type raised stats')
+                select_next_move(game, bulk_up_slot)
+                finish_announced_turn(game, history, known)
+                boosted = bytes(stage + 1 for stage in stages)
+                assert game.read(atk_def, 2) == boosted, (names, 'Bulk Up boosts')
             select_next_move(game, 3)  # Ditto now uses the copied Baton Pass.
             choose_player_reserve(game, history, slot_offset, names, before=before_pass, after=bytes(8), incoming=1)
+            if 'CONVERSION' in names:
+                assert game.read(atk_def, 2) == boosted, (names, 'Psyduck lost Bulk Up boosts')
+                assert game.read(player_types, 2) == bytes([water, water]), (names, 'incoming Psyduck types')
+                followups.append('CONVERSION')
             select_next_move(game, 0)
             wait_for_reveal(game, history, (0, 0, 0, 0), (growl, 0, 0, 0))
             finish_announced_turn(game, history, (growl, 0, 0, 0))
             select_next_move(game, 1)  # Psyduck passes back to Ditto, which copies Magikarp.
             choose_player_reserve(game, history, slot_offset, names,
                                   before=psyduck_moves, after=magikarp_moves, incoming=0)
-            assert game.read(game.sym['gBattleMons'] + moves_offset, 8) == magikarp_moves, (names, 'returning Ditto moves')
+            assert game.read(player + transform.moves_offset, 8) == magikarp_moves, (names, 'returning Ditto moves')
             observed.extend(names)
         return dict(baton_pass_knowledge=observed, baton_pass_followups=followups)
     finally:

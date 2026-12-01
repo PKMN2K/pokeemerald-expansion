@@ -165,7 +165,8 @@ def check_probe(path, rom_hash, pin):
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')
         copied = [row['source_move'] for row in identities['records'] if row['source_id']]
-        if smart['baton_pass_knowledge'] != copied[:144] or smart['baton_pass_followups'] != ['METRONOME', 'TRANSFORM']:
+        if (smart['baton_pass_knowledge'] != copied[:192]
+                or smart['baton_pass_followups'] != ['METRONOME', 'TRANSFORM', 'SPLASH', 'CONVERSION']):
             raise ValueError('missing trainer move history across opposing and player Baton Pass')
         transform = dict(moves=copied, blocked_by_armor=True)
         if smart['transform_reveals'] != dict(player_transform=transform, player_imposter=transform,
