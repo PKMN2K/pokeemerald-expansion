@@ -6,6 +6,7 @@ import struct
 
 from trainer_move_history_cases import CALLED_MOVES, replay_history
 import trainer_replacement_cases as replacements
+import trainer_pivot_cases as pivots
 import trainer_transform_cases as transforms
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
@@ -313,6 +314,8 @@ def replay(driver, directory, output, draws):
     code = code.replace('/* CALLED MOVES */', ', '.join('MOVE_' + move for move in CALLED_MOVES))
     transform_sets = transforms.move_sets()
     code = code.replace('/* TRANSFORM SETS */', transforms.fixture(transform_sets))
+    pivot_pairs = pivots.move_pairs()
+    code = code.replace('/* PIVOT SETS */', pivots.fixture(pivot_pairs))
     replacement_rows = list(replacements.cases())
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
@@ -479,4 +482,5 @@ def replay(driver, directory, output, draws):
     reactive_cases.check_battles(result)
     return dict(cases=len(rows), battles=result, sleep_talk_reveals=replay_history(driver, elf, directory, output),
                 replacements=replacements.replay(driver, elf, directory, output, replacement_rows),
-                transform_reveals=transforms.replay(driver, elf, directory, output, transform_sets))
+                transform_reveals=transforms.replay(driver, elf, directory, output, transform_sets),
+                baton_pass_knowledge=pivots.replay(driver, elf, directory, output, pivot_pairs))
