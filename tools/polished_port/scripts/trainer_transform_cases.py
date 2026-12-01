@@ -13,8 +13,8 @@ MODES = ('player_transform', 'player_imposter', 'enemy_imposter')
 
 
 def move_sets():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:193]
-    assert [row['source_id'] for row in records] == list(range(1, 193))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:241]
+    assert [row['source_id'] for row in records] == list(range(1, 241))
     return [records[i:i + 4] for i in range(0, len(records), 4)]
 
 
@@ -40,17 +40,50 @@ def check_metronome_call(game, history, move, moves):
     raise AssertionError('Metronome did not reveal its called move')
 
 
-def check_failed_transform(game, history, move):
+def finish_announced_turn(game, history, expected, *, expect_failure=False):
     saw_failure = False
     for _ in range(500):
         known = struct.unpack('<4H', game.read(history, 8))
-        assert known == (move, 0, 0, 0), ('failed Transform changed move history', known)
-        saw_failure |= 'But it failed!' in battle_message(game)
+        assert known == expected, ('move history changed after announcement', expected, known)
+        if expect_failure:
+            saw_failure |= 'But it failed!' in battle_message(game)
         if controller(game, 'HandleInputChooseAction'):
-            assert saw_failure, 'missing failure message against transformed Ditto'
+            assert not expect_failure or saw_failure, ('missing move failure message', expected)
             return
         game.press(A, 6)
-    raise AssertionError('failed Transform did not return to the action menu')
+    raise AssertionError(('move did not return to the action menu', expected))
+
+
+def wait_for_reveal(game, history, previous, expected):
+    for _ in range(500):
+        known = struct.unpack('<4H', game.read(history, 8))
+        if known == expected:
+            return
+        assert known == previous, ('unexpected move reveal', expected, known)
+        assert not controller(game, 'HandleInputChooseAction'), ('turn ended without a reveal', expected)
+        game.press(A, 6)
+    raise AssertionError(('move was never announced', expected))
+
+
+def select_next_move(game, slot):
+    choose_cell(game, 'gActionSelectionCursor', 0)
+    for _ in range(500):
+        if controller(game, 'HandleInputChooseMove'):
+            choose_cell(game, 'gMoveSelectionCursor', slot)
+            return
+        game.frames(1)
+    raise AssertionError(('next turn did not reach the move menu', slot))
+
+
+def check_sleep_talk_history(game, history, moves, sleep_slot, bell_slot):
+    first = (moves[sleep_slot], 0, 0, 0)
+    both = (moves[sleep_slot], moves[bell_slot], 0, 0)
+    finish_announced_turn(game, history, first, expect_failure=True)
+    select_next_move(game, bell_slot)
+    wait_for_reveal(game, history, first, both)
+    finish_announced_turn(game, history, both)
+    select_next_move(game, sleep_slot)
+    finish_announced_turn(game, history, both, expect_failure=True)
 
 
 def check_conversion_choice(game, history, move, slot, player_types, fighting):
@@ -81,24 +114,19 @@ def check_announcements(game, history, copied, names, player_types, fighting):
         game.restore('opposing-imposter-menu')
         assert game.read(history, 8) == bytes(8)
         choose_cell(game, 'gMoveSelectionCursor', slot)
-        for _ in range(500):
-            known = game.read(history, 8)
-            if known != bytes(8):
-                assert known == struct.pack('<4H', move, 0, 0, 0), (slot, move, known)
-                break
-            assert not controller(game, 'HandleInputChooseAction'), (slot, move, 'turn ended without a reveal')
-            game.press(A, 6)
-        else:
-            raise AssertionError((slot, move, 'move was never announced'))
+        wait_for_reveal(game, history, (0, 0, 0, 0), (move, 0, 0, 0))
         if names and names[slot] == 'METRONOME':
             check_metronome_call(game, history, move, moves)
             followups.append('METRONOME')
         elif names and names[slot] == 'TRANSFORM':
-            check_failed_transform(game, history, move)
+            finish_announced_turn(game, history, (move, 0, 0, 0), expect_failure=True)
             followups.append('TRANSFORM')
         elif names and names[slot] == 'CONVERSION':
             check_conversion_choice(game, history, move, names.index('BULK_UP'), player_types, fighting)
             followups.append('CONVERSION')
+        elif names and names[slot] == 'SLEEP_TALK':
+            check_sleep_talk_history(game, history, moves, slot, names.index('HEAL_BELL'))
+            followups.append('SLEEP_TALK')
     return followups
 
 
