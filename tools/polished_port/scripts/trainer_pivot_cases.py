@@ -12,8 +12,8 @@ SELECT, L_BUTTON = 4, 512
 
 
 def move_pairs():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:193]
-    assert [r['source_id'] for r in records] == list(range(1, 193))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:241]
+    assert [r['source_id'] for r in records] == list(range(1, 241))
     return list(zip(records[::2], records[1::2]))
 
 
@@ -35,11 +35,14 @@ def finish_trainer_pass(game, history, copied, names):
     raise AssertionError((names, 'no action after trainer pivot'))
 
 
-def choose_player_reserve(game, history, slot_offset, names, *, before, after, incoming):
+def choose_player_reserve(game, history, slot_offset, names, *, before, after, incoming, pp_check=None):
     chose_reserve = False
     for _ in range(1000):
         if task_active(game, 'Task_HandleChooseMonInput'):
             assert game.read(history, 8) == before, (names, 'move history at party choice', incoming)
+            if pp_check:
+                address, expected = pp_check
+                assert game.read(address, 4) == expected, (names, 'Baton Pass PP at party choice', expected)
             if game.read(game.sym['gPartyMenu'] + slot_offset, 1)[0] == 1:
                 game.press(A, 12)
                 chose_reserve = True
@@ -56,6 +59,25 @@ def choose_player_reserve(game, history, slot_offset, names, *, before, after, i
     raise AssertionError((names, 'no action after player pivot'))
 
 
+def check_duplicate_pass(game, history, slot_offset, names, copied, pp):
+    game.snapshot('before-duplicate-pass')
+    for slot in (2, 3):
+        if slot == 3:
+            game.restore('before-duplicate-pass')
+        assert game.read(pp, 4) == bytes([4, 5, 5, 5]), (names, 'PP before Baton Pass')
+        select_next_move(game, slot)
+        expected = bytearray([4, 5, 5, 5])
+        expected[slot] -= 1
+        choose_player_reserve(game, history, slot_offset, names, before=copied, after=bytes(8), incoming=1,
+                              pp_check=(pp, expected))
+
+
+def check_rain(game, duration_offset, rain, turns):
+    weather = int.from_bytes(game.read(game.sym['gBattleWeather'], 2), 'little')
+    remaining = game.read(game.u32(game.sym['gBattleStruct']) + duration_offset, 1)[0]
+    assert (weather, remaining) == (rain if turns else 0, turns), ('Rain Dance after switch or turn', turns, weather, remaining)
+
+
 def replay(driver, elf, directory, output, pairs):
     game = Game(driver, elf, elf, output, directory)
     try:
@@ -65,8 +87,8 @@ def replay(driver, elf, directory, output, pairs):
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
         transform = TransformLayout(*struct.unpack('<7I', game.read(game.sym['gTransformLayout'], 28)))
-        layout = game.read(game.sym['gPivotLayout'], 24)
-        slot_offset, growl, baton_pass, splash, atk_stage_offset, water = struct.unpack('<6I', layout)
+        layout = game.read(game.sym['gPivotLayout'], 32)
+        slot_offset, growl, baton_pass, splash, atk_stage_offset, water, duration_offset, rain = struct.unpack('<8I', layout)
         player = game.sym['gBattleMons']
         player_types = player + transform.types_offset
         atk_def = player + atk_stage_offset
@@ -86,8 +108,11 @@ def replay(driver, elf, directory, output, pairs):
             else:
                 raise AssertionError((names, 'opening action menu'))
             assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == copied, (names, 'Imposter reveal')
-            select_next_move(game, 0)  # Ditto uses the copied Splash while Smeargle passes.
+            uses_rain = 'RAIN_DANCE' in names
+            select_next_move(game, 1 + names.index('RAIN_DANCE') if uses_rain else 0)
             finish_trainer_pass(game, history, copied, names)
+            if uses_rain:
+                check_rain(game, duration_offset, rain, 4)
             before_pass = copied
             if 'METRONOME' in names:
                 select_next_move(game, 1 + names.index('METRONOME'))
@@ -125,8 +150,14 @@ def replay(driver, elf, directory, output, pairs):
                 finish_announced_turn(game, history, known)
                 boosted = bytes(stage + 1 for stage in stages)
                 assert game.read(atk_def, 2) == boosted, (names, 'Bulk Up boosts')
-            select_next_move(game, 3)  # Ditto now uses the copied Baton Pass.
-            choose_player_reserve(game, history, slot_offset, names, before=before_pass, after=bytes(8), incoming=1)
+            if 'BATON_PASS' in names:
+                check_duplicate_pass(game, history, slot_offset, names, copied, player + transform.pp_offset)
+                followups.append('BATON_PASS')
+            else:
+                select_next_move(game, 3)
+                choose_player_reserve(game, history, slot_offset, names, before=before_pass, after=bytes(8), incoming=1)
+            if uses_rain:
+                check_rain(game, duration_offset, rain, 3)
             if 'CONVERSION' in names:
                 assert game.read(atk_def, 2) == boosted, (names, 'Psyduck lost Bulk Up boosts')
                 assert game.read(player_types, 2) == bytes([water, water]), (names, 'incoming Psyduck types')
@@ -134,10 +165,18 @@ def replay(driver, elf, directory, output, pairs):
             select_next_move(game, 0)
             wait_for_reveal(game, history, (0, 0, 0, 0), (growl, 0, 0, 0))
             finish_announced_turn(game, history, (growl, 0, 0, 0))
+            if uses_rain:
+                check_rain(game, duration_offset, rain, 2)
             select_next_move(game, 1)  # Psyduck passes back to Ditto, which copies Magikarp.
             choose_player_reserve(game, history, slot_offset, names,
                                   before=psyduck_moves, after=magikarp_moves, incoming=0)
             assert game.read(player + transform.moves_offset, 8) == magikarp_moves, (names, 'returning Ditto moves')
+            if uses_rain:
+                check_rain(game, duration_offset, rain, 1)
+                select_next_move(game, 0)
+                finish_announced_turn(game, history, (splash, 0, 0, 0))
+                check_rain(game, duration_offset, rain, 0)
+                followups.append('RAIN_DANCE')
             observed.extend(names)
         return dict(baton_pass_knowledge=observed, baton_pass_followups=followups)
     finally:
