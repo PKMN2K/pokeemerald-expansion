@@ -273,6 +273,18 @@ static s32 BestAttackingMatchup(const enum Move *moves, bool32 inferStab, const 
     return best ? -1 : -2;
 }
 
+bool32 PolishedKnowsPlayerHasNoAttacks(void)
+{
+    // An empty slot makes GetSwitchScores infer attacks of the player's types.
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        const struct SmartMove *move = &sSmartMoves[gPolishedPlayerUsedMoves[i]];
+        if (move->type == TYPE_NONE || (move->flags & SMART_ATTACK))
+            return FALSE;
+    }
+    return TRUE;
+}
+
 struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species rewardBase)
 {
     struct MatchupMon player = ReadActiveMon(target);

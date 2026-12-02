@@ -14,6 +14,7 @@ import build_trainer_attributes as trainers
 import run_attack_suite as battle
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from trainer_move_history_cases import CALLED_MOVES
+from trainer_pivot_cases import RESERVE_REFERENCE
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -162,6 +163,10 @@ def check_probe(path, rom_hash, pin):
             raise ValueError('missing release moves in trainer replacement coverage')
         if reference['source_commit'] != pin or len(reference['choices']) != 329 or smart['replacements'] != reference['choices']:
             raise ValueError('trainer replacement slots or scores differ from the pinned ROM')
+        pivots = json.loads(RESERVE_REFERENCE.read_text())
+        if (pivots['source_commit'] != pin or pivots['routine'] != 'GetEnemySwitchTarget'
+                or len(pivots['choices']) != 48 or smart['baton_pass_reserves'] != pivots['choices']):
+            raise ValueError('trainer Baton Pass slots or scores differ from the pinned ROM')
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')
         copied = [row['source_move'] for row in identities['records'] if row['source_id']]

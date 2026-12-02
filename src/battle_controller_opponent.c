@@ -1,5 +1,6 @@
 #include "global.h"
 #include "polished_trainers.h"
+#include "polished_lifecycle.h"
 #include "battle.h"
 #include "battle_ai_switch.h"
 #include "battle_ai_util.h"
@@ -569,7 +570,12 @@ static void OpponentHandleChoosePokemon(enum BattlerId battler)
             enum Species rewardBase = gBattleMons[battler].hp ? SPECIES_NONE : gBattleStruct->polishedAiRewardBaseSpecies;
             struct PolishedReserve best = PolishedBestReserve(battler, GetOppositeBattler(battler), rewardBase);
             gPolishedAiSwitchScore = best.score;
-            if (chosenMonId == PARTY_SIZE && rewardBase != SPECIES_NONE)
+            // A fully revealed status set gives every reserve the same neutral
+            // defensive score, regardless of which base types the release last loaded.
+            bool32 statusOnlyPass = gCurrentMove == MOVE_BATON_PASS && gBattlerAttacker == battler
+                                 && gBattleMons[battler].hp && PolishedExecutingDeferredSwitch()
+                                 && PolishedKnowsPlayerHasNoAttacks();
+            if (chosenMonId == PARTY_SIZE && (rewardBase != SPECIES_NONE || statusOnlyPass))
                 chosenMonId = best.partyIndex;
         }
 #endif

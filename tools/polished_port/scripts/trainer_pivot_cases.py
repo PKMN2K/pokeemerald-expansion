@@ -1,14 +1,17 @@
 """Observe trainer move knowledge as both sides use Baton Pass in a trainer single."""
+from itertools import islice
 import json
 import struct
 
-from build_pokemon_learnsets import MOVE_IDENTITIES
+from build_pokemon_learnsets import MOVE_IDENTITIES, ROOT
 from test_johto_demo_emulator import A, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
+from trainer_replacement_cases import cases as replacement_cases
 from trainer_transform_cases import (TransformLayout, battle_message, check_conversion_choice, check_metronome_call,
                                      finish_announced_turn, select_next_move, wait_for_reveal)
 
 SELECT, L_BUTTON = 4, 512
+RESERVE_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_baton_pass_reserves.json'
 
 
 def move_pairs():
@@ -205,3 +208,50 @@ def replay(driver, elf, directory, output, pairs):
         return dict(baton_pass_knowledge=observed, baton_pass_followups=followups)
     finally:
         game.close()
+
+
+def reserve_cases():
+    # Compare each of the first 48 damaging moves with Tackle in alternating party slots.
+    rows = [row._replace(second_species='TANGELA') for row in islice(replacement_cases(), 48)]
+    assert len(rows) == 48 and (rows[0].name, rows[-1].name) == ('ACROBATICS', 'BLIZZARD')
+    return rows
+
+
+def replay_reserves(driver, elf, directory, output, rows):
+    results = {}
+    expected = json.loads(RESERVE_REFERENCE.read_text())['choices']
+    game = Game(driver, elf, elf, output, directory)
+    try:
+        game.frames(160)
+        game.press(START | SELECT | A)
+        game.snapshot('pivot-reserve-selection')
+        history = game.sym['gPolishedPlayerUsedMoves']
+        copied = game.read(game.sym['gPivotStatusMoves'], 8)
+        indexes = game.sym['gBattlerPartyIndexes']
+        for index, row in enumerate(rows, 1):
+            game.restore('pivot-reserve-selection')
+            game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
+            for _ in range(600):
+                if controller(game, 'HandleInputChooseAction'):
+                    break
+                game.press(A, 6)
+            else:
+                raise AssertionError((row.name, 'opening action menu'))
+            assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == copied, row.name
+            select_next_move(game, 0)
+            saw_pass = False
+            for _ in range(600):
+                saw_pass |= 'used Baton Pass!' in battle_message(game)
+                player, incoming = struct.unpack('<2H', game.read(indexes, 4))
+                if incoming:
+                    assert saw_pass and player == 0 and game.read(history, 8) == copied, row.name
+                    score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
+                    results[row.name] = [incoming, score]
+                    assert results[row.name] == expected[row.name], (row.name, results[row.name], expected[row.name])
+                    break
+                game.press(A, 6)
+            else:
+                raise AssertionError((row.name, 'no trainer Baton Pass replacement'))
+    finally:
+        game.close()
+    return results

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay UpdateUsedMoves and GetSwitchScores in the v3.2.3 ROM with PyBoy."""
+"""Record knockout and Baton Pass reserve choices in the v3.2.3 ROM with PyBoy."""
 import argparse
 import hashlib
 import io
@@ -13,6 +13,7 @@ from build_battle_suite import authenticated_sources
 from build_pokemon_base_data import MANIFEST as BASE_DATA
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
+from trainer_pivot_cases import RESERVE_REFERENCE, reserve_cases
 from trainer_replacement_cases import cases
 
 FIXTURE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json'
@@ -36,7 +37,7 @@ def source_tables():
     return moves, species, types, abilities, items
 
 
-def record(rom_path, sym_path):
+def record(rom_path, sym_path, *, baton_pass=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('The ROM and symbols must match the pinned v3.2.3 release.')
@@ -62,7 +63,7 @@ def record(rom_path, sym_path):
         memory[0xc0f0:0xc0f2] = [0x80, 0xc0]
         emu.register_file.SP = 0xc0f0
         emu.register_file.PC = entry
-        for _ in range(12):
+        for _ in range(60):
             emu.tick(1, False)
             if emu.register_file.PC == 0xc080:
                 return
@@ -73,7 +74,7 @@ def record(rom_path, sym_path):
         memory[0xff50] = 1  # Unmap the boot ROM.
         initial = io.BytesIO()
         emu.save_state(initial)
-        for case in cases():
+        for case in (reserve_cases() if baton_pass else cases()):
             initial.seek(0)
             emu.load_state(initial)
             memory[0xffff] = 0  # Disable interrupts during the call.
@@ -89,19 +90,29 @@ def record(rom_path, sym_path):
             put('wPlayerAbility', abilities.index(player['abilities'][case.player_ability_slot].removeprefix('ABILITY_')))
             put('wBattleMonItem', items[case.player_item])
             put('wBattleMonType', *mon_types(case.player_species))
-            put('wEnemyMonSpecies', species['MAGIKARP']['source_table_index'])
-            put('wEnemyMonType', *mon_types('MAGIKARP'))
-            # EXP leaves the final recipient's base types. An EV-only award
-            # leaves the defeated Magikarp's types instead.
-            reward_species = {50: 'TANGELA', 100: 'MAGIKARP'}.get(case.share_level, case.player_species)
-            put('wBaseType', *mon_types(reward_species))
-            player_moves = (case.player_move, case.hidden_move, *case.player_extra_moves)
-            for slot in (*case.lead_in_slots, 0):
-                emu.register_file.A = moves[player_moves[slot]]
-                call('UpdateUsedMoves', case.name)
-            put('wCurPlayerMove', moves[case.player_move])
-            put('wCurEnemyMove', moves['SPLASH'])
-            party = [('MAGIKARP', 0, ('SPLASH',), 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
+            lead = 'PSYDUCK' if baton_pass else 'MAGIKARP'
+            put('wEnemyMonSpecies', species[lead]['source_table_index'])
+            put('wEnemyMonType', *mon_types(lead))
+            if baton_pass:
+                # Transform copies all four slots into the AI's reveal list, including status moves.
+                lead_moves = ('SPLASH', 'GROWL', 'LEER', 'BATON_PASS')
+                put('wPlayerUsedMoves', *(moves[move] for move in lead_moves))
+                put('wCurPlayerMove', moves['SPLASH'])
+                put('wCurEnemyMove', moves['BATON_PASS'])
+                put('hBattleTurn', 1)
+            else:
+                lead_moves = ('SPLASH',)
+                # EXP leaves the final recipient's base types. An EV-only award
+                # leaves the defeated Magikarp's types instead.
+                reward_species = {50: 'TANGELA', 100: 'MAGIKARP'}.get(case.share_level, case.player_species)
+                put('wBaseType', *mon_types(reward_species))
+                player_moves = (case.player_move, case.hidden_move, *case.player_extra_moves)
+                for slot in (*case.lead_in_slots, 0):
+                    emu.register_file.A = moves[player_moves[slot]]
+                    call('UpdateUsedMoves', case.name)
+                put('wCurPlayerMove', moves[case.player_move])
+                put('wCurEnemyMove', moves['SPLASH'])
+            party = [(lead, 150 if baton_pass else 0, lead_moves, 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
                      ('RATTATA', 150, (case.first, *case.first_extra_moves), 0),
                      (case.second_species, 150, (case.second,), case.second_ability_slot)]
             for slot, (name, hp, attacks, ability_slot) in enumerate(party, 1):
@@ -118,12 +129,22 @@ def record(rom_path, sym_path):
                     pp[3] = case.fourth_pp
                 put(label + 'PP', *pp)
 
-            call('GetSwitchScores', case.name)
-            results[case.name] = [memory[labels[name][1]] for name in ('wEnemySwitchMonParam', 'wEnemyAISwitchScore')]
+            if baton_pass:
+                for base in ('PSYDUCK', 'TANGELA', 'GENGAR'):
+                    put('wBaseType', *mon_types(base))
+                    call('GetEnemySwitchTarget', case.name)
+                    slot = memory[labels['wEnemySwitchTarget'][1]] - 1
+                    pair = [slot, memory[labels['wEnemyAISwitchScore'][1]]]
+                    if case.name in results and results[case.name] != pair:
+                        raise ValueError((case.name, base, pair, results[case.name]))
+                    results[case.name] = pair
+            else:
+                call('GetSwitchScores', case.name)
+                results[case.name] = [memory[labels[name][1]] for name in ('wEnemySwitchMonParam', 'wEnemyAISwitchScore')]
     finally:
         emu.stop(save=False)
     return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
-                routine='GetSwitchScores', choices=results)
+                routine='GetEnemySwitchTarget' if baton_pass else 'GetSwitchScores', choices=results)
 
 
 if __name__ == '__main__':
@@ -131,12 +152,14 @@ if __name__ == '__main__':
     parser.add_argument('rom', type=Path)
     parser.add_argument('symbols', type=Path)
     parser.add_argument('--write', action='store_true', help='Update the checked-in release observations.')
+    parser.add_argument('--baton-pass', action='store_true', help='Record living Baton Pass choices after Imposter.')
     args = parser.parse_args()
-    observed = record(args.rom, args.symbols)
+    fixture = RESERVE_REFERENCE if args.baton_pass else FIXTURE
+    observed = record(args.rom, args.symbols, baton_pass=args.baton_pass)
     if args.write:
         # One [party slot, score] pair per line keeps successive recordings easy to review.
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
-        FIXTURE.write_text(formatted + '\n')
-    elif observed != json.loads(FIXTURE.read_text()):
+        fixture.write_text(formatted + '\n')
+    elif observed != json.loads(fixture.read_text()):
         raise ValueError('Release results differ from the recorded fixture.')
     print(f'Verified {len(observed["choices"])} replacement cases against Polished Crystal v3.2.3.')
