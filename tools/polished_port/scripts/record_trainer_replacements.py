@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record knockout, Baton Pass and Teleport reserve choices in the v3.2.3 ROM."""
+"""Record knockout and move-induced trainer reserve choices in the v3.2.3 ROM."""
 import argparse
 import hashlib
 import io
@@ -13,7 +13,8 @@ from build_battle_suite import authenticated_sources
 from build_pokemon_base_data import MANIFEST as BASE_DATA
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
-from trainer_pivot_cases import RESERVE_REFERENCE, TELEPORT_REFERENCE, reserve_cases, teleport_cases
+from trainer_pivot_cases import (HIT_PIVOTS, HIT_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
+                                 hit_pivot_cases, reserve_cases, teleport_cases)
 from trainer_replacement_cases import cases
 
 FIXTURE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json'
@@ -38,13 +39,16 @@ def source_tables():
     return moves, species, types, abilities, items
 
 
-def record(rom_path, sym_path, *, baton_pass=False, teleport=False):
+def record(rom_path, sym_path, *, baton_pass=False, teleport=False, hit_pivot=None):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('The ROM and symbols must match the pinned v3.2.3 release.')
-    if baton_pass and teleport:
+    if sum((baton_pass, teleport, hit_pivot is not None)) > 1:
         raise ValueError('Select one pivot per recording.')
-    if teleport:
+    if hit_pivot:
+        assert hit_pivot in HIT_PIVOTS
+        pivot, routine, trials = hit_pivot, 'GetUserSwitchTarget', hit_pivot_cases()
+    elif teleport:
         pivot, routine, trials = 'TELEPORT', 'GetUserSwitchTarget', teleport_cases()
     elif baton_pass:
         pivot, routine, trials = 'BATON_PASS', 'GetEnemySwitchTarget', reserve_cases()
@@ -109,11 +113,27 @@ def record(rom_path, sym_path, *, baton_pass=False, teleport=False):
             put('wBattleMonItem', items[case.player_item])
             put('wBattleMonType', *mon_types(case.player_species))
             lead = case.player_species if pivot else 'MAGIKARP'
+            lead_ability_slot = case.player_ability_slot if pivot else 0
+            if hit_pivot:
+                lead, lead_ability_slot = 'SMEARGLE', 0
             lead_id = species[lead]['source_table_index']
             put('wEnemyMonSpecies', lead_id & 255)
             put('wEnemyMonForm', 1 | (0x20 if lead_id > 255 else 0))
             put('wEnemyMonType', *mon_types(lead))
-            if pivot:
+            if hit_pivot:
+                lead_moves = (hit_pivot,)
+                put('hBattleTurn', 1)
+                put('wBattleMode', 2)
+                put('wEnemyMonMoves', moves[hit_pivot])
+                put('wBattleMonMoves', *(moves[m] for m in copied))
+                for move in copied:
+                    emu.register_file.A = moves[move]
+                    call('UpdateUsedMoves', case.name)
+                history = labels['wPlayerUsedMoves'][1]
+                assert list(memory[history:history + 4]) == [moves[m] for m in copied]
+                put('wCurPlayerMove', moves[copied[-1]])
+                put('wCurEnemyMove', moves[hit_pivot])
+            elif pivot:
                 # Transform copies all four slots into the AI's reveal list, including status moves.
                 lead_moves = copied
                 put('wPlayerUsedMoves', *(moves[move] for move in lead_moves))
@@ -137,7 +157,7 @@ def record(rom_path, sym_path, *, baton_pass=False, teleport=False):
                     call('UpdateUsedMoves', case.name)
                 put('wCurPlayerMove', moves[case.player_move])
                 put('wCurEnemyMove', moves['SPLASH'])
-            party = [(lead, 150 if pivot else 0, lead_moves, case.player_ability_slot if pivot else 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
+            party = [(lead, 150 if pivot else 0, lead_moves, lead_ability_slot), ('RATTATA', 0, ('VINE_WHIP',), 0),
                      ('RATTATA', 150, (case.first, *case.first_extra_moves), 0),
                      (case.second_species, 150, (case.second,), case.second_ability_slot)]
             for slot, (name, hp, attacks, ability_slot) in enumerate(party, 1):
@@ -157,6 +177,11 @@ def record(rom_path, sym_path, *, baton_pass=False, teleport=False):
                 put(label + 'PP', *pp)
 
             if pivot:
+                if hit_pivot:
+                    call('BattleCommand_switchout', case.name)
+                    assert memory[labels['wDeferredSwitch'][1]] == 0x11, (case.name, 'deferred switch with Pursuit')
+                    # ForceDeferredSwitch clears the outgoing move before requesting a reserve.
+                    put('wCurEnemyMove', 0)
                 bases = ('PSYDUCK', 'TANGELA', 'GENGAR')
                 for base in bases:
                     pair = pivot_choice(case.name, base)
@@ -181,6 +206,12 @@ def record(rom_path, sym_path, *, baton_pass=False, teleport=False):
     return observed
 
 
+def record_hit_pivots(rom, symbols):
+    choices = {move: record(rom, symbols, hit_pivot=move)['choices'] for move in HIT_PIVOTS}
+    return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                switch_command='BattleCommand_switchout', deferred_switch=0x11, routine='GetUserSwitchTarget', choices=choices)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('rom', type=Path)
@@ -191,13 +222,21 @@ if __name__ == '__main__':
                         help='Record living Baton Pass choices after Imposter.')
     pivots.add_argument('--teleport', dest='pivot', action='store_const', const='TELEPORT',
                         help='Record trainer Teleport choices through the deferred switch selector.')
+    pivots.add_argument('--hit-pivots', dest='pivot', action='store_const', const='HIT',
+                        help='Record U-turn and Volt Switch through the release switch command and selector.')
     args = parser.parse_args()
-    fixture = {None: FIXTURE, 'BATON_PASS': RESERVE_REFERENCE, 'TELEPORT': TELEPORT_REFERENCE}[args.pivot]
-    observed = record(args.rom, args.symbols, baton_pass=args.pivot == 'BATON_PASS', teleport=args.pivot == 'TELEPORT')
+    if args.pivot == 'HIT':
+        fixture = HIT_PIVOT_REFERENCE
+        observed = record_hit_pivots(args.rom, args.symbols)
+        count = sum(len(rows) for rows in observed['choices'].values())
+    else:
+        fixture = {None: FIXTURE, 'BATON_PASS': RESERVE_REFERENCE, 'TELEPORT': TELEPORT_REFERENCE}[args.pivot]
+        observed = record(args.rom, args.symbols, baton_pass=args.pivot == 'BATON_PASS', teleport=args.pivot == 'TELEPORT')
+        count = len(observed['choices'])
     if args.write:
         # One [party slot, score] pair per line keeps successive recordings easy to review.
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         fixture.write_text(formatted + '\n')
     elif observed != json.loads(fixture.read_text()):
         raise ValueError('Release results differ from the recorded fixture.')
-    print(f'Verified {len(observed["choices"])} replacement cases against Polished Crystal v3.2.3.')
+    print(f'Verified {count} replacement cases against Polished Crystal v3.2.3.')

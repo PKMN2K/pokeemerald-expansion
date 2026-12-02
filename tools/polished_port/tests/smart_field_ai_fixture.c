@@ -722,7 +722,11 @@ static void SetReactiveParties(u16 keys)
 }
 
 // Select a case group before entering its index. L represents bit 3.
-enum IndexedCases { CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES, CASES_TELEPORT };
+enum IndexedCases
+{
+    CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES,
+    CASES_TELEPORT, CASES_U_TURN, CASES_VOLT_SWITCH,
+};
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 const volatile u16 gHistoryCalledMoves[] = { /* CALLED MOVES */ };
 const u16 gTransformSets[][MAX_MON_MOVES] = {
@@ -862,29 +866,48 @@ static const struct PivotChoice
 } sPivotChoices[] = {
     /* PIVOT CHOICES */
 };
-static const struct PivotChoice sTeleportChoices[] = {
-    /* TELEPORT CHOICES */
+static const struct PivotChoice sPairedPivotChoices[] = {
+    /* PAIRED PIVOT CHOICES */
 };
 
-static void SetPivotChoiceParties(const struct PivotChoice *trial)
+static void SetPivotChoiceParties(const struct PivotChoice *trial, enum Move hitPivot, enum Move lastReveal)
 {
-    struct Pokemon *ditto = gParties[B_TRAINER_PLAYER];
+    struct Pokemon *player = gParties[B_TRAINER_PLAYER];
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
-    SetMon(ditto, SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
-    SetMonData(ditto, MON_DATA_ABILITY_NUM, &(u8){2});
-    SetMonData(ditto, MON_DATA_HELD_ITEM, &trial->playerItem);
-    SetMon(&trainer[0], trial->species, 150, MOVE_SPLASH, MOVE_NONE);
-    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &trial->abilitySlot);
+    if (hitPivot != MOVE_NONE)
+    {
+        // The player reveals three moves while Smeargle sleeps, then moves first on its wake-up turn.
+        SetMon(player, trial->species, 150, MOVE_SPLASH, MOVE_LEER);
+        SetMonMoveSlot(player, MOVE_DEFENSE_CURL, 2);
+        SetMonMoveSlot(player, lastReveal, 3);
+        SetMonData(player, MON_DATA_ABILITY_NUM, &trial->abilitySlot);
+        SetMonData(player, MON_DATA_SPEED, &(u16){250});
+        SetMon(&trainer[0], SPECIES_SMEARGLE, 150, hitPivot, MOVE_NONE);
+        SetMonData(&trainer[0], MON_DATA_SPDEF, &(u16){400});
+        SetMonData(&trainer[0], MON_DATA_SPEED, &(u16){50});
+        SetMonData(&trainer[0], MON_DATA_STATUS, &(u32){STATUS1_SLEEP_TURN(4)});
+    }
+    else
+    {
+        SetMon(player, SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
+        SetMonData(player, MON_DATA_ABILITY_NUM, &(u8){2});
+        SetMon(&trainer[0], trial->species, 150, MOVE_SPLASH, MOVE_NONE);
+        SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &trial->abilitySlot);
+        for (u32 i = 0; i < MAX_MON_MOVES; i++)
+        {
+            SetMonMoveSlot(&trainer[0], trial->copiedMoves[i], i);
+            if (i != MAX_MON_MOVES - 1)
+                SetMonData(&trainer[0], MON_DATA_PP1 + i, &(u8){0});
+        }
+    }
+    SetMonData(player, MON_DATA_HELD_ITEM, &trial->playerItem);
     SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_VINE_WHIP, MOVE_NONE);
     SetMon(&trainer[2], SPECIES_RATTATA, 150, MOVE_NONE, MOVE_NONE);
     SetMon(&trainer[3], SPECIES_TANGELA, 150, trial->second, MOVE_NONE);
+    if (hitPivot != MOVE_NONE)
+        SetMonData(&trainer[3], MON_DATA_LEVEL, &(u8){51}); // Inver reserves his Full Restore for his highest level.
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
-    {
-        SetMonMoveSlot(&trainer[0], trial->copiedMoves[i], i);
-        if (i != MAX_MON_MOVES - 1) // Only the last slot can be used by the trainer.
-            SetMonData(&trainer[0], MON_DATA_PP1 + i, &(u8){0});
         SetMonMoveSlot(&trainer[2], trial->firstMoves[i], i);
-    }
     if (trial->firstMoves[MAX_MON_MOVES - 1] != MOVE_NONE)
         SetMonData(&trainer[2], MON_DATA_PP4, &trial->fourthPP);
     gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
@@ -907,6 +930,12 @@ void CB2_MoveMachineAudit(void)
         gSmartAudit[0] = ARRAY_COUNT(sCases);
     }
     u16 keys = gMain.newKeys;
+    if (sIndexedCases == CASES_NONE && (keys == (START_BUTTON | SELECT_BUTTON | DPAD_LEFT)
+                                    || keys == (START_BUTTON | SELECT_BUTTON | DPAD_RIGHT)))
+    {
+        sIndexedCases = (keys & DPAD_LEFT) ? CASES_U_TURN : CASES_VOLT_SWITCH;
+        return;
+    }
     if (sIndexedCases == CASES_NONE && (keys == (START_BUTTON | SELECT_BUTTON | A_BUTTON)
                                     || keys == (START_BUTTON | SELECT_BUTTON | B_BUTTON)))
     {
@@ -932,16 +961,24 @@ void CB2_MoveMachineAudit(void)
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
     const struct PivotChoice *pivotChoice = NULL;
     bool32 inversePivot = FALSE;
+    enum Move hitPivot = MOVE_NONE, lastReveal = MOVE_NONE;
     if (sIndexedCases == CASES_PIVOT_CHOICES && caseIndex && caseIndex <= ARRAY_COUNT(sPivotChoices))
     {
         pivotChoice = &sPivotChoices[caseIndex - 1];
         inversePivot = pivotChoice->inverse;
     }
-    else if (sIndexedCases == CASES_TELEPORT && caseIndex && caseIndex <= ARRAY_COUNT(sTeleportChoices) * 2)
+    else if ((sIndexedCases == CASES_TELEPORT || sIndexedCases == CASES_U_TURN || sIndexedCases == CASES_VOLT_SWITCH)
+          && caseIndex && caseIndex <= ARRAY_COUNT(sPairedPivotChoices) * 2 + (sIndexedCases != CASES_TELEPORT))
     {
-        // Each release move uses the same party twice, first Joey's type chart and then Inver's.
-        pivotChoice = &sTeleportChoices[(caseIndex - 1) / 2];
+        u32 pair = (caseIndex - 1) / 2;
+        bool32 protect = pair == ARRAY_COUNT(sPairedPivotChoices);
+        pivotChoice = &sPairedPivotChoices[protect ? 0 : pair];
         inversePivot = (caseIndex % 2 == 0);
+        if (sIndexedCases != CASES_TELEPORT)
+        {
+            hitPivot = sIndexedCases == CASES_U_TURN ? MOVE_U_TURN : MOVE_VOLT_SWITCH;
+            lastReveal = protect ? MOVE_PROTECT : (pair % 2 ? MOVE_HIDDEN_POWER : MOVE_GROWL);
+        }
     }
     if (!replacementCase && !historyCase && !transformCase && !pivotCase && !pivotChoice && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
@@ -978,7 +1015,7 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     if (pivotChoice)
-        SetPivotChoiceParties(pivotChoice);
+        SetPivotChoiceParties(pivotChoice, hitPivot, lastReveal);
     else if (pivotCase)
         SetPivotParties(caseIndex - 1);
     else if (replacementCase)

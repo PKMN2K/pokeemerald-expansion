@@ -30,6 +30,7 @@ STYLE_IDS = {"shift": 0, "switch": 0, "set": 1, "predict": 2}
 ENGLISH = {int(value, 16): char for char, value in re.findall(
     r"^'(.)'\s*=\s*([0-9A-F]{2})", (ROOT / "charmap.txt").read_text().split("@ Hiragana")[0], re.M)}
 ENGLISH.update(dict.fromkeys((0x39, 0xFA, 0xFB, 0xFE), " "))  # Nonbreaking space and dialogue breaks
+ENGLISH[0xAE] = "-"  # The underscore alias in generated labels uses the same printed hyphen.
 
 PROFILES = {
     "source": dict(stem="pokeemerald-johto-demo", build="emerald-johto-demo", demo=1),

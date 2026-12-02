@@ -1,9 +1,9 @@
-"""Replay Baton Pass move history and trainer reserve choices for Baton Pass and Teleport."""
+"""Replay trainer move history and reserve choices for the release's switching moves."""
 import json
 import struct
 
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
-from test_johto_demo_emulator import A, B, RIGHT, START, Game
+from test_johto_demo_emulator import A, B, LEFT, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
 from test_new_bark_intro_emulator import party
 from trainer_replacement_cases import Case, cases as replacement_cases
@@ -13,6 +13,8 @@ from trainer_transform_cases import (TransformLayout, battle_message, check_conv
 SELECT, L_BUTTON = 4, 512
 RESERVE_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_baton_pass_reserves.json'
 TELEPORT_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_teleport_reserves.json'
+HIT_PIVOT_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_hit_pivot_reserves.json'
+HIT_PIVOTS = {'U_TURN': ('U-turn', LEFT), 'VOLT_SWITCH': ('Volt Switch', RIGHT)}
 
 
 def release_move_records():
@@ -313,6 +315,14 @@ def teleport_cases():
     return rows
 
 
+def hit_pivot_cases():
+    rows = []
+    for index, (case, _) in enumerate(teleport_cases()):
+        fourth = 'HIDDEN_POWER' if (index // 2) % 2 else 'GROWL'
+        rows.append((case, ('SPLASH', 'LEER', 'DEFENSE_CURL', fourth)))
+    return rows
+
+
 def reserve_fixture(rows):
     def move_slots(moves):
         return '{' + ', '.join('MOVE_' + move for move in moves) + '}'
@@ -323,20 +333,40 @@ def reserve_fixture(rows):
         f'{case.fourth_pp}}},' for case, copied in rows)
 
 
-def replay_reserves(driver, elf, directory, output, rows, *, teleport=False):
+def reveal_before_hit(game, indexes, history, moves):
+    for slot in range(3):
+        select_next_move(game, slot)
+        for _ in range(500):
+            if controller(game, 'HandleInputChooseAction'):
+                break
+            game.press(A, 12)
+        else:
+            raise AssertionError(('no action menu after revealed slot', slot))
+        assert game.read(indexes, 4) == bytes(4), ('early switch', slot)
+        assert game.read(history, 8) == moves[:2 * (slot + 1)].ljust(8, b'\0'), ('move history', slot)
+
+
+def replay_reserves(driver, elf, directory, output, rows, *, teleport=False, hit_pivot=None):
     results = {}
-    expected = json.loads((TELEPORT_REFERENCE if teleport else RESERVE_REFERENCE).read_text())['choices']
-    pivot = 'Teleport' if teleport else 'Baton Pass'
+    if hit_pivot:
+        pivot, key = HIT_PIVOTS[hit_pivot]
+        expected = json.loads(HIT_PIVOT_REFERENCE.read_text())['choices'][hit_pivot]
+        rows = [*rows, (rows[0][0]._replace(name='protect'), ('SPLASH', 'LEER', 'DEFENSE_CURL', 'PROTECT'))]
+    else:
+        expected = json.loads((TELEPORT_REFERENCE if teleport else RESERVE_REFERENCE).read_text())['choices']
+        pivot, key = ('Teleport', B) if teleport else ('Baton Pass', A)
     attacks, statuses = reserve_move_catalog()
-    required_on_entry = attacks | statuses if teleport else dict(list(attacks.items())[96:])
+    required_on_entry = attacks | statuses if teleport or hit_pivot else dict(list(attacks.items())[96:])
     sent_in = set()
+    protected = False
     game = Game(driver, elf, elf, output, directory)
     try:
         game.frames(160)
-        game.press(START | SELECT | (B if teleport else A))
+        game.press(START | SELECT | key)
         game.snapshot('pivot-reserve-selection')
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
+        player_hp = game.sym['gBattleMons'] + game.u32(game.sym['gPivotLayout'] + 8 * 4)
         # These ROM rows contain the target move IDs in pinned source order.
         pairs = move_pairs()
         packed = game.read(game.sym['gPivotSets'], 8 * len(pairs))
@@ -354,7 +384,8 @@ def replay_reserves(driver, elf, directory, output, rows, *, teleport=False):
                 game.press(A, 6)
             else:
                 raise AssertionError((row.name, 'opening action menu'))
-            assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == copied, row.name
+            assert game.read(indexes, 4) == bytes(4), row.name
+            assert game.read(history, 8) == (bytes(8) if hit_pivot else copied), row.name
             trainer = party(game, enemy=True, details=True)
             assert [mon['hp'] > 0 for mon in trainer] == [True, False, True, True], row.name
             reserve_moves = ((row.first, *row.first_extra_moves), (row.second, 'NONE', 'NONE', 'NONE'))
@@ -362,13 +393,22 @@ def replay_reserves(driver, elf, directory, output, rows, *, teleport=False):
                 assert not mon['is_egg'] and mon['moves'] == [move_ids[m] for m in slots], (row.name, slots, mon)
             if row.first_extra_moves[-1] != 'NONE':
                 assert trainer[2]['pp'][3] == row.fourth_pp, (row.name, 'fourth move PP')
-            select_next_move(game, 0)
-            saw_pivot = False
+            if hit_pivot:
+                assert trainer[0]['moves'] == [move_ids[hit_pivot], 0, 0, 0], row.name
+                reveal_before_hit(game, indexes, history, copied)
+            hp_before = int.from_bytes(game.read(player_hp, 2), 'little') if hit_pivot else 0
+            select_next_move(game, 3 if hit_pivot else 0)
+            saw_pivot = saw_block = False
             for _ in range(600):
-                saw_pivot |= f'used {pivot}!' in battle_message(game)
+                message = battle_message(game)
+                saw_pivot |= f'used {pivot}!' in message
+                if row.name == 'protect' and saw_pivot and 'protected itself!' in message:
+                    saw_block = True
                 player, incoming = struct.unpack('<2H', game.read(indexes, 4))
                 if incoming:
-                    assert saw_pivot and player == 0 and game.read(history, 8) == copied, row.name
+                    assert saw_pivot and player == 0 and game.read(history, 8) == copied, (pivot, row.name)
+                    if hit_pivot:
+                        assert row.name != 'protect' and 0 < int.from_bytes(game.read(player_hp, 2), 'little') < hp_before, row.name
                     score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
                     results[row.name] = [incoming, score]
                     assert results[row.name] == expected[row.name], (row.name, results[row.name], expected[row.name])
@@ -376,10 +416,18 @@ def replay_reserves(driver, elf, directory, output, rows, *, teleport=False):
                     if name in required_on_entry and trainer[incoming]['moves'][0] == move_ids[required_on_entry[name]]:
                         sent_in.add(name)
                     break
+                if hit_pivot and row.name == 'protect' and controller(game, 'HandleInputChooseAction'):
+                    assert saw_block and player == 0 and game.read(history, 8) == copied, (pivot, 'Protect')
+                    assert int.from_bytes(game.read(player_hp, 2), 'little') == hp_before, row.name
+                    protected = True
+                    break
                 game.press(A, 6)
             else:
                 raise AssertionError((row.name, f'no trainer {pivot} replacement'))
         assert sent_in == required_on_entry.keys(), ('moves missing from selected reserves', required_on_entry.keys() - sent_in)
+        if hit_pivot:
+            assert protected
+            return dict(choices=results, protected=protected)
     finally:
         game.close()
     return results

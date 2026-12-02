@@ -389,9 +389,20 @@ def run(driver, output):
     print(f'PASS: {len(fixtures)} reward cases, {len(payouts)} payout cases, {len(genders)} wild gender cases, {len(ties)} trainer tie cases, {len(policies)} scoring cases, {len(medicine)} trainer medicine cases, {len(movement)} roamer movements, 256 encounter bytes, two saved beasts, real win/capture/escape/loss and four Flash reloads')
 
 
+def run_hit_pivots(driver, output):
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='polished-hit-pivots-') as tmp:
+        results = replay_smart_field_ai(driver, Path(tmp), output, draws, hit_pivots_only=True)
+    report = dict(source_commit=PIN, production_rom_sha256=hashlib.sha256((ROOT / 'pokeemerald-johto-demo.gba').read_bytes()).hexdigest(),
+                  pivots=results)
+    (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+    print(f'PASS: {sum(len(group["choices"]) for group in results.values())} trainer U-turn and Volt Switch choices and both Protect controls')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--driver', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--hit-pivots', action='store_true', help='Replay the two damaging trainer pivots.')
     args = parser.parse_args()
-    run(args.driver.resolve(), args.output.resolve())
+    (run_hit_pivots if args.hit_pivots else run)(args.driver.resolve(), args.output.resolve())

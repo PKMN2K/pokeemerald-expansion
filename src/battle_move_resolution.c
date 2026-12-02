@@ -5725,7 +5725,9 @@ static enum MoveEndResult MoveEndHitEscape(struct BattleCalcValues *cv)
          && !NoAliveMonsForBattlerSide(cv->battlerDef))
         {
             result = MOVEEND_RESULT_RUN_SCRIPT;
-            gSpecialStatuses[cv->battlerAtk].queuedSwitch = QUEUED_SWITCH_OPEN_PARTY_SCREEN;
+            // Keep the reason until the opponent controller opens the party menu.
+            gSpecialStatuses[cv->battlerAtk].queuedSwitch = PolishedExecutingDeferredSwitch()
+                ? QUEUED_SWITCH_POLISHED_HIT_PIVOT : QUEUED_SWITCH_OPEN_PARTY_SCREEN;
             BattleScriptCall(BattleScript_EffectHitEscape);
         }
         break;
@@ -6129,6 +6131,7 @@ static enum MoveEndResult MoveEndSendOutReplacements(struct BattleCalcValues *cv
             BattleScriptCall(BattleScript_QueuedSwitch);
             return MOVEEND_RESULT_RUN_SCRIPT;
         case QUEUED_SWITCH_OPEN_PARTY_SCREEN:
+        case QUEUED_SWITCH_POLISHED_HIT_PIVOT:
             gBattleScripting.battler = battler;
             BattleScriptCall(BattleScript_QueuedSwitchOpenPartyScreen);
             return MOVEEND_RESULT_RUN_SCRIPT;

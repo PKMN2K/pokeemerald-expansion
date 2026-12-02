@@ -15,7 +15,7 @@ import run_attack_suite as battle
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from trainer_move_history_cases import CALLED_MOVES
-from trainer_pivot_cases import RESERVE_REFERENCE, TELEPORT_REFERENCE, reserve_move_catalog
+from trainer_pivot_cases import HIT_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE, reserve_move_catalog
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -41,7 +41,7 @@ DOMAIN_CHECKS = {
         ['Polished systems EXP combines participant and held share fractions before rounding',
          'Polished systems Safari rewards exclude the unsent lead and retain held shares']),
     'ai': (
-        ['suite3-contexts/report.json'],
+        ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -155,6 +155,22 @@ def check_probe(path, rom_hash, pin):
         if (data['source_parties'], data['roster_entries'], data['party_builds'],
                 data['portraits_and_palettes'], data['inver_omissions'], data['saved_trainer_flags'], data['inverse_matchups']) != (956, 2659, 1912, 154, 7, 934, 324):
             raise ValueError('missing full source trainer, portrait, or saved flag evidence')
+    if path.parent.name == 'trainer-hit-pivots':
+        release = json.loads(HIT_PIVOT_REFERENCE.read_text())
+        catalog = json.loads((coverage.ROOT / 'tools/polished_port/manifests/attack_suite.json').read_text())
+        moves = {row['source_move'] for row in catalog['moves']}
+        pivots = {row['source_move'] for row in catalog['moves'] if row['source_effect'] == 'EFFECT_SWITCH_HIT'}
+        if (catalog['source_commit'] != pin or len(moves) != 255 or pivots != {'U_TURN', 'VOLT_SWITCH'}
+                or release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or (release['switch_command'], release['deferred_switch'], release['routine']) != ('BattleCommand_switchout', 0x11, 'GetUserSwitchTarget')
+                or data.get('production_rom_sha256') != rom_hash or data.get('source_commit') != pin
+                or set(data['pivots']) != pivots or set(release['choices']) != pivots):
+            raise ValueError('missing release or production evidence for the two damaging pivots')
+        both_charts = moves | {'inverse_' + name for name in moves}
+        for move in pivots:
+            choices = release['choices'][move]
+            if set(choices) != both_charts or data['pivots'][move] != {'choices': choices, 'protected': True}:
+                raise ValueError(f'incorrect {move} reserve choices or Protect control')
     if path.parent.name == 'suite3-contexts':
         smart = data['smart_field_ai']
         reference = json.loads((coverage.ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json').read_text())

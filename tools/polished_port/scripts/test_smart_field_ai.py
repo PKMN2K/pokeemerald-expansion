@@ -309,7 +309,7 @@ def cases(draws):
     yield from reactive_cases.cases(row, draws, source_moves)
 
 
-def replay(driver, directory, output, draws):
+def replay(driver, directory, output, draws, *, hit_pivots_only=False):
     rows = list(cases(draws))
     code = (ROOT/'tools/polished_port/tests/smart_field_ai_fixture.c').read_text()
     code = code.replace('/* CALLED MOVES */', ', '.join('MOVE_' + move for move in CALLED_MOVES))
@@ -320,10 +320,19 @@ def replay(driver, directory, output, draws):
     reserve_rows = pivots.reserve_cases()
     code = code.replace('/* PIVOT CHOICES */', pivots.reserve_fixture(reserve_rows))
     teleport_rows = pivots.teleport_cases()
-    code = code.replace('/* TELEPORT CHOICES */', pivots.reserve_fixture(teleport_rows[::2]))
+    code = code.replace('/* PAIRED PIVOT CHOICES */', pivots.reserve_fixture(teleport_rows[::2]))
     replacement_rows = list(replacements.cases())
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
+    if hit_pivots_only:
+        hit_rows = pivots.hit_pivot_cases()
+        with ThreadPoolExecutor(max_workers=len(pivots.HIT_PIVOTS)) as workers:
+            jobs = {}
+            for move in pivots.HIT_PIVOTS:
+                state = directory / move
+                state.mkdir()
+                jobs[move] = workers.submit(pivots.replay_reserves, driver, elf, state, output, hit_rows, hit_pivot=move)
+            return {move: job.result() for move, job in jobs.items()}
     result = {}
     status_keys = L_BUTTON | SELECT
     ground_keys = L_BUTTON | SELECT | START
