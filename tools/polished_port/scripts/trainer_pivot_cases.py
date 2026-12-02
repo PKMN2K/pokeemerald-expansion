@@ -218,21 +218,27 @@ COPIED_SETS = (
 )
 
 
-def damaging_moves():
+def reserve_move_catalog():
     catalog = json.loads((ROOT / 'tools/polished_port/manifests/attack_suite.json').read_text())
     assert catalog['source_commit'] == PIN
-    moves = {row['source_move']: row['target_move'].removeprefix('MOVE_') for row in catalog['moves']
-             if row['source_category'] in ('PHYSICAL', 'SPECIAL')}
-    names = list(moves)
+    attacks, statuses = {}, {}
+    for row in catalog['moves']:
+        category = row['source_category']
+        assert category in ('PHYSICAL', 'SPECIAL', 'STATUS')
+        group = statuses if category == 'STATUS' else attacks
+        group[row['source_move']] = row['target_move'].removeprefix('MOVE_')
+    names = list(attacks)
     assert len(names) == 176 and [names[i] for i in (0, 95, 96, 143, 144, -1)] == [
         'ACROBATICS', 'DREAM_EATER', 'POISON_JAB', 'STEEL_WING', 'RETURN', 'STRUGGLE']
-    return moves
+    assert len(statuses) == 79 and attacks.keys().isdisjoint(statuses)
+    return attacks, statuses
 
 
 def reserve_cases():
     matchups = {case.name: case for case in replacement_cases()}
+    attacks, statuses = reserve_move_catalog()
     rows = []
-    for index, (name, target_move) in enumerate(damaging_moves().items()):
+    for index, (name, target_move) in enumerate(attacks.items()):
         case = matchups[name]
         assert target_move in (case.first, case.second), (name, case.first, case.second)
         copied = COPIED_SETS[0 if index < 48 else 1 + (index - 48) % 3]
@@ -257,13 +263,39 @@ def reserve_cases():
         case = Case('struggle_' + name, 'STRUGGLE', 'HIDDEN_POWER', slot, 10, second_species='TANGELA',
                     player_species=species, player_ability_slot=ability, player_item=item)
         rows.append((case, COPIED_SETS[1]))
+    # Facing Water, a status-only reserve scores neutral. Water Gun on the
+    # other reserve is resisted in an ordinary battle and super effective for Inver.
+    extra_moves = (
+        ('WATER_GUN', 'NONE', 'NONE'),
+        ('GROWL', 'WATER_GUN', 'NONE'),
+        ('GROWL', 'LEER', 'WATER_GUN'),
+    )
+    for index, (name, move) in enumerate(statuses.items()):
+        case = matchups[name]._replace(second_species='TANGELA', fourth_pp=0,
+                                       first_extra_moves=extra_moves[index % len(extra_moves)])
+        assert case.first == case.second == move
+        # Keep each revealed move distinct so the trainer has a single Baton Pass slot.
+        copied = COPIED_SETS[0] if move in COPIED_SETS[0] else ('SPLASH', move, 'LEER', 'BATON_PASS')
+        rows.append((case, copied))
+        rows.append((case._replace(name='inverse_' + name, inverse=True, expected_slot=2, score=11), copied))
     return rows
+
+
+def reserve_fixture(rows):
+    def move_slots(moves):
+        return '{' + ', '.join('MOVE_' + move for move in moves) + '}'
+
+    return '\n'.join(
+        f'    {{{move_slots((case.first, *case.first_extra_moves))}, MOVE_{case.second}, {move_slots(copied)}, '
+        f'{int(case.inverse)}, SPECIES_{case.player_species}, {case.player_ability_slot}, ITEM_{case.player_item}, '
+        f'{case.fourth_pp}}},' for case, copied in rows)
 
 
 def replay_reserves(driver, elf, directory, output, rows):
     results = {}
     expected = json.loads(RESERVE_REFERENCE.read_text())['choices']
-    final_attacks = dict(list(damaging_moves().items())[96:])
+    attacks, _ = reserve_move_catalog()
+    final_attacks = dict(list(attacks.items())[96:])
     sent_in = set()
     game = Game(driver, elf, elf, output, directory)
     try:
@@ -278,9 +310,10 @@ def replay_reserves(driver, elf, directory, output, rows):
         move_ids = {record['target_move'].removeprefix('MOVE_'): slots[i + 1]
                     for pair, slots in zip(pairs, struct.iter_unpack('<4H', packed), strict=True)
                     for i, record in enumerate(pair)}
+        move_ids['NONE'] = 0
         for index, (row, moves) in enumerate(rows, 1):
             game.restore('pivot-reserve-selection')
-            copied = game.read(game.sym['gPivotCopiedSets'] + 8 * COPIED_SETS.index(moves), 8)
+            copied = struct.pack('<4H', *(move_ids[move] for move in moves))
             game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
             for _ in range(600):
                 if controller(game, 'HandleInputChooseAction'):
@@ -291,8 +324,11 @@ def replay_reserves(driver, elf, directory, output, rows):
             assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == copied, row.name
             trainer = party(game, enemy=True, details=True)
             assert [mon['hp'] > 0 for mon in trainer] == [True, False, True, True], row.name
-            for mon, attack in zip(trainer[2:], (row.first, row.second), strict=True):
-                assert not mon['is_egg'] and mon['moves'] == [move_ids[attack], 0, 0, 0], (row.name, attack, mon)
+            reserve_moves = ((row.first, *row.first_extra_moves), (row.second, 'NONE', 'NONE', 'NONE'))
+            for mon, slots in zip(trainer[2:], reserve_moves, strict=True):
+                assert not mon['is_egg'] and mon['moves'] == [move_ids[m] for m in slots], (row.name, slots, mon)
+            if row.first_extra_moves[-1] != 'NONE':
+                assert trainer[2]['pp'][3] == row.fourth_pp, (row.name, 'fourth move PP')
             select_next_move(game, 0)
             saw_pass = False
             for _ in range(600):

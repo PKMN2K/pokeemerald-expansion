@@ -14,7 +14,7 @@ import build_trainer_attributes as trainers
 import run_attack_suite as battle
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from trainer_move_history_cases import CALLED_MOVES
-from trainer_pivot_cases import RESERVE_REFERENCE, damaging_moves
+from trainer_pivot_cases import RESERVE_REFERENCE, reserve_move_catalog
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -165,15 +165,19 @@ def check_probe(path, rom_hash, pin):
             raise ValueError('trainer replacement slots or scores differ from the pinned ROM')
         pivots = json.loads(RESERVE_REFERENCE.read_text())
         struggle_cases = {'struggle_' + rule for rule in ('plain', 'grass', 'goggles', 'overcoat', 'soundproof', 'bulletproof')}
-        attacks = list(damaging_moves())
+        attacks, statuses = reserve_move_catalog()
         reversed_ties = {'reverse_' + name for name in ('EXPLOSION', 'HYPER_FANG', 'SUPER_FANG', 'GIGA_IMPACT',
                                                          'FACADE', 'HYPER_VOICE', 'MACH_PUNCH', 'DRAGONBREATH')}
-        expected_pivots = set(attacks) | {'inverse_' + name for name in attacks[96:]} | reversed_ties | struggle_cases
+        inverse_cases = {'inverse_' + name for name in (*list(attacks)[96:], *statuses)}
+        expected_pivots = moves | inverse_cases | reversed_ties | struggle_cases
         if (pivots['source_commit'] != pin or pivots['routine'] != 'GetEnemySwitchTarget'
                 or set(pivots['choices']) != expected_pivots
                 or pivots['struggle_only_by_base'] != {'PSYDUCK': [2, 10], 'TANGELA': [2, 12], 'GENGAR': [2, 10]}
                 or smart['baton_pass_reserves'] != pivots['choices']):
             raise ValueError('trainer Baton Pass slots or scores differ from the pinned ROM')
+        for name in statuses:
+            if smart['baton_pass_reserves'][name] != [3, 10] or smart['baton_pass_reserves']['inverse_' + name] != [2, 11]:
+                raise ValueError(f'wrong ordinary or inverse status-move reserve choice for {name}')
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')
         copied = [row['source_move'] for row in identities['records'] if row['source_id']]

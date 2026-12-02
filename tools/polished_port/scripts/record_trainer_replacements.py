@@ -135,8 +135,10 @@ def record(rom_path, sym_path, *, baton_pass=False):
                 put(label + 'Ability', (ability_slot + 1) << 5)
                 put(label + 'Moves', *(moves[m] for m in attacks))
                 pp = [0 if move == 'NONE' else 10 for move in attacks]
-                if len(attacks) == 4 and attacks[3] != 'NONE':
-                    pp[3] = case.fourth_pp
+                if baton_pass and slot == 1:
+                    pp[:-1] = [0] * (len(pp) - 1)  # Only Baton Pass is available on the lead.
+                if slot == 3 and attacks[3] != 'NONE':
+                    pp[3] = case.fourth_pp  # The controlled fourth slot belongs to the first living reserve.
                 put(label + 'PP', *pp)
 
             if baton_pass:

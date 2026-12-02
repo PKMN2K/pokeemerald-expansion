@@ -850,41 +850,41 @@ static void SetPivotParties(u32 index)
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 2;
 }
 
-static const struct
+static const struct PivotChoice
 {
-    enum Move first, second;
-    u8 copiedSet;
+    enum Move firstMoves[MAX_MON_MOVES], second;
+    enum Move copiedMoves[MAX_MON_MOVES];
     bool8 inverse;
     enum Species species;
     u8 abilitySlot;
     enum Item playerItem;
+    u8 fourthPP;
 } sPivotChoices[] = {
     /* PIVOT CHOICES */
 };
 
-const u16 gPivotCopiedSets[][MAX_MON_MOVES] = {
-    /* PIVOT COPIED SETS */
-};
-
 static void SetPivotChoiceParties(u32 index)
 {
+    const struct PivotChoice *trial = &sPivotChoices[index];
     struct Pokemon *ditto = gParties[B_TRAINER_PLAYER];
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
-    const u16 *copied = gPivotCopiedSets[sPivotChoices[index].copiedSet];
     SetMon(ditto, SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
     SetMonData(ditto, MON_DATA_ABILITY_NUM, &(u8){2});
-    SetMonData(ditto, MON_DATA_HELD_ITEM, &sPivotChoices[index].playerItem);
-    SetMon(&trainer[0], sPivotChoices[index].species, 150, MOVE_SPLASH, MOVE_NONE);
-    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &sPivotChoices[index].abilitySlot);
+    SetMonData(ditto, MON_DATA_HELD_ITEM, &trial->playerItem);
+    SetMon(&trainer[0], trial->species, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &trial->abilitySlot);
+    SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_VINE_WHIP, MOVE_NONE);
+    SetMon(&trainer[2], SPECIES_RATTATA, 150, MOVE_NONE, MOVE_NONE);
+    SetMon(&trainer[3], SPECIES_TANGELA, 150, trial->second, MOVE_NONE);
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
-        SetMonMoveSlot(&trainer[0], copied[i], i);
-        if (copied[i] != MOVE_BATON_PASS)
+        SetMonMoveSlot(&trainer[0], trial->copiedMoves[i], i);
+        if (i != MAX_MON_MOVES - 1) // Only the last slot can be used by the trainer.
             SetMonData(&trainer[0], MON_DATA_PP1 + i, &(u8){0});
+        SetMonMoveSlot(&trainer[2], trial->firstMoves[i], i);
     }
-    SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_VINE_WHIP, MOVE_NONE);
-    SetMon(&trainer[2], SPECIES_RATTATA, 150, sPivotChoices[index].first, MOVE_NONE);
-    SetMon(&trainer[3], SPECIES_TANGELA, 150, sPivotChoices[index].second, MOVE_NONE);
+    if (trial->firstMoves[MAX_MON_MOVES - 1] != MOVE_NONE)
+        SetMonData(&trainer[2], MON_DATA_PP4, &trial->fourthPP);
     gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
 }
 
