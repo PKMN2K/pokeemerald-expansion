@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record knockout and Baton Pass reserve choices in the v3.2.3 ROM with PyBoy."""
+"""Record knockout, Baton Pass and Teleport reserve choices in the v3.2.3 ROM."""
 import argparse
 import hashlib
 import io
@@ -13,7 +13,7 @@ from build_battle_suite import authenticated_sources
 from build_pokemon_base_data import MANIFEST as BASE_DATA
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
-from trainer_pivot_cases import RESERVE_REFERENCE, reserve_cases
+from trainer_pivot_cases import RESERVE_REFERENCE, TELEPORT_REFERENCE, reserve_cases, teleport_cases
 from trainer_replacement_cases import cases
 
 FIXTURE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json'
@@ -38,10 +38,18 @@ def source_tables():
     return moves, species, types, abilities, items
 
 
-def record(rom_path, sym_path, *, baton_pass=False):
+def record(rom_path, sym_path, *, baton_pass=False, teleport=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('The ROM and symbols must match the pinned v3.2.3 release.')
+    if baton_pass and teleport:
+        raise ValueError('Select one pivot per recording.')
+    if teleport:
+        pivot, routine, trials = 'TELEPORT', 'GetUserSwitchTarget', teleport_cases()
+    elif baton_pass:
+        pivot, routine, trials = 'BATON_PASS', 'GetEnemySwitchTarget', reserve_cases()
+    else:
+        pivot, routine, trials = None, 'GetSwitchScores', ((row, ()) for row in cases())
     labels = {name: (int(bank, 16), int(address, 16)) for bank, address, name in
               re.findall(r'^([0-9a-f]+):([0-9a-f]+) (\S+)$', symbols.decode(), re.M | re.I)}
     moves, species, types, abilities, items = source_tables()
@@ -72,7 +80,10 @@ def record(rom_path, sym_path, *, baton_pass=False):
 
     def pivot_choice(name, base):
         put('wBaseType', *mon_types(base))
-        call('GetEnemySwitchTarget', name)
+        # GetUserSwitchTarget reuses a prior choice unless the pending slot is empty.
+        put('wEnemySwitchTarget', 0)
+        put('wEnemyAISwitchScore', 0)
+        call(routine, name)
         return [memory[labels['wEnemySwitchTarget'][1]] - 1, memory[labels['wEnemyAISwitchScore'][1]]]
 
     results = {}
@@ -81,7 +92,6 @@ def record(rom_path, sym_path, *, baton_pass=False):
         memory[0xff50] = 1  # Unmap the boot ROM.
         initial = io.BytesIO()
         emu.save_state(initial)
-        trials = reserve_cases() if baton_pass else ((row, ()) for row in cases())
         for case, copied in trials:
             initial.seek(0)
             emu.load_state(initial)
@@ -98,18 +108,23 @@ def record(rom_path, sym_path, *, baton_pass=False):
             put('wPlayerAbility', abilities.index(player['abilities'][case.player_ability_slot].removeprefix('ABILITY_')))
             put('wBattleMonItem', items[case.player_item])
             put('wBattleMonType', *mon_types(case.player_species))
-            lead = case.player_species if baton_pass else 'MAGIKARP'
+            lead = case.player_species if pivot else 'MAGIKARP'
             lead_id = species[lead]['source_table_index']
             put('wEnemyMonSpecies', lead_id & 255)
             put('wEnemyMonForm', 1 | (0x20 if lead_id > 255 else 0))
             put('wEnemyMonType', *mon_types(lead))
-            if baton_pass:
+            if pivot:
                 # Transform copies all four slots into the AI's reveal list, including status moves.
                 lead_moves = copied
                 put('wPlayerUsedMoves', *(moves[move] for move in lead_moves))
                 put('wCurPlayerMove', moves['SPLASH'])
-                put('wCurEnemyMove', moves['BATON_PASS'])
+                put('wCurEnemyMove', moves[pivot])
                 put('hBattleTurn', 1)
+                if teleport:
+                    put('wBattleMode', 2)  # Trainer battle.
+                    put('wDeferredSwitch', 1)  # Teleport sets only SWITCH_DEFERRED.
+                    put('wEnemyMonMoves', *(moves[m] for m in copied))
+                    put('wBattleMonMoves', *(moves[m] for m in copied))
             else:
                 lead_moves = ('SPLASH',)
                 # EXP leaves the final recipient's base types. An EV-only award
@@ -122,7 +137,7 @@ def record(rom_path, sym_path, *, baton_pass=False):
                     call('UpdateUsedMoves', case.name)
                 put('wCurPlayerMove', moves[case.player_move])
                 put('wCurEnemyMove', moves['SPLASH'])
-            party = [(lead, 150 if baton_pass else 0, lead_moves, case.player_ability_slot if baton_pass else 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
+            party = [(lead, 150 if pivot else 0, lead_moves, case.player_ability_slot if pivot else 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
                      ('RATTATA', 150, (case.first, *case.first_extra_moves), 0),
                      (case.second_species, 150, (case.second,), case.second_ability_slot)]
             for slot, (name, hp, attacks, ability_slot) in enumerate(party, 1):
@@ -135,13 +150,13 @@ def record(rom_path, sym_path, *, baton_pass=False):
                 put(label + 'Ability', (ability_slot + 1) << 5)
                 put(label + 'Moves', *(moves[m] for m in attacks))
                 pp = [0 if move == 'NONE' else 10 for move in attacks]
-                if baton_pass and slot == 1:
-                    pp[:-1] = [0] * (len(pp) - 1)  # Only Baton Pass is available on the lead.
+                if pivot and slot == 1:
+                    pp[:-1] = [0] * (len(pp) - 1)  # Only the pivot is usable on the lead.
                 if slot == 3 and attacks[3] != 'NONE':
                     pp[3] = case.fourth_pp  # The controlled fourth slot belongs to the first living reserve.
                 put(label + 'PP', *pp)
 
-            if baton_pass:
+            if pivot:
                 bases = ('PSYDUCK', 'TANGELA', 'GENGAR')
                 for base in bases:
                     pair = pivot_choice(case.name, base)
@@ -158,9 +173,11 @@ def record(rom_path, sym_path, *, baton_pass=False):
     finally:
         emu.stop(save=False)
     observed = dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
-                    routine='GetEnemySwitchTarget' if baton_pass else 'GetSwitchScores', choices=results)
+                    routine=routine, choices=results)
     if baton_pass:
         observed['struggle_only_by_base'] = struggle_only
+    if teleport:
+        observed['pivot_move'] = pivot
     return observed
 
 
@@ -169,10 +186,14 @@ if __name__ == '__main__':
     parser.add_argument('rom', type=Path)
     parser.add_argument('symbols', type=Path)
     parser.add_argument('--write', action='store_true', help='Update the checked-in release observations.')
-    parser.add_argument('--baton-pass', action='store_true', help='Record living Baton Pass choices after Imposter.')
+    pivots = parser.add_mutually_exclusive_group()
+    pivots.add_argument('--baton-pass', dest='pivot', action='store_const', const='BATON_PASS',
+                        help='Record living Baton Pass choices after Imposter.')
+    pivots.add_argument('--teleport', dest='pivot', action='store_const', const='TELEPORT',
+                        help='Record trainer Teleport choices through the deferred switch selector.')
     args = parser.parse_args()
-    fixture = RESERVE_REFERENCE if args.baton_pass else FIXTURE
-    observed = record(args.rom, args.symbols, baton_pass=args.baton_pass)
+    fixture = {None: FIXTURE, 'BATON_PASS': RESERVE_REFERENCE, 'TELEPORT': TELEPORT_REFERENCE}[args.pivot]
+    observed = record(args.rom, args.symbols, baton_pass=args.pivot == 'BATON_PASS', teleport=args.pivot == 'TELEPORT')
     if args.write:
         # One [party slot, score] pair per line keeps successive recordings easy to review.
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))

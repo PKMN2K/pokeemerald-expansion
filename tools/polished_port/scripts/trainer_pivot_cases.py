@@ -1,9 +1,9 @@
-"""Observe trainer move knowledge as both sides use Baton Pass in a trainer single."""
+"""Replay Baton Pass move history and trainer reserve choices for Baton Pass and Teleport."""
 import json
 import struct
 
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
-from test_johto_demo_emulator import A, RIGHT, START, Game
+from test_johto_demo_emulator import A, B, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
 from test_new_bark_intro_emulator import party
 from trainer_replacement_cases import Case, cases as replacement_cases
@@ -12,11 +12,17 @@ from trainer_transform_cases import (TransformLayout, battle_message, check_conv
 
 SELECT, L_BUTTON = 4, 512
 RESERVE_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_baton_pass_reserves.json'
+TELEPORT_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_teleport_reserves.json'
+
+
+def release_move_records():
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:]
+    assert [r['source_id'] for r in records] == list(range(1, 256))
+    return records
 
 
 def move_pairs():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:]
-    assert [r['source_id'] for r in records] == list(range(1, 256))
+    records = release_move_records()
     return [records[i:i + 2] for i in range(0, len(records), 2)]
 
 
@@ -234,6 +240,12 @@ def reserve_move_catalog():
     return attacks, statuses
 
 
+def revealed_status_moves(move, pivot):
+    default = ('SPLASH', 'GROWL', 'LEER', pivot)
+    # The usable pivot must have a single slot even when it is the tested move.
+    return default if move in default else ('SPLASH', move, 'LEER', pivot)
+
+
 def reserve_cases():
     matchups = {case.name: case for case in replacement_cases()}
     attacks, statuses = reserve_move_catalog()
@@ -274,10 +286,30 @@ def reserve_cases():
         case = matchups[name]._replace(second_species='TANGELA', fourth_pp=0,
                                        first_extra_moves=extra_moves[index % len(extra_moves)])
         assert case.first == case.second == move
-        # Keep each revealed move distinct so the trainer has a single Baton Pass slot.
-        copied = COPIED_SETS[0] if move in COPIED_SETS[0] else ('SPLASH', move, 'LEER', 'BATON_PASS')
+        copied = revealed_status_moves(move, 'BATON_PASS')
         rows.append((case, copied))
         rows.append((case._replace(name='inverse_' + name, inverse=True, expected_slot=2, score=11), copied))
+    return rows
+
+
+def teleport_cases():
+    attacks, statuses = reserve_move_catalog()
+    primary = {case.name: (case, copied) for case, copied in reserve_cases()}
+    rows = []
+    for record in release_move_records():
+        name = record['source_move']
+        case, copied = primary[name]
+        if name in statuses:
+            copied = revealed_status_moves(statuses[name], 'TELEPORT')
+        else:
+            move = attacks[name]
+            assert move in (case.first, case.second)
+            # Put the tested attack first so it can also be sent in on a tie.
+            if case.second == move:
+                case = case._replace(first=move, second=case.first)
+            copied = (*copied[:3], 'TELEPORT')
+        rows.append((case._replace(inverse=False), copied))
+        rows.append((case._replace(name='inverse_' + name, inverse=True), copied))
     return rows
 
 
@@ -291,16 +323,17 @@ def reserve_fixture(rows):
         f'{case.fourth_pp}}},' for case, copied in rows)
 
 
-def replay_reserves(driver, elf, directory, output, rows):
+def replay_reserves(driver, elf, directory, output, rows, *, teleport=False):
     results = {}
-    expected = json.loads(RESERVE_REFERENCE.read_text())['choices']
-    attacks, _ = reserve_move_catalog()
-    final_attacks = dict(list(attacks.items())[96:])
+    expected = json.loads((TELEPORT_REFERENCE if teleport else RESERVE_REFERENCE).read_text())['choices']
+    pivot = 'Teleport' if teleport else 'Baton Pass'
+    attacks, statuses = reserve_move_catalog()
+    required_on_entry = attacks | statuses if teleport else dict(list(attacks.items())[96:])
     sent_in = set()
     game = Game(driver, elf, elf, output, directory)
     try:
         game.frames(160)
-        game.press(START | SELECT | A)
+        game.press(START | SELECT | (B if teleport else A))
         game.snapshot('pivot-reserve-selection')
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
@@ -330,23 +363,23 @@ def replay_reserves(driver, elf, directory, output, rows):
             if row.first_extra_moves[-1] != 'NONE':
                 assert trainer[2]['pp'][3] == row.fourth_pp, (row.name, 'fourth move PP')
             select_next_move(game, 0)
-            saw_pass = False
+            saw_pivot = False
             for _ in range(600):
-                saw_pass |= 'used Baton Pass!' in battle_message(game)
+                saw_pivot |= f'used {pivot}!' in battle_message(game)
                 player, incoming = struct.unpack('<2H', game.read(indexes, 4))
                 if incoming:
-                    assert saw_pass and player == 0 and game.read(history, 8) == copied, row.name
+                    assert saw_pivot and player == 0 and game.read(history, 8) == copied, row.name
                     score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
                     results[row.name] = [incoming, score]
                     assert results[row.name] == expected[row.name], (row.name, results[row.name], expected[row.name])
                     name = row.name.removeprefix('inverse_').removeprefix('reverse_')
-                    if name in final_attacks and trainer[incoming]['moves'][0] == move_ids[final_attacks[name]]:
+                    if name in required_on_entry and trainer[incoming]['moves'][0] == move_ids[required_on_entry[name]]:
                         sent_in.add(name)
                     break
                 game.press(A, 6)
             else:
-                raise AssertionError((row.name, 'no trainer Baton Pass replacement'))
-        assert sent_in == final_attacks.keys(), ('moves missing from selected reserves', final_attacks.keys() - sent_in)
+                raise AssertionError((row.name, f'no trainer {pivot} replacement'))
+        assert sent_in == required_on_entry.keys(), ('moves missing from selected reserves', required_on_entry.keys() - sent_in)
     finally:
         game.close()
     return results

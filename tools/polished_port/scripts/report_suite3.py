@@ -13,8 +13,9 @@ import build_battle_suite as coverage
 import build_trainer_attributes as trainers
 import run_attack_suite as battle
 from build_pokemon_learnsets import MOVE_IDENTITIES
+from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from trainer_move_history_cases import CALLED_MOVES
-from trainer_pivot_cases import RESERVE_REFERENCE, reserve_move_catalog
+from trainer_pivot_cases import RESERVE_REFERENCE, TELEPORT_REFERENCE, reserve_move_catalog
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -178,6 +179,12 @@ def check_probe(path, rom_hash, pin):
         for name in statuses:
             if smart['baton_pass_reserves'][name] != [3, 10] or smart['baton_pass_reserves']['inverse_' + name] != [2, 11]:
                 raise ValueError(f'wrong ordinary or inverse status-move reserve choice for {name}')
+        teleport = json.loads(TELEPORT_REFERENCE.read_text())
+        if (teleport['source_commit'] != pin or teleport['rom_sha256'] != ROM_DIGEST or teleport['symbols_sha256'] != SYM_DIGEST
+                or teleport['routine'] != 'GetUserSwitchTarget' or teleport['pivot_move'] != 'TELEPORT'
+                or set(teleport['choices']) != moves | {'inverse_' + name for name in moves}
+                or smart.get('teleport_reserves') != teleport['choices']):
+            raise ValueError('trainer Teleport slots or scores differ from the pinned ROM')
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')
         copied = [row['source_move'] for row in identities['records'] if row['source_id']]

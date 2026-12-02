@@ -570,10 +570,11 @@ static void OpponentHandleChoosePokemon(enum BattlerId battler)
             enum Species rewardBase = gBattleMons[battler].hp ? SPECIES_NONE : gBattleStruct->polishedAiRewardBaseSpecies;
             struct PolishedReserve best = PolishedBestReserve(battler, GetOppositeBattler(battler), rewardBase);
             gPolishedAiSwitchScore = best.score;
-            bool32 scoredBatonPass = gCurrentMove == MOVE_BATON_PASS && gBattlerAttacker == battler
-                                 && gBattleMons[battler].hp && PolishedExecutingDeferredSwitch()
-                                 && PolishedCanScoreReserveWithoutBaseTypes();
-            if (chosenMonId == PARTY_SIZE && (rewardBase != SPECIES_NONE || scoredBatonPass))
+            // Trainer Teleport and Baton Pass both reach GetEnemySwitchTarget.
+            bool32 scoredPivot = (gCurrentMove == MOVE_BATON_PASS || gCurrentMove == MOVE_TELEPORT)
+                              && gBattlerAttacker == battler && gBattleMons[battler].hp
+                              && PolishedExecutingDeferredSwitch() && PolishedCanScoreReserveWithoutBaseTypes();
+            if (chosenMonId == PARTY_SIZE && (rewardBase != SPECIES_NONE || scoredPivot))
                 chosenMonId = best.partyIndex;
         }
 #endif

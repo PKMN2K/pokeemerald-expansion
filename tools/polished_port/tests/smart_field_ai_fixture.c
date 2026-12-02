@@ -722,7 +722,7 @@ static void SetReactiveParties(u16 keys)
 }
 
 // Select a case group before entering its index. L represents bit 3.
-enum IndexedCases { CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES };
+enum IndexedCases { CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES, CASES_TELEPORT };
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 const volatile u16 gHistoryCalledMoves[] = { /* CALLED MOVES */ };
 const u16 gTransformSets[][MAX_MON_MOVES] = {
@@ -862,10 +862,12 @@ static const struct PivotChoice
 } sPivotChoices[] = {
     /* PIVOT CHOICES */
 };
+static const struct PivotChoice sTeleportChoices[] = {
+    /* TELEPORT CHOICES */
+};
 
-static void SetPivotChoiceParties(u32 index)
+static void SetPivotChoiceParties(const struct PivotChoice *trial)
 {
-    const struct PivotChoice *trial = &sPivotChoices[index];
     struct Pokemon *ditto = gParties[B_TRAINER_PLAYER];
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
     SetMon(ditto, SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
@@ -905,9 +907,10 @@ void CB2_MoveMachineAudit(void)
         gSmartAudit[0] = ARRAY_COUNT(sCases);
     }
     u16 keys = gMain.newKeys;
-    if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON | A_BUTTON))
+    if (sIndexedCases == CASES_NONE && (keys == (START_BUTTON | SELECT_BUTTON | A_BUTTON)
+                                    || keys == (START_BUTTON | SELECT_BUTTON | B_BUTTON)))
     {
-        sIndexedCases = CASES_PIVOT_CHOICES;
+        sIndexedCases = (keys & B_BUTTON) ? CASES_TELEPORT : CASES_PIVOT_CHOICES;
         return;
     }
     if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON))
@@ -927,7 +930,19 @@ void CB2_MoveMachineAudit(void)
     bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 pivotCase = sIndexedCases == CASES_PIVOTS && caseIndex && caseIndex <= ARRAY_COUNT(gPivotSets);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
-    bool32 pivotChoice = sIndexedCases == CASES_PIVOT_CHOICES && caseIndex && caseIndex <= ARRAY_COUNT(sPivotChoices);
+    const struct PivotChoice *pivotChoice = NULL;
+    bool32 inversePivot = FALSE;
+    if (sIndexedCases == CASES_PIVOT_CHOICES && caseIndex && caseIndex <= ARRAY_COUNT(sPivotChoices))
+    {
+        pivotChoice = &sPivotChoices[caseIndex - 1];
+        inversePivot = pivotChoice->inverse;
+    }
+    else if (sIndexedCases == CASES_TELEPORT && caseIndex && caseIndex <= ARRAY_COUNT(sTeleportChoices) * 2)
+    {
+        // Each release move uses the same party twice, first Joey's type chart and then Inver's.
+        pivotChoice = &sTeleportChoices[(caseIndex - 1) / 2];
+        inversePivot = (caseIndex % 2 == 0);
+    }
     if (!replacementCase && !historyCase && !transformCase && !pivotCase && !pivotChoice && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
@@ -963,7 +978,7 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     if (pivotChoice)
-        SetPivotChoiceParties(caseIndex - 1);
+        SetPivotChoiceParties(pivotChoice);
     else if (pivotCase)
         SetPivotParties(caseIndex - 1);
     else if (replacementCase)
@@ -1028,7 +1043,7 @@ void CB2_MoveMachineAudit(void)
     if (replacementCase)
         TRAINER_BATTLE_PARAM.opponentA = sReplacementCases[caseIndex - 1].inverse ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
     if (pivotCase || pivotChoice)
-        TRAINER_BATTLE_PARAM.opponentA = pivotChoice && sPivotChoices[caseIndex - 1].inverse ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
+        TRAINER_BATTLE_PARAM.opponentA = inversePivot ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     SetMainCallback2(CB2_InitBattle);
 }

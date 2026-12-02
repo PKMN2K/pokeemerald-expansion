@@ -1,4 +1,5 @@
 """Exercise the pinned Smart AI trainer move scores in the Johto ROM."""
+from concurrent.futures import ThreadPoolExecutor
 from itertools import islice, product
 from typing import NamedTuple
 import re
@@ -318,6 +319,8 @@ def replay(driver, directory, output, draws):
     code = code.replace('/* PIVOT SETS */', pivots.fixture(pivot_pairs))
     reserve_rows = pivots.reserve_cases()
     code = code.replace('/* PIVOT CHOICES */', pivots.reserve_fixture(reserve_rows))
+    teleport_rows = pivots.teleport_cases()
+    code = code.replace('/* TELEPORT CHOICES */', pivots.reserve_fixture(teleport_rows[::2]))
     replacement_rows = list(replacements.cases())
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
@@ -482,8 +485,13 @@ def replay(driver, directory, output, draws):
     tactics_cases.check_battles(result)
     matchup_cases.check_battles(result)
     reactive_cases.check_battles(result)
-    return dict(cases=len(rows), battles=result, sleep_talk_reveals=replay_history(driver, elf, directory, output),
-                replacements=replacements.replay(driver, elf, directory, output, replacement_rows),
-                transform_reveals=transforms.replay(driver, elf, directory, output, transform_sets),
-                baton_pass_reserves=pivots.replay_reserves(driver, elf, directory, output, reserve_rows),
-                **pivots.replay(driver, elf, directory, output, pivot_pairs))
+    # Teleport uses a separate emulator and save states so both catalogs fit in the same CI step.
+    teleport_dir = directory / 'teleport'
+    teleport_dir.mkdir()
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        teleport = worker.submit(pivots.replay_reserves, driver, elf, teleport_dir, output, teleport_rows, teleport=True)
+        return dict(cases=len(rows), battles=result, sleep_talk_reveals=replay_history(driver, elf, directory, output),
+                    replacements=replacements.replay(driver, elf, directory, output, replacement_rows),
+                    transform_reveals=transforms.replay(driver, elf, directory, output, transform_sets),
+                    baton_pass_reserves=pivots.replay_reserves(driver, elf, directory, output, reserve_rows),
+                    **pivots.replay(driver, elf, directory, output, pivot_pairs), teleport_reserves=teleport.result())
