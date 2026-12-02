@@ -6533,11 +6533,10 @@ static void Cmd_transformdataexecution(void)
         }
         for (i = 0; i < MAX_MON_MOVES; i++)
         {
-            u32 pp = GetMovePP(gBattleMons[gBattlerAttacker].moves[i]);
-            if (pp < 5)
-                gBattleMons[gBattlerAttacker].pp[i] = pp;
-            else
-                gBattleMons[gBattlerAttacker].pp[i] = 5;
+            enum Move move = gBattleMons[gBattlerAttacker].moves[i];
+            // Polished Crystal gives copied Struggle 5 PP despite its 1 base PP.
+            u32 pp = (source && move == MOVE_STRUGGLE) ? 5 : GetMovePP(move);
+            gBattleMons[gBattlerAttacker].pp[i] = min(5, pp);
         }
 
         // update AI knowledge

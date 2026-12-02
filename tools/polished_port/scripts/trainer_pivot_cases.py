@@ -12,14 +12,14 @@ SELECT, L_BUTTON = 4, 512
 
 
 def move_pairs():
-    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:241]
-    assert [r['source_id'] for r in records] == list(range(1, 241))
-    return list(zip(records[::2], records[1::2]))
+    records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:]
+    assert [r['source_id'] for r in records] == list(range(1, 256))
+    return [records[i:i + 2] for i in range(0, len(records), 2)]
 
 
 def fixture(pairs):
-    return '\n'.join('    {MOVE_SPLASH, %s, %s, MOVE_BATON_PASS},' % (a['target_move'], b['target_move'])
-                     for a, b in pairs)
+    return '\n'.join('    {MOVE_SPLASH, ' + ', '.join(r['target_move'] for r in pair) + ', MOVE_BATON_PASS},'
+                     for pair in pairs)
 
 
 def finish_trainer_pass(game, history, copied, names):
@@ -78,6 +78,24 @@ def check_rain(game, duration_offset, rain, turns):
     assert (weather, remaining) == (rain if turns else 0, turns), ('Rain Dance after switch or turn', turns, weather, remaining)
 
 
+def check_copied_struggle(game, history, copied, transform, hp_offset, max_hp_offset):
+    player = game.sym['gBattleMons']
+    target = player + transform.mon_size
+    def hp(address):
+        return int.from_bytes(game.read(address, 2), 'little')
+
+    before = hp(player + hp_offset)
+    target_before = hp(target + hp_offset)
+    recoil = max(1, hp(player + max_hp_offset) // 4)
+    known = struct.unpack('<4H', copied)
+    assert known[1] == transform.struggle and known[3] == 0, ('last move set', known)
+    select_next_move(game, 1)
+    finish_announced_turn(game, history, known)
+    assert hp(target + hp_offset) < target_before, 'copied Struggle did not damage Magikarp'
+    assert hp(player + hp_offset) == before - recoil, 'copied Struggle recoil'
+    assert game.read(player + transform.pp_offset, 4) == bytes([4, 5, 5, 0]), 'copied Struggle consumed PP'
+
+
 def replay(driver, elf, directory, output, pairs):
     game = Game(driver, elf, elf, output, directory)
     try:
@@ -87,8 +105,8 @@ def replay(driver, elf, directory, output, pairs):
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
         transform = TransformLayout(*struct.unpack('<7I', game.read(game.sym['gTransformLayout'], 28)))
-        layout = game.read(game.sym['gPivotLayout'], 32)
-        slot_offset, growl, baton_pass, splash, atk_stage_offset, water, duration_offset, rain = struct.unpack('<8I', layout)
+        layout = struct.unpack('<10I', game.read(game.sym['gPivotLayout'], 40))
+        slot_offset, growl, baton_pass, splash, atk_stage_offset, water, duration_offset, rain, hp_offset, max_hp_offset = layout
         player = game.sym['gBattleMons']
         player_types = player + transform.types_offset
         atk_def = player + atk_stage_offset
@@ -108,6 +126,9 @@ def replay(driver, elf, directory, output, pairs):
             else:
                 raise AssertionError((names, 'opening action menu'))
             assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == copied, (names, 'Imposter reveal')
+            expected_pp = bytes([5, *(1 if name == 'SKETCH' else 5 for name in names), 5]).ljust(4, b'\0')
+            actual_pp = game.read(player + transform.pp_offset, 4)
+            assert actual_pp == expected_pp, (names, 'Imposter PP', actual_pp, expected_pp)
             uses_rain = 'RAIN_DANCE' in names
             select_next_move(game, 1 + names.index('RAIN_DANCE') if uses_rain else 0)
             finish_trainer_pass(game, history, copied, names)
@@ -150,11 +171,14 @@ def replay(driver, elf, directory, output, pairs):
                 finish_announced_turn(game, history, known)
                 boosted = bytes(stage + 1 for stage in stages)
                 assert game.read(atk_def, 2) == boosted, (names, 'Bulk Up boosts')
+            if 'STRUGGLE' in names:
+                check_copied_struggle(game, history, copied, transform, hp_offset, max_hp_offset)
+                followups.append('STRUGGLE')
             if 'BATON_PASS' in names:
                 check_duplicate_pass(game, history, slot_offset, names, copied, player + transform.pp_offset)
                 followups.append('BATON_PASS')
             else:
-                select_next_move(game, 3)
+                select_next_move(game, len(pair) + 1)
                 choose_player_reserve(game, history, slot_offset, names, before=before_pass, after=bytes(8), incoming=1)
             if uses_rain:
                 check_rain(game, duration_offset, rain, 3)

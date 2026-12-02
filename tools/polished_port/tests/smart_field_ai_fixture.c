@@ -718,6 +718,7 @@ const volatile u32 gPivotLayout[] = {
     offsetof(struct PartyMenu, slotId), MOVE_GROWL, MOVE_BATON_PASS, MOVE_SPLASH,
     offsetof(struct BattlePokemon, statStages[STAT_ATK]), TYPE_WATER,
     offsetof(struct BattleStruct, weatherDuration), B_WEATHER_RAIN_NORMAL,
+    offsetof(struct BattlePokemon, hp), offsetof(struct BattlePokemon, maxHP),
 };
 
 static const struct ReplacementCase
