@@ -1,11 +1,11 @@
 """Observe trainer move knowledge as both sides use Baton Pass in a trainer single."""
-from itertools import islice
 import json
 import struct
 
-from build_pokemon_learnsets import MOVE_IDENTITIES, ROOT
+from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
 from test_johto_demo_emulator import A, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
+from test_new_bark_intro_emulator import party
 from trainer_replacement_cases import Case, cases as replacement_cases
 from trainer_transform_cases import (TransformLayout, battle_message, check_conversion_choice, check_metronome_call,
                                      finish_announced_turn, select_next_move, wait_for_reveal)
@@ -218,16 +218,34 @@ COPIED_SETS = (
 )
 
 
+def damaging_moves():
+    catalog = json.loads((ROOT / 'tools/polished_port/manifests/attack_suite.json').read_text())
+    assert catalog['source_commit'] == PIN
+    moves = {row['source_move']: row['target_move'].removeprefix('MOVE_') for row in catalog['moves']
+             if row['source_category'] in ('PHYSICAL', 'SPECIAL')}
+    names = list(moves)
+    assert len(names) == 176 and [names[i] for i in (0, 95, 96, 143, 144, -1)] == [
+        'ACROBATICS', 'DREAM_EATER', 'POISON_JAB', 'STEEL_WING', 'RETURN', 'STRUGGLE']
+    return moves
+
+
 def reserve_cases():
-    matchups = list(islice(replacement_cases(), 96))
-    assert len(matchups) == 96 and [matchups[i].name for i in (0, 47, 48, 95)] == [
-        'ACROBATICS', 'BLIZZARD', 'PSYBEAM', 'DREAM_EATER']
+    matchups = {case.name: case for case in replacement_cases()}
     rows = []
-    for index, case in enumerate(matchups):
-        # The second batch benchmarks against Water Gun and alternates Joey and Inver.
+    for index, (name, target_move) in enumerate(damaging_moves().items()):
+        case = matchups[name]
+        assert target_move in (case.first, case.second), (name, case.first, case.second)
         copied = COPIED_SETS[0 if index < 48 else 1 + (index - 48) % 3]
-        inverse = index >= 48 and (index // 2) % 2 == 1
-        rows.append((case._replace(second_species='TANGELA', inverse=inverse), copied))
+        inverse = 48 <= index < 96 and (index // 2) % 2 == 1
+        case = case._replace(second_species='TANGELA', inverse=inverse)
+        rows.append((case, copied))
+        # Replay Poison Jab through Struggle with the same reserves on both type charts.
+        if index >= 96:
+            rows.append((case._replace(name='inverse_' + name, inverse=True), copied))
+            # Tackle against Gengar and Dragon Pulse against Azumarill both score
+            # immune. A later attack losing to that benchmark is tied for first.
+            if case.second == target_move and case.expected_slot == 2:
+                rows.append((case._replace(name='reverse_' + name, first=case.second, second=case.first), copied))
     # The two typeless attacks tie unless the release blocks Struggle as a listed move.
     for name, species, ability, item, slot in (
             ('plain', 'PSYDUCK', 0, 'NONE', 2),
@@ -245,6 +263,8 @@ def reserve_cases():
 def replay_reserves(driver, elf, directory, output, rows):
     results = {}
     expected = json.loads(RESERVE_REFERENCE.read_text())['choices']
+    final_attacks = dict(list(damaging_moves().items())[96:])
+    sent_in = set()
     game = Game(driver, elf, elf, output, directory)
     try:
         game.frames(160)
@@ -252,6 +272,12 @@ def replay_reserves(driver, elf, directory, output, rows):
         game.snapshot('pivot-reserve-selection')
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
+        # These ROM rows contain the target move IDs in pinned source order.
+        pairs = move_pairs()
+        packed = game.read(game.sym['gPivotSets'], 8 * len(pairs))
+        move_ids = {record['target_move'].removeprefix('MOVE_'): slots[i + 1]
+                    for pair, slots in zip(pairs, struct.iter_unpack('<4H', packed), strict=True)
+                    for i, record in enumerate(pair)}
         for index, (row, moves) in enumerate(rows, 1):
             game.restore('pivot-reserve-selection')
             copied = game.read(game.sym['gPivotCopiedSets'] + 8 * COPIED_SETS.index(moves), 8)
@@ -263,6 +289,10 @@ def replay_reserves(driver, elf, directory, output, rows):
             else:
                 raise AssertionError((row.name, 'opening action menu'))
             assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == copied, row.name
+            trainer = party(game, enemy=True, details=True)
+            assert [mon['hp'] > 0 for mon in trainer] == [True, False, True, True], row.name
+            for mon, attack in zip(trainer[2:], (row.first, row.second), strict=True):
+                assert not mon['is_egg'] and mon['moves'] == [move_ids[attack], 0, 0, 0], (row.name, attack, mon)
             select_next_move(game, 0)
             saw_pass = False
             for _ in range(600):
@@ -273,10 +303,14 @@ def replay_reserves(driver, elf, directory, output, rows):
                     score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
                     results[row.name] = [incoming, score]
                     assert results[row.name] == expected[row.name], (row.name, results[row.name], expected[row.name])
+                    name = row.name.removeprefix('inverse_').removeprefix('reverse_')
+                    if name in final_attacks and trainer[incoming]['moves'][0] == move_ids[final_attacks[name]]:
+                        sent_in.add(name)
                     break
                 game.press(A, 6)
             else:
                 raise AssertionError((row.name, 'no trainer Baton Pass replacement'))
+        assert sent_in == final_attacks.keys(), ('moves missing from selected reserves', final_attacks.keys() - sent_in)
     finally:
         game.close()
     return results
