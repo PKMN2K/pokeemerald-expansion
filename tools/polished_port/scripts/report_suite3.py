@@ -164,8 +164,12 @@ def check_probe(path, rom_hash, pin):
         if reference['source_commit'] != pin or len(reference['choices']) != 329 or smart['replacements'] != reference['choices']:
             raise ValueError('trainer replacement slots or scores differ from the pinned ROM')
         pivots = json.loads(RESERVE_REFERENCE.read_text())
+        struggle_cases = {'struggle_' + rule for rule in ('plain', 'grass', 'goggles', 'overcoat', 'soundproof', 'bulletproof')}
         if (pivots['source_commit'] != pin or pivots['routine'] != 'GetEnemySwitchTarget'
-                or len(pivots['choices']) != 48 or smart['baton_pass_reserves'] != pivots['choices']):
+                or len(moves.intersection(pivots['choices'])) != 96
+                or set(pivots['choices']) - moves != struggle_cases
+                or pivots['struggle_only_by_base'] != {'PSYDUCK': [2, 10], 'TANGELA': [2, 12], 'GENGAR': [2, 10]}
+                or smart['baton_pass_reserves'] != pivots['choices']):
             raise ValueError('trainer Baton Pass slots or scores differ from the pinned ROM')
         if smart['sleep_talk_reveals'] != list(CALLED_MOVES):
             raise ValueError('missing trainer observations of Sleep Talk and its called moves')

@@ -30,6 +30,7 @@ def source_tables():
     types = hex_ids('constants/type_constants.asm')
     items = hex_ids('constants/item_constants.asm')
     items['NONE'] = items['NO_ITEM']
+    items['SAFETY_GOGGLES'] = items['SAFE_GOGGLES']
     moves = {row['target_move'].removeprefix('MOVE_'): row['source_id']
              for row in json.loads(MOVE_IDENTITIES.read_text())['records']}
     species = {row['source_species']: row for row in json.loads(BASE_DATA.read_text())['records']
@@ -69,12 +70,19 @@ def record(rom_path, sym_path, *, baton_pass=False):
                 return
         raise RuntimeError(f'{routine} did not return for {case_name}')
 
+    def pivot_choice(name, base):
+        put('wBaseType', *mon_types(base))
+        call('GetEnemySwitchTarget', name)
+        return [memory[labels['wEnemySwitchTarget'][1]] - 1, memory[labels['wEnemyAISwitchScore'][1]]]
+
     results = {}
+    struggle_only = {}
     try:
         memory[0xff50] = 1  # Unmap the boot ROM.
         initial = io.BytesIO()
         emu.save_state(initial)
-        for case in (reserve_cases() if baton_pass else cases()):
+        trials = reserve_cases() if baton_pass else ((row, ()) for row in cases())
+        for case, copied in trials:
             initial.seek(0)
             emu.load_state(initial)
             memory[0xffff] = 0  # Disable interrupts during the call.
@@ -90,12 +98,14 @@ def record(rom_path, sym_path, *, baton_pass=False):
             put('wPlayerAbility', abilities.index(player['abilities'][case.player_ability_slot].removeprefix('ABILITY_')))
             put('wBattleMonItem', items[case.player_item])
             put('wBattleMonType', *mon_types(case.player_species))
-            lead = 'PSYDUCK' if baton_pass else 'MAGIKARP'
-            put('wEnemyMonSpecies', species[lead]['source_table_index'])
+            lead = case.player_species if baton_pass else 'MAGIKARP'
+            lead_id = species[lead]['source_table_index']
+            put('wEnemyMonSpecies', lead_id & 255)
+            put('wEnemyMonForm', 1 | (0x20 if lead_id > 255 else 0))
             put('wEnemyMonType', *mon_types(lead))
             if baton_pass:
                 # Transform copies all four slots into the AI's reveal list, including status moves.
-                lead_moves = ('SPLASH', 'GROWL', 'LEER', 'BATON_PASS')
+                lead_moves = copied
                 put('wPlayerUsedMoves', *(moves[move] for move in lead_moves))
                 put('wCurPlayerMove', moves['SPLASH'])
                 put('wCurEnemyMove', moves['BATON_PASS'])
@@ -112,7 +122,7 @@ def record(rom_path, sym_path, *, baton_pass=False):
                     call('UpdateUsedMoves', case.name)
                 put('wCurPlayerMove', moves[case.player_move])
                 put('wCurEnemyMove', moves['SPLASH'])
-            party = [(lead, 150 if baton_pass else 0, lead_moves, 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
+            party = [(lead, 150 if baton_pass else 0, lead_moves, case.player_ability_slot if baton_pass else 0), ('RATTATA', 0, ('VINE_WHIP',), 0),
                      ('RATTATA', 150, (case.first, *case.first_extra_moves), 0),
                      (case.second_species, 150, (case.second,), case.second_ability_slot)]
             for slot, (name, hp, attacks, ability_slot) in enumerate(party, 1):
@@ -130,21 +140,26 @@ def record(rom_path, sym_path, *, baton_pass=False):
                 put(label + 'PP', *pp)
 
             if baton_pass:
-                for base in ('PSYDUCK', 'TANGELA', 'GENGAR'):
-                    put('wBaseType', *mon_types(base))
-                    call('GetEnemySwitchTarget', case.name)
-                    slot = memory[labels['wEnemySwitchTarget'][1]] - 1
-                    pair = [slot, memory[labels['wEnemyAISwitchScore'][1]]]
+                bases = ('PSYDUCK', 'TANGELA', 'GENGAR')
+                for base in bases:
+                    pair = pivot_choice(case.name, base)
                     if case.name in results and results[case.name] != pair:
                         raise ValueError((case.name, base, pair, results[case.name]))
                     results[case.name] = pair
+                if case.name == 'struggle_plain':
+                    # Remove Hidden Power from the reveal to measure the Grass-buffer boundary.
+                    put('wPlayerUsedMoves', *(moves[m] for m in ('SPLASH', 'STRUGGLE', 'LEER', 'BATON_PASS')))
+                    struggle_only = {base: pivot_choice(case.name, base) for base in bases}
             else:
                 call('GetSwitchScores', case.name)
                 results[case.name] = [memory[labels[name][1]] for name in ('wEnemySwitchMonParam', 'wEnemyAISwitchScore')]
     finally:
         emu.stop(save=False)
-    return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
-                routine='GetEnemySwitchTarget' if baton_pass else 'GetSwitchScores', choices=results)
+    observed = dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                    routine='GetEnemySwitchTarget' if baton_pass else 'GetSwitchScores', choices=results)
+    if baton_pass:
+        observed['struggle_only_by_base'] = struggle_only
+    return observed
 
 
 if __name__ == '__main__':

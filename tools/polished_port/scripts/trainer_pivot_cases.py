@@ -6,7 +6,7 @@ import struct
 from build_pokemon_learnsets import MOVE_IDENTITIES, ROOT
 from test_johto_demo_emulator import A, RIGHT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
-from trainer_replacement_cases import cases as replacement_cases
+from trainer_replacement_cases import Case, cases as replacement_cases
 from trainer_transform_cases import (TransformLayout, battle_message, check_conversion_choice, check_metronome_call,
                                      finish_announced_turn, select_next_move, wait_for_reveal)
 
@@ -210,10 +210,35 @@ def replay(driver, elf, directory, output, pairs):
         game.close()
 
 
+COPIED_SETS = (
+    ('SPLASH', 'GROWL', 'LEER', 'BATON_PASS'),
+    ('SPLASH', 'HIDDEN_POWER', 'LEER', 'BATON_PASS'),
+    ('SPLASH', 'STRUGGLE', 'HIDDEN_POWER', 'BATON_PASS'),
+    ('SPLASH', 'HIDDEN_POWER', 'STRUGGLE', 'BATON_PASS'),
+)
+
+
 def reserve_cases():
-    # Compare each of the first 48 damaging moves with Tackle in alternating party slots.
-    rows = [row._replace(second_species='TANGELA') for row in islice(replacement_cases(), 48)]
-    assert len(rows) == 48 and (rows[0].name, rows[-1].name) == ('ACROBATICS', 'BLIZZARD')
+    matchups = list(islice(replacement_cases(), 96))
+    assert len(matchups) == 96 and [matchups[i].name for i in (0, 47, 48, 95)] == [
+        'ACROBATICS', 'BLIZZARD', 'PSYBEAM', 'DREAM_EATER']
+    rows = []
+    for index, case in enumerate(matchups):
+        # The second batch benchmarks against Water Gun and alternates Joey and Inver.
+        copied = COPIED_SETS[0 if index < 48 else 1 + (index - 48) % 3]
+        inverse = index >= 48 and (index // 2) % 2 == 1
+        rows.append((case._replace(second_species='TANGELA', inverse=inverse), copied))
+    # The two typeless attacks tie unless the release blocks Struggle as a listed move.
+    for name, species, ability, item, slot in (
+            ('plain', 'PSYDUCK', 0, 'NONE', 2),
+            ('grass', 'TANGELA', 0, 'NONE', 3),
+            ('goggles', 'PSYDUCK', 0, 'SAFETY_GOGGLES', 3),
+            ('overcoat', 'SHELLDER', 2, 'NONE', 3),
+            ('soundproof', 'VOLTORB', 0, 'NONE', 3),
+            ('bulletproof', 'URSALUNA', 1, 'NONE', 3)):
+        case = Case('struggle_' + name, 'STRUGGLE', 'HIDDEN_POWER', slot, 10, second_species='TANGELA',
+                    player_species=species, player_ability_slot=ability, player_item=item)
+        rows.append((case, COPIED_SETS[1]))
     return rows
 
 
@@ -226,10 +251,10 @@ def replay_reserves(driver, elf, directory, output, rows):
         game.press(START | SELECT | A)
         game.snapshot('pivot-reserve-selection')
         history = game.sym['gPolishedPlayerUsedMoves']
-        copied = game.read(game.sym['gPivotStatusMoves'], 8)
         indexes = game.sym['gBattlerPartyIndexes']
-        for index, row in enumerate(rows, 1):
+        for index, (row, moves) in enumerate(rows, 1):
             game.restore('pivot-reserve-selection')
+            copied = game.read(game.sym['gPivotCopiedSets'] + 8 * COPIED_SETS.index(moves), 8)
             game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
             for _ in range(600):
                 if controller(game, 'HandleInputChooseAction'):

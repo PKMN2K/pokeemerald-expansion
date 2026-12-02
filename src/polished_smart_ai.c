@@ -256,6 +256,16 @@ static s32 BestAttackingMatchup(const enum Move *moves, bool32 inferStab, const 
         if (!(sSmartMoves[move].flags & SMART_ATTACK))
             continue;
         hasAttack = TRUE;
+        // IsInByteArray matches Struggle's source ID ($ff) to the terminator
+        // of the powder, sound and bullet lists during switch scoring.
+        if (move == MOVE_STRUGGLE)
+        {
+            enum Ability ability = DefendingAbility(user, target);
+            if (target->types[0] == TYPE_GRASS || target->types[1] == TYPE_GRASS
+             || target->item == HOLD_EFFECT_SAFETY_GOGGLES || ability == ABILITY_OVERCOAT
+             || ability == ABILITY_SOUNDPROOF || ability == ABILITY_BULLETPROOF)
+                continue;
+        }
         uq4_12_t value = SmartMatchup(move, sSmartMoves[move].type, user, target);
         best = max(best, value);
     }
@@ -273,16 +283,26 @@ static s32 BestAttackingMatchup(const enum Move *moves, bool32 inferStab, const 
     return best ? -1 : -2;
 }
 
-bool32 PolishedKnowsPlayerHasNoAttacks(void)
+bool32 PolishedCanScoreReserveWithoutBaseTypes(void)
 {
-    // An empty slot makes GetSwitchScores infer attacks of the player's types.
+    bool32 hasHiddenPower = FALSE;
+    bool32 hasStruggle = FALSE;
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
-        const struct SmartMove *move = &sSmartMoves[gPolishedPlayerUsedMoves[i]];
-        if (move->type == TYPE_NONE || (move->flags & SMART_ATTACK))
+        enum Move move = gPolishedPlayerUsedMoves[i];
+        // Empty slots infer STAB. Expansion-only moves have no source matchup.
+        if (sSmartMoves[move].type == TYPE_NONE)
+            return FALSE;
+        if (move == MOVE_HIDDEN_POWER)
+            hasHiddenPower = TRUE;
+        else if (move == MOVE_STRUGGLE)
+            hasStruggle = TRUE;
+        else if (sSmartMoves[move].flags & SMART_ATTACK)
             return FALSE;
     }
-    return TRUE;
+    // Hidden Power always scores neutral here, even when the shared Grass
+    // type blocks Struggle. GetSwitchScores takes the best known attack.
+    return !hasStruggle || hasHiddenPower;
 }
 
 struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species rewardBase)

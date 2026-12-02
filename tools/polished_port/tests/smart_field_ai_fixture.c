@@ -176,14 +176,26 @@ static void CheckScores(void)
         PolishedRecordPlayerMove(observed[i]);
     if (memcmp(gPolishedPlayerUsedMoves, expected, sizeof(expected)))
         gSmartAudit[1] = ARRAY_COUNT(sCases) + 1;
-    // Only four known, source-defined zero-power moves remove the defensive matchup.
-    const enum Move statusSet[] = {MOVE_SPLASH, MOVE_GROWL, MOVE_LEER, MOVE_BATON_PASS};
-    memcpy(gPolishedPlayerUsedMoves, statusSet, sizeof(statusSet));
-    const enum Move fourthMoves[] = {MOVE_BATON_PASS, MOVE_NONE, MOVE_SONIC_BOOM, MOVE_CELEBRATE};
-    for (u32 i = 0; i < ARRAY_COUNT(fourthMoves); i++)
+    static const struct
     {
-        gPolishedPlayerUsedMoves[3] = fourthMoves[i];
-        if (PolishedKnowsPlayerHasNoAttacks() != (fourthMoves[i] == MOVE_BATON_PASS))
+        enum Move third, fourth;
+        bool8 canScore;
+    } knownMoves[] = {
+        {MOVE_LEER, MOVE_BATON_PASS, TRUE},
+        {MOVE_HIDDEN_POWER, MOVE_BATON_PASS, TRUE},
+        {MOVE_HIDDEN_POWER, MOVE_STRUGGLE, TRUE},
+        {MOVE_STRUGGLE, MOVE_LEER, FALSE},
+        {MOVE_HIDDEN_POWER, MOVE_NONE, FALSE},
+        {MOVE_HIDDEN_POWER, MOVE_SONIC_BOOM, FALSE},
+        {MOVE_CELEBRATE, MOVE_HIDDEN_POWER, FALSE},
+    };
+    gPolishedPlayerUsedMoves[0] = MOVE_SPLASH;
+    gPolishedPlayerUsedMoves[1] = MOVE_GROWL;
+    for (u32 i = 0; i < ARRAY_COUNT(knownMoves); i++)
+    {
+        gPolishedPlayerUsedMoves[2] = knownMoves[i].third;
+        gPolishedPlayerUsedMoves[3] = knownMoves[i].fourth;
+        if (PolishedCanScoreReserveWithoutBaseTypes() != knownMoves[i].canScore)
             gSmartAudit[1] = ARRAY_COUNT(sCases) + 2 + i;
     }
     gMain.inBattle = FALSE;
@@ -838,27 +850,41 @@ static void SetPivotParties(u32 index)
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 2;
 }
 
-static const enum Move sPivotReserveMoves[][2] = {
-    /* PIVOT RESERVE MOVES */
+static const struct
+{
+    enum Move first, second;
+    u8 copiedSet;
+    bool8 inverse;
+    enum Species species;
+    u8 abilitySlot;
+    enum Item playerItem;
+} sPivotChoices[] = {
+    /* PIVOT CHOICES */
 };
-const u16 gPivotStatusMoves[] = {MOVE_SPLASH, MOVE_GROWL, MOVE_LEER, MOVE_BATON_PASS};
+
+const u16 gPivotCopiedSets[][MAX_MON_MOVES] = {
+    /* PIVOT COPIED SETS */
+};
 
 static void SetPivotChoiceParties(u32 index)
 {
     struct Pokemon *ditto = gParties[B_TRAINER_PLAYER];
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
+    const u16 *copied = gPivotCopiedSets[sPivotChoices[index].copiedSet];
     SetMon(ditto, SPECIES_DITTO, 150, MOVE_TRANSFORM, MOVE_NONE);
     SetMonData(ditto, MON_DATA_ABILITY_NUM, &(u8){2});
-    SetMon(&trainer[0], SPECIES_PSYDUCK, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(ditto, MON_DATA_HELD_ITEM, &sPivotChoices[index].playerItem);
+    SetMon(&trainer[0], sPivotChoices[index].species, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &sPivotChoices[index].abilitySlot);
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
-        SetMonMoveSlot(&trainer[0], gPivotStatusMoves[i], i);
-        if (gPivotStatusMoves[i] != MOVE_BATON_PASS)
+        SetMonMoveSlot(&trainer[0], copied[i], i);
+        if (copied[i] != MOVE_BATON_PASS)
             SetMonData(&trainer[0], MON_DATA_PP1 + i, &(u8){0});
     }
     SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_VINE_WHIP, MOVE_NONE);
-    SetMon(&trainer[2], SPECIES_RATTATA, 150, sPivotReserveMoves[index][0], MOVE_NONE);
-    SetMon(&trainer[3], SPECIES_TANGELA, 150, sPivotReserveMoves[index][1], MOVE_NONE);
+    SetMon(&trainer[2], SPECIES_RATTATA, 150, sPivotChoices[index].first, MOVE_NONE);
+    SetMon(&trainer[3], SPECIES_TANGELA, 150, sPivotChoices[index].second, MOVE_NONE);
     gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
 }
 
@@ -901,7 +927,7 @@ void CB2_MoveMachineAudit(void)
     bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 pivotCase = sIndexedCases == CASES_PIVOTS && caseIndex && caseIndex <= ARRAY_COUNT(gPivotSets);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
-    bool32 pivotChoice = sIndexedCases == CASES_PIVOT_CHOICES && caseIndex && caseIndex <= ARRAY_COUNT(sPivotReserveMoves);
+    bool32 pivotChoice = sIndexedCases == CASES_PIVOT_CHOICES && caseIndex && caseIndex <= ARRAY_COUNT(sPivotChoices);
     if (!replacementCase && !historyCase && !transformCase && !pivotCase && !pivotChoice && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
@@ -1002,7 +1028,7 @@ void CB2_MoveMachineAudit(void)
     if (replacementCase)
         TRAINER_BATTLE_PARAM.opponentA = sReplacementCases[caseIndex - 1].inverse ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
     if (pivotCase || pivotChoice)
-        TRAINER_BATTLE_PARAM.opponentA = TRAINER_POLISHED_JOEY;
+        TRAINER_BATTLE_PARAM.opponentA = pivotChoice && sPivotChoices[caseIndex - 1].inverse ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     SetMainCallback2(CB2_InitBattle);
 }

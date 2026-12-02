@@ -317,8 +317,11 @@ def replay(driver, directory, output, draws):
     pivot_pairs = pivots.move_pairs()
     code = code.replace('/* PIVOT SETS */', pivots.fixture(pivot_pairs))
     reserve_rows = pivots.reserve_cases()
-    reserve_moves = '\n'.join(f'    {{MOVE_{r.first}, MOVE_{r.second}}},' for r in reserve_rows)
-    code = code.replace('/* PIVOT RESERVE MOVES */', reserve_moves)
+    copied_sets = '\n'.join('    {' + ', '.join('MOVE_' + m for m in moves) + '},' for moves in pivots.COPIED_SETS)
+    reserve_choices = '\n'.join(
+        f'    {{MOVE_{r.first}, MOVE_{r.second}, {pivots.COPIED_SETS.index(moves)}, {int(r.inverse)}, '
+        f'SPECIES_{r.player_species}, {r.player_ability_slot}, ITEM_{r.player_item}}},' for r, moves in reserve_rows)
+    code = code.replace('/* PIVOT COPIED SETS */', copied_sets).replace('/* PIVOT CHOICES */', reserve_choices)
     replacement_rows = list(replacements.cases())
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
