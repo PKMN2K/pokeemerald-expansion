@@ -47,7 +47,7 @@ DOMAIN_CHECKS = {
     'ai': (
         ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
          'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json', 'trainer-trace-packs/report.json',
-         'trainer-skill-swap-packs/report.json'],
+         'trainer-skill-swap-packs/report.json', 'trainer-late-skill-swap-packs/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -245,13 +245,14 @@ def check_probe(path, rom_hash, pin):
                                                        player_attack_delta=recorded['player_attack_delta'],
                                                        player_speed=recorded['player_speed'])):
                 raise ValueError(f'incorrect copied Intimidate, order or trainer reserve for {context}')
-    if path.parent.name == 'trainer-skill-swap-packs':
-        release = json.loads(skill_swap.REFERENCE.read_text())
+    if path.parent.name in ('trainer-skill-swap-packs', 'trainer-late-skill-swap-packs'):
+        late = path.parent.name == 'trainer-late-skill-swap-packs'
+        release = json.loads((skill_swap.LATE_REFERENCE if late else skill_swap.REFERENCE).read_text())
         identities = json.loads(MOVE_IDENTITIES.read_text())
         moves = {r['source_move'] for r in identities['records'] if r['source_id']}
         both_charts = moves | {'inverse_' + m for m in moves}
-        contexts = {role + '_' + scene for role in ('player_first', 'player_second', 'trainer_first', 'trainer_second')
-                    for scene in ('off', 'on')}
+        roles = ('player_wakes', 'trainer_wakes', 'player_recovered') if late else ('player', 'trainer')
+        contexts = {f'{role}_{order}_{scene}' for role in roles for order in ('first', 'second') for scene in ('off', 'on')}
         if (identities['source_commit'] != pin or len(moves) != 255 or release['source_commit'] != pin
                 or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
                 or (release['trigger'], release['routine'], release['deferred_switch']) != ('BattleCommand_skillswap', 'GetSwitchScores', 0x45)
@@ -259,14 +260,16 @@ def check_probe(path, rom_hash, pin):
                 or set(data['pivots']) != contexts or set(release['contexts']) != contexts
                 or set(release['choices']) != {c['choices_sha256'] for c in release['contexts'].values()}):
             raise ValueError('missing release or production evidence for Skill Swap Eject Pack')
-        controls = {'inner_focus': dict(pack='retained', trainer_attack_delta=0),
+        controls = {('own_tempo' if late else 'inner_focus'): dict(pack='retained', trainer_attack_delta=0),
                     'no_reserve': dict(pack='retained', trainer_attack_delta=-1)}
         for context in contexts:
             recorded = release['contexts'][context]
             choices = release['choices'][recorded['choices_sha256']]
             known = skill_swap.known_moves(context.rsplit('_', 1)[0])
-            if (recorded != dict(base_species='STANTLER', known_moves=known, choices_sha256=choices_digest(choices), controls=controls)
-                    or set(choices) != both_charts or data['pivots'][context] != dict(choices=choices, controls=controls, known_moves=known)):
+            base = 'SLOWBRO' if context.startswith('player_wakes') and context.endswith('_off') else 'STANTLER'
+            turns = dict(wake_turn=2, swap_turn=3 if 'recovered' in context else 2) if late else {}
+            if (recorded != dict(base_species=base, known_moves=known, choices_sha256=choices_digest(choices), controls=controls, **turns)
+                    or set(choices) != both_charts or data['pivots'][context] != dict(choices=choices, controls=controls, known_moves=known, **turns)):
                 raise ValueError(f'incorrect Skill Swap reserve, revealed moves or controls for {context}')
     if path.parent.name == 'trainer-hazard-packs':
         release = json.loads(HAZARD_PACK_REFERENCE.read_text())

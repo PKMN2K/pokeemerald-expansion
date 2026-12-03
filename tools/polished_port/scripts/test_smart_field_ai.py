@@ -318,6 +318,7 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     transform_sets = transforms.move_sets()
     code = code.replace('/* TRANSFORM SETS */', transforms.fixture(transform_sets))
     pivot_pairs = pivots.move_pairs()
+    code = code.replace('/* SKILL SWAP PACK CASES */', skill_swap.fixture())
     code = code.replace('/* TRACE PACK CASES */', pivots.trace_pack_fixture())
     code = code.replace('/* PIVOT SETS */', pivots.fixture(pivot_pairs))
     reserve_rows = pivots.reserve_cases()
@@ -330,6 +331,7 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     if pivot_group:
         contexts = {'items': pivots.ITEM_PIVOTS, 'hits': pivots.HIT_PIVOTS, 'entry': pivots.ENTRY_PACK_KEYS,
                     'swaps': [f'{name}_{scene}' for name in skill_swap.CASES for scene in ('off', 'on')],
+                    'late_swaps': [f'{name}_{scene}' for name in skill_swap.LATE_CASES for scene in ('off', 'on')],
                     'traces': [f'{name}_{scene}' for name in pivots.TRACE_PACKS for scene in ('off', 'on')],
                     'hazards': [f'{kind}_{scenes}' for kind in hazard_packs.HAZARD_PACKS for scenes in ('off', 'on')]}[pivot_group]
         hit_rows = pivots.hit_pivot_cases() if pivot_group == 'hits' else None
@@ -338,7 +340,7 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
             for context in contexts:
                 state = directory / context
                 state.mkdir()
-                if pivot_group == 'swaps':
+                if pivot_group in ('swaps', 'late_swaps'):
                     jobs[context] = workers.submit(skill_swap.replay, driver, elf, state, output, context)
                 elif pivot_group == 'hazards':
                     jobs[context] = workers.submit(hazard_packs.replay, driver, elf, state, output, context)

@@ -3919,6 +3919,7 @@ static void BeginTurnActionSelection(void)
 {
     if (gBattleControllerExecFlags)
         return;
+    gBattleStruct->polishedSkillSwapBase = SKILL_SWAP_BASE_UNKNOWN;
     gBattleMainFunc = FinishTurnActionPreparation;
     if (UsesPolishedLifecycle())
         BattleScriptExecute(BattleScript_PolishedPreActionItems);
@@ -4058,6 +4059,9 @@ static void HandleTurnActionSelectionState(void)
                                                             i);
                         }
 
+                        // Source BattleMenu redraws the trainer last. A forced multi-turn action skips the menu.
+                        if (B_POLISHED_MOVE_BALANCE && IsOnPlayerSide(battler) && UsesPolishedLifecycle())
+                            gBattleStruct->polishedSkillSwapBase = SKILL_SWAP_BASE_FIGHT_MENU;
                         BtlController_EmitChooseMove(battler, B_COMM_TO_CONTROLLER, IsDoubleBattle() != 0, FALSE, &moveInfo);
                         MarkBattlerForControllerExec(battler);
                     }
@@ -4807,6 +4811,18 @@ static void SetActionsAndBattlersTurnOrder(void)
 {
     s32 turnOrderId = 0;
     enum BattlerId battler, battler2;
+
+    if (gBattleStruct->polishedSkillSwapBase == SKILL_SWAP_BASE_FIGHT_MENU)
+    {
+        enum BattlerId player = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+        enum BattlerId trainer = GetOppositeBattler(player);
+        if (IsDoubleBattle() || gChosenActionByBattler[player] != B_ACTION_USE_MOVE || gChosenActionByBattler[trainer] != B_ACTION_USE_MOVE
+         || (gChosenMoveByBattler[player] != MOVE_SKILL_SWAP && gChosenMoveByBattler[trainer] != MOVE_SKILL_SWAP)
+         || gBattleMons[player].item || gBattleMons[trainer].item != ITEM_EJECT_PACK
+         || ((gBattleMons[player].status1 | gBattleMons[trainer].status1) & ~STATUS1_SLEEP)
+         || gBattleMons[player].volatiles.confusionTimer || gBattleMons[trainer].volatiles.confusionTimer)
+            gBattleStruct->polishedSkillSwapBase = SKILL_SWAP_BASE_UNKNOWN;
+    }
 
     // SetChoiceLock runs at selection, even without a Choice item and even if
     // the action will later fail. Forced continuation does not select anew.

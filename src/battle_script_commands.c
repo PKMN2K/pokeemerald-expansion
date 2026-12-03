@@ -11803,7 +11803,7 @@ void BS_SwitchinAbilities(void)
         // Skill Swap runs the move user's new ability before the target's.
         // A dispatched first ability can overwrite the source's shared types.
         if (B_POLISHED_MOVE_BALANCE && cmd->nextInstr == BattleScript_SkillSwapTargetAbility)
-            gBattleStruct->polishedSkillSwapMenuTypes = FALSE;
+            gBattleStruct->polishedSkillSwapBase = SKILL_SWAP_BASE_UNKNOWN;
     }
 }
 

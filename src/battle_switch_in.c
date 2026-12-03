@@ -72,25 +72,30 @@ void PolishedGasExit(bool32 active)
         sPolishedGasExitDepth--;
 }
 
-static bool32 HasSkillSwapTrainerTypes(void)
+static enum Species SkillSwapReserveBase(enum BattlerId player, enum BattlerId trainer)
 {
     // With scenes enabled, the successful Intimidate animation redraws the
     // trainer HUD last, independently of what happened before Skill Swap.
-    if (!gSaveBlock2Ptr->optionsBattleSceneOff)
-        return TRUE;
-    if (gBattleTurnCounter || !gBattleStruct->polishedSkillSwapMenuTypes)
-        return FALSE;
+    if (!gSaveBlock2Ptr->optionsBattleSceneOff || gBattleStruct->polishedSkillSwapBase == SKILL_SWAP_BASE_TRAINER_WAKE)
+        return GetMonData(GetBattlerMon(trainer), MON_DATA_SPECIES);
+    if (gBattleStruct->polishedSkillSwapBase == SKILL_SWAP_BASE_PLAYER_WAKE)
+        return GetMonData(GetBattlerMon(player), MON_DATA_SPECIES);
+    if (gBattleStruct->polishedSkillSwapBase != SKILL_SWAP_BASE_FIGHT_MENU)
+        return SPECIES_NONE;
     if (gCurrentTurnActionNumber == 0)
-        return TRUE;
-    // A direct, uncomplicated hit calls TakeDamage -> RefreshBattleHuds.
-    // A different preceding action can leave other base data in the buffer.
+        return GetMonData(GetBattlerMon(trainer), MON_DATA_SPECIES);
+    // A direct, uncomplicated hit calls TakeDamage -> RefreshBattleHuds. Repeated
+    // moves can match the previous turn's history, so require damage this turn too.
     enum BattlerId first = gBattlerByTurnOrder[0];
     enum Move move = gChosenMoveByBattler[first];
     if (gCurrentTurnActionNumber != 1 || !move || gLastResultingMoves[first] != move
-     || gLastLandedMoves[gBattlerAttacker] != move)
-        return FALSE;
+     || gLastLandedMoves[gBattlerAttacker] != move
+     || !(gProtectStructs[gBattlerAttacker].physicalDmg || gProtectStructs[gBattlerAttacker].specialDmg))
+        return SPECIES_NONE;
     enum BattleMoveEffects effect = GetMoveEffect(move);
-    return effect == EFFECT_LEVEL_DAMAGE || (effect == EFFECT_HIT && !GetMoveAdditionalEffectCount(move));
+    if (effect == EFFECT_LEVEL_DAMAGE || (effect == EFFECT_HIT && !GetMoveAdditionalEffectCount(move)))
+        return GetMonData(GetBattlerMon(trainer), MON_DATA_SPECIES);
+    return SPECIES_NONE;
 }
 
 static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId target)
@@ -104,7 +109,7 @@ static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId ta
      && (gBattlescriptCurrInstr == BattleScript_SkillSwapTargetAbility || gBattlescriptCurrInstr == BattleScript_SkillSwapEnd)
      && gCurrentTurnActionNumber < gBattlersCount && gBattlerByTurnOrder[gCurrentTurnActionNumber] == gBattlerAttacker
      && gChosenMoveByBattler[gBattlerAttacker] == MOVE_SKILL_SWAP)
-        return HasSkillSwapTrainerTypes() ? GetMonData(GetBattlerMon(target), MON_DATA_SPECIES) : SPECIES_NONE;
+        return SkillSwapReserveBase(user, target);
 
     // An ordinary trainer sends out first at battle opening. A manual player
     // switch likewise loads the incoming player's species in SendInUserPkmn.

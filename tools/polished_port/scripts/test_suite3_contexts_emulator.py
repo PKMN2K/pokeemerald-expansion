@@ -397,7 +397,7 @@ def run_pivots(driver, output, group):
                   pivots=results)
     (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     count = sum(len(row['choices']) for row in results.values())
-    controls = sum(len(row['controls']) for row in results.values()) if group in ('hazards', 'swaps') else len(results)
+    controls = sum(len(row['controls']) for row in results.values()) if group in ('hazards', 'swaps', 'late_swaps') else len(results)
     print(f'PASS: {count} trainer reserve choices and {controls} controls ({group})')
 
 
@@ -410,6 +410,7 @@ if __name__ == '__main__':
     pivots.add_argument('--item-pivots', dest='group', action='store_const', const='items', help='Replay trainer Eject Button and Eject Pack switches.')
     pivots.add_argument('--entry-packs', dest='group', action='store_const', const='entry', help='Replay Intimidate Eject Packs on entry with battle scenes on and off.')
     pivots.add_argument('--skill-swap-packs', dest='group', action='store_const', const='swaps', help='Replay Eject Pack switches during Skill Swap.')
+    pivots.add_argument('--late-skill-swap-packs', dest='group', action='store_const', const='late_swaps', help='Replay Skill Swap on and after the wake turn.')
     pivots.add_argument('--trace-packs', dest='group', action='store_const', const='traces', help='Replay entry Eject Packs after Trace copies Intimidate.')
     pivots.add_argument('--hazard-packs', dest='group', action='store_const', const='hazards', help='Replay trainer Eject Pack switches after entry hazards.')
     args = parser.parse_args()

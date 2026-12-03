@@ -733,6 +733,12 @@ static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 static EWRAM_DATA bool8 sEntryPackScenes = FALSE;
 static EWRAM_DATA u16 sHazardPackSetup = 0;
 static EWRAM_DATA u8 sSkillSwapCase = 0;
+static const struct SkillSwapCase
+{
+    bool8 trainerUsesSwap, playerIsFaster, asleep, recovered;
+} sSkillSwapPacks[] = {
+    /* SKILL SWAP PACK CASES */
+};
 static EWRAM_DATA u8 sTracePackIndex = 0;
 static const struct TracePackCase
 {
@@ -774,7 +780,7 @@ const volatile u32 gPivotLayout[] = {
     offsetof(struct BattlePokemon, hp), offsetof(struct BattlePokemon, maxHP),
     ITEM_EJECT_BUTTON, ITEM_EJECT_PACK,
     offsetof(struct BattlePokemon, ability), ABILITY_TRACE, ABILITY_INTIMIDATE, DEFAULT_STAT_STAGE, offsetof(struct BattlePokemon, speed),
-    ABILITY_INSOMNIA, ABILITY_INNER_FOCUS,
+    ABILITY_INSOMNIA, ABILITY_INNER_FOCUS, ABILITY_REGENERATOR, ABILITY_OWN_TEMPO,
 };
 
 const volatile struct SideTimer gHazardPackLayerUnits[] = {{.spikesAmount = 1}, {.toxicSpikesAmount = 1}};
@@ -923,17 +929,22 @@ static void SetSkillSwapPackParties(u32 caseIndex, bool32 noReserve)
 {
     struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
     struct Pokemon *trainer = &gParties[B_TRAINER_OPPONENT_A][0];
-    // player first/second, then trainer first/second
-    bool32 trainerUsesSwap = sSkillSwapCase > 2;
-    bool32 playerIsFaster = sSkillSwapCase == 1 || sSkillSwapCase == 4;
-    bool32 innerFocus = caseIndex > 2 * ARRAY_COUNT(sPairedPivotChoices) && !noReserve;
-    SetMon(player, SPECIES_HYPNO, 150, trainerUsesSwap ? MOVE_SEISMIC_TOSS : MOVE_SKILL_SWAP, MOVE_NONE);
-    SetMon(trainer, SPECIES_STANTLER, 150, trainerUsesSwap ? MOVE_SKILL_SWAP : MOVE_TACKLE, MOVE_NONE);
-    SetMonData(player, MON_DATA_ABILITY_NUM, &(u8){innerFocus ? 2 : 0});
+    const struct SkillSwapCase *trial = &sSkillSwapPacks[sSkillSwapCase - 1];
+    bool32 immune = caseIndex > 2 * ARRAY_COUNT(sPairedPivotChoices) && !noReserve;
+    enum Species species = trial->asleep ? SPECIES_SLOWBRO : SPECIES_HYPNO;
+    u8 playerAbility = trial->asleep ? (immune ? 1 : 2) : (immune ? 2 : 0);
+    SetMon(player, species, 150, trial->trainerUsesSwap || trial->recovered ? MOVE_SEISMIC_TOSS : MOVE_SKILL_SWAP,
+           trial->recovered ? MOVE_SKILL_SWAP : MOVE_NONE);
+    SetMon(trainer, SPECIES_STANTLER, 150, trial->trainerUsesSwap ? MOVE_SKILL_SWAP : MOVE_TACKLE, MOVE_NONE);
+    if (trial->asleep)
+        SetMonData(trial->trainerUsesSwap ? trainer : player, MON_DATA_STATUS, &(u32){2});
+    SetMonData(player, MON_DATA_ABILITY_NUM, &playerAbility);
     SetMonData(trainer, MON_DATA_ABILITY_NUM, &(u8){0});
-    SetMonData(player, MON_DATA_SPEED, &(u16){GetSpeciesBaseSpeed(SPECIES_HYPNO) + 5});
-    SetMonData(trainer, MON_DATA_SPEED, &(u16){playerIsFaster ? 1 : 240});
+    SetMonData(player, MON_DATA_SPEED, &(u16){GetSpeciesBaseSpeed(species) + 5});
+    SetMonData(trainer, MON_DATA_SPEED, &(u16){trial->playerIsFaster ? 1 : 240});
     SetPackBench(caseIndex, noReserve ? 0 : 150, MOVE_BITE);
+    if (trial->asleep)
+        SetMonData(&gParties[B_TRAINER_OPPONENT_A][3], MON_DATA_LEVEL, &(u8){51}); // Inver saves his Full Restore for Poliwag.
     gPartiesCount[B_TRAINER_PLAYER] = 1;
 }
 
@@ -1076,7 +1087,7 @@ void CB2_MoveMachineAudit(void)
     if (sIndexedCases == CASES_SKILL_SWAP_PACK && !sSkillSwapCase)
     {
         u16 index = keys & ~DPAD_RIGHT;
-        if (index >= 1 && index <= 4)
+        if (index && index <= ARRAY_COUNT(sSkillSwapPacks))
         {
             sSkillSwapCase = index;
             sEntryPackScenes = !!(keys & DPAD_RIGHT);
