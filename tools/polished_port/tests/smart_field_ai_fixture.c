@@ -727,11 +727,22 @@ enum IndexedCases
 {
     CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES,
     CASES_TELEPORT, CASES_U_TURN, CASES_VOLT_SWITCH, CASES_ITEM_PIVOTS,
-    CASES_OPENING_PACK, CASES_SWITCH_IN_PACK, CASES_HAZARD_PACK,
+    CASES_OPENING_PACK, CASES_SWITCH_IN_PACK, CASES_HAZARD_PACK, CASES_TRACE_PACK,
 };
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 static EWRAM_DATA bool8 sEntryPackScenes = FALSE;
 static EWRAM_DATA u16 sHazardPackSetup = 0;
+static EWRAM_DATA u8 sTracePackIndex = 0;
+static const struct TracePackCase
+{
+    enum Species species;
+    u8 abilitySlot;
+    bool8 manual;
+    u16 trainerSpeed;
+    enum Move backupMove;
+} sTracePacks[] = {
+    /* TRACE PACK CASES */
+};
 static EWRAM_DATA u8 sItemPivotIndex = 0;
 static const struct
 {
@@ -761,6 +772,7 @@ const volatile u32 gPivotLayout[] = {
     offsetof(struct BattleStruct, weatherDuration), B_WEATHER_RAIN_NORMAL,
     offsetof(struct BattlePokemon, hp), offsetof(struct BattlePokemon, maxHP),
     ITEM_EJECT_BUTTON, ITEM_EJECT_PACK,
+    offsetof(struct BattlePokemon, ability), ABILITY_TRACE, ABILITY_INTIMIDATE, DEFAULT_STAT_STAGE, offsetof(struct BattlePokemon, speed),
 };
 
 const volatile struct SideTimer gHazardPackLayerUnits[] = {{.spikesAmount = 1}, {.toxicSpikesAmount = 1}};
@@ -897,24 +909,36 @@ static void SetEntryPackParties(u32 caseIndex, bool32 manualSwitch)
     struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
     u32 moveIndex = (caseIndex - 1) / 2;
     bool32 control = moveIndex == ARRAY_COUNT(sPairedPivotChoices);
+    const struct TracePackCase *trace = sIndexedCases == CASES_TRACE_PACK ? &sTracePacks[sTracePackIndex - 1] : NULL;
     enum Move move = control ? MOVE_TACKLE : gPivotSets[moveIndex / 2][1 + moveIndex % 2];
     if (manualSwitch)
     {
-        bool32 layingHazards = sIndexedCases == CASES_HAZARD_PACK;
-        SetMon(&player[0], layingHazards ? SPECIES_DUGTRIO : SPECIES_PSYDUCK, 150, MOVE_SPLASH, MOVE_NONE);
-        // Keep Geodude on the field until the player has placed the switch order.
+        bool32 trapLead = sIndexedCases == CASES_HAZARD_PACK || trace != NULL;
+        SetMon(&player[0], trapLead ? SPECIES_DUGTRIO : SPECIES_PSYDUCK, 150, MOVE_SPLASH, MOVE_NONE);
+        // Keep the trainer's lead on the field until the player has placed the switch order.
         // Arena Trap ends as soon as Dugtrio leaves.
-        if (layingHazards)
+        if (trapLead)
             SetMonData(&player[0], MON_DATA_ABILITY_NUM, &(u8){1});
     }
-    SetMon(&player[manualSwitch], SPECIES_GYARADOS, 150, MOVE_SPLASH, MOVE_NONE);
-    SetMonData(&player[manualSwitch], MON_DATA_ABILITY_NUM, &(u8){0}); // Intimidate
-    SetMon(&trainer[0], control && !manualSwitch ? SPECIES_ZUBAT : SPECIES_GEODUDE, 150, MOVE_SPLASH, MOVE_NONE);
-    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &(u8){0}); // Inner Focus or Rock Head
+    SetMon(&player[manualSwitch], trace ? trace->species : SPECIES_GYARADOS, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(&player[manualSwitch], MON_DATA_ABILITY_NUM, trace ? &trace->abilitySlot : &(u8){0});
+    if (trace)
+    {
+        // The cartridge recalculates the level-50 entrant with zero DVs and EVs.
+        u16 speed = GetSpeciesBaseSpeed(trace->species) + 5;
+        SetMonData(&player[manualSwitch], MON_DATA_SPEED, &speed);
+    }
+    enum Species lead = control && !manualSwitch ? SPECIES_ZUBAT : SPECIES_GEODUDE;
+    if (trace)
+        lead = control && !manualSwitch ? SPECIES_PORYGON : SPECIES_ARBOK;
+    SetMon(&trainer[0], lead, 150, MOVE_SPLASH, MOVE_NONE);
+    if (trace)
+        SetMonData(&trainer[0], MON_DATA_SPEED, &trace->trainerSpeed);
+    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &(u8){0});
     SetMonData(&trainer[0], MON_DATA_HELD_ITEM, &(enum Item){ITEM_EJECT_PACK});
     SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_SPLASH, MOVE_NONE);
     SetMon(&trainer[2], SPECIES_RATTATA, control && manualSwitch ? 0 : 150, move, MOVE_NONE);
-    SetMon(&trainer[3], SPECIES_POLIWAG, control && manualSwitch ? 0 : 150, MOVE_THUNDERBOLT, MOVE_NONE);
+    SetMon(&trainer[3], SPECIES_POLIWAG, control && manualSwitch ? 0 : 150, trace ? trace->backupMove : MOVE_THUNDERBOLT, MOVE_NONE);
     SetMonData(&trainer[2], MON_DATA_ABILITY_NUM, &(u8){0});
     SetMonData(&trainer[3], MON_DATA_ABILITY_NUM, &(u8){0});
     gPartiesCount[B_TRAINER_PLAYER] = manualSwitch ? 2 : 1;
@@ -1017,6 +1041,21 @@ void CB2_MoveMachineAudit(void)
         gSmartAudit[0] = ARRAY_COUNT(sCases);
     }
     u16 keys = gMain.newKeys;
+    if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON | DPAD_UP | DPAD_LEFT))
+    {
+        sIndexedCases = CASES_TRACE_PACK;
+        return;
+    }
+    if (sIndexedCases == CASES_TRACE_PACK && !sTracePackIndex)
+    {
+        u16 index = keys & ~DPAD_RIGHT;
+        if (index && index <= ARRAY_COUNT(sTracePacks))
+        {
+            sTracePackIndex = index;
+            sEntryPackScenes = !!(keys & DPAD_RIGHT);
+        }
+        return;
+    }
     if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON | DPAD_DOWN | DPAD_LEFT | B_BUTTON))
     {
         sIndexedCases = CASES_HAZARD_PACK;
@@ -1075,7 +1114,8 @@ void CB2_MoveMachineAudit(void)
                         && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves) + 3 * ARRAY_COUNT(gTransformSets);
     bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 pivotCase = sIndexedCases == CASES_PIVOTS && caseIndex && caseIndex <= ARRAY_COUNT(gPivotSets);
-    bool32 entryPack = (sIndexedCases == CASES_OPENING_PACK || sIndexedCases == CASES_SWITCH_IN_PACK || sIndexedCases == CASES_HAZARD_PACK)
+    bool32 entryPack = (sIndexedCases == CASES_OPENING_PACK || sIndexedCases == CASES_SWITCH_IN_PACK
+                   || sIndexedCases == CASES_HAZARD_PACK || sIndexedCases == CASES_TRACE_PACK)
                     && caseIndex && caseIndex <= 2 * ARRAY_COUNT(sPairedPivotChoices) + (sIndexedCases != CASES_HAZARD_PACK);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
     const struct PivotChoice *pivotChoice = NULL;
@@ -1157,7 +1197,8 @@ void CB2_MoveMachineAudit(void)
         if (sIndexedCases == CASES_HAZARD_PACK)
             SetHazardPackParties(caseIndex);
         else
-            SetEntryPackParties(caseIndex, sIndexedCases == CASES_SWITCH_IN_PACK);
+            SetEntryPackParties(caseIndex, sIndexedCases == CASES_SWITCH_IN_PACK
+                 || (sIndexedCases == CASES_TRACE_PACK && sTracePacks[sTracePackIndex - 1].manual));
         inversePivot = caseIndex % 2 == 0;
     }
     else if (pivotChoice)

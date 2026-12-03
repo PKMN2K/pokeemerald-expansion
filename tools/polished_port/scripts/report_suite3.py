@@ -12,12 +12,13 @@ import build_battle_completion_plan as plan
 import build_battle_suite as coverage
 import build_trainer_attributes as trainers
 import run_attack_suite as battle
+from build_pokemon_base_data import MANIFEST as SPECIES_BASE_DATA
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from trainer_hazard_pack_cases import HAZARD_CONTROLS, HAZARD_PACK_REFERENCE, HAZARD_PACKS, field_observation, hazard_group
 from trainer_move_history_cases import CALLED_MOVES
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
-                                 choices_digest, reserve_move_catalog)
+                                 TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
 import smart_ai_matchup_cases as matchup_cases
@@ -44,7 +45,7 @@ DOMAIN_CHECKS = {
          'Polished systems Safari rewards exclude the unsent lead and retain held shares']),
     'ai': (
         ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
-         'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json'],
+         'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json', 'trainer-trace-packs/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -213,6 +214,35 @@ def check_probe(path, rom_hash, pin):
             if (set(choices) != both_charts or data['pivots'][context] != dict(choices=choices, control=control)
                     or release['contexts'][context] != dict(base_species=base, choices_sha256=choices_digest(choices), control=control)):
                 raise ValueError(f'incorrect entry Pack choices, source types or control for {context}')
+    if path.parent.name == 'trainer-trace-packs':
+        release = json.loads(TRACE_PACK_REFERENCE.read_text())
+        identities = json.loads(MOVE_IDENTITIES.read_text())
+        species = json.loads(SPECIES_BASE_DATA.read_text())
+        moves = {row['source_move'] for row in identities['records'] if row['source_id']}
+        both_charts = moves | {'inverse_' + move for move in moves}
+        holders = {(row['source_species'], i) for row in species['records']
+                   for i, ability in enumerate(row['abilities']) if ability == 'ABILITY_TRACE'}
+        contexts = {name + '_' + scene for name in TRACE_PACKS for scene in ('off', 'on')}
+        if (identities['source_commit'] != pin or species['source_commit'] != pin or len(moves) != 255
+                or holders != {(c.species, c.ability_slot) for c in TRACE_PACKS.values()} or len(contexts) != 12
+                or release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or (release['routine'], release['deferred_switch']) != ('GetSwitchScores', 0x45)
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash
+                or set(release['contexts']) != contexts or set(data['pivots']) != contexts
+                or set(release['choices']) != {r['choices_sha256'] for r in release['contexts'].values()}):
+            raise ValueError('missing Trace species, release observations or GBA battles')
+        for context, recorded in release['contexts'].items():
+            name, scene = context.rsplit('_', 1)
+            profile = TRACE_PACKS[name]
+            choices = release['choices'][recorded['choices_sha256']]
+            control = 'retained_without_reserve' if profile.timing == 'switch' else 'retained_against_trace'
+            if (set(choices) != both_charts or choices_digest(choices) != recorded['choices_sha256']
+                    or recorded['base_species'] != ('ARBOK' if scene == 'on' else profile.species)
+                    or recorded['control'] != control or recorded['player_attack_delta'] != -int(profile.timing == 'second')
+                    or data['pivots'][context] != dict(choices=choices, control=control,
+                                                       player_attack_delta=recorded['player_attack_delta'],
+                                                       player_speed=recorded['player_speed'])):
+                raise ValueError(f'incorrect copied Intimidate, order or trainer reserve for {context}')
     if path.parent.name == 'trainer-hazard-packs':
         release = json.loads(HAZARD_PACK_REFERENCE.read_text())
         entry = json.loads(ENTRY_PACK_REFERENCE.read_text())

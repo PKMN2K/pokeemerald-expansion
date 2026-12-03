@@ -13,11 +13,11 @@ from pyboy import PyBoy
 from build_pokemon_learnsets import PIN
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from record_trainer_replacements import source_tables
-from trainer_pivot_cases import ENTRY_PACK_REFERENCE, choices_digest, release_move_records
+from trainer_pivot_cases import ENTRY_PACK_REFERENCE, TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, release_move_records
 from trainer_hazard_pack_cases import HAZARD_PACKS, HAZARD_CONTROLS, HAZARD_PACK_REFERENCE
 
 
-def record(rom_path, sym_path, *, hazards=False):
+def record(rom_path, sym_path, *, hazards=False, traces=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -100,7 +100,7 @@ def record(rom_path, sym_path, *, hazards=False):
                     run_to('FailSpikes', 1800, advance_text=True)
                 assert read('wPlayerHazards') == [before + increment] and emu.register_file.SP == sp + 2
 
-    def entry(manual, scenes, inverse, control, hazard=None):
+    def entry(manual, scenes, inverse, control, hazard=None, trace=None):
         # Capture one real battle per situation. No graphics or gameplay routine
         # is skipped: an enabled stat animation redraws both HUDs and reloads
         # the enemy's base data before the trainer scores its reserves.
@@ -118,19 +118,25 @@ def record(rom_path, sym_path, *, hazards=False):
         put('wPartyCount', 2 if manual else 1)
         put('wOTPartyCount', 4)
         if manual:
-            mon('wPartyMon1', 'DUGTRIO' if hazard else 'PSYDUCK', 150)
-            if hazard:
+            mon('wPartyMon1', 'DUGTRIO' if hazard or trace else 'PSYDUCK', 150)
+            if hazard or trace:
                 put('wPartyMon1Ability', 0x40)  # Arena Trap until the manual switch.
-        player = hazard.species if hazard else 'GYARADOS'
+        player = trace.species if trace else hazard.species if hazard else 'GYARADOS'
         mon('wPartyMon2' if manual else 'wPartyMon1', player, 150, item=items[hazard.item] if hazard else 0)
         if player == 'QWILFISH':
             put('wPartyMon2Ability', 0x60)  # Intimidate is its hidden ability.
         lead = 'ZUBAT' if control and not manual else 'GEODUDE'
+        if trace:
+            assert species[player]['abilities'][trace.ability_slot] == 'ABILITY_TRACE'
+            put(('wPartyMon2' if manual else 'wPartyMon1') + 'Ability', 0x20 * (trace.ability_slot + 1))
+            lead = 'PORYGON' if control and not manual else 'ARBOK'
         mon('wOTPartyMon1', lead, 150, item=items['EJECT_PACK'])
+        if trace:
+            put('wOTPartyMon1Speed', 0, 1 if trace.timing == 'first' else 240)
         mon('wOTPartyMon2', 'RATTATA', 0)
         reserve_hp = 0 if manual and control else 150
         mon('wOTPartyMon3', 'RATTATA', reserve_hp, 'TACKLE')
-        mon('wOTPartyMon4', 'POLIWAG', reserve_hp, 'THUNDERBOLT')
+        mon('wOTPartyMon4', 'POLIWAG', reserve_hp, trace.backup_move if trace else 'THUNDERBOLT')
         # DoBattle and DeferredSwitch are in the same bank as BattleTurn.
         # Return there after an ordinary switch when no trainer Pack fires.
         sp = labels['wStackTop'][1] - 2
@@ -154,13 +160,26 @@ def record(rom_path, sym_path, *, hazards=False):
             put('wPlayerSwitchTarget', 2)  # The player selected the second party slot.
             put('wDeferredSwitch', 0x13)  # DEFERRED | EXPLICIT | PURSUIT
             start('DeferredSwitch')
+        copy_blocked = trace and control and not manual
+        if trace:
+            with breakpoint('TraceAbility'):
+                run_to('TraceAbility', 2200, advance_text=True)
+            assert read('wPlayerAbility') == [abilities.index('TRACE')]
+            assert read('wEnemyAbility') == [abilities.index('TRACE' if copy_blocked else 'INTIMIDATE')]
+            assert copy_blocked or read('hBattleTurn') == [0]
         faint = hazard and hazard.entrant == 'faints'
         stop = 'BattleTurn' if control or faint else 'GetSwitchScores'
         with breakpoint(stop):
             run_to(stop, 2200, advance_text=True)
         assert read('wCurBattleMon') == [int(manual)] and read('wCurOTMon') == [0]
         assert read('wBattleMonSpecies') == [species[player]['source_table_index']]
-        assert read('wPlayerAbility') == [abilities.index('INTIMIDATE')]
+        active_ability = 'TRACE' if copy_blocked else 'INTIMIDATE'
+        assert read('wPlayerAbility') == [abilities.index(active_ability)]
+        if trace:
+            # The faster trainer has already lowered the player's Attack when
+            # Trace runs. On a manual switch that drop belonged to the old lead.
+            delta = -int(trace.timing == 'second' and not copy_blocked)
+            assert read('wPlayerStatLevels') == [7 + delta], (trace, scenes, control, delta, read('wPlayerStatLevels'))
         assert read('wPlayerUsedMoves', 4) == [0] * 4
         stage = read('wEnemyStatLevels')[0]
         held = read('wOTPartyMon1Item')
@@ -185,6 +204,8 @@ def record(rom_path, sym_path, *, hazards=False):
         if control:
             assert held == read('wEnemyMonItem') == [items['EJECT_PACK']]
             assert stage == (6 if manual else 7)
+            if trace and not manual:
+                return 'retained_against_trace'
             return 'retained_without_reserve' if manual else 'retained_with_inner_focus'
         assert read('wDeferredSwitch') == [0x45] and read('hBattleTurn') == [1]
         assert held == read('wEnemyMonItem') == [0] and stage == 6
@@ -210,6 +231,9 @@ def record(rom_path, sym_path, *, hazards=False):
                 choices[('inverse_' if inverse else '') + row['source_move']] = [slot, read('wEnemyAISwitchScore')[0]]
         if hazard:
             return dict(**state, pack='consumed', base_species=base), choices
+        if trace:
+            return dict(base_species=base, player_attack_delta=read('wPlayerStatLevels')[0] - 7,
+                        player_speed=int.from_bytes(bytes(read('wBattleMonSpeed', 2)), 'big')), choices
         return base, choices
 
     boot = io.BytesIO()
@@ -217,6 +241,20 @@ def record(rom_path, sym_path, *, hazards=False):
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if traces:
+            for name, trace in TRACE_PACKS.items():
+                manual = trace.timing == 'switch'
+                for scenes in (False, True):
+                    state, choices = entry(manual, scenes, False, False, trace=trace)
+                    inverse_state, inverse_choices = entry(manual, scenes, True, False, trace=trace)
+                    assert state == inverse_state
+                    choices.update(inverse_choices)
+                    digest = choices_digest(choices)
+                    tables[digest] = choices
+                    contexts[name + ('_on' if scenes else '_off')] = dict(
+                        **state, choices_sha256=digest, control=entry(manual, scenes, False, True, trace=trace))
+            return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                        routine='GetSwitchScores', deferred_switch=0x45, contexts=contexts, choices=tables)
         if hazards:
             reference = json.loads(ENTRY_PACK_REFERENCE.read_text())['choices']['GEODUDE']
             controls = {}
@@ -258,16 +296,20 @@ if __name__ == '__main__':
     parser.add_argument('rom', type=Path)
     parser.add_argument('symbols', type=Path)
     parser.add_argument('--write', action='store_true')
-    parser.add_argument('--hazards', action='store_true', help='Record the manual switch after Spikes and Toxic Spikes.')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--traces', action='store_true', help='Record Trace copying Intimidate on entry.')
+    modes.add_argument('--hazards', action='store_true', help='Record the manual switch after Spikes and Toxic Spikes.')
     args = parser.parse_args()
-    reference = HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
-    observed = record(args.rom, args.symbols, hazards=args.hazards)
+    reference = TRACE_PACK_REFERENCE if args.traces else HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
+    observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
     elif observed != json.loads(reference.read_text()):
         raise ValueError('Release entry observations differ from the recorded fixture.')
-    if args.hazards:
+    if args.traces:
+        print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} Trace reserve choices and {len(observed['contexts'])} controls in Polished Crystal v3.2.3.")
+    elif args.hazards:
         print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} hazard reserve choices and {len(observed['controls'])} controls in Polished Crystal v3.2.3.")
     else:
         print('Verified 2040 reserve choices and four Eject Pack controls in Polished Crystal v3.2.3.')

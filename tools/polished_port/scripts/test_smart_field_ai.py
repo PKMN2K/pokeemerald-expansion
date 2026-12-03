@@ -317,6 +317,7 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     transform_sets = transforms.move_sets()
     code = code.replace('/* TRANSFORM SETS */', transforms.fixture(transform_sets))
     pivot_pairs = pivots.move_pairs()
+    code = code.replace('/* TRACE PACK CASES */', pivots.trace_pack_fixture())
     code = code.replace('/* PIVOT SETS */', pivots.fixture(pivot_pairs))
     reserve_rows = pivots.reserve_cases()
     code = code.replace('/* PIVOT CHOICES */', pivots.reserve_fixture(reserve_rows))
@@ -327,6 +328,7 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
     if pivot_group:
         contexts = {'items': pivots.ITEM_PIVOTS, 'hits': pivots.HIT_PIVOTS, 'entry': pivots.ENTRY_PACK_KEYS,
+                    'traces': [f'{name}_{scene}' for name in pivots.TRACE_PACKS for scene in ('off', 'on')],
                     'hazards': [f'{kind}_{scenes}' for kind in hazard_packs.HAZARD_PACKS for scenes in ('off', 'on')]}[pivot_group]
         hit_rows = pivots.hit_pivot_cases() if pivot_group == 'hits' else None
         with ThreadPoolExecutor(max_workers=len(contexts)) as workers:
@@ -336,8 +338,8 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
                 state.mkdir()
                 if pivot_group == 'hazards':
                     jobs[context] = workers.submit(hazard_packs.replay, driver, elf, state, output, context)
-                elif pivot_group == 'entry':
-                    jobs[context] = workers.submit(pivots.replay_entry_packs, driver, elf, state, output, context)
+                elif pivot_group in ('entry', 'traces'):
+                    jobs[context] = workers.submit(pivots.replay_entry_packs, driver, elf, state, output, context, trace=pivot_group == 'traces')
                 elif pivot_group == 'items':
                     jobs[context] = workers.submit(pivots.replay_item_reserves, driver, elf, state, output, context)
                 else:

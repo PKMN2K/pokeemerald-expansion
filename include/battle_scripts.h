@@ -181,6 +181,7 @@ extern const u8 BattleScript_WeatherAbilityActivates[];
 extern const u8 BattleScript_OrichalcumPulseActivates[];
 extern const u8 BattleScript_OrichalcumPulseActivatesInSun[];
 extern const u8 BattleScript_TraceActivates[];
+extern const u8 BattleScript_TraceEnd[];
 extern const u8 BattleScript_AbilityHpHeal[];
 extern const u8 BattleScript_ShedSkinActivates[];
 extern const u8 BattleScript_IntimidateActivates[];

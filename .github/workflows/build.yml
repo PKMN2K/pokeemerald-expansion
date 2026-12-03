@@ -250,6 +250,11 @@ jobs:
         timeout-minutes: 30
         run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --hazard-packs --driver /tmp/johto-demo-driver --output /tmp/johto-validation/trainer-hazard-packs
 
+      - name: Verify trainer Eject Pack choices after Trace copies Intimidate
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 35
+        run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --trace-packs --driver /tmp/johto-demo-driver --output /tmp/johto-validation/trainer-trace-packs
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

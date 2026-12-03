@@ -4736,6 +4736,7 @@ BattleScript_TraceActivates::
 	waitmessage B_WAIT_TIME_LONG
 	settracedability BS_SCRIPTING
 	switchinabilities BS_SCRIPTING
+BattleScript_TraceEnd::
 	return
 
 BattleScript_ReceiverActivates::

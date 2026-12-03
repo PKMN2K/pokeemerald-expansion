@@ -25,6 +25,32 @@ ENTRY_PACK_KEYS = {'opening_off': DOWN | A, 'opening_on': DOWN | A | RIGHT,
                    'switch_off': DOWN | B, 'switch_on': DOWN | B | RIGHT}
 
 
+TRACE_PACK_REFERENCE = RESERVE_REFERENCE.with_name('trainer_trace_pack_reserves.json')
+
+
+class TracePack(NamedTuple):
+    species: str
+    ability_slot: int
+    timing: str
+    backup_move: str
+
+
+# Both source families exercise both opening orders and a manual switch.
+TRACE_PACKS = {
+    'abra_first': TracePack('ABRA', 2, 'first', 'BITE'),
+    'kadabra_second': TracePack('KADABRA', 2, 'second', 'BITE'),
+    'alakazam_switch': TracePack('ALAKAZAM', 2, 'switch', 'BITE'),
+    'porygon_first': TracePack('PORYGON', 0, 'first', 'LOW_KICK'),
+    'porygon2_second': TracePack('PORYGON2', 0, 'second', 'LOW_KICK'),
+    'porygon_switch': TracePack('PORYGON', 0, 'switch', 'LOW_KICK'),
+}
+
+
+def trace_pack_fixture():
+    return '\n'.join(f'    {{SPECIES_{c.species}, {c.ability_slot}, {str(c.timing == "switch").upper()}, '
+                     f'{1 if c.timing == "first" else 240}, MOVE_{c.backup_move}}},' for c in TRACE_PACKS.values())
+
+
 class ItemPivot(NamedTuple):
     key: int
     item: str
@@ -565,24 +591,36 @@ def switch_to_second_mon(game, history, party_cursor, previous, label):
     raise AssertionError((label, 'player party selection'))
 
 
-def replay_entry_packs(driver, elf, directory, output, context):
-    reference = json.loads(ENTRY_PACK_REFERENCE.read_text())
+def replay_entry_packs(driver, elf, directory, output, context, *, trace=False):
+    reference = json.loads((TRACE_PACK_REFERENCE if trace else ENTRY_PACK_REFERENCE).read_text())
     release = reference['contexts'][context]
-    expected = reference['choices'][release['base_species']]
+    expected = reference['choices'][release['choices_sha256'] if trace else release['base_species']]
     assert choices_digest(expected) == release['choices_sha256'], context
-    manual = context.startswith('switch_')
+    profile_name, scene = context.rsplit('_', 1)
+    profile = TRACE_PACKS[profile_name] if trace else None
+    manual = profile.timing == 'switch' if trace else profile_name == 'switch'
     identities = release_move_records()
     choices, sent_in = {}, set()
+    observation = {}
     outcome = None
     game = Game(driver, elf, elf, output, directory)
     try:
         game.frames(160)
-        game.press(START | SELECT | ENTRY_PACK_KEYS[context])
+        if trace:
+            game.press(START | SELECT | UP | LEFT)
+            game.press((list(TRACE_PACKS).index(profile_name) + 1) | (RIGHT if scene == 'on' else 0))
+        else:
+            game.press(START | SELECT | ENTRY_PACK_KEYS[context])
         game.snapshot('entry-pack-selection')
         ids = reserve_move_ids(game)
         indexes, history = game.sym['gBattlerPartyIndexes'], game.sym['gPolishedPlayerUsedMoves']
         pack = game.u32(game.sym['gPivotLayout'] + 11 * 4)
         party_cursor = game.sym['gPartyMenu'] + game.u32(game.sym['gPivotLayout'])
+        if trace:
+            mon = game.sym['gBattleMons']
+            attack = mon + game.u32(game.sym['gPivotLayout'] + 4 * 4)
+            ability_offset, trace_id, intimidate_id, neutral, speed_offset = struct.unpack('<5I', game.read(game.sym['gPivotLayout'] + 12 * 4, 20))
+        backup = ids[profile.backup_move if trace else 'THUNDERBOLT']
         for index in range(1, 2 * len(identities) + 2):
             control = index > 2 * len(identities)
             row = identities[0 if control else (index - 1) // 2]
@@ -599,23 +637,40 @@ def replay_entry_packs(driver, elf, directory, output, context):
                 wait_for_reveal(game, history, (0, 0, 0, 0), previous)
                 finish_announced_turn(game, history, previous)
                 switch_to_second_mon(game, history, party_cursor, previous, (context, name))
-            saw_drop = saw_pack = False
+            saw_drop = saw_pack = saw_trace = False
             for _ in range(1000):
                 msg = battle_message(game)
-                saw_drop |= 'attack fell' in msg.lower() or 'cuts' in msg.lower() and 'attack' in msg.lower()
+                lower = msg.lower()
+                if trace:
+                    saw_trace |= 'traced' in lower and 'intimidate' in lower
+                if not trace or saw_trace:
+                    saw_drop |= 'attack fell' in lower or ('cuts' in lower and 'attack' in lower)
                 saw_pack |= 'Eject Pack!' in msg
                 player, incoming = struct.unpack('<2H', game.read(indexes, 4))
                 if incoming or controller(game, 'HandleInputChooseAction'):
                     assert player == int(manual) and game.read(history, 8) == bytes(8), (context, name, player, msg)
                     mons = party(game, enemy=True, details=True)
                     assert mons[0]['hp'] > 0 and mons[1]['hp'] == 0, name
-                    assert mons[2]['moves'][0] == move and mons[3]['moves'][0] == ids['THUNDERBOLT'], name
+                    assert mons[2]['moves'][0] == move and mons[3]['moves'][0] == backup, name
+                    if trace:
+                        copied = not control or manual
+                        active = int.from_bytes(game.read(mon + ability_offset, 2), 'little')
+                        assert saw_trace == copied and active == (intimidate_id if copied else trace_id), (context, name, 'Trace', active, msg)
+                        speed = int.from_bytes(game.read(mon + speed_offset, 2), 'little')
+                        assert speed == release['player_speed'], (context, name, 'speed', speed)
+                        delta = game.read(attack, 1)[0] - neutral
+                        assert delta == (release['player_attack_delta'] if copied else 0), (context, name, 'ability order', delta)
                     if control:
                         assert not incoming and not saw_pack and mons[0]['item'] == pack, (context, msg)
                         assert saw_drop == manual and bool(mons[2]['hp']) != manual, (context, 'control', saw_drop)
-                        outcome = 'retained_without_reserve' if manual else 'retained_with_inner_focus'
+                        if manual:
+                            outcome = 'retained_without_reserve'
+                        else:
+                            outcome = 'retained_against_trace' if trace else 'retained_with_inner_focus'
                     else:
                         assert saw_drop and saw_pack and incoming in (2, 3) and mons[0]['item'] == 0, (context, name, saw_drop, saw_pack, incoming)
+                        if trace:
+                            observation = dict(player_attack_delta=delta, player_speed=speed)
                         score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
                         choices[name] = [incoming, score]
                         assert choices[name] == expected[name], (context, name, choices[name], expected[name])
@@ -627,6 +682,8 @@ def replay_entry_packs(driver, elf, directory, output, context):
                 raise AssertionError((context, name, 'no Eject Pack decision', battle_message(game)))
         assert sent_in == {row['source_move'] for row in identities}, (context, 'moves missing from sent reserves')
         assert outcome == release['control'], context
-        return dict(choices=choices, control=outcome)
+        if trace:
+            print(f'Passed {context} with {len(choices)} reserve choices and the Pack control.', flush=True)
+        return dict(choices=choices, control=outcome, **observation)
     finally:
         game.close()

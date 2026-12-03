@@ -44,6 +44,8 @@ struct PolishedIntimidateFrame
     enum Item lastItem;
     enum Move move;
     enum Species reserveBase;
+    enum PolishedEntryBase baseBeforeTrace;
+    enum Item traceHolderItem;
     u8 phase, index, pack, packPartyIndex, targetAttack;
     u8 switchIn, battlerSwitchIn, counter, hazards;
     u8 entrants;
@@ -81,9 +83,17 @@ static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId ta
                  && !gBattleStruct->battlerState[target].switchIn;
     if ((!opening && !manual) || sPolishedIntimidateDepth != 1 || GetBattlerSide(user) != B_SIDE_PLAYER
      || !gBattleStruct->battlerState[user].switchIn || gBattleStruct->eventState.switchIn != SWITCH_IN_EVENTS_FIRST_BLOCK
-     || gBattleStruct->eventState.battlerSwitchIn != FIRST_EVENT_BLOCK_GENERAL_ABILITIES
-     || gBattleMons[user].volatiles.transformed || gBattleMons[target].volatiles.transformed
-     || GetMonAbility(GetBattlerMon(user)) != ABILITY_INTIMIDATE)
+     || gBattleMons[user].volatiles.transformed || gBattleMons[target].volatiles.transformed)
+        return SPECIES_NONE;
+
+    // BS_SwitchinAbilities advances to the return instruction before invoking
+    // the ability Trace just copied. Skill Swap and a delayed Trace have
+    // different entry and move-history contexts.
+    enum Ability innate = GetMonAbility(GetBattlerMon(user));
+    bool32 natural = innate == ABILITY_INTIMIDATE
+                  && gBattleStruct->eventState.battlerSwitchIn == FIRST_EVENT_BLOCK_GENERAL_ABILITIES;
+    bool32 traced = innate == ABILITY_TRACE && gBattlescriptCurrInstr == BattleScript_TraceEnd;
+    if (!natural && !traced)
         return SPECIES_NONE;
 
     // A successful visible stat animation calls BattleAnimRestoreHUDs. Its
@@ -125,6 +135,17 @@ void PolishedBeginIntimidate(enum BattlerId battler)
     frame->reserveBase = IntimidateReserveBase(battler, target);
     frame->targetAttack = gBattleMons[target].statStages[STAT_ATK];
     enum Ability ability = GetBattlerAbility(target);
+    // At opening a faster trainer can lower the Trace holder's Attack first.
+    // With scenes off, that drop preserves the previous base data unless
+    // another item or switch interrupts it.
+    if (gSaveBlock2Ptr->optionsBattleSceneOff && sPolishedIntimidateDepth == 1
+     && gBattleStruct->eventState.beforeFirstTurn == FIRST_TURN_FAINTED_BATTLERS
+     && GetBattlerSide(battler) == B_SIDE_OPPONENT && ability == ABILITY_TRACE
+     && gBattleMons[battler].item == ITEM_EJECT_PACK)
+    {
+        frame->baseBeforeTrace = sPolishedEntryBase;
+        frame->traceHolderItem = gBattleMons[target].item;
+    }
     // These four source immunities return before the herb checks. Clear Body,
     // Mist and a stage already at -6 still reach them.
     frame->blocked = ability == ABILITY_INNER_FOCUS || ability == ABILITY_OWN_TEMPO
@@ -238,8 +259,12 @@ bool32 PolishedIntimidateItems(void)
             return TRUE;
         }
     }
+    enum BattlerId target = GetOppositeBattler(frame->user);
     if (frame->switched)
         RestorePolishedEntryParent(frame);
+    else if (frame->baseBeforeTrace != ENTRY_BASE_UNKNOWN && gBattleMons[target].item == frame->traceHolderItem
+          && gBattleMons[target].statStages[STAT_ATK] < frame->targetAttack)
+        sPolishedEntryBase = frame->baseBeforeTrace;
     gBattlerAttacker = frame->attacker;
     gBattlerTarget = frame->target;
     gEffectBattler = frame->effect;
@@ -639,7 +664,13 @@ static bool32 FirstEventBlockEvents(struct BattleCalcValues *calcValues, enum Po
         if (TryPrimalReversion(battler)
          || AbilityBattleEffects(ABILITYEFFECT_ON_SWITCHIN, battler, calcValues->abilities[battler], MOVE_NONE, gBattleStruct->battlerState[battler].switchIn)
          || TryClearIllusion(battler, calcValues->abilities[battler]))
+        {
+            // TraceAbility shows the two overlays and calls the copied ability
+            // without loading either species' base data.
+            if (gBattlescriptCurrInstr == BattleScript_TraceActivates && gBattleStruct->tracedAbility[battler] == ABILITY_INTIMIDATE)
+                *afterEffect = sPolishedEntryBase;
             effect = TRUE;
+        }
         gBattleStruct->eventState.battlerSwitchIn++;
         break;
     case FIRST_EVENT_BLOCK_IMMUNITY_ABILITIES:
