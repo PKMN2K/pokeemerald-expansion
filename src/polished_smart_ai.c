@@ -305,7 +305,7 @@ bool32 PolishedCanScoreReserveWithoutBaseTypes(void)
     return !hasStruggle || hasHiddenPower;
 }
 
-struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species rewardBase)
+struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species sharedBaseSpecies)
 {
     struct MatchupMon player = ReadActiveMon(target);
     struct MatchupMon reserve = ReadActiveMon(user);
@@ -321,7 +321,7 @@ struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId t
             moves[m] = GetMonData(&party[i], MON_DATA_MOVE1 + m);
         // GetSwitchScores passes wBaseType to every defensive matchup. GetAbility
         // reads the candidate's ability directly and preserves those type bytes.
-        enum Species defensiveSpecies = rewardBase != SPECIES_NONE ? rewardBase : species;
+        enum Species defensiveSpecies = sharedBaseSpecies != SPECIES_NONE ? sharedBaseSpecies : species;
         reserve.types[0] = GetSpeciesType(defensiveSpecies, 0);
         reserve.types[1] = GetSpeciesType(defensiveSpecies, 1);
         reserve.types[2] = TYPE_MYSTERY;

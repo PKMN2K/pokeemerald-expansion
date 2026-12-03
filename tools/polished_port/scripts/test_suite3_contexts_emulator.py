@@ -407,6 +407,7 @@ if __name__ == '__main__':
     pivots = parser.add_mutually_exclusive_group()
     pivots.add_argument('--hit-pivots', dest='group', action='store_const', const='hits', help='Replay the two damaging trainer pivots.')
     pivots.add_argument('--item-pivots', dest='group', action='store_const', const='items', help='Replay trainer Eject Button and Eject Pack switches.')
+    pivots.add_argument('--entry-packs', dest='group', action='store_const', const='entry', help='Replay Intimidate Eject Packs on entry with battle scenes on and off.')
     args = parser.parse_args()
     if args.group:
         run_pivots(args.driver.resolve(), args.output.resolve(), args.group)

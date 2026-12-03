@@ -12,6 +12,7 @@
 #include "battle_message.h"
 #include "battle_interface.h"
 #include "battle_setup.h"
+#include "battle_switch_in.h"
 #include "battle_special.h"
 #include "battle_tv.h"
 #include "battle_z_move.h"
@@ -567,15 +568,16 @@ static void OpponentHandleChoosePokemon(enum BattlerId battler)
          && !(gBattleTypeFlags & (BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED | BATTLE_TYPE_SECRET_BASE))
          && PolishedGetTrainerItems(TRAINER_BATTLE_PARAM.opponentA) != NULL)
         {
-            enum Species rewardBase = gBattleMons[battler].hp ? SPECIES_NONE : gBattleStruct->polishedAiRewardBaseSpecies;
-            struct PolishedReserve best = PolishedBestReserve(battler, GetOppositeBattler(battler), rewardBase);
+            enum Species reserveBase = gBattleMons[battler].hp ? PolishedEntryPackReserveBase(battler)
+                                                            : gBattleStruct->polishedAiRewardBaseSpecies;
+            struct PolishedReserve best = PolishedBestReserve(battler, GetOppositeBattler(battler), reserveBase);
             gPolishedAiSwitchScore = best.score;
             // U-turn, Volt Switch and eject items open the party screen after the move.
             // Like Teleport and Baton Pass, they reach the release's GetEnemySwitchTarget.
             bool32 rankedSwitch = gSpecialStatuses[battler].queuedSwitch == QUEUED_SWITCH_POLISHED_RANKED_RESERVE
                                || ((gCurrentMove == MOVE_BATON_PASS || gCurrentMove == MOVE_TELEPORT)
                                 && gBattlerAttacker == battler && PolishedExecutingDeferredSwitch());
-            if (chosenMonId == PARTY_SIZE && (rewardBase != SPECIES_NONE
+            if (chosenMonId == PARTY_SIZE && (reserveBase != SPECIES_NONE
              || (rankedSwitch && gBattleMons[battler].hp && PolishedCanScoreReserveWithoutBaseTypes())))
                 chosenMonId = best.partyIndex;
         }

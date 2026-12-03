@@ -325,14 +325,16 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
     if pivot_group:
-        contexts = pivots.ITEM_PIVOTS if pivot_group == 'items' else pivots.HIT_PIVOTS
+        contexts = {'items': pivots.ITEM_PIVOTS, 'hits': pivots.HIT_PIVOTS, 'entry': pivots.ENTRY_PACK_KEYS}[pivot_group]
         hit_rows = pivots.hit_pivot_cases() if pivot_group == 'hits' else None
         with ThreadPoolExecutor(max_workers=len(contexts)) as workers:
             jobs = {}
             for context in contexts:
                 state = directory / context
                 state.mkdir()
-                if pivot_group == 'items':
+                if pivot_group == 'entry':
+                    jobs[context] = workers.submit(pivots.replay_entry_packs, driver, elf, state, output, context)
+                elif pivot_group == 'items':
                     jobs[context] = workers.submit(pivots.replay_item_reserves, driver, elf, state, output, context)
                 else:
                     jobs[context] = workers.submit(pivots.replay_reserves, driver, elf, state, output, hit_rows, hit_pivot=context)

@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
 from test_johto_demo_emulator import A, B, DOWN, LEFT, RIGHT, START, UP, Game
-from test_new_bark_battle_emulator import controller, task_active
+from test_new_bark_battle_emulator import choose_cell, controller, task_active
 from test_new_bark_intro_emulator import party
 from trainer_replacement_cases import Case, cases as replacement_cases
 from trainer_transform_cases import (TransformLayout, battle_message, check_conversion_choice, check_metronome_call,
@@ -20,6 +20,9 @@ HIT_PIVOTS = {'U_TURN': ('U-turn', LEFT), 'VOLT_SWITCH': ('Volt Switch', RIGHT)}
 
 
 ITEM_PIVOT_REFERENCE = RESERVE_REFERENCE.with_name('trainer_item_pivot_reserves.json')
+ENTRY_PACK_REFERENCE = RESERVE_REFERENCE.with_name('trainer_entry_pack_reserves.json')
+ENTRY_PACK_KEYS = {'opening_off': DOWN | A, 'opening_on': DOWN | A | RIGHT,
+                   'switch_off': DOWN | B, 'switch_on': DOWN | B | RIGHT}
 
 
 class ItemPivot(NamedTuple):
@@ -536,5 +539,88 @@ def replay_item_reserves(driver, elf, directory, output, context):
         assert sent_in == required.keys(), (context, 'moves missing from selected reserves', required.keys() - sent_in)
         assert control_result is not None
         return dict(choices=choices, control=control_result)
+    finally:
+        game.close()
+
+
+def replay_entry_packs(driver, elf, directory, output, context):
+    reference = json.loads(ENTRY_PACK_REFERENCE.read_text())
+    release = reference['contexts'][context]
+    expected = reference['choices'][release['base_species']]
+    assert choices_digest(expected) == release['choices_sha256'], context
+    manual = context.startswith('switch_')
+    identities = release_move_records()
+    choices, sent_in = {}, set()
+    outcome = None
+    game = Game(driver, elf, elf, output, directory)
+    try:
+        game.frames(160)
+        game.press(START | SELECT | ENTRY_PACK_KEYS[context])
+        game.snapshot('entry-pack-selection')
+        ids = reserve_move_ids(game)
+        indexes, history = game.sym['gBattlerPartyIndexes'], game.sym['gPolishedPlayerUsedMoves']
+        pack = game.u32(game.sym['gPivotLayout'] + 11 * 4)
+        party_cursor = game.sym['gPartyMenu'] + game.u32(game.sym['gPivotLayout'])
+        for index in range(1, 2 * len(identities) + 2):
+            control = index > 2 * len(identities)
+            row = identities[0 if control else (index - 1) // 2]
+            move = ids['TACKLE' if control else row['target_move'].removeprefix('MOVE_')]
+            name = 'control' if control else ('inverse_' if index % 2 == 0 else '') + row['source_move']
+            game.restore('entry-pack-selection')
+            game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
+            if manual:
+                for _ in range(600):
+                    if controller(game, 'HandleInputChooseAction'):
+                        break
+                    game.press(A, 10)
+                else:
+                    raise AssertionError((context, name, 'initial action menu'))
+                assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == bytes(8), name
+                assert party(game, enemy=True)[0]['item'] == pack, name
+                select_next_move(game, 0)
+                previous = (ids['SPLASH'], 0, 0, 0)
+                wait_for_reveal(game, history, (0, 0, 0, 0), previous)
+                finish_announced_turn(game, history, previous)
+                choose_cell(game, 'gActionSelectionCursor', 2)  # Pokémon
+                for _ in range(250):
+                    if task_active(game, 'Task_HandleChooseMonInput'):
+                        assert struct.unpack('<4H', game.read(history, 8)) == previous, name
+                        if game.read(party_cursor, 1)[0] == 1:
+                            game.press(A, 16)
+                            break
+                        game.press(RIGHT, 12)
+                    else:
+                        game.frames(8)
+                else:
+                    raise AssertionError((context, name, 'player party selection'))
+            saw_drop = saw_pack = False
+            for _ in range(1000):
+                msg = battle_message(game)
+                saw_drop |= 'attack fell' in msg.lower() or 'cuts' in msg.lower() and 'attack' in msg.lower()
+                saw_pack |= 'Eject Pack!' in msg
+                player, incoming = struct.unpack('<2H', game.read(indexes, 4))
+                if incoming or controller(game, 'HandleInputChooseAction'):
+                    assert player == int(manual) and game.read(history, 8) == bytes(8), (context, name, player, msg)
+                    mons = party(game, enemy=True, details=True)
+                    assert mons[0]['hp'] > 0 and mons[1]['hp'] == 0, name
+                    assert mons[2]['moves'][0] == move and mons[3]['moves'][0] == ids['THUNDERBOLT'], name
+                    if control:
+                        assert not incoming and not saw_pack and mons[0]['item'] == pack, (context, msg)
+                        assert saw_drop == manual and bool(mons[2]['hp']) != manual, (context, 'control', saw_drop)
+                        outcome = 'retained_without_reserve' if manual else 'retained_with_inner_focus'
+                    else:
+                        assert saw_drop and saw_pack and incoming in (2, 3) and mons[0]['item'] == 0, (context, name, saw_drop, saw_pack, incoming)
+                        score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
+                        choices[name] = [incoming, score]
+                        assert choices[name] == expected[name], (context, name, choices[name], expected[name])
+                        if mons[incoming]['moves'][0] == move:
+                            sent_in.add(row['source_move'])
+                    break
+                game.press(A, 7)
+            else:
+                raise AssertionError((context, name, 'no Eject Pack decision', battle_message(game)))
+        assert sent_in == {row['source_move'] for row in identities}, (context, 'moves missing from sent reserves')
+        assert outcome == release['control'], context
+        return dict(choices=choices, control=outcome)
     finally:
         game.close()

@@ -727,8 +727,10 @@ enum IndexedCases
 {
     CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES,
     CASES_TELEPORT, CASES_U_TURN, CASES_VOLT_SWITCH, CASES_ITEM_PIVOTS,
+    CASES_OPENING_PACK, CASES_SWITCH_IN_PACK,
 };
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
+static EWRAM_DATA bool8 sEntryPackScenes = FALSE;
 static EWRAM_DATA u8 sItemPivotIndex = 0;
 static const struct
 {
@@ -883,6 +885,29 @@ static const struct PivotChoice sPairedPivotChoices[] = {
     /* PAIRED PIVOT CHOICES */
 };
 
+static void SetEntryPackParties(u32 caseIndex, bool32 manualSwitch)
+{
+    struct Pokemon *player = gParties[B_TRAINER_PLAYER];
+    struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
+    u32 moveIndex = (caseIndex - 1) / 2;
+    bool32 control = moveIndex == ARRAY_COUNT(sPairedPivotChoices);
+    enum Move move = control ? MOVE_TACKLE : gPivotSets[moveIndex / 2][1 + moveIndex % 2];
+    if (manualSwitch)
+        SetMon(&player[0], SPECIES_PSYDUCK, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMon(&player[manualSwitch], SPECIES_GYARADOS, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(&player[manualSwitch], MON_DATA_ABILITY_NUM, &(u8){0}); // Intimidate
+    SetMon(&trainer[0], control && !manualSwitch ? SPECIES_ZUBAT : SPECIES_GEODUDE, 150, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &(u8){0}); // Inner Focus or Rock Head
+    SetMonData(&trainer[0], MON_DATA_HELD_ITEM, &(enum Item){ITEM_EJECT_PACK});
+    SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_SPLASH, MOVE_NONE);
+    SetMon(&trainer[2], SPECIES_RATTATA, control && manualSwitch ? 0 : 150, move, MOVE_NONE);
+    SetMon(&trainer[3], SPECIES_POLIWAG, control && manualSwitch ? 0 : 150, MOVE_THUNDERBOLT, MOVE_NONE);
+    SetMonData(&trainer[2], MON_DATA_ABILITY_NUM, &(u8){0});
+    SetMonData(&trainer[3], MON_DATA_ABILITY_NUM, &(u8){0});
+    gPartiesCount[B_TRAINER_PLAYER] = manualSwitch ? 2 : 1;
+    gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
+}
+
 static void SetPivotChoiceParties(const struct PivotChoice *trial, enum Move hitPivot, enum Move lastReveal)
 {
     struct Pokemon *player = gParties[B_TRAINER_PLAYER];
@@ -955,6 +980,13 @@ void CB2_MoveMachineAudit(void)
             }
         }
     }
+    if (sIndexedCases == CASES_NONE && ((keys & ~DPAD_RIGHT) == (START_BUTTON | SELECT_BUTTON | DPAD_DOWN | A_BUTTON)
+                                    || (keys & ~DPAD_RIGHT) == (START_BUTTON | SELECT_BUTTON | DPAD_DOWN | B_BUTTON)))
+    {
+        sEntryPackScenes = !!(keys & DPAD_RIGHT);
+        sIndexedCases = (keys & A_BUTTON) ? CASES_OPENING_PACK : CASES_SWITCH_IN_PACK;
+        return;
+    }
     if (sIndexedCases == CASES_NONE && (keys == (START_BUTTON | SELECT_BUTTON | DPAD_LEFT)
                                     || keys == (START_BUTTON | SELECT_BUTTON | DPAD_RIGHT)))
     {
@@ -983,6 +1015,8 @@ void CB2_MoveMachineAudit(void)
                         && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves) + 3 * ARRAY_COUNT(gTransformSets);
     bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 pivotCase = sIndexedCases == CASES_PIVOTS && caseIndex && caseIndex <= ARRAY_COUNT(gPivotSets);
+    bool32 entryPack = (sIndexedCases == CASES_OPENING_PACK || sIndexedCases == CASES_SWITCH_IN_PACK)
+                    && caseIndex && caseIndex <= 2 * ARRAY_COUNT(sPairedPivotChoices) + 1;
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
     const struct PivotChoice *pivotChoice = NULL;
     struct PivotChoice itemChoice;
@@ -1024,7 +1058,7 @@ void CB2_MoveMachineAudit(void)
             lastReveal = control ? MOVE_PROTECT : (pair % 2 ? MOVE_HIDDEN_POWER : MOVE_GROWL);
         }
     }
-    if (!replacementCase && !historyCase && !transformCase && !pivotCase && !pivotChoice && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
+    if (!entryPack && !replacementCase && !historyCase && !transformCase && !pivotCase && !pivotChoice && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
         return;
     bool32 reactive = (keys & (L_BUTTON | R_BUTTON | START_BUTTON)) == (L_BUTTON | R_BUTTON | START_BUTTON);
     bool32 knockoutTrial = reactive && (keys & SELECT_BUTTON) && (keys & (A_BUTTON | B_BUTTON))
@@ -1056,9 +1090,14 @@ void CB2_MoveMachineAudit(void)
         badges = 0;
     VarSet(VAR_POLISHED_EARNED_BADGES, badges);
     gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
-    gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
+    gSaveBlock2Ptr->optionsBattleSceneOff = !sEntryPackScenes;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
-    if (pivotChoice)
+    if (entryPack)
+    {
+        SetEntryPackParties(caseIndex, sIndexedCases == CASES_SWITCH_IN_PACK);
+        inversePivot = caseIndex % 2 == 0;
+    }
+    else if (pivotChoice)
     {
         SetPivotChoiceParties(pivotChoice, hitPivot, lastReveal);
         if (sIndexedCases == CASES_ITEM_PIVOTS)
@@ -1135,7 +1174,7 @@ void CB2_MoveMachineAudit(void)
         TRAINER_BATTLE_PARAM.opponentA = TRAINER_PC_BLACKBELT_T_KENJI1;
     if (replacementCase)
         TRAINER_BATTLE_PARAM.opponentA = sReplacementCases[caseIndex - 1].inverse ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
-    if (pivotCase || pivotChoice)
+    if (entryPack || pivotCase || pivotChoice)
         TRAINER_BATTLE_PARAM.opponentA = inversePivot ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     SetMainCallback2(CB2_InitBattle);

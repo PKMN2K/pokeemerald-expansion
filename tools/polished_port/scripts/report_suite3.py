@@ -15,7 +15,7 @@ import run_attack_suite as battle
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from trainer_move_history_cases import CALLED_MOVES
-from trainer_pivot_cases import (HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
+from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
@@ -42,7 +42,8 @@ DOMAIN_CHECKS = {
         ['Polished systems EXP combines participant and held share fractions before rounding',
          'Polished systems Safari rewards exclude the unsent lead and retain held shares']),
     'ai': (
-        ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json'],
+        ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
+         'trainer-entry-packs/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -192,6 +193,25 @@ def check_probe(path, rom_hash, pin):
             if ((recorded['trigger'], recorded['deferred_switch']) != (trigger, flags) or group['control'] != control
                     or set(group['choices']) != both_charts or choices_digest(group['choices']) != recorded['choices_sha256']):
                 raise ValueError(f'incorrect trainer item reserve choices or control for {context}')
+    if path.parent.name == 'trainer-entry-packs':
+        release = json.loads(ENTRY_PACK_REFERENCE.read_text())
+        identities = json.loads(MOVE_IDENTITIES.read_text())
+        moves = {row['source_move'] for row in identities['records'] if row['source_id']}
+        both_charts = moves | {'inverse_' + move for move in moves}
+        expected = {when + '_' + scene: (base, control)
+                    for when, control in [('opening', 'retained_with_inner_focus'), ('switch', 'retained_without_reserve')]
+                    for scene, base in [('off', 'GYARADOS'), ('on', 'GEODUDE')]}
+        if (identities['source_commit'] != pin or len(moves) != 255 or release['source_commit'] != pin
+                or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or (release['routine'], release['deferred_switch']) != ('GetSwitchScores', 0x45)
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash
+                or set(release['contexts']) != set(expected) or set(data['pivots']) != set(expected)):
+            raise ValueError('missing release or production evidence for Intimidate Eject Pack')
+        for context, (base, control) in expected.items():
+            choices = release['choices'][base]
+            if (set(choices) != both_charts or data['pivots'][context] != dict(choices=choices, control=control)
+                    or release['contexts'][context] != dict(base_species=base, choices_sha256=choices_digest(choices), control=control)):
+                raise ValueError(f'incorrect entry Pack choices, source types or control for {context}')
     if path.parent.name == 'suite3-contexts':
         smart = data['smart_field_ai']
         reference = json.loads((coverage.ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json').read_text())

@@ -43,7 +43,7 @@ struct PolishedReserve
     u8 partyIndex;
     u8 score;
 };
-struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species rewardBase);
+struct PolishedReserve PolishedBestReserve(enum BattlerId user, enum BattlerId target, enum Species sharedBaseSpecies);
 bool32 PolishedCanScoreReserveWithoutBaseTypes(void);
 bool32 PolishedSmartCanSwitch(enum BattlerId battler);
 s32 PolishedScoreReactiveMove(const struct BattlePokemon *user, const struct BattlePokemon *target, u32 slot,

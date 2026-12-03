@@ -3,6 +3,8 @@
 #include "polished_lifecycle.h"
 #include "battle.h"
 #include "battle_setup.h"
+#include "battle_main.h"
+#include "pokemon.h"
 #include "battle_hold_effects.h"
 #include "battle_stat_change.h"
 #include "battle_util.h"
@@ -32,7 +34,8 @@ struct PolishedIntimidateFrame
     enum Ability lastAbility;
     enum Item lastItem;
     enum Move move;
-    u8 phase, index, pack;
+    enum Species reserveBase;
+    u8 phase, index, pack, packPartyIndex, targetAttack;
     u8 switchIn, battlerSwitchIn, counter, hazards;
     u8 entrants;
     bool8 sorted, intimidate, adrenaline, blocked, switched;
@@ -40,10 +43,12 @@ struct PolishedIntimidateFrame
 static EWRAM_DATA struct PolishedIntimidateFrame sPolishedIntimidate[2 * PARTY_SIZE + 1] = {0};
 static EWRAM_DATA u8 sPolishedIntimidateDepth = 0;
 static EWRAM_DATA u8 sPolishedGasExitDepth = 0;
+static EWRAM_DATA bool8 sUninterruptedEntry = FALSE;
 
 void ResetPolishedEntryItems(void)
 {
     sPolishedIntimidateDepth = sPolishedGasExitDepth = 0;
+    sUninterruptedEntry = FALSE;
 }
 
 void PolishedGasExit(bool32 active)
@@ -54,6 +59,41 @@ void PolishedGasExit(bool32 active)
         sPolishedGasExitDepth++;
     else if (sPolishedGasExitDepth)
         sPolishedGasExitDepth--;
+}
+
+static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId target)
+{
+    // An ordinary trainer sends out first at battle opening. A manual player
+    // switch likewise loads the incoming player's species in SendInUserPkmn.
+    bool32 opening = gBattleStruct->eventState.beforeFirstTurn == FIRST_TURN_FAINTED_BATTLERS;
+    bool32 manual = gCurrentTurnActionNumber < gBattlersCount
+                 && gBattlerByTurnOrder[gCurrentTurnActionNumber] == user
+                 && gChosenActionByBattler[user] == B_ACTION_SWITCH
+                 && !gBattleStruct->battlerState[target].switchIn;
+    if ((!opening && !manual) || sPolishedIntimidateDepth != 1 || GetBattlerSide(user) != B_SIDE_PLAYER
+     || !gBattleStruct->battlerState[user].switchIn || gBattleStruct->eventState.switchIn != SWITCH_IN_EVENTS_FIRST_BLOCK
+     || gBattleStruct->eventState.battlerSwitchIn != FIRST_EVENT_BLOCK_GENERAL_ABILITIES
+     || gBattleMons[user].volatiles.transformed || gBattleMons[target].volatiles.transformed
+     || GetMonAbility(GetBattlerMon(user)) != ABILITY_INTIMIDATE)
+        return SPECIES_NONE;
+
+    // A successful visible stat animation calls BattleAnimRestoreHUDs. Its
+    // last GetBaseData reads the outgoing trainer mon in DrawEnemyHUD.
+    if (!gSaveBlock2Ptr->optionsBattleSceneOff)
+        return GetMonData(GetBattlerMon(target), MON_DATA_SPECIES);
+    // Without that redraw, an intervening entry effect may have overwritten
+    // the player's send-in data before Intimidate. Do not guess its types.
+    return sUninterruptedEntry ? GetMonData(GetBattlerMon(user), MON_DATA_SPECIES) : SPECIES_NONE;
+}
+
+enum Species PolishedEntryPackReserveBase(enum BattlerId holder)
+{
+    if (!sPolishedIntimidateDepth)
+        return SPECIES_NONE;
+    const struct PolishedIntimidateFrame *frame = &sPolishedIntimidate[sPolishedIntimidateDepth - 1];
+    if (frame->switched && frame->pack == holder && frame->packPartyIndex == gBattlerPartyIndexes[holder])
+        return frame->reserveBase;
+    return SPECIES_NONE;
 }
 
 void PolishedBeginIntimidate(enum BattlerId battler)
@@ -72,7 +112,10 @@ void PolishedBeginIntimidate(enum BattlerId battler)
     frame->lastItem = gLastUsedItem;
     frame->move = gCurrentMove;
     frame->scripting = gBattleScripting;
-    enum Ability ability = GetBattlerAbility(GetOppositeBattler(battler));
+    enum BattlerId target = GetOppositeBattler(battler);
+    frame->reserveBase = IntimidateReserveBase(battler, target);
+    frame->targetAttack = gBattleMons[target].statStages[STAT_ATK];
+    enum Ability ability = GetBattlerAbility(target);
     // These four source immunities return before the herb checks. Clear Body,
     // Mist and a stage already at -6 still reach them.
     frame->blocked = ability == ABILITY_INNER_FOCUS || ability == ABILITY_OWN_TEMPO
@@ -102,6 +145,7 @@ static void SavePolishedEntryParent(struct PolishedIntimidateFrame *frame)
 
 static void RestorePolishedEntryParent(struct PolishedIntimidateFrame *frame)
 {
+    sUninterruptedEntry = FALSE; // The nested send-in already loaded another species.
     gBattleStruct->eventState.switchIn = frame->switchIn;
     gBattleStruct->eventState.battlerSwitchIn = frame->battlerSwitchIn;
     gBattleStruct->switchInBattlerCounter = frame->counter;
@@ -172,6 +216,10 @@ bool32 PolishedIntimidateItems(void)
         if (!sPolishedGasExitDepth && !gBattleOutcome && frame->pack != MAX_BATTLERS_COUNT
          && IsBattlerAlive(frame->pack) && CanBattlerSwitch(frame->pack))
         {
+            frame->packPartyIndex = gBattlerPartyIndexes[frame->pack];
+            if (frame->pack != GetOppositeBattler(frame->user)
+             || gBattleMons[frame->pack].statStages[STAT_ATK] >= frame->targetAttack)
+                frame->reserveBase = SPECIES_NONE;
             SavePolishedEntryParent(frame);
             gBattleScripting.battler = frame->pack;
             gLastUsedItem = gBattleMons[frame->pack].item;
@@ -224,7 +272,7 @@ static enum Hazards GetPolishedEntryHazard(enum BattleSide side)
     return HAZARDS_NONE;
 }
 
-bool32 DoSwitchInEvents(void)
+static bool32 RunSwitchInEvent(void)
 {
     enum BattlerId battler;
 
@@ -244,6 +292,7 @@ bool32 DoSwitchInEvents(void)
             gBattlersBySpeed[i] = i;
         if (UsesPolishedLifecycle())
         {
+            sUninterruptedEntry = TRUE;
             PolishedBeginEntryHazards();
             SortPolishedBattlersBySpeed(gBattlersBySpeed);
         }
@@ -453,6 +502,14 @@ bool32 DoSwitchInEvents(void)
         break;
     }
     return FALSE;
+}
+
+bool32 DoSwitchInEvents(void)
+{
+    bool32 effect = RunSwitchInEvent();
+    if (effect)
+        sUninterruptedEntry = FALSE;
+    return effect;
 }
 
 static bool32 CanBattlerBeHealed(enum BattlerId battler)

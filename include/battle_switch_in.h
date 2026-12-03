@@ -6,6 +6,7 @@
 bool32 DoSwitchInEvents(void);
 void PolishedBeginIntimidate(enum BattlerId battler);
 bool32 PolishedIntimidateItems(void);
+enum Species PolishedEntryPackReserveBase(enum BattlerId holder);
 void PolishedGasExit(bool32 active);
 void ResetPolishedEntryItems(void);
 
