@@ -18,8 +18,17 @@
 #include "constants/battle.h"
 #include "constants/moves.h"
 
-static bool32 FirstEventBlockEvents(struct BattleCalcValues *calcValues);
-static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Ability ability, enum HoldEffect holdEffect, enum Hazards hazardType);
+// Which battler's base types the source last loaded during this entry.
+enum PolishedEntryBase
+{
+    ENTRY_BASE_UNKNOWN,
+    ENTRY_BASE_PLAYER,
+    ENTRY_BASE_TRAINER,
+};
+
+static bool32 FirstEventBlockEvents(struct BattleCalcValues *calcValues, enum PolishedEntryBase *afterEffect);
+static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Ability ability, enum HoldEffect holdEffect,
+                                  enum Hazards hazardType, enum PolishedEntryBase *afterEffect);
 static bool32 SecondEventBlockEvents(struct BattleCalcValues *calcValues);
 
 // CheckStatHerbsAfterIntimidate has its own reservation and recursively runs
@@ -43,12 +52,12 @@ struct PolishedIntimidateFrame
 static EWRAM_DATA struct PolishedIntimidateFrame sPolishedIntimidate[2 * PARTY_SIZE + 1] = {0};
 static EWRAM_DATA u8 sPolishedIntimidateDepth = 0;
 static EWRAM_DATA u8 sPolishedGasExitDepth = 0;
-static EWRAM_DATA bool8 sUninterruptedEntry = FALSE;
+static EWRAM_DATA enum PolishedEntryBase sPolishedEntryBase = ENTRY_BASE_UNKNOWN;
 
 void ResetPolishedEntryItems(void)
 {
     sPolishedIntimidateDepth = sPolishedGasExitDepth = 0;
-    sUninterruptedEntry = FALSE;
+    sPolishedEntryBase = ENTRY_BASE_UNKNOWN;
 }
 
 void PolishedGasExit(bool32 active)
@@ -79,11 +88,11 @@ static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId ta
 
     // A successful visible stat animation calls BattleAnimRestoreHUDs. Its
     // last GetBaseData reads the outgoing trainer mon in DrawEnemyHUD.
-    if (!gSaveBlock2Ptr->optionsBattleSceneOff)
+    if (!gSaveBlock2Ptr->optionsBattleSceneOff || sPolishedEntryBase == ENTRY_BASE_TRAINER)
         return GetMonData(GetBattlerMon(target), MON_DATA_SPECIES);
     // Without that redraw, an intervening entry effect may have overwritten
     // the player's send-in data before Intimidate. Do not guess its types.
-    return sUninterruptedEntry ? GetMonData(GetBattlerMon(user), MON_DATA_SPECIES) : SPECIES_NONE;
+    return sPolishedEntryBase == ENTRY_BASE_PLAYER ? GetMonData(GetBattlerMon(user), MON_DATA_SPECIES) : SPECIES_NONE;
 }
 
 enum Species PolishedEntryPackReserveBase(enum BattlerId holder)
@@ -145,7 +154,7 @@ static void SavePolishedEntryParent(struct PolishedIntimidateFrame *frame)
 
 static void RestorePolishedEntryParent(struct PolishedIntimidateFrame *frame)
 {
-    sUninterruptedEntry = FALSE; // The nested send-in already loaded another species.
+    sPolishedEntryBase = ENTRY_BASE_UNKNOWN; // The nested send-in already loaded another species.
     gBattleStruct->eventState.switchIn = frame->switchIn;
     gBattleStruct->eventState.battlerSwitchIn = frame->battlerSwitchIn;
     gBattleStruct->switchInBattlerCounter = frame->counter;
@@ -272,14 +281,18 @@ static enum Hazards GetPolishedEntryHazard(enum BattleSide side)
     return HAZARDS_NONE;
 }
 
-static bool32 RunSwitchInEvent(void)
+static bool32 RunSwitchInEvent(enum PolishedEntryBase *afterEffect)
 {
     enum BattlerId battler;
 
     struct BattleCalcValues calcValues = {0};
     for (battler = 0; battler < gBattlersCount; battler++)
     {
-        if (!IsBattlerAlive(battler))
+        // SpikesDamage checks grounding once for both layers. A lethal
+        // Spikes hit still leaves Iron Ball and immunities in force for Toxic Spikes.
+        if (!IsBattlerAlive(battler)
+         && !(gBattleStruct->eventState.switchIn == SWITCH_IN_EVENTS_POLISHED_HAZARDS
+           && gBattleStruct->battlerState[battler].switchIn))
             continue;
         calcValues.abilities[battler] = GetBattlerAbility(battler);
         calcValues.holdEffects[battler] = GetBattlerHoldEffect(battler);
@@ -292,7 +305,7 @@ static bool32 RunSwitchInEvent(void)
             gBattlersBySpeed[i] = i;
         if (UsesPolishedLifecycle())
         {
-            sUninterruptedEntry = TRUE;
+            sPolishedEntryBase = ENTRY_BASE_PLAYER;
             PolishedBeginEntryHazards();
             SortPolishedBattlersBySpeed(gBattlersBySpeed);
         }
@@ -323,7 +336,7 @@ static bool32 RunSwitchInEvent(void)
             battler = gBattlersBySpeed[gBattleStruct->switchInBattlerCounter];
             calcValues.battlerAtk = battler;
             while (gBattleStruct->eventState.battlerSwitchIn < FIRST_EVENT_BLOCK_GENERAL_ABILITIES)
-                if (FirstEventBlockEvents(&calcValues))
+                if (FirstEventBlockEvents(&calcValues, afterEffect))
                     return TRUE;
             // SpikesDamage ends with HandleEntryItems for this battler,
             // before the other side's hazards and either entry ability.
@@ -396,7 +409,7 @@ static bool32 RunSwitchInEvent(void)
             calcValues.battlerAtk = battler;
             while (gBattleStruct->eventState.battlerSwitchIn != FIRST_EVENT_BLOCK_COUNT)
             {
-                if (FirstEventBlockEvents(&calcValues))
+                if (FirstEventBlockEvents(&calcValues, afterEffect))
                     return TRUE;
             }
 
@@ -506,9 +519,10 @@ static bool32 RunSwitchInEvent(void)
 
 bool32 DoSwitchInEvents(void)
 {
-    bool32 effect = RunSwitchInEvent();
+    enum PolishedEntryBase afterEffect = ENTRY_BASE_UNKNOWN;
+    bool32 effect = RunSwitchInEvent(&afterEffect);
     if (effect)
-        sUninterruptedEntry = FALSE;
+        sPolishedEntryBase = afterEffect;
     return effect;
 }
 
@@ -532,7 +546,7 @@ static bool32 CanBattlerBeHealed(enum BattlerId battler)
     return FALSE;
 }
 
-static bool32 FirstEventBlockEvents(struct BattleCalcValues *calcValues)
+static bool32 FirstEventBlockEvents(struct BattleCalcValues *calcValues, enum PolishedEntryBase *afterEffect)
 {
     bool32 effect = FALSE;
     enum BattlerId battler = calcValues->battlerAtk;
@@ -616,7 +630,8 @@ static bool32 FirstEventBlockEvents(struct BattleCalcValues *calcValues)
             }
             else
             {
-                effect = TryHazardsOnSwitchIn(battler, calcValues->abilities[battler], calcValues->holdEffects[battler], hazard);
+                effect = TryHazardsOnSwitchIn(battler, calcValues->abilities[battler],
+                                              calcValues->holdEffects[battler], hazard, afterEffect);
             }
         }
         break;
@@ -654,7 +669,8 @@ static void SetDmgHazardsBattlescript(enum BattlerId battler, u8 multistringId)
     BattleScriptCall(BattleScript_DmgHazardsOnBattler);
 }
 
-static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Ability ability, enum HoldEffect holdEffect, enum Hazards hazardType)
+static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Ability ability, enum HoldEffect holdEffect,
+                                  enum Hazards hazardType, enum PolishedEntryBase *afterEffect)
 {
     bool32 effect = FALSE;
     enum BattleSide side = GetBattlerSide(battler);
@@ -672,6 +688,8 @@ static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Ability ability,
             s32 spikesDmg = GetNonDynamaxMaxHP(battler) / ((5 - gSideTimers[side].spikesAmount) * 2);
             SetPassiveDamageAmount(battler, spikesDmg);
             SetDmgHazardsBattlescript(battler, B_MSG_PKMNHURTBYSPIKES);
+            // SubtractHPFromUser refreshes both HUDs, even with scenes off.
+            *afterEffect = ENTRY_BASE_TRAINER;
             effect = TRUE;
         }
         break;
@@ -704,10 +722,16 @@ static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Ability ability,
             RemoveHazardFromField(side, HAZARDS_TOXIC_SPIKES);
             gEffectBattler = battler;
             BattleScriptCall(BattleScript_ToxicSpikesAbsorbed);
+            // The source just clears the layers. The GBA's absorption text
+            // preserves the last source load, including an earlier Spikes hit.
+            *afterEffect = sPolishedEntryBase;
             clearedToxicSpikes = TRUE;
             effect = TRUE;
         }
-        else if (IsBattlerAffectedByHazards(battler, holdEffect, TRUE)
+        // Source SpikesDamage continues through Toxic Spikes at zero HP.
+        // Grounding and Heavy Boots have already been checked above.
+        else if ((gBattleStruct->eventState.switchIn == SWITCH_IN_EVENTS_POLISHED_HAZARDS
+               || IsBattlerAffectedByHazards(battler, holdEffect, TRUE))
               && CanBePoisoned(battler, battler, ABILITY_NONE, ability))
         {
             gBattleScripting.battler = battler;
@@ -723,6 +747,8 @@ static bool32 TryHazardsOnSwitchIn(enum BattlerId battler, enum Ability ability,
                 gBattleMons[battler].status1 |= STATUS1_POISON;
             }
 
+            // ToxicSpikes calls RefreshBattleHuds after applying either poison.
+            *afterEffect = ENTRY_BASE_TRAINER;
             BtlController_EmitSetMonData(battler, B_COMM_TO_CONTROLLER, REQUEST_STATUS_BATTLE, 0, sizeof(gBattleMons[battler].status1), &gBattleMons[battler].status1);
             MarkBattlerForControllerExec(battler);
             effect = TRUE;

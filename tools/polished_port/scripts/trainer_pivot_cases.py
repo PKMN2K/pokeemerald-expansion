@@ -543,6 +543,28 @@ def replay_item_reserves(driver, elf, directory, output, context):
         game.close()
 
 
+def wait_for_action_menu(game, label):
+    for _ in range(600):
+        if controller(game, 'HandleInputChooseAction'):
+            return
+        game.press(A, 12)
+    raise AssertionError((label, 'action menu'))
+
+
+def switch_to_second_mon(game, history, party_cursor, previous, label):
+    choose_cell(game, 'gActionSelectionCursor', 2)
+    for _ in range(250):
+        if task_active(game, 'Task_HandleChooseMonInput'):
+            assert struct.unpack('<4H', game.read(history, 8)) == previous, label
+            if game.read(party_cursor, 1)[0] == 1:
+                game.press(A, 16)
+                return
+            game.press(RIGHT, 12)
+        else:
+            game.frames(8)
+    raise AssertionError((label, 'player party selection'))
+
+
 def replay_entry_packs(driver, elf, directory, output, context):
     reference = json.loads(ENTRY_PACK_REFERENCE.read_text())
     release = reference['contexts'][context]
@@ -569,30 +591,14 @@ def replay_entry_packs(driver, elf, directory, output, context):
             game.restore('entry-pack-selection')
             game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
             if manual:
-                for _ in range(600):
-                    if controller(game, 'HandleInputChooseAction'):
-                        break
-                    game.press(A, 10)
-                else:
-                    raise AssertionError((context, name, 'initial action menu'))
+                wait_for_action_menu(game, (context, name))
                 assert game.read(indexes, 4) == bytes(4) and game.read(history, 8) == bytes(8), name
                 assert party(game, enemy=True)[0]['item'] == pack, name
                 select_next_move(game, 0)
                 previous = (ids['SPLASH'], 0, 0, 0)
                 wait_for_reveal(game, history, (0, 0, 0, 0), previous)
                 finish_announced_turn(game, history, previous)
-                choose_cell(game, 'gActionSelectionCursor', 2)  # Pokémon
-                for _ in range(250):
-                    if task_active(game, 'Task_HandleChooseMonInput'):
-                        assert struct.unpack('<4H', game.read(history, 8)) == previous, name
-                        if game.read(party_cursor, 1)[0] == 1:
-                            game.press(A, 16)
-                            break
-                        game.press(RIGHT, 12)
-                    else:
-                        game.frames(8)
-                else:
-                    raise AssertionError((context, name, 'player party selection'))
+                switch_to_second_mon(game, history, party_cursor, previous, (context, name))
             saw_drop = saw_pack = False
             for _ in range(1000):
                 msg = battle_message(game)

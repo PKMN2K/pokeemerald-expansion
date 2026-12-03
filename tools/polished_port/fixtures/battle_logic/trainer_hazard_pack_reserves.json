@@ -1,0 +1,318 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "routine": "GetSwitchScores",
+  "deferred_switch": 69,
+  "contexts": {
+    "spikes_off": {
+      "hp": 132,
+      "status": "healthy",
+      "spikes": 1,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choices_sha256": "e8ae9dca5f459d2075809ba5f017683fd2067f8f74d55aa60670672b8dde3b2b"
+    },
+    "spikes_on": {
+      "hp": 132,
+      "status": "healthy",
+      "spikes": 1,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choices_sha256": "e8ae9dca5f459d2075809ba5f017683fd2067f8f74d55aa60670672b8dde3b2b"
+    },
+    "toxic_spikes_off": {
+      "hp": 150,
+      "status": "poison",
+      "spikes": 0,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choices_sha256": "e8ae9dca5f459d2075809ba5f017683fd2067f8f74d55aa60670672b8dde3b2b"
+    },
+    "toxic_spikes_on": {
+      "hp": 150,
+      "status": "poison",
+      "spikes": 0,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choices_sha256": "e8ae9dca5f459d2075809ba5f017683fd2067f8f74d55aa60670672b8dde3b2b"
+    },
+    "both_off": {
+      "hp": 132,
+      "status": "poison",
+      "spikes": 1,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choices_sha256": "e8ae9dca5f459d2075809ba5f017683fd2067f8f74d55aa60670672b8dde3b2b"
+    },
+    "both_on": {
+      "hp": 132,
+      "status": "poison",
+      "spikes": 1,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choices_sha256": "e8ae9dca5f459d2075809ba5f017683fd2067f8f74d55aa60670672b8dde3b2b"
+    }
+  },
+  "choice_table": "trainer_entry_pack_reserves.json#choices.GEODUDE",
+  "controls": {
+    "layers_0_2_off": {
+      "hp": 150,
+      "status": "toxic",
+      "spikes": 0,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_0_2_on": {
+      "hp": 150,
+      "status": "toxic",
+      "spikes": 0,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_1_2_off": {
+      "hp": 132,
+      "status": "toxic",
+      "spikes": 1,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_1_2_on": {
+      "hp": 132,
+      "status": "toxic",
+      "spikes": 1,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_2_0_off": {
+      "hp": 125,
+      "status": "healthy",
+      "spikes": 2,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_2_0_on": {
+      "hp": 125,
+      "status": "healthy",
+      "spikes": 2,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_2_1_off": {
+      "hp": 125,
+      "status": "poison",
+      "spikes": 2,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_2_1_on": {
+      "hp": 125,
+      "status": "poison",
+      "spikes": 2,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_2_2_off": {
+      "hp": 125,
+      "status": "toxic",
+      "spikes": 2,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_2_2_on": {
+      "hp": 125,
+      "status": "toxic",
+      "spikes": 2,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_3_0_off": {
+      "hp": 113,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_3_0_on": {
+      "hp": 113,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_3_1_off": {
+      "hp": 113,
+      "status": "poison",
+      "spikes": 3,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_3_1_on": {
+      "hp": 113,
+      "status": "poison",
+      "spikes": 3,
+      "toxic_spikes": 1,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_3_2_off": {
+      "hp": 113,
+      "status": "toxic",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "layers_3_2_on": {
+      "hp": 113,
+      "status": "toxic",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "airborne_off": {
+      "hp": 150,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GYARADOS",
+      "choice": [2, 11]
+    },
+    "airborne_on": {
+      "hp": 150,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "absorbs_toxic_spikes_off": {
+      "hp": 150,
+      "status": "healthy",
+      "spikes": 0,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "QWILFISH",
+      "choice": [2, 12]
+    },
+    "absorbs_toxic_spikes_on": {
+      "hp": 150,
+      "status": "healthy",
+      "spikes": 0,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "absorbs_after_spikes_off": {
+      "hp": 125,
+      "status": "healthy",
+      "spikes": 2,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "absorbs_after_spikes_on": {
+      "hp": 125,
+      "status": "healthy",
+      "spikes": 2,
+      "toxic_spikes": 0,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "boots_off": {
+      "hp": 150,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "QWILFISH",
+      "choice": [2, 12]
+    },
+    "boots_on": {
+      "hp": 150,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "already_poisoned_off": {
+      "hp": 150,
+      "status": "poison",
+      "spikes": 0,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GYARADOS",
+      "choice": [2, 11]
+    },
+    "already_poisoned_on": {
+      "hp": 150,
+      "status": "poison",
+      "spikes": 0,
+      "toxic_spikes": 2,
+      "pack": "consumed",
+      "base_species": "GEODUDE",
+      "choice": [3, 12]
+    },
+    "spikes_knockout_off": {
+      "hp": 0,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "status_before_faint_cleanup": "toxic",
+      "pack": "retained",
+      "choice": null
+    },
+    "spikes_knockout_on": {
+      "hp": 0,
+      "status": "healthy",
+      "spikes": 3,
+      "toxic_spikes": 2,
+      "status_before_faint_cleanup": "toxic",
+      "pack": "retained",
+      "choice": null
+    }
+  }
+}

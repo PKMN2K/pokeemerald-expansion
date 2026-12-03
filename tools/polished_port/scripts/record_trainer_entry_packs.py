@@ -14,9 +14,10 @@ from build_pokemon_learnsets import PIN
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from record_trainer_replacements import source_tables
 from trainer_pivot_cases import ENTRY_PACK_REFERENCE, choices_digest, release_move_records
+from trainer_hazard_pack_cases import HAZARD_PACKS, HAZARD_CONTROLS, HAZARD_PACK_REFERENCE
 
 
-def record(rom_path, sym_path):
+def record(rom_path, sym_path, *, hazards=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -79,7 +80,27 @@ def record(rom_path, sym_path):
         put('hROMBank', bank)
         emu.register_file.PC = addr
 
-    def entry(manual, scenes, inverse, control):
+    def lay_hazards(hazard):
+        # Both commands return in the same bank. Run their animations and text,
+        # and verify the actual field counters after every successful use.
+        put('hBattleTurn', 1)
+        for move, count, increment in [('SPIKES', hazard.spikes, 0x10), ('TOXIC_SPIKES', hazard.toxic, 0x40)]:
+            for _ in range(count):
+                routine = 'BattleCommand_' + move.lower().replace('_', '')
+                bank, sentinel = labels['FailSpikes']
+                assert labels[routine][0] == bank
+                sp = emu.register_file.SP - 2
+                mem[sp:sp + 2] = [sentinel & 255, sentinel >> 8]
+                emu.register_file.SP = sp
+                put('wCurEnemyMove', moves[move])
+                put('wEnemyMoveStruct', moves[move])
+                before = read('wPlayerHazards')[0]
+                with breakpoint('FailSpikes'):
+                    start(routine)
+                    run_to('FailSpikes', 1800, advance_text=True)
+                assert read('wPlayerHazards') == [before + increment] and emu.register_file.SP == sp + 2
+
+    def entry(manual, scenes, inverse, control, hazard=None):
         # Capture one real battle per situation. No graphics or gameplay routine
         # is skipped: an enabled stat animation redraws both HUDs and reloads
         # the enemy's base data before the trainer scores its reserves.
@@ -97,8 +118,13 @@ def record(rom_path, sym_path):
         put('wPartyCount', 2 if manual else 1)
         put('wOTPartyCount', 4)
         if manual:
-            mon('wPartyMon1', 'PSYDUCK', 150)
-        mon('wPartyMon2' if manual else 'wPartyMon1', 'GYARADOS', 150)
+            mon('wPartyMon1', 'DUGTRIO' if hazard else 'PSYDUCK', 150)
+            if hazard:
+                put('wPartyMon1Ability', 0x40)  # Arena Trap until the manual switch.
+        player = hazard.species if hazard else 'GYARADOS'
+        mon('wPartyMon2' if manual else 'wPartyMon1', player, 150, item=items[hazard.item] if hazard else 0)
+        if player == 'QWILFISH':
+            put('wPartyMon2Ability', 0x60)  # Intimidate is its hidden ability.
         lead = 'ZUBAT' if control and not manual else 'GEODUDE'
         mon('wOTPartyMon1', lead, 150, item=items['EJECT_PACK'])
         mon('wOTPartyMon2', 'RATTATA', 0)
@@ -116,28 +142,56 @@ def record(rom_path, sym_path):
             with breakpoint('BattleTurn'):
                 run_to('BattleTurn', 2000, advance_text=True)
             assert read('wEnemyMonItem') == [items['EJECT_PACK']]
+            if hazard:
+                lay_hazards(hazard)
+                # DoBattle has recalculated party stats. Match the controlled
+                # 150 max HP of the GBA entrant before either engine sends it in.
+                put('wPartyMon2MaxHP', 0, 150)
+                put('wPartyMon2HP', 0, 1 if hazard.entrant == 'faints' else 150)
+                put('wPartyMon2Status', 8 if hazard.entrant == 'poisoned' else 0)
             put('wPlayerUsedMoves', moves['SPLASH'], 0, 0, 0)
             put('hBattleTurn', 0)
             put('wPlayerSwitchTarget', 2)  # The player selected the second party slot.
             put('wDeferredSwitch', 0x13)  # DEFERRED | EXPLICIT | PURSUIT
             start('DeferredSwitch')
-        stop = 'BattleTurn' if control else 'GetSwitchScores'
+        faint = hazard and hazard.entrant == 'faints'
+        stop = 'BattleTurn' if control or faint else 'GetSwitchScores'
         with breakpoint(stop):
             run_to(stop, 2200, advance_text=True)
         assert read('wCurBattleMon') == [int(manual)] and read('wCurOTMon') == [0]
-        assert read('wBattleMonSpecies') == [species['GYARADOS']['source_table_index']]
+        assert read('wBattleMonSpecies') == [species[player]['source_table_index']]
         assert read('wPlayerAbility') == [abilities.index('INTIMIDATE')]
         assert read('wPlayerUsedMoves', 4) == [0] * 4
         stage = read('wEnemyStatLevels')[0]
         held = read('wOTPartyMon1Item')
+        if hazard:
+            field = read('wPlayerHazards')[0]
+            state = dict(hp=int.from_bytes(bytes(read('wBattleMonHP', 2)), 'big'),
+                         status={0: 'healthy', 8: 'poison', 136: 'toxic'}.get(read('wBattleMonStatus')[0]),
+                         spikes=(field >> 4) & 3, toxic_spikes=(field >> 6) & 3)
+            assert state['status'] is not None, (hazard, read('wBattleMonStatus'))
+            if faint:
+                assert state['hp'] == 0 and stage == 7 and held == [items['EJECT_PACK']]
+                # The second layer can still poison at zero HP. Observe the
+                # cartridge again after ResolveFaints, at the forced party menu.
+                state['status_before_faint_cleanup'] = state['status']
+                assert read('wWhichMonFaintedFirst') == [1]
+                with breakpoint('ForcePickSwitchMonInBattle'):
+                    start('HandleBetweenTurnEffects')
+                    run_to('ForcePickSwitchMonInBattle', 2200, advance_text=True)
+                assert read('wBattleMonStatus') == read('wPartyMon2Status') == [0]
+                assert read('wOTPartyMon1Item') == held and read('wCurOTMon') == [0]
+                return {**state, 'status': 'healthy', 'pack': 'retained', 'choice': None}, {}
         if control:
             assert held == read('wEnemyMonItem') == [items['EJECT_PACK']]
             assert stage == (6 if manual else 7)
             return 'retained_without_reserve' if manual else 'retained_with_inner_focus'
         assert read('wDeferredSwitch') == [0x45] and read('hBattleTurn') == [1]
         assert held == read('wEnemyMonItem') == [0] and stage == 6
-        base = lead if scenes else 'GYARADOS'
-        assert read('wBaseType', 2) == [types[t.removeprefix('TYPE_')] for t in species[base]['types']]
+        base, = [name for name in (lead, player) if read('wBaseType', 2) ==
+                 [types[t.removeprefix('TYPE_')] for t in species[name]['types']]]
+        if not hazard:
+            assert base == (lead if scenes else player)
         checkpoint = io.BytesIO()
         emu.save_state(checkpoint)
         choices = {}
@@ -145,6 +199,8 @@ def record(rom_path, sym_path):
         # exact entry state for each reserve move on this battle’s type chart.
         with breakpoint('SendInUserPkmn'):
             for row in identities:
+                if hazard and hazard not in HAZARD_PACKS.values() and row['source_move'] != 'THUNDERPUNCH':
+                    continue
                 checkpoint.seek(0)
                 emu.load_state(checkpoint)
                 put('wOTPartyMon3Moves', row['source_id'])
@@ -152,6 +208,8 @@ def record(rom_path, sym_path):
                 slot = read('wEnemySwitchTarget')[0] - 1
                 assert slot in (2, 3), (row['source_move'], slot)
                 choices[('inverse_' if inverse else '') + row['source_move']] = [slot, read('wEnemyAISwitchScore')[0]]
+        if hazard:
+            return dict(**state, pack='consumed', base_species=base), choices
         return base, choices
 
     boot = io.BytesIO()
@@ -159,6 +217,24 @@ def record(rom_path, sym_path):
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if hazards:
+            reference = json.loads(ENTRY_PACK_REFERENCE.read_text())['choices']['GEODUDE']
+            controls = {}
+            for name, hazard in (HAZARD_PACKS | HAZARD_CONTROLS).items():
+                for scenes in (False, True):
+                    key = name + ('_on' if scenes else '_off')
+                    state, choices = entry(True, scenes, False, False, hazard)
+                    if name in HAZARD_CONTROLS:
+                        controls[key] = {**state, 'choice': choices.get('THUNDERPUNCH')}
+                        continue
+                    inverse_state, inverse_choices = entry(True, scenes, True, False, hazard)
+                    assert state == inverse_state, key
+                    choices.update(inverse_choices)
+                    assert choices == reference, key
+                    contexts[key] = {**state, 'choices_sha256': choices_digest(choices)}
+            return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                        routine='GetSwitchScores', deferred_switch=0x45, contexts=contexts,
+                        choice_table='trainer_entry_pack_reserves.json#choices.GEODUDE', controls=controls)
         for manual in (False, True):
             for scenes in (False, True):
                 name = ('switch' if manual else 'opening') + ('_on' if scenes else '_off')
@@ -182,11 +258,16 @@ if __name__ == '__main__':
     parser.add_argument('rom', type=Path)
     parser.add_argument('symbols', type=Path)
     parser.add_argument('--write', action='store_true')
+    parser.add_argument('--hazards', action='store_true', help='Record the manual switch after Spikes and Toxic Spikes.')
     args = parser.parse_args()
-    observed = record(args.rom, args.symbols)
+    reference = HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
+    observed = record(args.rom, args.symbols, hazards=args.hazards)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
-        ENTRY_PACK_REFERENCE.write_text(formatted + '\n')
-    elif observed != json.loads(ENTRY_PACK_REFERENCE.read_text()):
+        reference.write_text(formatted + '\n')
+    elif observed != json.loads(reference.read_text()):
         raise ValueError('Release entry observations differ from the recorded fixture.')
-    print('Verified 2040 reserve choices and four Eject Pack controls in Polished Crystal v3.2.3.')
+    if args.hazards:
+        print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} hazard reserve choices and {len(observed['controls'])} controls in Polished Crystal v3.2.3.")
+    else:
+        print('Verified 2040 reserve choices and four Eject Pack controls in Polished Crystal v3.2.3.')

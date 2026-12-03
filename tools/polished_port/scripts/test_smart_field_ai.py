@@ -8,6 +8,7 @@ import struct
 from trainer_move_history_cases import CALLED_MOVES, replay_history
 import trainer_replacement_cases as replacements
 import trainer_pivot_cases as pivots
+import trainer_hazard_pack_cases as hazard_packs
 import trainer_transform_cases as transforms
 import basic_ai_field_cases as basic_cases
 import smart_ai_reactive_cases as reactive_cases
@@ -325,14 +326,17 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
     if pivot_group:
-        contexts = {'items': pivots.ITEM_PIVOTS, 'hits': pivots.HIT_PIVOTS, 'entry': pivots.ENTRY_PACK_KEYS}[pivot_group]
+        contexts = {'items': pivots.ITEM_PIVOTS, 'hits': pivots.HIT_PIVOTS, 'entry': pivots.ENTRY_PACK_KEYS,
+                    'hazards': [f'{kind}_{scenes}' for kind in hazard_packs.HAZARD_PACKS for scenes in ('off', 'on')]}[pivot_group]
         hit_rows = pivots.hit_pivot_cases() if pivot_group == 'hits' else None
         with ThreadPoolExecutor(max_workers=len(contexts)) as workers:
             jobs = {}
             for context in contexts:
                 state = directory / context
                 state.mkdir()
-                if pivot_group == 'entry':
+                if pivot_group == 'hazards':
+                    jobs[context] = workers.submit(hazard_packs.replay, driver, elf, state, output, context)
+                elif pivot_group == 'entry':
                     jobs[context] = workers.submit(pivots.replay_entry_packs, driver, elf, state, output, context)
                 elif pivot_group == 'items':
                     jobs[context] = workers.submit(pivots.replay_item_reserves, driver, elf, state, output, context)

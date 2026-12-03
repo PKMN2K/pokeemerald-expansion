@@ -14,6 +14,7 @@ import build_trainer_attributes as trainers
 import run_attack_suite as battle
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
+from trainer_hazard_pack_cases import HAZARD_CONTROLS, HAZARD_PACK_REFERENCE, HAZARD_PACKS, field_observation, hazard_group
 from trainer_move_history_cases import CALLED_MOVES
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  choices_digest, reserve_move_catalog)
@@ -43,7 +44,7 @@ DOMAIN_CHECKS = {
          'Polished systems Safari rewards exclude the unsent lead and retain held shares']),
     'ai': (
         ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
-         'trainer-entry-packs/report.json'],
+         'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -212,6 +213,31 @@ def check_probe(path, rom_hash, pin):
             if (set(choices) != both_charts or data['pivots'][context] != dict(choices=choices, control=control)
                     or release['contexts'][context] != dict(base_species=base, choices_sha256=choices_digest(choices), control=control)):
                 raise ValueError(f'incorrect entry Pack choices, source types or control for {context}')
+    if path.parent.name == 'trainer-hazard-packs':
+        release = json.loads(HAZARD_PACK_REFERENCE.read_text())
+        entry = json.loads(ENTRY_PACK_REFERENCE.read_text())
+        choices = entry['choices']['GEODUDE']
+        identities = json.loads(MOVE_IDENTITIES.read_text())
+        moves = {row['source_move'] for row in identities['records'] if row['source_id']}
+        groups = {kind + '_' + scene for kind in HAZARD_PACKS for scene in ('off', 'on')}
+        controls = {name + '_' + scene for name in HAZARD_CONTROLS for scene in ('off', 'on')}
+        if (len(moves) != 255 or identities['source_commit'] != pin or entry['source_commit'] != pin
+                or set(choices) != moves | {'inverse_' + move for move in moves}
+                or release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or (release['routine'], release['deferred_switch']) != ('GetSwitchScores', 0x45)
+                or release['choice_table'] != 'trainer_entry_pack_reserves.json#choices.GEODUDE'
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash
+                or len(groups) != 6 or set(release['contexts']) != groups or set(data['pivots']) != groups
+                or len(controls) != 28 or set(release['controls']) != controls):
+            raise ValueError('missing release or production evidence for entry hazards and trainer Eject Pack')
+        for context in groups:
+            recorded = release['contexts'][context]
+            kind, scene = context.rsplit('_', 1)
+            expected_controls = {name + '_' + scene: field_observation(release['controls'][name + '_' + scene])
+                                 for name, hazard in HAZARD_CONTROLS.items() if hazard_group(hazard) == kind}
+            if (recorded['base_species'] != 'GEODUDE' or recorded['choices_sha256'] != choices_digest(choices)
+                    or data['pivots'][context] != dict(choices=choices, state=field_observation(recorded), controls=expected_controls)):
+                raise ValueError(f'incorrect hazard Pack reserve choices, field state or controls for {context}')
     if path.parent.name == 'suite3-contexts':
         smart = data['smart_field_ai']
         reference = json.loads((coverage.ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json').read_text())
