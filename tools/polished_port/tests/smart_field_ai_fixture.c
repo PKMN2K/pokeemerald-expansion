@@ -1,4 +1,5 @@
 #include "global.h"
+#include "data.h"
 #include "battle.h"
 #include "battle_main.h"
 #include "battle_setup.h"
@@ -725,9 +726,20 @@ static void SetReactiveParties(u16 keys)
 enum IndexedCases
 {
     CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES,
-    CASES_TELEPORT, CASES_U_TURN, CASES_VOLT_SWITCH,
+    CASES_TELEPORT, CASES_U_TURN, CASES_VOLT_SWITCH, CASES_ITEM_PIVOTS,
 };
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
+static EWRAM_DATA u8 sItemPivotIndex = 0;
+static const struct
+{
+    u16 keys;
+    enum Item item;
+    enum Move moves[MAX_MON_MOVES];
+} sItemPivots[] = {
+    {DPAD_UP, ITEM_EJECT_BUTTON, {MOVE_HIDDEN_POWER, MOVE_GROWL, MOVE_DEFENSE_CURL, MOVE_SPLASH}},
+    {DPAD_DOWN, ITEM_EJECT_PACK, {MOVE_LEER, MOVE_GROWL, MOVE_DEFENSE_CURL, MOVE_SPLASH}},
+    {DPAD_UP | A_BUTTON, ITEM_EJECT_PACK, {MOVE_SPLASH, MOVE_GROWL, MOVE_DEFENSE_CURL, MOVE_SHELL_SMASH}},
+};
 const volatile u16 gHistoryCalledMoves[] = { /* CALLED MOVES */ };
 const u16 gTransformSets[][MAX_MON_MOVES] = {
     /* TRANSFORM SETS */
@@ -745,6 +757,7 @@ const volatile u32 gPivotLayout[] = {
     offsetof(struct BattlePokemon, statStages[STAT_ATK]), TYPE_WATER,
     offsetof(struct BattleStruct, weatherDuration), B_WEATHER_RAIN_NORMAL,
     offsetof(struct BattlePokemon, hp), offsetof(struct BattlePokemon, maxHP),
+    ITEM_EJECT_BUTTON, ITEM_EJECT_PACK,
 };
 
 static const struct ReplacementCase
@@ -930,6 +943,18 @@ void CB2_MoveMachineAudit(void)
         gSmartAudit[0] = ARRAY_COUNT(sCases);
     }
     u16 keys = gMain.newKeys;
+    if (sIndexedCases == CASES_NONE)
+    {
+        for (u32 i = 0; i < ARRAY_COUNT(sItemPivots); i++)
+        {
+            if (keys == (START_BUTTON | SELECT_BUTTON | sItemPivots[i].keys))
+            {
+                sIndexedCases = CASES_ITEM_PIVOTS;
+                sItemPivotIndex = i;
+                return;
+            }
+        }
+    }
     if (sIndexedCases == CASES_NONE && (keys == (START_BUTTON | SELECT_BUTTON | DPAD_LEFT)
                                     || keys == (START_BUTTON | SELECT_BUTTON | DPAD_RIGHT)))
     {
@@ -960,6 +985,7 @@ void CB2_MoveMachineAudit(void)
     bool32 pivotCase = sIndexedCases == CASES_PIVOTS && caseIndex && caseIndex <= ARRAY_COUNT(gPivotSets);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
     const struct PivotChoice *pivotChoice = NULL;
+    struct PivotChoice itemChoice;
     bool32 inversePivot = FALSE;
     enum Move hitPivot = MOVE_NONE, lastReveal = MOVE_NONE;
     if (sIndexedCases == CASES_PIVOT_CHOICES && caseIndex && caseIndex <= ARRAY_COUNT(sPivotChoices))
@@ -967,17 +993,35 @@ void CB2_MoveMachineAudit(void)
         pivotChoice = &sPivotChoices[caseIndex - 1];
         inversePivot = pivotChoice->inverse;
     }
-    else if ((sIndexedCases == CASES_TELEPORT || sIndexedCases == CASES_U_TURN || sIndexedCases == CASES_VOLT_SWITCH)
+    else if ((sIndexedCases == CASES_TELEPORT || sIndexedCases == CASES_U_TURN || sIndexedCases == CASES_VOLT_SWITCH
+           || sIndexedCases == CASES_ITEM_PIVOTS)
           && caseIndex && caseIndex <= ARRAY_COUNT(sPairedPivotChoices) * 2 + (sIndexedCases != CASES_TELEPORT))
     {
         u32 pair = (caseIndex - 1) / 2;
-        bool32 protect = pair == ARRAY_COUNT(sPairedPivotChoices);
-        pivotChoice = &sPairedPivotChoices[protect ? 0 : pair];
+        bool32 control = pair == ARRAY_COUNT(sPairedPivotChoices);
+        pivotChoice = &sPairedPivotChoices[control ? 0 : pair];
         inversePivot = (caseIndex % 2 == 0);
-        if (sIndexedCases != CASES_TELEPORT)
+        if (sIndexedCases == CASES_ITEM_PIVOTS)
+        {
+            itemChoice = *pivotChoice;
+            memcpy(itemChoice.copiedMoves, sItemPivots[sItemPivotIndex].moves, sizeof(itemChoice.copiedMoves));
+            if (control)
+            {
+                if (itemChoice.copiedMoves[MAX_MON_MOVES - 1] == MOVE_SHELL_SMASH)
+                    itemChoice.copiedMoves[MAX_MON_MOVES - 1] = MOVE_AGILITY;
+                else
+                {
+                    // Imposter copies Suction Cups from the trainer's lead before the hit or stat drop.
+                    itemChoice.species = SPECIES_OCTILLERY;
+                    itemChoice.abilitySlot = 0;
+                }
+            }
+            pivotChoice = &itemChoice;
+        }
+        else if (sIndexedCases != CASES_TELEPORT)
         {
             hitPivot = sIndexedCases == CASES_U_TURN ? MOVE_U_TURN : MOVE_VOLT_SWITCH;
-            lastReveal = protect ? MOVE_PROTECT : (pair % 2 ? MOVE_HIDDEN_POWER : MOVE_GROWL);
+            lastReveal = control ? MOVE_PROTECT : (pair % 2 ? MOVE_HIDDEN_POWER : MOVE_GROWL);
         }
     }
     if (!replacementCase && !historyCase && !transformCase && !pivotCase && !pivotChoice && !(keys & (A_BUTTON | B_BUTTON | DPAD_UP | DPAD_DOWN)) && !sun)
@@ -1015,7 +1059,19 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     if (pivotChoice)
+    {
         SetPivotChoiceParties(pivotChoice, hitPivot, lastReveal);
+        if (sIndexedCases == CASES_ITEM_PIVOTS)
+        {
+            struct Pokemon *lead = &gParties[B_TRAINER_OPPONENT_A][0];
+            SetMonData(lead, MON_DATA_HELD_ITEM, &sItemPivots[sItemPivotIndex].item);
+            SetMonData(lead, MON_DATA_SPDEF, &(u16){400});
+            // Fairy Hidden Power damages every target in these battles on both charts.
+            u32 ivs = TRAINER_PARTY_IVS(30, 30, 30, 30, 30, 30);
+            SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_IVS, &ivs);
+            SetMonData(lead, MON_DATA_IVS, &ivs);
+        }
+    }
     else if (pivotCase)
         SetPivotParties(caseIndex - 1);
     else if (replacementCase)

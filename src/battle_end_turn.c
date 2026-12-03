@@ -388,7 +388,7 @@ static bool32 HandleEndTurnSendOutReplacements(enum BattlerId battler)
         BattleScriptCall(BattleScript_QueuedSwitch);
         return TRUE;
     case QUEUED_SWITCH_OPEN_PARTY_SCREEN:
-    case QUEUED_SWITCH_POLISHED_HIT_PIVOT:
+    case QUEUED_SWITCH_POLISHED_RANKED_RESERVE:
         gBattleScripting.battler = battler;
         BattleScriptCall(BattleScript_QueuedSwitchOpenPartyScreen);
         return TRUE;

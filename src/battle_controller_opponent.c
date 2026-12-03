@@ -570,12 +570,13 @@ static void OpponentHandleChoosePokemon(enum BattlerId battler)
             enum Species rewardBase = gBattleMons[battler].hp ? SPECIES_NONE : gBattleStruct->polishedAiRewardBaseSpecies;
             struct PolishedReserve best = PolishedBestReserve(battler, GetOppositeBattler(battler), rewardBase);
             gPolishedAiSwitchScore = best.score;
-            // All four move pivots reach GetEnemySwitchTarget. Damaging pivots open the menu after the hit.
-            bool32 movePivot = gSpecialStatuses[battler].queuedSwitch == QUEUED_SWITCH_POLISHED_HIT_PIVOT
-                            || ((gCurrentMove == MOVE_BATON_PASS || gCurrentMove == MOVE_TELEPORT)
-                             && gBattlerAttacker == battler && PolishedExecutingDeferredSwitch());
+            // U-turn, Volt Switch and eject items open the party screen after the move.
+            // Like Teleport and Baton Pass, they reach the release's GetEnemySwitchTarget.
+            bool32 rankedSwitch = gSpecialStatuses[battler].queuedSwitch == QUEUED_SWITCH_POLISHED_RANKED_RESERVE
+                               || ((gCurrentMove == MOVE_BATON_PASS || gCurrentMove == MOVE_TELEPORT)
+                                && gBattlerAttacker == battler && PolishedExecutingDeferredSwitch());
             if (chosenMonId == PARTY_SIZE && (rewardBase != SPECIES_NONE
-             || (movePivot && gBattleMons[battler].hp && PolishedCanScoreReserveWithoutBaseTypes())))
+             || (rankedSwitch && gBattleMons[battler].hp && PolishedCanScoreReserveWithoutBaseTypes())))
                 chosenMonId = best.partyIndex;
         }
 #endif

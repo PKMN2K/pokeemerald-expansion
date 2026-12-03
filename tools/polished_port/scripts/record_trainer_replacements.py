@@ -13,8 +13,9 @@ from build_battle_suite import authenticated_sources
 from build_pokemon_base_data import MANIFEST as BASE_DATA
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
-from trainer_pivot_cases import (HIT_PIVOTS, HIT_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
-                                 hit_pivot_cases, reserve_cases, teleport_cases)
+from trainer_pivot_cases import (HIT_PIVOTS, HIT_PIVOT_REFERENCE, ITEM_PIVOTS, ITEM_PIVOT_REFERENCE,
+                                 RESERVE_REFERENCE, TELEPORT_REFERENCE,
+                                 choices_digest, hit_pivot_cases, reserve_cases, teleport_cases)
 from trainer_replacement_cases import cases
 
 FIXTURE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_replacements.json'
@@ -39,13 +40,26 @@ def source_tables():
     return moves, species, types, abilities, items
 
 
-def record(rom_path, sym_path, *, baton_pass=False, teleport=False, hit_pivot=None):
+# The trainer holds the item in all three cases. The release distinguishes an
+# opponent's Pack activation from a Pack activated by its holder's own move.
+ITEM_SWITCH_ROUTINES = {
+    'button': ('EndMoveDamageChecks.EndMoveOpponentItems', 0x45),
+    'target_pack': ('CheckWhiteHerbEjectPack', 0x45),
+    'user_pack': ('CheckWhiteHerbEjectPack', 0x21),
+}
+
+
+def record(rom_path, sym_path, *, baton_pass=False, teleport=False, hit_pivot=None, item_pivot=None):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('The ROM and symbols must match the pinned v3.2.3 release.')
-    if sum((baton_pass, teleport, hit_pivot is not None)) > 1:
+    if sum((baton_pass, teleport, hit_pivot is not None, item_pivot is not None)) > 1:
         raise ValueError('Select one pivot per recording.')
-    if hit_pivot:
+    if item_pivot:
+        item = ITEM_PIVOTS[item_pivot]
+        trials = ((case, item.moves) for case, _ in teleport_cases())
+        pivot, routine = item_pivot, 'GetUserSwitchTarget'
+    elif hit_pivot:
         assert hit_pivot in HIT_PIVOTS
         pivot, routine, trials = hit_pivot, 'GetUserSwitchTarget', hit_pivot_cases()
     elif teleport:
@@ -81,6 +95,30 @@ def record(rom_path, sym_path, *, baton_pass=False, teleport=False, hit_pivot=No
             if emu.register_file.PC == 0xc080:
                 return
         raise RuntimeError(f'{routine} did not return for {case_name}')
+
+    def activate_trainer_item(context, case_name):
+        trigger, flags = ITEM_SWITCH_ROUTINES[context]
+        put('wBattleMonHP', 0, 150)
+        put('wEnemyMonHP', 0, 150)
+        put('wBattleMonSpeed', 0, 120)
+        put('wEnemyMonSpeed', 0, 80)
+        put('wEnemyMonItem', items[item.item])
+        put('wOTPartyMon1Item', items[item.item])
+        user = int(context == 'user_pack')
+        put('hBattleTurn', user)
+        if context != 'button':
+            # The stat-item pass receives the original move user in B.
+            put('wPlayerStatLevels', *([7] * 7))
+            put('wEnemyStatLevels', 7, 6, 7, 7, 7, 7, 7)
+            emu.register_file.B = user
+        call(trigger, case_name)
+        assert memory[labels['wDeferredSwitch'][1]] == flags, (context, case_name, 'reservation')
+
+        # ForceDeferredSwitch consumes the trainer's item and then selects for its side.
+        put('hBattleTurn', 1)
+        call('ConsumeUserItem', case_name)
+        assert memory[labels['wEnemyMonItem'][1]] == memory[labels['wOTPartyMon1Item'][1]] == 0
+        put('wCurEnemyMove', 0)
 
     def pivot_choice(name, base):
         put('wBaseType', *mon_types(base))
@@ -137,12 +175,13 @@ def record(rom_path, sym_path, *, baton_pass=False, teleport=False, hit_pivot=No
                 # Transform copies all four slots into the AI's reveal list, including status moves.
                 lead_moves = copied
                 put('wPlayerUsedMoves', *(moves[move] for move in lead_moves))
-                put('wCurPlayerMove', moves['SPLASH'])
-                put('wCurEnemyMove', moves[pivot])
+                put('wCurPlayerMove', moves[copied[0]] if item_pivot else moves['SPLASH'])
+                put('wCurEnemyMove', moves[copied[-1] if item_pivot else pivot])
                 put('hBattleTurn', 1)
-                if teleport:
+                if teleport or item_pivot:
                     put('wBattleMode', 2)  # Trainer battle.
-                    put('wDeferredSwitch', 1)  # Teleport sets only SWITCH_DEFERRED.
+                    if teleport:
+                        put('wDeferredSwitch', 1)  # Teleport sets only SWITCH_DEFERRED.
                     put('wEnemyMonMoves', *(moves[m] for m in copied))
                     put('wBattleMonMoves', *(moves[m] for m in copied))
             else:
@@ -177,7 +216,9 @@ def record(rom_path, sym_path, *, baton_pass=False, teleport=False, hit_pivot=No
                 put(label + 'PP', *pp)
 
             if pivot:
-                if hit_pivot:
+                if item_pivot:
+                    activate_trainer_item(item_pivot, case.name)
+                elif hit_pivot:
                     call('BattleCommand_switchout', case.name)
                     assert memory[labels['wDeferredSwitch'][1]] == 0x11, (case.name, 'deferred switch with Pursuit')
                     # ForceDeferredSwitch clears the outgoing move before requesting a reserve.
@@ -222,10 +263,22 @@ if __name__ == '__main__':
                         help='Record living Baton Pass choices after Imposter.')
     pivots.add_argument('--teleport', dest='pivot', action='store_const', const='TELEPORT',
                         help='Record trainer Teleport choices through the deferred switch selector.')
+    pivots.add_argument('--item-pivots', dest='pivot', action='store_const', const='ITEM',
+                        help='Record trainer Eject Button and Eject Pack replacements in all three move contexts.')
     pivots.add_argument('--hit-pivots', dest='pivot', action='store_const', const='HIT',
                         help='Record U-turn and Volt Switch through the release switch command and selector.')
     args = parser.parse_args()
-    if args.pivot == 'HIT':
+    if args.pivot == 'ITEM':
+        fixture = ITEM_PIVOT_REFERENCE
+        contexts = {}
+        count = 0
+        for context, (trigger, flags) in ITEM_SWITCH_ROUTINES.items():
+            rows = record(args.rom, args.symbols, item_pivot=context)['choices']
+            contexts[context] = dict(trigger=trigger, deferred_switch=flags, choices_sha256=choices_digest(rows))
+            count += len(rows)
+        observed = dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                        routine='GetUserSwitchTarget', contexts=contexts)
+    elif args.pivot == 'HIT':
         fixture = HIT_PIVOT_REFERENCE
         observed = record_hit_pivots(args.rom, args.symbols)
         count = sum(len(rows) for rows in observed['choices'].values())

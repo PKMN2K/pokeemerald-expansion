@@ -363,7 +363,7 @@ enum QueuedSwitch
     NO_QUEUED_SWITCH,
     QUEUED_SWITCH_SEND_REPLACEMENT,
     QUEUED_SWITCH_OPEN_PARTY_SCREEN,
-    QUEUED_SWITCH_POLISHED_HIT_PIVOT,
+    QUEUED_SWITCH_POLISHED_RANKED_RESERVE,
 };
 
 #define HITMARKER_NO_ANIMATIONS         (1 << 7)   // set from battleSceneOff. Never changed during battle

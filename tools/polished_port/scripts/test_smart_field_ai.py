@@ -309,7 +309,7 @@ def cases(draws):
     yield from reactive_cases.cases(row, draws, source_moves)
 
 
-def replay(driver, directory, output, draws, *, hit_pivots_only=False):
+def replay(driver, directory, output, draws, *, pivot_group=None):
     rows = list(cases(draws))
     code = (ROOT/'tools/polished_port/tests/smart_field_ai_fixture.c').read_text()
     code = code.replace('/* CALLED MOVES */', ', '.join('MOVE_' + move for move in CALLED_MOVES))
@@ -324,15 +324,19 @@ def replay(driver, directory, output, draws, *, hit_pivots_only=False):
     replacement_rows = list(replacements.cases())
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)))
-    if hit_pivots_only:
-        hit_rows = pivots.hit_pivot_cases()
-        with ThreadPoolExecutor(max_workers=len(pivots.HIT_PIVOTS)) as workers:
+    if pivot_group:
+        contexts = pivots.ITEM_PIVOTS if pivot_group == 'items' else pivots.HIT_PIVOTS
+        hit_rows = pivots.hit_pivot_cases() if pivot_group == 'hits' else None
+        with ThreadPoolExecutor(max_workers=len(contexts)) as workers:
             jobs = {}
-            for move in pivots.HIT_PIVOTS:
-                state = directory / move
+            for context in contexts:
+                state = directory / context
                 state.mkdir()
-                jobs[move] = workers.submit(pivots.replay_reserves, driver, elf, state, output, hit_rows, hit_pivot=move)
-            return {move: job.result() for move, job in jobs.items()}
+                if pivot_group == 'items':
+                    jobs[context] = workers.submit(pivots.replay_item_reserves, driver, elf, state, output, context)
+                else:
+                    jobs[context] = workers.submit(pivots.replay_reserves, driver, elf, state, output, hit_rows, hit_pivot=context)
+            return {context: job.result() for context, job in jobs.items()}
     result = {}
     status_keys = L_BUTTON | SELECT
     ground_keys = L_BUTTON | SELECT | START

@@ -5727,7 +5727,7 @@ static enum MoveEndResult MoveEndHitEscape(struct BattleCalcValues *cv)
             result = MOVEEND_RESULT_RUN_SCRIPT;
             // Keep the reason until the opponent controller opens the party menu.
             gSpecialStatuses[cv->battlerAtk].queuedSwitch = PolishedExecutingDeferredSwitch()
-                ? QUEUED_SWITCH_POLISHED_HIT_PIVOT : QUEUED_SWITCH_OPEN_PARTY_SCREEN;
+                ? QUEUED_SWITCH_POLISHED_RANKED_RESERVE : QUEUED_SWITCH_OPEN_PARTY_SCREEN;
             BattleScriptCall(BattleScript_EffectHitEscape);
         }
         break;
@@ -5814,7 +5814,7 @@ static enum MoveEndResult MoveEndPolishedDeferredSwitch(struct BattleCalcValues 
             else
             {
                 gBattleStruct->battlerState[holder].usedEjectItem = TRUE;
-                gSpecialStatuses[holder].queuedSwitch = QUEUED_SWITCH_OPEN_PARTY_SCREEN;
+                gSpecialStatuses[holder].queuedSwitch = QUEUED_SWITCH_POLISHED_RANKED_RESERVE;
                 gAiLogicData->ejectButtonSwitch = kind == POLISHED_SWITCH_BUTTON;
                 gAiLogicData->ejectPackSwitch = kind == POLISHED_SWITCH_PACK;
                 BattleScriptCall(BattleScript_EjectItemActivates);
@@ -6131,7 +6131,7 @@ static enum MoveEndResult MoveEndSendOutReplacements(struct BattleCalcValues *cv
             BattleScriptCall(BattleScript_QueuedSwitch);
             return MOVEEND_RESULT_RUN_SCRIPT;
         case QUEUED_SWITCH_OPEN_PARTY_SCREEN:
-        case QUEUED_SWITCH_POLISHED_HIT_PIVOT:
+        case QUEUED_SWITCH_POLISHED_RANKED_RESERVE:
             gBattleScripting.battler = battler;
             BattleScriptCall(BattleScript_QueuedSwitchOpenPartyScreen);
             return MOVEEND_RESULT_RUN_SCRIPT;

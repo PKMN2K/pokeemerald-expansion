@@ -1,9 +1,11 @@
 """Replay trainer move history and reserve choices for the release's switching moves."""
+import hashlib
 import json
 import struct
+from typing import NamedTuple
 
 from build_pokemon_learnsets import MOVE_IDENTITIES, PIN, ROOT
-from test_johto_demo_emulator import A, B, LEFT, RIGHT, START, Game
+from test_johto_demo_emulator import A, B, DOWN, LEFT, RIGHT, START, UP, Game
 from test_new_bark_battle_emulator import controller, task_active
 from test_new_bark_intro_emulator import party
 from trainer_replacement_cases import Case, cases as replacement_cases
@@ -15,6 +17,28 @@ RESERVE_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_ba
 TELEPORT_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_teleport_reserves.json'
 HIT_PIVOT_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_hit_pivot_reserves.json'
 HIT_PIVOTS = {'U_TURN': ('U-turn', LEFT), 'VOLT_SWITCH': ('Volt Switch', RIGHT)}
+
+
+ITEM_PIVOT_REFERENCE = RESERVE_REFERENCE.with_name('trainer_item_pivot_reserves.json')
+
+
+class ItemPivot(NamedTuple):
+    key: int
+    item: str
+    moves: tuple[str, str, str, str]
+    trigger: str
+
+
+ITEM_PIVOTS = {
+    'button': ItemPivot(UP, 'EJECT_BUTTON', ('HIDDEN_POWER', 'GROWL', 'DEFENSE_CURL', 'SPLASH'), 'Hidden Power'),
+    'target_pack': ItemPivot(DOWN, 'EJECT_PACK', ('LEER', 'GROWL', 'DEFENSE_CURL', 'SPLASH'), 'Leer'),
+    'user_pack': ItemPivot(UP | A, 'EJECT_PACK', ('SPLASH', 'GROWL', 'DEFENSE_CURL', 'SHELL_SMASH'), 'Shell Smash'),
+}
+
+
+def choices_digest(choices):
+    table = json.dumps(choices, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(table).hexdigest()
 
 
 def release_move_records():
@@ -346,6 +370,37 @@ def reveal_before_hit(game, indexes, history, moves):
         assert game.read(history, 8) == moves[:2 * (slot + 1)].ljust(8, b'\0'), ('move history', slot)
 
 
+def reserve_move_ids(game):
+    # These ROM rows contain the target move IDs in pinned source order.
+    pairs = move_pairs()
+    packed = game.read(game.sym['gPivotSets'], 8 * len(pairs))
+    move_ids = {record['target_move'].removeprefix('MOVE_'): slots[i + 1]
+                for pair, slots in zip(pairs, struct.iter_unpack('<4H', packed), strict=True)
+                for i, record in enumerate(pair)}
+    move_ids['NONE'] = 0
+    return move_ids
+
+
+def open_reserve_trial(game, index, row, move_ids, indexes, history, expected_history):
+    game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
+    for _ in range(600):
+        if controller(game, 'HandleInputChooseAction'):
+            break
+        game.press(A, 6)
+    else:
+        raise AssertionError((row.name, 'opening action menu'))
+    assert game.read(indexes, 4) == bytes(4), row.name
+    assert game.read(history, 8) == expected_history, row.name
+    trainer = party(game, enemy=True, details=True)
+    assert [mon['hp'] > 0 for mon in trainer] == [True, False, True, True], row.name
+    reserve_moves = ((row.first, *row.first_extra_moves), (row.second, 'NONE', 'NONE', 'NONE'))
+    for mon, slots in zip(trainer[2:], reserve_moves, strict=True):
+        assert not mon['is_egg'] and mon['moves'] == [move_ids[m] for m in slots], (row.name, slots, mon)
+    if row.first_extra_moves[-1] != 'NONE':
+        assert trainer[2]['pp'][3] == row.fourth_pp, (row.name, 'fourth move PP')
+    return trainer
+
+
 def replay_reserves(driver, elf, directory, output, rows, *, teleport=False, hit_pivot=None):
     results = {}
     if hit_pivot:
@@ -367,32 +422,11 @@ def replay_reserves(driver, elf, directory, output, rows, *, teleport=False, hit
         history = game.sym['gPolishedPlayerUsedMoves']
         indexes = game.sym['gBattlerPartyIndexes']
         player_hp = game.sym['gBattleMons'] + game.u32(game.sym['gPivotLayout'] + 8 * 4)
-        # These ROM rows contain the target move IDs in pinned source order.
-        pairs = move_pairs()
-        packed = game.read(game.sym['gPivotSets'], 8 * len(pairs))
-        move_ids = {record['target_move'].removeprefix('MOVE_'): slots[i + 1]
-                    for pair, slots in zip(pairs, struct.iter_unpack('<4H', packed), strict=True)
-                    for i, record in enumerate(pair)}
-        move_ids['NONE'] = 0
+        move_ids = reserve_move_ids(game)
         for index, (row, moves) in enumerate(rows, 1):
             game.restore('pivot-reserve-selection')
             copied = struct.pack('<4H', *(move_ids[move] for move in moves))
-            game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
-            for _ in range(600):
-                if controller(game, 'HandleInputChooseAction'):
-                    break
-                game.press(A, 6)
-            else:
-                raise AssertionError((row.name, 'opening action menu'))
-            assert game.read(indexes, 4) == bytes(4), row.name
-            assert game.read(history, 8) == (bytes(8) if hit_pivot else copied), row.name
-            trainer = party(game, enemy=True, details=True)
-            assert [mon['hp'] > 0 for mon in trainer] == [True, False, True, True], row.name
-            reserve_moves = ((row.first, *row.first_extra_moves), (row.second, 'NONE', 'NONE', 'NONE'))
-            for mon, slots in zip(trainer[2:], reserve_moves, strict=True):
-                assert not mon['is_egg'] and mon['moves'] == [move_ids[m] for m in slots], (row.name, slots, mon)
-            if row.first_extra_moves[-1] != 'NONE':
-                assert trainer[2]['pp'][3] == row.fourth_pp, (row.name, 'fourth move PP')
+            trainer = open_reserve_trial(game, index, row, move_ids, indexes, history, bytes(8) if hit_pivot else copied)
             if hit_pivot:
                 assert trainer[0]['moves'] == [move_ids[hit_pivot], 0, 0, 0], row.name
                 reveal_before_hit(game, indexes, history, copied)
@@ -431,3 +465,76 @@ def replay_reserves(driver, elf, directory, output, rows, *, teleport=False, hit
     finally:
         game.close()
     return results
+
+
+def replay_item_reserves(driver, elf, directory, output, context):
+    pivot = ITEM_PIVOTS[context]
+    # All three independently recorded item tables match the release's Teleport table.
+    # Read the full table for per-move diagnostics and authenticate it against this item run.
+    expected = json.loads(TELEPORT_REFERENCE.read_text())['choices']
+    release = json.loads(ITEM_PIVOT_REFERENCE.read_text())['contexts'][context]
+    assert choices_digest(expected) == release['choices_sha256'], context
+    rows = [case for case, _ in teleport_cases()]
+    rows.append(rows[0]._replace(name='control'))
+    attacks, statuses = reserve_move_catalog()
+    required = attacks | statuses
+    sent_in, choices = set(), {}
+    control_result = None
+    game = Game(driver, elf, elf, output, directory)
+    try:
+        game.frames(160)
+        game.press(START | SELECT | pivot.key)
+        game.snapshot('item-reserve-selection')
+        move_ids = reserve_move_ids(game)
+        indexes = game.sym['gBattlerPartyIndexes']
+        history = game.sym['gPolishedPlayerUsedMoves']
+        item_id = game.u32(game.sym['gPivotLayout'] + 4 * (10 if pivot.item == 'EJECT_BUTTON' else 11))
+        item_text = pivot.item.replace('_', ' ').title()
+        for index, row in enumerate(rows, 1):
+            control = row.name == 'control'
+            no_drop = control and context == 'user_pack'
+            moves = (*pivot.moves[:3], 'AGILITY') if no_drop else pivot.moves
+            copied = struct.pack('<4H', *(move_ids[m] for m in moves))
+            game.restore('item-reserve-selection')
+            trainer = open_reserve_trial(game, index, row, move_ids, indexes, history, copied)
+            assert trainer[0]['item'] == item_id and trainer[0]['moves'] == list(struct.unpack('<4H', copied)), row.name
+            assert trainer[0]['pp'][:3] == [0, 0, 0] and trainer[0]['pp'][3] > 0, row.name
+            select_next_move(game, 3 if no_drop else 0)
+            saw_move = saw_item = saw_anchor = False
+            for _ in range(600):
+                message = battle_message(game)
+                saw_move |= ('used Agility!' if no_drop else f'used {pivot.trigger}!') in message
+                saw_anchor |= 'suction cups!' in message.lower()
+                saw_item |= f'{item_text}!' in message
+                player, incoming = struct.unpack('<2H', game.read(indexes, 4))
+                if incoming:
+                    assert not control and saw_move and saw_item and player == 0, (context, row.name, message)
+                    assert game.read(history, 8) == copied, (context, row.name, 'move history')
+                    lead = party(game, enemy=True, details=True)[0]
+                    assert lead['item'] == 0 and lead['hp'] > 0, (context, row.name, lead)
+                    assert (lead['hp'] < trainer[0]['hp']) == (context == 'button'), (context, row.name, 'damage')
+                    score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
+                    choices[row.name] = [incoming, score]
+                    assert choices[row.name] == expected[row.name], (context, row.name, choices[row.name], expected[row.name])
+                    name = row.name.removeprefix('inverse_')
+                    if trainer[incoming]['moves'][0] == move_ids[required[name]]:
+                        sent_in.add(name)
+                    break
+                if controller(game, 'HandleInputChooseAction'):
+                    assert control and saw_move and player == 0 and game.read(history, 8) == copied, (context, row.name, 'no switch')
+                    held = party(game, enemy=True)[0]['item']
+                    if no_drop:
+                        assert held == item_id and not saw_item and not saw_anchor, context
+                        control_result = 'retained_without_drop'
+                    else:
+                        assert held == 0 and saw_item and saw_anchor, (context, 'Suction Cups')
+                        control_result = 'consumed_and_blocked'
+                    break
+                game.press(A, 6)
+            else:
+                raise AssertionError((context, row.name, 'item turn did not finish'))
+        assert sent_in == required.keys(), (context, 'moves missing from selected reserves', required.keys() - sent_in)
+        assert control_result is not None
+        return dict(choices=choices, control=control_result)
+    finally:
+        game.close()

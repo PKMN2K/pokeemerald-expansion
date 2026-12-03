@@ -235,6 +235,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --hit-pivots --driver /tmp/johto-demo-driver --output /tmp/johto-validation/trainer-hit-pivots
 
+      - name: Verify trainer Eject Button and Eject Pack reserve choices
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --item-pivots --driver /tmp/johto-demo-driver --output /tmp/johto-validation/trainer-item-pivots
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5
