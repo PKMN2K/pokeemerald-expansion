@@ -11799,7 +11799,12 @@ void BS_SwitchinAbilities(void)
      || AbilityBattleEffects(ABILITYEFFECT_ON_WEATHER, battler, ability, MOVE_NONE, TRUE)
      || AbilityBattleEffects(ABILITYEFFECT_ON_TERRAIN, battler, ability, MOVE_NONE, TRUE)
      || AbilityBattleEffects(ABILITYEFFECT_OPPORTUNIST, battler, ability, MOVE_NONE, TRUE))
-        return;
+    {
+        // Skill Swap runs the move user's new ability before the target's.
+        // A dispatched first ability can overwrite the source's shared types.
+        if (B_POLISHED_MOVE_BALANCE && cmd->nextInstr == BattleScript_SkillSwapTargetAbility)
+            gBattleStruct->polishedSkillSwapMenuTypes = FALSE;
+    }
 }
 
 void BS_EffectsAfterFormChange(void)

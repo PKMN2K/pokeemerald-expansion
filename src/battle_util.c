@@ -503,6 +503,21 @@ void HandleAction_UseMove(void)
         return;
     }
 
+    // In an ordinary first-turn Fight selection, BattleMenu redraws both
+    // health displays. Remember this before either move can wake a battler,
+    // consume an item or replace it. Skill Swap checks the intervening action.
+    if (B_POLISHED_MOVE_BALANCE && !gBattleTurnCounter && !gCurrentTurnActionNumber && UsesPolishedLifecycle())
+    {
+        enum BattlerId player = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+        enum BattlerId trainer = GetOppositeBattler(player);
+        gBattleStruct->polishedSkillSwapMenuTypes = !IsDoubleBattle()
+            && gChosenActionByBattler[player] == B_ACTION_USE_MOVE && gChosenActionByBattler[trainer] == B_ACTION_USE_MOVE
+            && (gChosenMoveByBattler[player] == MOVE_SKILL_SWAP || gChosenMoveByBattler[trainer] == MOVE_SKILL_SWAP)
+            && !gBattleMons[player].item && gBattleMons[trainer].item == ITEM_EJECT_PACK
+            && !gBattleMons[player].status1 && !gBattleMons[trainer].status1
+            && !gBattleMons[player].volatiles.confusionTimer && !gBattleMons[trainer].volatiles.confusionTimer;
+    }
+
     gCurrMovePos = gChosenMovePos = gBattleStruct->chosenMovePositions[gBattlerAttacker];
 
     // choose move

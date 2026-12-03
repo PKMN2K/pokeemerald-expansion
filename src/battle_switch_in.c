@@ -72,8 +72,40 @@ void PolishedGasExit(bool32 active)
         sPolishedGasExitDepth--;
 }
 
+static bool32 HasSkillSwapTrainerTypes(void)
+{
+    // With scenes enabled, the successful Intimidate animation redraws the
+    // trainer HUD last, independently of what happened before Skill Swap.
+    if (!gSaveBlock2Ptr->optionsBattleSceneOff)
+        return TRUE;
+    if (gBattleTurnCounter || !gBattleStruct->polishedSkillSwapMenuTypes)
+        return FALSE;
+    if (gCurrentTurnActionNumber == 0)
+        return TRUE;
+    // A direct, uncomplicated hit calls TakeDamage -> RefreshBattleHuds.
+    // A different preceding action can leave other base data in the buffer.
+    enum BattlerId first = gBattlerByTurnOrder[0];
+    enum Move move = gChosenMoveByBattler[first];
+    if (gCurrentTurnActionNumber != 1 || !move || gLastResultingMoves[first] != move
+     || gLastLandedMoves[gBattlerAttacker] != move)
+        return FALSE;
+    enum BattleMoveEffects effect = GetMoveEffect(move);
+    return effect == EFFECT_LEVEL_DAMAGE || (effect == EFFECT_HIT && !GetMoveAdditionalEffectCount(move));
+}
+
 static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId target)
 {
+    if (sPolishedIntimidateDepth != 1 || GetBattlerSide(user) != B_SIDE_PLAYER
+     || gBattleMons[user].volatiles.transformed || gBattleMons[target].volatiles.transformed)
+        return SPECIES_NONE;
+    // BS_SwitchinAbilities advances to the instruction after the ability call.
+    // Only the directly selected move dispatches at these two return addresses.
+    if (gCurrentMove == MOVE_SKILL_SWAP && gChosenMove == MOVE_SKILL_SWAP
+     && (gBattlescriptCurrInstr == BattleScript_SkillSwapTargetAbility || gBattlescriptCurrInstr == BattleScript_SkillSwapEnd)
+     && gCurrentTurnActionNumber < gBattlersCount && gBattlerByTurnOrder[gCurrentTurnActionNumber] == gBattlerAttacker
+     && gChosenMoveByBattler[gBattlerAttacker] == MOVE_SKILL_SWAP)
+        return HasSkillSwapTrainerTypes() ? GetMonData(GetBattlerMon(target), MON_DATA_SPECIES) : SPECIES_NONE;
+
     // An ordinary trainer sends out first at battle opening. A manual player
     // switch likewise loads the incoming player's species in SendInUserPkmn.
     bool32 opening = gBattleStruct->eventState.beforeFirstTurn == FIRST_TURN_FAINTED_BATTLERS;
@@ -81,9 +113,8 @@ static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId ta
                  && gBattlerByTurnOrder[gCurrentTurnActionNumber] == user
                  && gChosenActionByBattler[user] == B_ACTION_SWITCH
                  && !gBattleStruct->battlerState[target].switchIn;
-    if ((!opening && !manual) || sPolishedIntimidateDepth != 1 || GetBattlerSide(user) != B_SIDE_PLAYER
-     || !gBattleStruct->battlerState[user].switchIn || gBattleStruct->eventState.switchIn != SWITCH_IN_EVENTS_FIRST_BLOCK
-     || gBattleMons[user].volatiles.transformed || gBattleMons[target].volatiles.transformed)
+    if ((!opening && !manual) || !gBattleStruct->battlerState[user].switchIn
+     || gBattleStruct->eventState.switchIn != SWITCH_IN_EVENTS_FIRST_BLOCK)
         return SPECIES_NONE;
 
     // BS_SwitchinAbilities advances to the return instruction before invoking

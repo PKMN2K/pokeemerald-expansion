@@ -2695,8 +2695,12 @@ BattleScript_EffectSkillSwap_AfterAbilityPopUp:
 	waitmessage B_WAIT_TIME_LONG
 .if B_SKILL_SWAP >= GEN_4
 	switchinabilities BS_ATTACKER
+.endif
+BattleScript_SkillSwapTargetAbility::
+.if B_SKILL_SWAP >= GEN_4
 	switchinabilities BS_TARGET
 .endif
+BattleScript_SkillSwapEnd::
 	goto BattleScript_MoveEnd
 
 BattleScript_EffectImprison::

@@ -15,9 +15,10 @@ from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from record_trainer_replacements import source_tables
 from trainer_pivot_cases import ENTRY_PACK_REFERENCE, TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, release_move_records
 from trainer_hazard_pack_cases import HAZARD_PACKS, HAZARD_CONTROLS, HAZARD_PACK_REFERENCE
+import trainer_skill_swap_pack_cases as skill_swap
 
 
-def record(rom_path, sym_path, *, hazards=False, traces=False):
+def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -100,10 +101,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False):
                     run_to('FailSpikes', 1800, advance_text=True)
                 assert read('wPlayerHazards') == [before + increment] and emu.register_file.SP == sp + 2
 
-    def entry(manual, scenes, inverse, control, hazard=None, trace=None):
-        # Capture one real battle per situation. No graphics or gameplay routine
-        # is skipped: an enabled stat animation redraws both HUDs and reloads
-        # the enemy's base data before the trainer scores its reserves.
+    def reset_battle(scenes, inverse):
         boot.seek(0)
         emu.load_state(boot)
         mem[0xff70] = 1
@@ -115,6 +113,38 @@ def record(rom_path, sym_path, *, hazards=False, traces=False):
         put('wOtherTrainerClass', 0x7a if inverse else 0x20)  # Inver / Youngster Joey
         put('wOtherTrainerID', 1)
         put('wPlayerName', 0x80, 0x50)
+
+    def begin_battle():
+        # DoBattle and DeferredSwitch are in the same bank as BattleTurn.
+        # Return there after an ordinary switch when no trainer Pack fires.
+        sp = labels['wStackTop'][1] - 2
+        turn = labels['BattleTurn'][1]
+        mem[sp:sp + 2] = [turn & 255, turn >> 8]
+        emu.register_file.SP = sp
+        start('DoBattle')
+
+    def read_choices(inverse, rows):
+        checkpoint = io.BytesIO()
+        emu.save_state(checkpoint)
+        choices = {}
+        # The selector neither reads move PP nor redraws either HUD. Fork its
+        # exact entry state for each reserve move on this battle’s type chart.
+        with breakpoint('SendInUserPkmn'):
+            for row in rows:
+                checkpoint.seek(0)
+                emu.load_state(checkpoint)
+                put('wOTPartyMon3Moves', row['source_id'])
+                run_to('SendInUserPkmn', 60)
+                slot = read('wEnemySwitchTarget')[0] - 1
+                assert slot in (2, 3), (row['source_move'], slot)
+                choices[('inverse_' if inverse else '') + row['source_move']] = [slot, read('wEnemyAISwitchScore')[0]]
+        return choices
+
+    def entry(manual, scenes, inverse, control, hazard=None, trace=None):
+        # Capture one real battle per situation. No graphics or gameplay routine
+        # is skipped: an enabled stat animation redraws both HUDs and reloads
+        # the enemy's base data before the trainer scores its reserves.
+        reset_battle(scenes, inverse)
         put('wPartyCount', 2 if manual else 1)
         put('wOTPartyCount', 4)
         if manual:
@@ -137,13 +167,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False):
         reserve_hp = 0 if manual and control else 150
         mon('wOTPartyMon3', 'RATTATA', reserve_hp, 'TACKLE')
         mon('wOTPartyMon4', 'POLIWAG', reserve_hp, trace.backup_move if trace else 'THUNDERBOLT')
-        # DoBattle and DeferredSwitch are in the same bank as BattleTurn.
-        # Return there after an ordinary switch when no trainer Pack fires.
-        sp = labels['wStackTop'][1] - 2
-        turn = labels['BattleTurn'][1]
-        mem[sp:sp + 2] = [turn & 255, turn >> 8]
-        emu.register_file.SP = sp
-        start('DoBattle')
+        begin_battle()
         if manual:
             with breakpoint('BattleTurn'):
                 run_to('BattleTurn', 2000, advance_text=True)
@@ -213,22 +237,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False):
                  [types[t.removeprefix('TYPE_')] for t in species[name]['types']]]
         if not hazard:
             assert base == (lead if scenes else player)
-        checkpoint = io.BytesIO()
-        emu.save_state(checkpoint)
-        choices = {}
-        # The selector neither reads move PP nor redraws either HUD. Fork its
-        # exact entry state for each reserve move on this battle’s type chart.
-        with breakpoint('SendInUserPkmn'):
-            for row in identities:
-                if hazard and hazard not in HAZARD_PACKS.values() and row['source_move'] != 'THUNDERPUNCH':
-                    continue
-                checkpoint.seek(0)
-                emu.load_state(checkpoint)
-                put('wOTPartyMon3Moves', row['source_id'])
-                run_to('SendInUserPkmn', 60)
-                slot = read('wEnemySwitchTarget')[0] - 1
-                assert slot in (2, 3), (row['source_move'], slot)
-                choices[('inverse_' if inverse else '') + row['source_move']] = [slot, read('wEnemyAISwitchScore')[0]]
+        rows = identities if not hazard or hazard in HAZARD_PACKS.values() else [r for r in identities if r['source_move'] == 'THUNDERPUNCH']
+        choices = read_choices(inverse, rows)
         if hazard:
             return dict(**state, pack='consumed', base_species=base), choices
         if trace:
@@ -236,11 +246,72 @@ def record(rom_path, sym_path, *, hazards=False, traces=False):
                         player_speed=int.from_bytes(bytes(read('wBattleMonSpeed', 2)), 'big')), choices
         return base, choices
 
+    def swap_battle(context, scenes, inverse=False, control=None):
+        trainer_uses = context.startswith('trainer_')
+        player_first = context in ('player_first', 'trainer_second')
+        resisted = control == 'inner_focus'
+        passive = 'INNER_FOCUS' if resisted else 'INSOMNIA'
+        reset_battle(scenes, inverse)
+        put('wPartyCount', 1)
+        put('wOTPartyCount', 4)
+        mon('wPartyMon1', 'HYPNO', 150, 'SEISMIC_TOSS' if trainer_uses else 'SKILL_SWAP')
+        put('wPartyMon1Ability', 0x60 if resisted else 0x20)
+        mon('wOTPartyMon1', 'STANTLER', 150, 'SKILL_SWAP' if trainer_uses else 'TACKLE', items['EJECT_PACK'])
+        put('wOTPartyMon1Speed', 0, 1 if player_first else 240)
+        mon('wOTPartyMon2', 'RATTATA', 0)
+        hp = 0 if control == 'no_reserve' else 150
+        mon('wOTPartyMon3', 'RATTATA', hp, 'TACKLE')
+        mon('wOTPartyMon4', 'POLIWAG', hp, 'BITE')
+        begin_battle()
+
+        def stop_at(label):
+            with breakpoint(label):
+                run_to(label, 3400, advance_text=True)
+
+        # Press A through the real opening, Fight menu and first move. The
+        # original AI chooses its move before the player selects theirs.
+        stop_at('BattleCommand_skillswap')
+        assert read('hBattleTurn') == [int(trainer_uses)] and read('wTotalBattleTurns') == [1]
+        assert read('wPlayerAbility') == [abilities.index(passive)] and read('wEnemyAbility') == [abilities.index('INTIMIDATE')]
+        assert read('wEnemyMonItem') == [items['EJECT_PACK']] and read('wEnemyStatLevels') == [7]
+        history = [moves[m] for m in skill_swap.known_moves(context)]
+        assert read('wPlayerUsedMoves', 4) == history + [0] * (4 - len(history))
+        assert read('wEnemyGoesFirst') == [int(not player_first)]
+        stop_at('IntimidateAbility')
+        assert read('hBattleTurn') == [0] and read('wPlayerAbility') == [abilities.index('INTIMIDATE')]
+        assert read('wEnemyAbility') == [abilities.index(passive)] and read('wPlayerStatLevels') == [7 if resisted else 6]
+        stop_at('BattleTurn' if control else 'GetSwitchScores')
+        assert read('wCurBattleMon') == read('wCurOTMon') == [0]
+        assert read('wEnemyStatLevels') == [7 if resisted else 6]
+        if control:
+            assert read('wEnemyAbility') == [abilities.index(passive)]
+            assert read('wEnemyMonItem') == read('wOTPartyMon1Item') == [items['EJECT_PACK']]
+            assert any(read('wOTPartyMon3HP', 2)) == any(read('wOTPartyMon4HP', 2)) == resisted
+            assert read('wTotalBattleTurns') == [1]
+            return dict(pack='retained', trainer_attack_delta=0 if resisted else -1)
+        assert read('wDeferredSwitch') == [0x45] and read('hBattleTurn') == [1]
+        assert read('wEnemyMonItem') == read('wOTPartyMon1Item') == [0]
+        assert read('wPlayerUsedMoves', 4) == history + [0] * (4 - len(history))
+        assert read('wBaseType', 2) == [types[t.removeprefix('TYPE_')] for t in species['STANTLER']['types']]
+        return read_choices(inverse, identities)
+
     boot = io.BytesIO()
     tables, contexts = {}, {}
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if swaps:
+            for context in skill_swap.CASES:
+                for scenes in (False, True):
+                    choices = swap_battle(context, scenes) | swap_battle(context, scenes, inverse=True)
+                    digest = choices_digest(choices)
+                    tables[digest] = choices
+                    contexts[context + ('_on' if scenes else '_off')] = dict(
+                        base_species='STANTLER', known_moves=skill_swap.known_moves(context), choices_sha256=digest,
+                        controls={c: swap_battle(context, scenes, control=c) for c in skill_swap.CONTROLS})
+            return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                        trigger='BattleCommand_skillswap', routine='GetSwitchScores', deferred_switch=0x45,
+                        contexts=contexts, choices=tables)
         if traces:
             for name, trace in TRACE_PACKS.items():
                 manual = trace.timing == 'switch'
@@ -299,15 +370,18 @@ if __name__ == '__main__':
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--traces', action='store_true', help='Record Trace copying Intimidate on entry.')
     modes.add_argument('--hazards', action='store_true', help='Record the manual switch after Spikes and Toxic Spikes.')
+    modes.add_argument('--skill-swap', action='store_true', help='Record Eject Pack switches during Skill Swap.')
     args = parser.parse_args()
-    reference = TRACE_PACK_REFERENCE if args.traces else HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
-    observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces)
+    reference = skill_swap.REFERENCE if args.skill_swap else TRACE_PACK_REFERENCE if args.traces else HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
+    observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces, swaps=args.skill_swap)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
     elif observed != json.loads(reference.read_text()):
         raise ValueError('Release entry observations differ from the recorded fixture.')
-    if args.traces:
+    if args.skill_swap:
+        print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} Skill Swap reserve choices and {sum(len(c['controls']) for c in observed['contexts'].values())} controls in Polished Crystal v3.2.3.")
+    elif args.traces:
         print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} Trace reserve choices and {len(observed['contexts'])} controls in Polished Crystal v3.2.3.")
     elif args.hazards:
         print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} hazard reserve choices and {len(observed['controls'])} controls in Polished Crystal v3.2.3.")

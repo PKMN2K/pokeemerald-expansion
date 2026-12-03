@@ -727,11 +727,12 @@ enum IndexedCases
 {
     CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES,
     CASES_TELEPORT, CASES_U_TURN, CASES_VOLT_SWITCH, CASES_ITEM_PIVOTS,
-    CASES_OPENING_PACK, CASES_SWITCH_IN_PACK, CASES_HAZARD_PACK, CASES_TRACE_PACK,
+    CASES_OPENING_PACK, CASES_SWITCH_IN_PACK, CASES_HAZARD_PACK, CASES_TRACE_PACK, CASES_SKILL_SWAP_PACK,
 };
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 static EWRAM_DATA bool8 sEntryPackScenes = FALSE;
 static EWRAM_DATA u16 sHazardPackSetup = 0;
+static EWRAM_DATA u8 sSkillSwapCase = 0;
 static EWRAM_DATA u8 sTracePackIndex = 0;
 static const struct TracePackCase
 {
@@ -773,6 +774,7 @@ const volatile u32 gPivotLayout[] = {
     offsetof(struct BattlePokemon, hp), offsetof(struct BattlePokemon, maxHP),
     ITEM_EJECT_BUTTON, ITEM_EJECT_PACK,
     offsetof(struct BattlePokemon, ability), ABILITY_TRACE, ABILITY_INTIMIDATE, DEFAULT_STAT_STAGE, offsetof(struct BattlePokemon, speed),
+    ABILITY_INSOMNIA, ABILITY_INNER_FOCUS,
 };
 
 const volatile struct SideTimer gHazardPackLayerUnits[] = {{.spikesAmount = 1}, {.toxicSpikesAmount = 1}};
@@ -903,6 +905,38 @@ static const struct PivotChoice sPairedPivotChoices[] = {
     /* PAIRED PIVOT CHOICES */
 };
 
+static void SetPackBench(u32 caseIndex, u16 hp, enum Move backupMove)
+{
+    struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
+    u32 moveIndex = (caseIndex - 1) / 2;
+    enum Move move = moveIndex == ARRAY_COUNT(sPairedPivotChoices) ? MOVE_TACKLE : gPivotSets[moveIndex / 2][1 + moveIndex % 2];
+    SetMonData(&trainer[0], MON_DATA_HELD_ITEM, &(enum Item){ITEM_EJECT_PACK});
+    SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_SPLASH, MOVE_NONE);
+    SetMon(&trainer[2], SPECIES_RATTATA, hp, move, MOVE_NONE);
+    SetMon(&trainer[3], SPECIES_POLIWAG, hp, backupMove, MOVE_NONE);
+    SetMonData(&trainer[2], MON_DATA_ABILITY_NUM, &(u8){0});
+    SetMonData(&trainer[3], MON_DATA_ABILITY_NUM, &(u8){0});
+    gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
+}
+
+static void SetSkillSwapPackParties(u32 caseIndex, bool32 noReserve)
+{
+    struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
+    struct Pokemon *trainer = &gParties[B_TRAINER_OPPONENT_A][0];
+    // player first/second, then trainer first/second
+    bool32 trainerUsesSwap = sSkillSwapCase > 2;
+    bool32 playerIsFaster = sSkillSwapCase == 1 || sSkillSwapCase == 4;
+    bool32 innerFocus = caseIndex > 2 * ARRAY_COUNT(sPairedPivotChoices) && !noReserve;
+    SetMon(player, SPECIES_HYPNO, 150, trainerUsesSwap ? MOVE_SEISMIC_TOSS : MOVE_SKILL_SWAP, MOVE_NONE);
+    SetMon(trainer, SPECIES_STANTLER, 150, trainerUsesSwap ? MOVE_SKILL_SWAP : MOVE_TACKLE, MOVE_NONE);
+    SetMonData(player, MON_DATA_ABILITY_NUM, &(u8){innerFocus ? 2 : 0});
+    SetMonData(trainer, MON_DATA_ABILITY_NUM, &(u8){0});
+    SetMonData(player, MON_DATA_SPEED, &(u16){GetSpeciesBaseSpeed(SPECIES_HYPNO) + 5});
+    SetMonData(trainer, MON_DATA_SPEED, &(u16){playerIsFaster ? 1 : 240});
+    SetPackBench(caseIndex, noReserve ? 0 : 150, MOVE_BITE);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+}
+
 static void SetEntryPackParties(u32 caseIndex, bool32 manualSwitch)
 {
     struct Pokemon *player = gParties[B_TRAINER_PLAYER];
@@ -910,7 +944,6 @@ static void SetEntryPackParties(u32 caseIndex, bool32 manualSwitch)
     u32 moveIndex = (caseIndex - 1) / 2;
     bool32 control = moveIndex == ARRAY_COUNT(sPairedPivotChoices);
     const struct TracePackCase *trace = sIndexedCases == CASES_TRACE_PACK ? &sTracePacks[sTracePackIndex - 1] : NULL;
-    enum Move move = control ? MOVE_TACKLE : gPivotSets[moveIndex / 2][1 + moveIndex % 2];
     if (manualSwitch)
     {
         bool32 trapLead = sIndexedCases == CASES_HAZARD_PACK || trace != NULL;
@@ -935,14 +968,8 @@ static void SetEntryPackParties(u32 caseIndex, bool32 manualSwitch)
     if (trace)
         SetMonData(&trainer[0], MON_DATA_SPEED, &trace->trainerSpeed);
     SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &(u8){0});
-    SetMonData(&trainer[0], MON_DATA_HELD_ITEM, &(enum Item){ITEM_EJECT_PACK});
-    SetMon(&trainer[1], SPECIES_RATTATA, 0, MOVE_SPLASH, MOVE_NONE);
-    SetMon(&trainer[2], SPECIES_RATTATA, control && manualSwitch ? 0 : 150, move, MOVE_NONE);
-    SetMon(&trainer[3], SPECIES_POLIWAG, control && manualSwitch ? 0 : 150, trace ? trace->backupMove : MOVE_THUNDERBOLT, MOVE_NONE);
-    SetMonData(&trainer[2], MON_DATA_ABILITY_NUM, &(u8){0});
-    SetMonData(&trainer[3], MON_DATA_ABILITY_NUM, &(u8){0});
+    SetPackBench(caseIndex, control && manualSwitch ? 0 : 150, trace ? trace->backupMove : MOVE_THUNDERBOLT);
     gPartiesCount[B_TRAINER_PLAYER] = manualSwitch ? 2 : 1;
-    gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
 }
 
 static void SetHazardPackParties(u32 caseIndex)
@@ -1041,6 +1068,21 @@ void CB2_MoveMachineAudit(void)
         gSmartAudit[0] = ARRAY_COUNT(sCases);
     }
     u16 keys = gMain.newKeys;
+    if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON | DPAD_UP | DPAD_LEFT | B_BUTTON))
+    {
+        sIndexedCases = CASES_SKILL_SWAP_PACK;
+        return;
+    }
+    if (sIndexedCases == CASES_SKILL_SWAP_PACK && !sSkillSwapCase)
+    {
+        u16 index = keys & ~DPAD_RIGHT;
+        if (index >= 1 && index <= 4)
+        {
+            sSkillSwapCase = index;
+            sEntryPackScenes = !!(keys & DPAD_RIGHT);
+        }
+        return;
+    }
     if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON | DPAD_UP | DPAD_LEFT))
     {
         sIndexedCases = CASES_TRACE_PACK;
@@ -1109,13 +1151,18 @@ void CB2_MoveMachineAudit(void)
         return;
     }
     u32 caseIndex = (keys & ~L_BUTTON) | ((keys & L_BUTTON) ? 8 : 0);
+    // START is never sent literally for a numbered trial. START+L selects
+    // the second control without consuming one of the 510 move/chart indices.
+    bool32 noSwapReserve = sIndexedCases == CASES_SKILL_SWAP_PACK && keys == (START_BUTTON | L_BUTTON);
+    if (noSwapReserve)
+        caseIndex = 2 * ARRAY_COUNT(sPairedPivotChoices) + 1;
     bool32 historyCase = sIndexedCases == CASES_HISTORY && caseIndex && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves);
     bool32 transformCase = sIndexedCases == CASES_HISTORY && caseIndex > ARRAY_COUNT(gHistoryCalledMoves)
                         && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves) + 3 * ARRAY_COUNT(gTransformSets);
     bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 pivotCase = sIndexedCases == CASES_PIVOTS && caseIndex && caseIndex <= ARRAY_COUNT(gPivotSets);
     bool32 entryPack = (sIndexedCases == CASES_OPENING_PACK || sIndexedCases == CASES_SWITCH_IN_PACK
-                   || sIndexedCases == CASES_HAZARD_PACK || sIndexedCases == CASES_TRACE_PACK)
+                   || sIndexedCases == CASES_HAZARD_PACK || sIndexedCases == CASES_TRACE_PACK || sIndexedCases == CASES_SKILL_SWAP_PACK)
                     && caseIndex && caseIndex <= 2 * ARRAY_COUNT(sPairedPivotChoices) + (sIndexedCases != CASES_HAZARD_PACK);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
     const struct PivotChoice *pivotChoice = NULL;
@@ -1194,7 +1241,9 @@ void CB2_MoveMachineAudit(void)
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     if (entryPack)
     {
-        if (sIndexedCases == CASES_HAZARD_PACK)
+        if (sIndexedCases == CASES_SKILL_SWAP_PACK)
+            SetSkillSwapPackParties(caseIndex, noSwapReserve);
+        else if (sIndexedCases == CASES_HAZARD_PACK)
             SetHazardPackParties(caseIndex);
         else
             SetEntryPackParties(caseIndex, sIndexedCases == CASES_SWITCH_IN_PACK

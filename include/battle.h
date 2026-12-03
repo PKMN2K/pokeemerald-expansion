@@ -655,6 +655,7 @@ struct BattleStruct
     u8 polishedSelfHitBattlers; // Defer confusion/disobedience/crash berries until a source healing checkpoint.
     u8 polishedSelfHitHpWrites; // The pending self-damage HP write must not release that deferral.
     bool8 polishedPerishSongSprayEligible; // Source priority failure, before the repeated-timer effect failure.
+    bool8 polishedSkillSwapMenuTypes; // The original first-turn Fight menu last loaded the trainer.
     enum Move polishedChoiceMove[MAX_BATTLERS_COUNT]; // Source selection history, independent of held item.
     enum Move polishedMetronomeMove[MAX_BATTLERS_COUNT]; // Source last DoMove identity; failures still count.
     u8 polishedMetronomeCount[MAX_BATTLERS_COUNT]; // Source pre-action count; native post-action history remains independent.
