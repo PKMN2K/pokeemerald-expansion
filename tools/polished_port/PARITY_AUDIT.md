@@ -1489,7 +1489,16 @@ For a list that can only call Sleep Talk, the cartridge fixture captures eight
 consecutive self-calls on each side and in each move order. The GBA returns to
 the action menu after the first recursive call fails.
 
-Remaining scope includes four-move random selection, global RNG timing, sleep duration, interrupted
+The full four-move scan now matches the release from slot four back to slot one.
+The cartridge and GBA agree on 73,440 catalog selections with and without
+Disable. The byte-consumption replay covers all 256 first bytes for each of the
+15 possible eligibility patterns. A third eligible slot makes the selector
+reject 255 and retry. Complete turns on both sides check the physical slot
+even for duplicate moves, the accepted and rejected draws, damage, stat
+changes, Struggle recoil, PP, sleep and move history.
+[Four-move cartridge observations](fixtures/battle_logic/four_move_sleep_talk.json).
+
+Remaining scope includes global RNG timing, sleep duration, interrupted
 turn/history semantics and other move-calling consumers, complete Encore/Disable
 timing, individual called effects, smart AI, source presentation and optional
 Expansion interactions. A static eligibility match is not effect-level parity.

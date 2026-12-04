@@ -1620,11 +1620,18 @@ Sleep Talk / Dig called Sleep Talk on eight consecutive selections. On GBA it
 fails on the first recursive call and the next turn is playable.
 [Cartridge observations](tools/polished_port/fixtures/battle_logic/three_move_sleep_talk.json).
 
+With four moves, Sleep Talk selects an eligible slot from right to left.
+A disabled move loses every copy in the list. When three slots are eligible,
+the release rejects 255 before taking the remainder modulo three. The port
+matches the cartridge on 77,280 slot and random-draw comparisons and 76 live
+trainer turns, including repeated draws and zero-PP partners.
+[Four-move cartridge results](tools/polished_port/fixtures/battle_logic/four_move_sleep_talk.json).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The
 parent consumes PP while the called move does not. Sleep duration, interrupted
-turns, global called-move bookkeeping, four-move selection and RNG timing, smart AI,
+turns, global called-move bookkeeping and RNG timing, smart AI,
 original animation and UI remain separate audits. This suite does not certify
 artificial pre-encored Sleep Talk states or all optional Expansion interactions.
 

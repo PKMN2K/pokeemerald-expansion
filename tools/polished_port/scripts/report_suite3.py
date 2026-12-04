@@ -22,6 +22,7 @@ import trainer_called_skill_swap_pack_cases as called_swap
 import trainer_delayed_trace_cases as delayed_trace
 import test_short_sleep_talk_emulator as short_talk
 import three_move_sleep_talk as triples
+import four_move_sleep_talk as full_talk
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
@@ -53,7 +54,7 @@ DOMAIN_CHECKS = {
          'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json', 'trainer-trace-packs/report.json',
          'trainer-skill-swap-packs/report.json', 'trainer-late-skill-swap-packs/report.json',
          'trainer-called-skill-swap-packs/report.json', 'trainer-delayed-trace/report.json', 'short-sleep-talk/report.json',
-         'three-move-sleep-talk/report.json'],
+         'three-move-sleep-talk/report.json', 'four-move-sleep-talk/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -334,6 +335,20 @@ def check_probe(path, rom_hash, pin):
                     raise ValueError(f'incorrect permanent or temporary Sketch move in {case}')
             if data['contexts'][case] != triples.gba_turn(trial, trainer, original):
                 raise ValueError(f'incorrect three-move Sleep Talk turn in {case}')
+    if path.parent.name == 'four-move-sleep-talk':
+        release = json.loads(full_talk.REFERENCE.read_text())
+        records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:]
+        if ([row['source_id'] for row in records] != list(range(1, 256)) or release['source_commit'] != pin
+                or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('wrong cartridge, move catalog or GBA build for four-move Sleep Talk')
+        groups = full_talk.expected_groups([row['source_move'] for row in records])
+        contexts = {triples.name(trial, enemy, first): full_talk.expected_turn(trial, enemy)
+                    for trial, enemy, first in full_talk.BATTLES}
+        if len(groups) != 39 or release['groups'] != groups or data['groups'] != groups:
+            raise ValueError('incorrect four-move Sleep Talk slot or random draw count')
+        if len(contexts) != 76 or release['contexts'] != contexts or data['contexts'] != contexts:
+            raise ValueError('incorrect called move or battle outcome for four-move Sleep Talk')
     if path.parent.name in ('trainer-skill-swap-packs', 'trainer-late-skill-swap-packs', 'trainer-called-skill-swap-packs'):
         late = path.parent.name == 'trainer-late-skill-swap-packs'
         called = path.parent.name == 'trainer-called-skill-swap-packs'

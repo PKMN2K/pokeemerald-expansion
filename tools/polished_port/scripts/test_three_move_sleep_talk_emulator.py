@@ -9,7 +9,7 @@ import tempfile
 
 from audit_moves_machines import compile_probe
 from build_pokemon_learnsets import PIN, ROOT
-from test_johto_demo_emulator import UP, Game
+from test_johto_demo_emulator import DOWN, UP, Game
 from test_new_bark_intro_emulator import party
 from test_short_sleep_talk_emulator import turn_messages
 from three_move_sleep_talk import BATTLES, LAYOUTS, REFERENCE, TRIALS, gba_turn, name
@@ -45,29 +45,31 @@ def check_slots(game, rows, reference):
     return slots
 
 
-def play_turn(game, index, trial, trainer, first, expected, ids, layout):
+def play_turn(game, index, trial, trainer, first, expected, ids, layout, known, probe):
     case = name(trial, trainer, first)
-    size, hp, pp, status, moves = layout
+    size, hp, pp, status, moves = layout[:5]
     caller = game.sym['gBattleMons'] + trainer * size
     target = game.sym['gBattleMons'] + (not trainer) * size
-    slot = TRIALS[trial][0].index('SLEEP_TALK')
-    game.restore('triple-start')
-    game.press(index & 7 | (R_BUTTON if index & 8 else 0) | (L_BUTTON if index & 16 else 0) | (UP if index & 32 else 0))
+    slot = known.index('SLEEP_TALK')
+    game.restore('sleep-talk-start')
+    keys = index & 7 | (R_BUTTON if index & 8 else 0) | (L_BUTTON if index & 16 else 0)
+    game.press(keys | (UP if index & 32 else 0) | (DOWN if index & 64 else 0))
     wait_for_action_menu(game, case)
     hp_before = int.from_bytes(game.read(target + hp, 2), 'little')
     caller_hp = int.from_bytes(game.read(caller + hp, 2), 'little')
     assert game.u32(caller + status) == 3 and game.read(caller + pp + slot, 1) == bytes([10]), case
     assert game.read(game.sym['gPolishedPlayerUsedMoves'], 8) == bytes(8), case
-    game.snapshot('triple-fight')
+    before = [game.read(caller + offset, 1)[0] for offset in layout[5:]]
+    game.snapshot('sleep-talk-fight')
     traces = set()
     for delay in range(64 if trial in ('hit', 'empty', 'repeat_empty', 'repeat_hit', 'called_struggle') else 1):
-        game.restore('triple-fight')
+        game.restore('sleep-talk-fight')
         game.frames(delay)
         select_next_move(game, 0 if trainer else slot)
         messages = turn_messages(game, case)
-        count = game.u32(game.sym['gThreeTalkCount'])
+        count = game.u32(game.sym[probe + 'Count'])
         assert 0 < count < 20, (case, 'missing or truncated move announcements', count, messages)
-        raw_moves = game.read(game.sym['gThreeTalkAnnouncements'], 2 * count)
+        raw_moves = game.read(game.sym[probe + 'Announcements'], 2 * count)
         announced = [ids[i] for i in struct.unpack(f'<{count}H', raw_moves)]
         traces.add(tuple(announced))
         if announced != ['SLEEP_TALK', *expected['calls']]:
@@ -81,6 +83,12 @@ def play_turn(game, index, trial, trainer, first, expected, ids, layout):
                      moves=[ids[i] for i in struct.unpack('<4H', game.read(caller + moves, 8))],
                      history=[ids[i] for i in history if i], failed=any('but it failed' in m for m in messages),
                      missed=any('avoided' in m or 'missed' in m for m in messages))
+        if len(known) == 4:
+            assert game.u32(game.sym[probe + 'Called']) == 1 and game.u32(game.sym[probe + 'Errors']) == 0, case
+            packed = game.u32(game.sym[probe + 'Read'])
+            state.update(slot=packed & 7, draws=list(game.read(game.sym[probe + 'Bytes'], packed >> 3)),
+                         defense_changes=[game.read(caller + offset, 1)[0] - start
+                                          for offset, start in zip(layout[5:], before)])
         if trial == 'called_struggle':
             state['recoil'] = caller_hp - int.from_bytes(game.read(caller + hp, 2), 'little')
             # Match the cartridge's damage roll as well as its Sleep Talk draw.
@@ -118,11 +126,12 @@ def run(driver, output):
             numbers = struct.unpack('<255H', game.read(game.sym['gThreeTalkMoveIds'], 510))
             ids = dict(zip(numbers, targets))
             ids[0] = 'NONE'
-            game.snapshot('triple-start')
+            game.snapshot('sleep-talk-start')
             for index, (trial, trainer, first) in enumerate(BATTLES, 1):
                 case = name(trial, trainer, first)
                 expected = gba_turn(trial, trainer, reference['contexts'][case])
-                contexts[case] = play_turn(game, index, trial, trainer, first, expected, ids, layout)
+                contexts[case] = play_turn(game, index, trial, trainer, first, expected, ids, layout,
+                                           TRIALS[trial][0], 'gThreeTalk')
         finally:
             game.close()
     report = dict(source_commit=PIN, production_rom_sha256=hashlib.sha256((ROOT/'pokeemerald-johto-demo.gba').read_bytes()).hexdigest(),

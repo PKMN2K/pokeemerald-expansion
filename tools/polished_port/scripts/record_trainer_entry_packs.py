@@ -20,9 +20,10 @@ import trainer_skill_swap_pack_cases as skill_swap
 import trainer_called_skill_swap_pack_cases as called_swap
 import test_short_sleep_talk_emulator as short_lists
 import three_move_sleep_talk as triples
+import four_move_sleep_talk as full_talk
 
 
-def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False, delayed_traces=False, short_talk=False, three_talk=False):
+def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False, delayed_traces=False, short_talk=False, three_talk=False, four_talk=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -489,7 +490,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         with breakpoint(label):
             run_to(label, 3400, advance_text=True)
 
-    def prepare_talk(name, trainer, slot, caller_first, player, passive, known):
+    def prepare_talk(name, trainer, slot, caller_first, player, passive, known, disabled_slot=0):
         enemy_first = trainer == caller_first
         actor = 'wOTPartyMon1' if trainer else 'wPartyMon1'
         active = 'wEnemyMon' if trainer else 'wBattleMon'
@@ -517,6 +518,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 break
         else:
             raise AssertionError((name, 'trainer chose an early switch'))
+        if disabled_slot:
+            put('wEnemyDisableCount' if trainer else 'wPlayerDisableCount', (disabled_slot << 4) | 4)
         put('wMenuCursorY', 1 if trainer else slot + 1)
         stop('BattleCommand_sleeptalk')
         assert read('hBattleTurn') == [int(trainer)] and read(active + 'Moves', 4) == known
@@ -614,8 +617,6 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             emu.hook_deregister(bank, addr + offset)
 
     def three_move_talk():
-        names = {n: k for k, n in moves.items()}
-        names[0] = 'NONE'
         bank, loop = labels['BattleCommand_sleeptalk.get_move_loop']
         fail = labels['BattleCommand_sleeptalk.fail'][1]
         rand_bank, rand_addr = labels['RandomRange.loop']
@@ -649,12 +650,67 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                                 row.append(str(0 if pc == fail else emu.register_file.HL - labels['wBattleMonMoves'][1] + 1))
                         matrix[f'{talk}{anchor}{candidate}_{disabled}_{byte}'] = ''.join(row)
 
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                    slots=matrix, contexts=talk_turns(triples))
+
+    def four_move_talk():
+        bank, loop = labels['BattleCommand_sleeptalk.get_move_loop']
+        fail = labels['BattleCommand_sleeptalk.fail'][1]
+        rand_bank, addr = labels['RandomRange.loop']
+        assert list(mem[bank, loop+8:loop+10]) == [0x09, 0x5e]
+        assert list(mem[rand_bank, addr+3:addr+5]) == [0xf0, labels['hRandomAdd'][1] & 255]
+        prepare_talk('full matrix', False, 0, True, 'SLOWBRO', 'REGENERATOR',
+                     [moves[m] for m in ('SLEEP_TALK', 'SCRATCH', 'SEISMIC_TOSS', 'TACKLE')])
+        snapshot = io.BytesIO()
+        emu.save_state(snapshot)
+        numbers = {record['source_move']: record['source_id'] for record in identities}
+        partners = list(numbers)
+        checks = {}
+        def raw_byte(_):
+            nonlocal consumed
+            put('hRandomAdd', (byte, 255, 2)[consumed])
+            consumed += 1
+        with breakpoint('BattleCommand_sleeptalk.get_move_loop', 9), breakpoint('BattleCommand_sleeptalk.fail'), observe('RandomRange.loop', 3, raw_byte):
+            for index, (key, cases) in enumerate(full_talk.groups(partners), 1):
+                row = bytearray()
+                for known, disabled, byte in cases:
+                    snapshot.seek(0)
+                    emu.load_state(snapshot)
+                    put('wBattleMonMoves', *(numbers[m] for m in known))
+                    put('wPlayerDisableCount', (disabled << 4) | 4 if disabled else 0)
+                    consumed = 0
+                    for _ in range(20):
+                        emu.tick(1, False)
+                        pc = emu.register_file.PC
+                        if pc in (fail, loop + 9) and read('hROMBank') == [bank]:
+                            break
+                    else:
+                        raise AssertionError((key, known, disabled, byte, 'no physical slot'))
+                    slot = 0 if pc == fail else emu.register_file.HL - labels['wBattleMonMoves'][1] + 1
+                    row.append((consumed << 3) | slot)
+                checks[key] = full_talk.digest(row)
+                if index <= len(full_talk.LAYOUTS) and index % 6 == 0:
+                    print(f'Recorded {index} of {len(full_talk.LAYOUTS)} four-move slot arrangements.', flush=True)
+        assert checks == full_talk.expected_groups(partners)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                    groups=checks, contexts=talk_turns(full_talk))
+
+    def talk_turns(cases):
+        names = {n: k for k, n in moves.items()}
+        names[0] = 'NONE'
         contexts = {}
-        for trial, trainer, first in triples.BATTLES:
+        for trial, trainer, first in cases.BATTLES:
             case = triples.name(trial, trainer, first)
-            trio, rolls = triples.TRIALS[trial]
-            slot = trio.index('SLEEP_TALK')
-            active, target = prepare_talk(case, trainer, slot, first, 'SLOWBRO', 'REGENERATOR', [moves[m] for m in trio] + [0])
+            known, rolls = cases.TRIALS[trial]
+            slot = known.index('SLEEP_TALK')
+            known_ids = [moves[m] for m in known] + [0] * (4 - len(known))
+            active, target = prepare_talk(case, trainer, slot, first, 'SLOWBRO', 'REGENERATOR', known_ids,
+                                          full_talk.DISABLED_SLOT.get(trial, 0) if four_talk else 0)
+            physical = []
+            def selected(_):
+                physical.append(emu.register_file.HL - labels[active + 'Moves'][1] + 1)
+            stats_prefix = 'wEnemy' if trainer else 'wPlayer'
+            stats_before = [read(stats_prefix + stat)[0] for stat in ('DefLevel', 'SDefLevel')]
             seen, texts, draws = [], [], []
             def raw_hp(mon):
                 return int.from_bytes(bytes(read(mon + 'HP', 2)), 'big')
@@ -680,7 +736,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     texts.append(emu.register_file.HL)
             def metronome(_):
                 emu.register_file.A = moves['SEISMIC_TOSS']
-            with observe('RandomRange.loop', 3, roll), observe('ResetTurn', 0, called), observe('StdBattleTextbox', 0, textbox), observe('BattleCommand_metronome.GetMove', 3, metronome):
+            with observe('BattleCommand_sleeptalk.get_move_loop', 9, selected), observe('RandomRange.loop', 3, roll), observe('ResetTurn', 0, called), observe('StdBattleTextbox', 0, textbox), observe('BattleCommand_metronome.GetMove', 3, metronome):
                 with breakpoint('BattleTurn'):
                     for i in range(3400):
                         if i % 8 == 0:
@@ -705,14 +761,21 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 actor = 'wOTPartyMon1' if trainer else 'wPartyMon1'
                 state['unaffected'] = labels['DidntAffectText'][1] in texts
                 state['party_moves'] = [names[i] for i in read(actor + 'Moves', 4)]
+            if four_talk:
+                assert len(physical) == len(seen) <= 1, (case, physical, seen)
+                state.update(slot=physical[0] if physical else 0, draws=draws,
+                             defense_changes=[read(stats_prefix + stat)[0] - before
+                                              for stat, before in zip(('DefLevel', 'SDefLevel'), stats_before)])
             contexts[case] = state
-        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, slots=matrix, contexts=contexts)
+        return contexts
 
     boot = io.BytesIO()
     tables, contexts = {}, {}
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if four_talk:
+            return four_move_talk()
         if three_talk:
             return three_move_talk()
         if short_talk:
@@ -835,6 +898,7 @@ if __name__ == '__main__':
     modes.add_argument('--called-skill-swap', action='store_true', help='Record Sleep Talk and Metronome calling Skill Swap.')
     modes.add_argument('--short-sleep-talk', action='store_true', help='Record short Sleep Talk move lists and live Eject Pack controls.')
     modes.add_argument('--three-move-sleep-talk', action='store_true', help='Record three-slot reads and called moves in live trainer battles.')
+    modes.add_argument('--four-move-sleep-talk', action='store_true', help='Record full Sleep Talk selection, byte consumption and turns.')
     args = parser.parse_args()
     reference = skill_swap.LATE_REFERENCE if args.late_skill_swap else skill_swap.REFERENCE if args.skill_swap else TRACE_PACK_REFERENCE if args.traces else HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
     if args.called_skill_swap:
@@ -845,14 +909,19 @@ if __name__ == '__main__':
         reference = short_lists.REFERENCE
     if args.three_move_sleep_talk:
         reference = triples.REFERENCE
+    if args.four_move_sleep_talk:
+        reference = full_talk.REFERENCE
     observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces, swaps=args.skill_swap,
-                      late_swaps=args.late_skill_swap, called_swaps=args.called_skill_swap, delayed_traces=args.delayed_traces, short_talk=args.short_sleep_talk, three_talk=args.three_move_sleep_talk)
+                      late_swaps=args.late_skill_swap, called_swaps=args.called_skill_swap, delayed_traces=args.delayed_traces, short_talk=args.short_sleep_talk, three_talk=args.three_move_sleep_talk,
+                      four_talk=args.four_move_sleep_talk)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
     elif observed != json.loads(reference.read_text()):
         raise ValueError('Release entry observations differ from the recorded fixture.')
-    if args.three_move_sleep_talk:
+    if args.four_move_sleep_talk:
+        print(f"Verified 77,280 four-slot selections and {len(observed['contexts'])} cartridge turns.")
+    elif args.three_move_sleep_talk:
         print(f"Verified 6,120 three-slot selections and {len(observed['contexts'])} cartridge cases.")
     elif args.short_sleep_talk:
         print(f"Verified 1,020 short Sleep Talk selections and {len(observed['contexts'])} cartridge battles.")

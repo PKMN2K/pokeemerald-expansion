@@ -1,0 +1,2258 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "catalog_0123": "125a18ade773202c429181c4fbb12cd9475b48069351e7184139d5ae7391e7d9",
+    "catalog_0132": "4be5989fb7a29c928fb66b866f7719c28b042abd9aaebe93ca297fcfb1ee60c4",
+    "catalog_0213": "4afc3cf9d6a26e73b9955842e7a6c626e00d63bdf969ba19e82059b1f33293cc",
+    "catalog_0231": "cf2b6008f6c3b198483b5a30e1dc0b7ee9f2188dbe776f6239fbcec99733f6d5",
+    "catalog_0312": "d0c8fa6a9b2245fe6b0257cafc568a1e3151eb263fefdbf32e80908351ee4063",
+    "catalog_0321": "7aaba817dca95bce13da1b0cd1068de62f5ca42d5cff455e792baac578c1a52f",
+    "catalog_1023": "55ea14d527361077b512420a084f69591edab167224ec5f3d66eca19d20e1ef5",
+    "catalog_1032": "0b84fe44defdd5d50940e69caab5a8a250b3d6b27cdb11ba48ae106217afeca7",
+    "catalog_1203": "8b128bbaef473b3e88c430319acb37f0a2cdf103d79f56bb7da3531f1b85b2a2",
+    "catalog_1230": "da47570940d5a1c314e262393c6942e35d2e133534852f21ec9d40b534cf28cb",
+    "catalog_1302": "ae78305b6a15cfbe001981899076c7bc71bc6ecec52b6a8863e322f721b0e998",
+    "catalog_1320": "a31b29dd910c081fa4e913990765c5ca7cf14c0505c84a5bab02517008394ac9",
+    "catalog_2013": "499cba79bde2316480c6e3cd1bc919ca93425ee312e3d8bc9e10b9d9a466c2e2",
+    "catalog_2031": "ed21e03769c25e16d3d1317a651e0d79ee3c00e3a173e3834659a07d1203995a",
+    "catalog_2103": "58ce9985b2b600610ce09f82896c2ab12935a6d544448e4e235ce40d018e4523",
+    "catalog_2130": "ac50264354a5f7a614b01a2055c1aea1b8ab9653c6a56f21a4ffcffa04d6ac72",
+    "catalog_2301": "72bdf5fbfecaaa5163aea02b14574c23fa0a6cc5951d125ed07a6f458493fc51",
+    "catalog_2310": "c3e505e575586be8dcd6e1c5de38f6b31d109d8219f12ad893d37f3611143899",
+    "catalog_3012": "1885e1c4d5952d3bb5cdbb76fb860808b7d5a7fe58734889fc08ed4594e2473c",
+    "catalog_3021": "46d4b1eff3bbc1f9ba64dc404a1160d3ba1eac7ce2ffce8e5e28015532afc0dd",
+    "catalog_3102": "ead2381576b8a0f77209a60f3129a747b8f5716d083e7f0e2dc55e02181a0d22",
+    "catalog_3120": "6ffe34aa8a661d69f316409808db244dec181007074f691e3e2db38c08b5759f",
+    "catalog_3201": "21b34cd639b7158d0149cd4c7e4646642d09717f930fccbb46ab037f816105ca",
+    "catalog_3210": "208475e2f656c927f9b5c9c5fdd639169bec7f9c9dc2af4148bad4f119e78b6a",
+    "mask_0": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+    "mask_1": "869806598bb4152d2f851cd919185169d0843af4d18d05467e912eda0e7f098c",
+    "mask_2": "98a78051865776937de080caa6bedab036b4578b26a5ced17a6277e0749f4d9f",
+    "mask_3": "ae1c393b3757f6c604f12c9ecb677694a4ae4844d44739ff78c75b082aa14fc0",
+    "mask_4": "a85f2ebafc6156cb56f18bbaacceb610617eb9604d9eab70ad01bacf6cadf882",
+    "mask_5": "e29cc4890111abbfaefb5e5535f3e5851018e4e6bd63ac6866d5cc2fb796f2af",
+    "mask_6": "06f819531677ea3ff1790796961722e088ea6089c78510c55e01a80c77f59bc7",
+    "mask_7": "6b98695e4cfaaa55291b6c5b83da9c525ac4090e83e631b162d3f11a04c50784",
+    "mask_8": "0d0b709ccccd7e25c57469eb4b0618a7389f0ab6f8aa85cba97fcd2757ee98b9",
+    "mask_9": "ab37aa1030485337b98a835d815c05588788a87074feae388a7e007af9e7ccc9",
+    "mask_10": "619591c9bfc3e387eb34884a861a6ffc1a0d6cb61359a8502b84bbc301adf55a",
+    "mask_11": "a086be84b5e3910a87ec3336292211ac9c50b330ca08b0451f06e0b0adbafb1a",
+    "mask_12": "54924e2e9fef68e15c16b4b82e9f3e9c1a1fae5a36c139b913eb1dcb3a736838",
+    "mask_13": "35d421472b111214acb13e649611e4c7d6eae4c87f7b3d9e6fd742b667cf88aa",
+    "mask_14": "38bb0d8bef2dc1b2b4a290d3e7bab1120fe4e6a654d55da7ab6abb9f5a0024f1"
+  },
+  "contexts": {
+    "slot1_rank0_player_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot1_rank0_player_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot1_rank0_trainer_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot1_rank0_trainer_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot1_rank1_player_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot1_rank1_player_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot1_rank1_trainer_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot1_rank1_trainer_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot1_rank2_player_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255,
+        255,
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot1_rank2_player_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255,
+        255,
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot1_rank2_trainer_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255,
+        255,
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot1_rank2_trainer_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255,
+        255,
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot2_rank0_player_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot2_rank0_player_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot2_rank0_trainer_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot2_rank0_trainer_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot2_rank1_player_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [255, 1],
+      "defense_changes": [1, 0]
+    },
+    "slot2_rank1_player_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [255, 1],
+      "defense_changes": [1, 0]
+    },
+    "slot2_rank1_trainer_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [255, 1],
+      "defense_changes": [1, 0]
+    },
+    "slot2_rank1_trainer_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [255, 1],
+      "defense_changes": [1, 0]
+    },
+    "slot2_rank2_player_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot2_rank2_player_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot2_rank2_trainer_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot2_rank2_trainer_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "DEFENSE_CURL",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot3_rank0_player_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot3_rank0_player_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot3_rank0_trainer_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot3_rank0_trainer_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot3_rank1_player_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot3_rank1_player_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot3_rank1_trainer_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot3_rank1_trainer_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot3_rank2_player_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot3_rank2_player_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot3_rank2_trainer_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot3_rank2_trainer_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        2
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot4_rank0_player_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot4_rank0_player_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot4_rank0_trainer_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot4_rank0_trainer_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        0
+      ],
+      "defense_changes": [0, 2]
+    },
+    "slot4_rank1_player_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot4_rank1_player_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot4_rank1_trainer_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot4_rank1_trainer_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        1
+      ],
+      "defense_changes": [1, 0]
+    },
+    "slot4_rank2_player_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        254
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot4_rank2_player_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        254
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot4_rank2_trainer_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        254
+      ],
+      "defense_changes": [0, 0]
+    },
+    "slot4_rank2_trainer_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "DEFENSE_CURL",
+        "AMNESIA",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 1,
+      "draws": [
+        254
+      ],
+      "defense_changes": [0, 0]
+    },
+    "two_player_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255
+      ],
+      "defense_changes": [1, 0]
+    },
+    "two_player_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DEFENSE_CURL"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255
+      ],
+      "defense_changes": [1, 0]
+    },
+    "two_trainer_last": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255
+      ],
+      "defense_changes": [1, 0]
+    },
+    "two_trainer_first": {
+      "calls": [
+        "DEFENSE_CURL"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "DEFENSE_CURL",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 2,
+      "draws": [
+        255
+      ],
+      "defense_changes": [1, 0]
+    },
+    "one_player_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "FLY",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "SKETCH"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    },
+    "one_player_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "FLY",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "SKETCH"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    },
+    "one_trainer_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "FLY",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "SKETCH"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    },
+    "one_trainer_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "FLY",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "SKETCH"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    },
+    "blocked_player_last": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "METRONOME",
+        "FLY",
+        "DIG",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "blocked_player_first": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "METRONOME",
+        "FLY",
+        "DIG",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "blocked_trainer_last": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "METRONOME",
+        "FLY",
+        "DIG",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "blocked_trainer_first": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        0,
+        9
+      ],
+      "moves": [
+        "METRONOME",
+        "FLY",
+        "DIG",
+        "SLEEP_TALK"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "duplicate_player_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [0, 0]
+    },
+    "duplicate_player_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [0, 0]
+    },
+    "duplicate_trainer_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [0, 0]
+    },
+    "duplicate_trainer_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 3,
+      "draws": [
+        1
+      ],
+      "defense_changes": [0, 0]
+    },
+    "disabled_duplicate_player_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 2]
+    },
+    "disabled_duplicate_player_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "AMNESIA"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 2]
+    },
+    "disabled_duplicate_trainer_last": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 2]
+    },
+    "disabled_duplicate_trainer_first": {
+      "calls": [
+        "AMNESIA"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "AMNESIA"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "slot": 4,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 2]
+    },
+    "disabled_last_player_last": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SKETCH",
+        "FLY",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "disabled_last_player_first": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SKETCH",
+        "FLY",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "disabled_last_trainer_last": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SKETCH",
+        "FLY",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "disabled_last_trainer_first": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "SKETCH",
+        "FLY",
+        "SEISMIC_TOSS"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false,
+      "slot": 0,
+      "draws": [],
+      "defense_changes": [0, 0]
+    },
+    "called_struggle_player_last": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 5,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "DIG",
+        "STRUGGLE",
+        "FLY"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "STRUGGLE"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 38,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    },
+    "called_struggle_player_first": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 5,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "DIG",
+        "STRUGGLE",
+        "FLY"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "STRUGGLE"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 38,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    },
+    "called_struggle_trainer_last": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 1,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "DIG",
+        "STRUGGLE",
+        "FLY"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 37,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    },
+    "called_struggle_trainer_first": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 1,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "DIG",
+        "STRUGGLE",
+        "FLY"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 37,
+      "slot": 3,
+      "draws": [
+        255
+      ],
+      "defense_changes": [0, 0]
+    }
+  }
+}

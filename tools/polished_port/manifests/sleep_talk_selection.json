@@ -3,7 +3,7 @@
   "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
   "source_variant": "default (FAITHFUL undefined)",
   "profile": "B_POLISHED_MOVE_BALANCE",
-  "scope": "Sleep Talk static candidate eligibility for source known moves, cleared last-move history and ordinary singles Disable/Choice/PP regressions.",
+  "scope": "Sleep Talk eligibility, physical slot selection and random draws on source move lists, cleared last-move history and ordinary singles Disable, Choice and PP checks.",
   "excluded_effects": [
     "EFFECT_METRONOME",
     "EFFECT_SKETCH",
@@ -2308,11 +2308,15 @@
     "following_disable_and_encore_fail": true,
     "choice_ignored_for_called_move": true,
     "called_move_pp_ignored": true,
-    "parent_pp_consumed": true
+    "parent_pp_consumed": true,
+    "four_move_order": "descending eligible slot",
+    "four_move_draw": "RandomRange of eligible slot count",
+    "duplicate_slots_keep_weight": true,
+    "disable_excludes_all_copies": true
   },
   "gaps": [
-    "Four-move random selection remains native. Short source lists use the release slot scan, including recursive three-move calls. A forced self-call ends in failure on re-entry.",
-    "The short-list cartridge replay includes Struggle as a copied partner. The three-move battle replay also checks its recoil. The shared static predicate covers the other 254 moves.",
+    "A three-move list that can only call Sleep Talk fails on re-entry on the GBA. The release continues to call itself.",
+    "The shared static predicate covers 254 moves. The cartridge replays also check copied Struggle, including its PP and recoil on three- and four-move lists.",
     "Sleep duration, full Encore/Disable timing and interrupted-turn/called-move bookkeeping, called effects, smart AI, animations and UI remain separate audits.",
     "The source ignores Encore during candidate selection, but clears the history needed to Encore Sleep Talk; artificial pre-encored Sleep Talk states are not imported.",
     "Expansion-only moves, abilities and formats retain native framework rules."

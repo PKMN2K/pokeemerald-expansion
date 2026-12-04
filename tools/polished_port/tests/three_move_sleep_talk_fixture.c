@@ -113,41 +113,6 @@ void CB2_MoveMachineAudit(void)
     if (!index || index > ARRAY_COUNT(sTrials))
         return;
     const struct TripleTrial *trial = &sTrials[index - 1];
-    struct Pokemon *player = gParties[B_TRAINER_PLAYER], *foe = gParties[B_TRAINER_OPPONENT_A];
-    struct Pokemon *caller = trial->trainer ? foe : player;
-    SetSleepTalkTestMon(player, SPECIES_SLOWBRO, 150, MOVE_SPLASH);
-    SetMonData(player, MON_DATA_ABILITY_NUM, &(u8){2});
-    SetSleepTalkTestMon(foe, SPECIES_STANTLER, 150, MOVE_SPLASH);
-    SetMonData(foe, MON_DATA_HELD_ITEM, &(enum Item){ITEM_EJECT_PACK});
-    SetSleepTalkTestMon(&foe[1], SPECIES_RATTATA, 0, MOVE_SPLASH);
-    SetSleepTalkTestMon(&foe[2], SPECIES_RATTATA, 150, MOVE_TACKLE);
-    SetSleepTalkTestMon(&foe[3], SPECIES_POLIWAG, 150, MOVE_BITE);
-    for (u32 i = 0; i < 3; i++)
-    {
-        SetMonMoveSlot(caller, trial->moves[i], i);
-        SetMonData(caller, MON_DATA_PP1 + i, &(u8){trial->moves[i] == MOVE_SLEEP_TALK ? 10 : 0});
-    }
-    if (trial->moves[2] == MOVE_STRUGGLE)
-    {
-        // The release recalculates the player's stats on entry. Use its
-        // resulting Slowbro and the trainer's recorded stats on the GBA.
-        SetMonData(player, MON_DATA_HP, &(u16){155});
-        SetMonData(player, MON_DATA_MAX_HP, &(u16){155});
-        SetMonData(player, MON_DATA_ATK, &(u16){80});
-        SetMonData(player, MON_DATA_DEF, &(u16){125});
-        SetMonData(foe, MON_DATA_ATK, &(u16){1});
-        SetMonData(foe, MON_DATA_DEF, &(u16){240});
-    }
-    SetMonData(caller, MON_DATA_STATUS, &(u32){3});
-    SetMonData(player, MON_DATA_SPEED, &(u16){100});
-    SetMonData(foe, MON_DATA_SPEED, &(u16){trial->trainer == trial->first ? 240 : 1});
     sCaller = trial->trainer ? B_BATTLER_1 : B_BATTLER_0;
-    gPartiesCount[B_TRAINER_PLAYER] = 1;
-    gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
-    VarSet(VAR_POLISHED_EARNED_BADGES, 0xffff);
-    gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
-    gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
-    TRAINER_BATTLE_PARAM.opponentA = TRAINER_POLISHED_JOEY;
-    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
-    SetMainCallback2(CB2_InitBattle);
+    StartSleepTalkTestBattle(trial->moves, ARRAY_COUNT(trial->moves), trial->trainer, trial->first);
 }

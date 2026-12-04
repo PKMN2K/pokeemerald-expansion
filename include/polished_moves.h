@@ -13,6 +13,7 @@ struct PolishedSleepTalkChoice
     bool32 onlyCallsItself;
 };
 
+bool32 TryPolishedSleepTalk(const enum Move *moves, enum Move disabled, struct PolishedSleepTalkChoice *choice);
 bool32 TryPolishedSleepTalkShort(const enum Move *moves, enum Move disabled, struct PolishedSleepTalkChoice *choice);
 bool32 TryPolishedSleepTalkPair(const enum Move *moves, enum Move disabled, u32 *slot);
 
