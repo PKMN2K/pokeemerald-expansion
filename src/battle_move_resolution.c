@@ -70,7 +70,7 @@ static bool32 UsesPolishedPrimaryStatAccuracy(struct BattleCalcValues *cv);
 static enum Move GetMirrorMoveMove(void);
 static enum Move GetMetronomeMove(void);
 static enum Move GetAssistMove(void);
-static enum Move GetSleepTalkMove(void);
+static u32 GetSleepTalkMoveSlot(void);
 static enum Move GetCopycatMove(void);
 static enum Move GetMeFirstMove(void);
 
@@ -690,6 +690,7 @@ static enum CancelerResult CancelerChoiceLock(struct BattleCalcValues *cv)
 static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
 {
     bool32 noEffect = FALSE;
+    bool32 emptySleepTalkSlot = FALSE;
     enum Move calledMove = MOVE_NONE;
     const u8 *battleScript = NULL;
     battleScript = BattleScript_SubmoveAttackstring;
@@ -711,9 +712,16 @@ static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
         battleScript = BattleScript_NaturePowerAttackstring;
         break;
     case EFFECT_SLEEP_TALK:
-        calledMove = GetSleepTalkMove();
+    {
+        u32 slot = GetSleepTalkMoveSlot();
+        if (slot < MAX_MON_MOVES)
+        {
+            calledMove = gBattleMons[cv->battlerAtk].moves[slot];
+            emptySleepTalkSlot = calledMove == MOVE_NONE;
+        }
         battleScript = BattleScript_SleepTalkAttackstring;
         break;
+    }
     case EFFECT_COPYCAT:
         calledMove = GetCopycatMove();
         break;
@@ -731,7 +739,7 @@ static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
         return CANCELER_RESULT_SUCCESS;
     }
 
-    if (calledMove != MOVE_NONE)
+    if (calledMove != MOVE_NONE || emptySleepTalkSlot)
     {
         if (GetActiveGimmick(cv->battlerAtk) == GIMMICK_Z_MOVE && !IsBattleMoveStatus(calledMove))
             calledMove = GetTypeBasedZMove(calledMove);
@@ -7240,15 +7248,43 @@ enum Move GetNaturePowerMove(void)
     return move;
 }
 
-static enum Move GetSleepTalkMove(void)
+bool32 TryPolishedSleepTalkPair(const enum Move *moves, enum Move disabled, u32 *slot)
 {
-    enum Move move = MOVE_NONE;
+    if (moves[2] != MOVE_NONE || moves[3] != MOVE_NONE
+     || (moves[0] != MOVE_SLEEP_TALK && moves[1] != MOVE_SLEEP_TALK))
+        return FALSE;
+    u32 partner = moves[0] == MOVE_SLEEP_TALK ? 1 : 0;
+    enum Move move = moves[partner];
+    if (move != MOVE_NONE && ((u32)move >= MOVES_COUNT || !gPolishedMovePP[move]))
+        return FALSE;
 
+    *slot = MAX_MON_MOVES;
+    if (move != MOVE_NONE && move != disabled && (move == MOVE_STRUGGLE
+     || (!IsMoveSleepTalkBanned(move) && !gBattleMoveEffects[GetMoveEffect(move)].twoTurnEffect)))
+    {
+        // The release stops shifting its flags at the first empty slot, but
+        // starts reading them from slot four. In a pair this shifts by two.
+        PolishedRandomRange(1);
+        *slot = partner + 2;
+    }
+    return TRUE;
+}
+
+static u32 GetSleepTalkMoveSlot(void)
+{
     u32 i, unusableMovesBits = 0, movePosition;
 
     if (GetBattlerAbility(gBattlerAttacker) != ABILITY_COMATOSE
      && !(gBattleMons[gBattlerAttacker].status1 & STATUS1_SLEEP))
-        return move;
+        return MAX_MON_MOVES;
+
+    if (UsesPolishedActionRules(MOVE_SLEEP_TALK) && (gBattleMons[gBattlerAttacker].status1 & STATUS1_SLEEP)
+     && TryPolishedSleepTalkPair(gBattleMons[gBattlerAttacker].moves, gBattleMons[gBattlerAttacker].volatiles.disabledMove, &movePosition))
+    {
+        if (movePosition < MAX_MON_MOVES)
+            gBattleMons[gBattlerAttacker].volatiles.usedMoves |= 1u << gCurrMovePos;
+        return movePosition;
+    }
 
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
@@ -7259,7 +7295,7 @@ static enum Move GetSleepTalkMove(void)
 
     unusableMovesBits = CheckMoveLimitations(gBattlerAttacker, unusableMovesBits, ~(MOVE_LIMITATION_PP | MOVE_LIMITATION_CHOICE_ITEM | MOVE_LIMITATION_UNUSABLE));
     if (unusableMovesBits == ALL_MOVES_MASK) // all 4 moves cannot be chosen
-        return move;
+        return MAX_MON_MOVES;
 
     // Set Sleep Talk as used move, so it works with Last Resort.
     gBattleMons[gBattlerAttacker].volatiles.usedMoves |= 1u << gCurrMovePos;
@@ -7268,13 +7304,12 @@ static enum Move GetSleepTalkMove(void)
         movePosition = MOD(Random(), MAX_MON_MOVES);
     } while ((1u << movePosition) & unusableMovesBits);
 
-    move = gBattleMons[gBattlerAttacker].moves[movePosition];
     // Source ResetTurn keeps wCurMoveNum on Sleep Talk. Called Sketch or a
     // lock must not reinterpret the selected slot as the submove's slot.
     if (!UsesPolishedBattleRules(gBattlerAttacker, gBattlerTarget))
         gCurrMovePos = movePosition;
 
-    return move;
+    return movePosition;
 }
 
 static enum Move GetCopycatMove(void)

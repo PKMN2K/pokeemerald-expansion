@@ -10,8 +10,8 @@ SINGLE_BATTLE_TEST("Polished damage closure Guts includes statused physical atta
         for (u32 state = 0; state < ARRAY_COUNT(statuses); state++)
             PARAMETRIZE { user = side ? opponent : player; target = side ? player : opponent; kind = state; }
     GIVEN {
-        PLAYER(user == player ? SPECIES_WOBBUFFET : SPECIES_DITTO) { Level(50); Attack(101); SpAttack(101); Defense(73); SpDefense(73); MaxHP(1000); HP(1000); Ability(user == player ? ABILITY_GUTS : kind == 5 || kind == 6 ? ABILITY_NEUTRALIZING_GAS : ABILITY_NONE); if (user == player) { Status1(statuses[kind]); if (kind == 4) Moves(MOVE_TACKLE, MOVE_SLEEP_TALK); else Moves(MOVE_TACKLE, MOVE_SLEEP_TALK, MOVE_EMBER); } }
-        OPPONENT(user == opponent ? SPECIES_WOBBUFFET : SPECIES_DITTO) { Level(50); Attack(101); SpAttack(101); Defense(73); SpDefense(73); MaxHP(1000); HP(1000); Ability(user == opponent ? ABILITY_GUTS : kind == 5 || kind == 6 ? ABILITY_NEUTRALIZING_GAS : ABILITY_NONE); if (user == opponent) { Status1(statuses[kind]); if (kind == 4) Moves(MOVE_TACKLE, MOVE_SLEEP_TALK); else Moves(MOVE_TACKLE, MOVE_SLEEP_TALK, MOVE_EMBER); } }
+        PLAYER(user == player ? SPECIES_WOBBUFFET : SPECIES_DITTO) { Level(50); Attack(101); SpAttack(101); Defense(73); SpDefense(73); MaxHP(1000); HP(1000); Ability(user == player ? ABILITY_GUTS : kind == 5 || kind == 6 ? ABILITY_NEUTRALIZING_GAS : ABILITY_NONE); if (user == player) { Status1(statuses[kind]); if (kind == 4) Moves(MOVE_TACKLE, MOVE_SLEEP_TALK, MOVE_FLY, MOVE_DIG); else Moves(MOVE_TACKLE, MOVE_SLEEP_TALK, MOVE_EMBER); } }
+        OPPONENT(user == opponent ? SPECIES_WOBBUFFET : SPECIES_DITTO) { Level(50); Attack(101); SpAttack(101); Defense(73); SpDefense(73); MaxHP(1000); HP(1000); Ability(user == opponent ? ABILITY_GUTS : kind == 5 || kind == 6 ? ABILITY_NEUTRALIZING_GAS : ABILITY_NONE); if (user == opponent) { Status1(statuses[kind]); if (kind == 4) Moves(MOVE_TACKLE, MOVE_SLEEP_TALK, MOVE_FLY, MOVE_DIG); else Moves(MOVE_TACKLE, MOVE_SLEEP_TALK, MOVE_EMBER); } }
     } WHEN {
         TURN {
             if (kind == 4) MOVE(user, MOVE_SLEEP_TALK, criticalHit: FALSE, WITH_RNG(RNG_PARALYSIS, FALSE));

@@ -1604,16 +1604,17 @@ by other engine consumers remains available. IDs and save layouts are unchanged.
 `build_sleep_talk_selection.py` verifies the complete pinned call chain and
 imports test expectations for all 254 ordinary source move entries. Their
 static eligibility agrees with the source effect exclusions: Metronome, Sketch,
-Sleep Talk, Solar Beam, Fly and Dig are excluded. Struggle is not a legal source
-known move; its defensive native ban is retained without treating a source
-comment as an executable exclusion. The production-linked move audit checks
+Sleep Talk, Solar Beam, Fly and Dig are excluded. A separate cartridge replay
+covers all 255 move IDs as short-list partners, including copied Struggle.
+With an eligible two-move list, the release reads an empty slot and announces
+Sleep Talk again. The No Guard battles deal one HP, and ordinary accuracy misses. The production-linked move audit checks
 every ordinary entry independently of the battle regressions.
 
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The
 parent consumes PP while the called move does not. Sleep duration, interrupted
-turns, global called-move bookkeeping, exact source RNG/slot ordering, smart AI,
+turns, global called-move bookkeeping, larger-list selection and RNG timing, smart AI,
 original animation and UI remain separate audits. This suite does not certify
 artificial pre-encored Sleep Talk states or all optional Expansion interactions.
 

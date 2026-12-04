@@ -85,10 +85,10 @@ SINGLE_BATTLE_TEST("Polished self move accuracy keeps Dragon Dance independent o
 SINGLE_BATTLE_TEST("Polished self move accuracy lets Sleep Talk call Dragon Dance without a parent hit roll")
 {
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Status1(STATUS1_SLEEP); Ability(ABILITY_NONE); MovesWithPP({MOVE_SLEEP_TALK, 10}, {MOVE_DRAGON_DANCE, 0}); }
+        PLAYER(SPECIES_WOBBUFFET) { Status1(STATUS1_SLEEP); Ability(ABILITY_NONE); MovesWithPP({MOVE_SLEEP_TALK, 10}, {MOVE_DRAGON_DANCE, 0}, {MOVE_FLY, 5}, {MOVE_DIG, 0}); }
         OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_BRIGHT_POWDER); }
     } WHEN {
-        TURN { MOVE(opponent, MOVE_SAND_ATTACK); }
+        TURN { MOVE(opponent, MOVE_SAND_ATTACK); MOVE(player, MOVE_FLY); }
         TURN { MOVE(player, MOVE_SLEEP_TALK, WITH_RNG(RNG_ACCURACY, FALSE)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SLEEP_TALK, player);
@@ -111,10 +111,10 @@ SINGLE_BATTLE_TEST("Polished self move accuracy makes Sleep Talk use its called 
     PARAMETRIZE { called = MOVE_TACKLE; hit = TRUE; }
     PARAMETRIZE { called = MOVE_SWIFT; hit = FALSE; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Status1(STATUS1_SLEEP); Ability(ABILITY_NONE); MovesWithPP({MOVE_SLEEP_TALK, 10}, {called, 0}); }
+        PLAYER(SPECIES_WOBBUFFET) { Status1(STATUS1_SLEEP); Ability(ABILITY_NONE); MovesWithPP({MOVE_SLEEP_TALK, 10}, {called, 0}, {MOVE_FLY, 5}, {MOVE_DIG, 0}); }
         OPPONENT(SPECIES_WOBBUFFET) { HP(500); MaxHP(500); Ability(ABILITY_NONE); Item(ITEM_BRIGHT_POWDER); }
     } WHEN {
-        TURN { MOVE(opponent, MOVE_DOUBLE_TEAM); }
+        TURN { MOVE(opponent, MOVE_DOUBLE_TEAM); MOVE(player, MOVE_FLY); }
         TURN { MOVE(player, MOVE_SLEEP_TALK, WITH_RNG(RNG_ACCURACY, hit)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SLEEP_TALK, player);

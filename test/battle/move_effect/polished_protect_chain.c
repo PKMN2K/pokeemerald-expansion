@@ -63,7 +63,7 @@ SINGLE_BATTLE_TEST("Polished Protect and Endure called by Sleep Talk reset at ea
     PARAMETRIZE { move = MOVE_PROTECT; }
     PARAMETRIZE { move = MOVE_ENDURE; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Speed(100); Status1(STATUS1_SLEEP_TURN(4)); MovesWithPP({MOVE_SLEEP_TALK, 10}, {move, 0}); }
+        PLAYER(SPECIES_WOBBUFFET) { Speed(100); Status1(STATUS1_SLEEP_TURN(4)); MovesWithPP({MOVE_SLEEP_TALK, 10}, {move, 0}, {MOVE_FLY, 0}, {MOVE_DIG, 0}); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(50); }
     } WHEN {
         TURN { MOVE(player, MOVE_SLEEP_TALK); }

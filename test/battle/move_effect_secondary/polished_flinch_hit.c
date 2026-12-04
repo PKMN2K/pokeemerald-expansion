@@ -98,8 +98,8 @@ SINGLE_BATTLE_TEST("Polished flinch-hit permits Sleep Talk while the target rema
         for (u32 side = 0; side < 2; side++)
             PARAMETRIZE { move = sFlinchMoves[m]; holder = side ? opponent : player; other = side ? player : opponent; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Speed(holder == player ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == player ? ABILITY_STEADFAST : ABILITY_NONE); if (holder == player) { Status1(STATUS1_SLEEP_TURN(3)); MovesWithPP({MOVE_SLEEP_TALK, 5}, {MOVE_TACKLE, 5}); } }
-        OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == opponent ? ABILITY_STEADFAST : ABILITY_NONE); if (holder == opponent) { Status1(STATUS1_SLEEP_TURN(3)); MovesWithPP({MOVE_SLEEP_TALK, 5}, {MOVE_TACKLE, 5}); } }
+        PLAYER(SPECIES_WOBBUFFET) { Speed(holder == player ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == player ? ABILITY_STEADFAST : ABILITY_NONE); if (holder == player) { Status1(STATUS1_SLEEP_TURN(3)); MovesWithPP({MOVE_SLEEP_TALK, 5}, {MOVE_TACKLE, 5}, {MOVE_FLY, 0}, {MOVE_DIG, 0}); } }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == opponent ? ABILITY_STEADFAST : ABILITY_NONE); if (holder == opponent) { Status1(STATUS1_SLEEP_TURN(3)); MovesWithPP({MOVE_SLEEP_TALK, 5}, {MOVE_TACKLE, 5}, {MOVE_FLY, 0}, {MOVE_DIG, 0}); } }
     } WHEN {
         TURN { MOVE(other, move, hit: TRUE, secondaryEffect: TRUE); MOVE(holder, MOVE_SLEEP_TALK); }
     } SCENE {
@@ -169,8 +169,8 @@ SINGLE_BATTLE_TEST("Polished flinch-hit keeps Inner Focus and Shield Dust protec
             for (u32 a = 0; a < 2; a++)
                 PARAMETRIZE { holder = side ? opponent : player; other = side ? player : opponent; asleep = s; chosen = asleep ? MOVE_SLEEP_TALK : MOVE_SCALD; ability = a ? ABILITY_SHIELD_DUST : ABILITY_INNER_FOCUS; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Speed(holder == player ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == player ? ability : ABILITY_NONE); if (holder == player) { Status1(asleep ? STATUS1_SLEEP_TURN(3) : STATUS1_FREEZE); MovesWithPP({chosen, 5}, {MOVE_TACKLE, 5}); } }
-        OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == opponent ? ability : ABILITY_NONE); if (holder == opponent) { Status1(asleep ? STATUS1_SLEEP_TURN(3) : STATUS1_FREEZE); MovesWithPP({chosen, 5}, {MOVE_TACKLE, 5}); } }
+        PLAYER(SPECIES_WOBBUFFET) { Speed(holder == player ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == player ? ability : ABILITY_NONE); if (holder == player) { Status1(asleep ? STATUS1_SLEEP_TURN(3) : STATUS1_FREEZE); MovesWithPP({chosen, 5}, {MOVE_TACKLE, 5}, {MOVE_FLY, 0}, {MOVE_DIG, 0}); } }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(holder == opponent ? ability : ABILITY_NONE); if (holder == opponent) { Status1(asleep ? STATUS1_SLEEP_TURN(3) : STATUS1_FREEZE); MovesWithPP({chosen, 5}, {MOVE_TACKLE, 5}, {MOVE_FLY, 0}, {MOVE_DIG, 0}); } }
     } WHEN {
         TURN { MOVE(other, MOVE_BITE, secondaryEffect: TRUE); MOVE(holder, chosen, secondaryEffect: FALSE); }
     } THEN {

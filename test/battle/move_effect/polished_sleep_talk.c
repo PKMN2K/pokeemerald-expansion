@@ -12,12 +12,12 @@ SINGLE_BATTLE_TEST("Polished Sleep Talk selection clears last move before subseq
         PLAYER(SPECIES_WOBBUFFET) {
             Ability(ABILITY_NONE); MaxHP(1000); HP(1000); Speed(enemy ? 50 : 100);
             Status1(enemy ? STATUS1_NONE : STATUS1_SLEEP);
-            if (!enemy) MovesWithPP({MOVE_SLEEP_TALK, 10}, {MOVE_TACKLE, 0});
+            if (!enemy) MovesWithPP({MOVE_SLEEP_TALK, 10}, {MOVE_TACKLE, 0}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
         }
         OPPONENT(SPECIES_WOBBUFFET) {
             Ability(ABILITY_NONE); MaxHP(1000); HP(1000); Speed(enemy ? 100 : 50);
             Status1(enemy ? STATUS1_SLEEP : STATUS1_NONE);
-            if (enemy) MovesWithPP({MOVE_SLEEP_TALK, 10}, {MOVE_TACKLE, 0});
+            if (enemy) MovesWithPP({MOVE_SLEEP_TALK, 10}, {MOVE_TACKLE, 0}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
         }
     } WHEN {
         if (enemy)
@@ -164,7 +164,7 @@ SINGLE_BATTLE_TEST("Polished Sleep Talk selection still fails awake and can sele
     PARAMETRIZE { asleep = FALSE; }
     PARAMETRIZE { asleep = TRUE; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Status1(asleep ? STATUS1_SLEEP : STATUS1_NONE); Moves(MOVE_SLEEP_TALK, MOVE_DRAGON_DANCE); }
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Status1(asleep ? STATUS1_SLEEP : STATUS1_NONE); Moves(MOVE_SLEEP_TALK, MOVE_DRAGON_DANCE, MOVE_FLY, MOVE_DIG); }
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
         TURN { MOVE(player, MOVE_SLEEP_TALK); }
@@ -190,16 +190,16 @@ SINGLE_BATTLE_TEST("Polished Sleep Talk selection clears history even when its c
     PARAMETRIZE { protect = FALSE; }
     PARAMETRIZE { protect = TRUE; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Status1(STATUS1_SLEEP); Moves(MOVE_SLEEP_TALK, MOVE_TACKLE); }
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Status1(STATUS1_SLEEP); Moves(MOVE_SLEEP_TALK, MOVE_TACKLE, MOVE_FLY, MOVE_DIG); }
         OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); }
     } WHEN {
         if (!protect)
-            TURN { MOVE(opponent, MOVE_DOUBLE_TEAM); }
+            TURN { MOVE(opponent, MOVE_DOUBLE_TEAM); MOVE(player, MOVE_FLY); }
         if (protect)
             TURN { MOVE(opponent, MOVE_PROTECT); MOVE(player, MOVE_SLEEP_TALK); }
         else
             TURN { MOVE(player, MOVE_SLEEP_TALK, WITH_RNG(RNG_ACCURACY, FALSE)); }
-        TURN { MOVE(opponent, MOVE_DISABLE, hit: TRUE); }
+        TURN { MOVE(opponent, MOVE_DISABLE, hit: TRUE); MOVE(player, MOVE_FLY); }
     } SCENE {
         if (!protect)
             ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_TEAM, opponent);

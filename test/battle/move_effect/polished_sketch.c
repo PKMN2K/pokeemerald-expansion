@@ -67,8 +67,22 @@ SINGLE_BATTLE_TEST("Polished Sketch cannot copy cleared Sleep Talk or Metronome 
         for (u32 talk = 0; talk < 2; talk++)
             PARAMETRIZE { user = side ? opponent : player; other = side ? player : opponent; caller = talk ? MOVE_SLEEP_TALK : MOVE_METRONOME; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); MaxHP(1000); HP(1000); Speed(user == player ? 50 : 100); if (user == player) Moves(MOVE_SKETCH); else { Moves(caller, MOVE_TACKLE); if (caller == MOVE_SLEEP_TALK) Status1(STATUS1_SLEEP_TURN(3)); } }
-        OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); MaxHP(1000); HP(1000); Speed(user == opponent ? 50 : 100); if (user == opponent) Moves(MOVE_SKETCH); else { Moves(caller, MOVE_TACKLE); if (caller == MOVE_SLEEP_TALK) Status1(STATUS1_SLEEP_TURN(3)); } }
+        PLAYER(SPECIES_WOBBUFFET) {
+            Ability(ABILITY_NONE); MaxHP(1000); HP(1000); Speed(user == player ? 50 : 100);
+            if (user == player) Moves(MOVE_SKETCH);
+            else if (caller == MOVE_SLEEP_TALK) {
+                Moves(caller, MOVE_TACKLE, MOVE_FLY, MOVE_DIG);
+                Status1(STATUS1_SLEEP_TURN(3));
+            } else Moves(caller, MOVE_TACKLE);
+        }
+        OPPONENT(SPECIES_WOBBUFFET) {
+            Ability(ABILITY_NONE); MaxHP(1000); HP(1000); Speed(user == opponent ? 50 : 100);
+            if (user == opponent) Moves(MOVE_SKETCH);
+            else if (caller == MOVE_SLEEP_TALK) {
+                Moves(caller, MOVE_TACKLE, MOVE_FLY, MOVE_DIG);
+                Status1(STATUS1_SLEEP_TURN(3));
+            } else Moves(caller, MOVE_TACKLE);
+        }
     } WHEN {
         if (caller == MOVE_METRONOME)
             TURN { MOVE(other, caller, WITH_RNG(RNG_METRONOME, B_POLISHED_MOVE_BALANCE ? 249 : MOVE_BRICK_BREAK)); MOVE(user, MOVE_SKETCH); }

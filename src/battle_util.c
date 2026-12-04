@@ -8972,6 +8972,13 @@ s32 GetAdjustedDamage(struct DamageContext *ctx, s32 damage)
     return damage;
 }
 
+static bool32 IsPolishedEmptySleepTalk(enum BattlerId attacker, enum Move move)
+{
+    return move == MOVE_NONE && gCurrentMove == MOVE_NONE && gChosenMove == MOVE_SLEEP_TALK
+        && attacker == gBattlerAttacker && (gBattleStruct->polishedCalledMoveBattlers & (1u << attacker))
+        && UsesPolishedActionRules(MOVE_SLEEP_TALK);
+}
+
 s32 CalculateMoveDamage(struct DamageContext *ctx)
 {
     s32 damage = 0;
@@ -8990,6 +8997,8 @@ s32 CalculateMoveDamage(struct DamageContext *ctx)
 
     if (gSpecialStatuses[ctx->battlerAtk].attackerInParty)
         damage = DoFutureSightAttackDamageCalc(ctx);
+    else if (!ctx->isSelfInflicted && IsPolishedEmptySleepTalk(ctx->battlerAtk, ctx->move))
+        damage = 1; // The release's zero-power attack reaches its one-HP floor on a sure hit.
     else
         damage = DoMoveDamageCalc(ctx);
 
@@ -11806,8 +11815,9 @@ bool32 DoesMoveMissTarget(struct BattleCalcValues *cv)
 
     // Source execution is separate from the native AI estimates, whose full
     // source parity is a distinct audit. Avoid burdening unrelated AI calls.
-    if (UsesPolishedBattleRules(cv->battlerAtk, cv->battlerDef)
-     && (u32)cv->move < MOVES_COUNT && gPolishedMovePP[cv->move] != 0)
+    if ((UsesPolishedBattleRules(cv->battlerAtk, cv->battlerDef)
+      && (u32)cv->move < MOVES_COUNT && gPolishedMovePP[cv->move] != 0)
+     || IsPolishedEmptySleepTalk(cv->battlerAtk, cv->move))
     {
         if (CanMoveSkipAccuracyCalcInternal(cv, weather, RUN_SCRIPT, TRUE))
             return FALSE;

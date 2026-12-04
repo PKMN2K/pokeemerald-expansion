@@ -174,15 +174,29 @@ SINGLE_BATTLE_TEST("Sleep Talk calls move and that move correctly ignores abilit
 SINGLE_BATTLE_TEST("Sleep Talk deducts power points from itself, not the called move")
 {
     ASSUME(GetMovePP(MOVE_SLEEP_TALK) == 10);
-    ASSUME(GetMovePP(MOVE_POUND) == 35);
+    ASSUME(GetMovePP(MOVE_POUND) == 35 && GetMovePP(MOVE_SCRATCH) == 35);
+    enum Move partner = MOVE_POUND;
+    bool32 full = FALSE;
+    for (u32 set = 0; set < 2; set++)
+        for (u32 source = 0; source < 2; source++)
+            PARAMETRIZE { full = set; partner = source ? MOVE_SCRATCH : MOVE_POUND; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Status1(STATUS1_SLEEP); Moves(MOVE_SLEEP_TALK, MOVE_POUND); }
+        PLAYER(SPECIES_WOBBUFFET) {
+            Status1(STATUS1_SLEEP);
+            if (full) Moves(MOVE_SLEEP_TALK, partner, MOVE_FLY, MOVE_DIG);
+            else Moves(MOVE_SLEEP_TALK, partner);
+        }
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
         TURN { MOVE(player, MOVE_SLEEP_TALK); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SLEEP_TALK, player);
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_POUND, player);
+        if (full || partner == MOVE_POUND || !B_POLISHED_MOVE_BALANCE)
+            ANIMATION(ANIM_TYPE_MOVE, partner, player);
+        else NONE_OF {
+            ANIMATION(ANIM_TYPE_MOVE, partner, player);
+            HP_BAR(opponent);
+        }
     } THEN {
         EXPECT_EQ(player->pp[0], 9);
         EXPECT_EQ(player->pp[1], 35);

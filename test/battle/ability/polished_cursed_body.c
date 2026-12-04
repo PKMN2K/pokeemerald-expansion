@@ -52,7 +52,7 @@ SINGLE_BATTLE_TEST("Polished Cursed Body rejects cleared Sleep Talk and Metronom
             Ability(user == player ? ABILITY_NONE : ABILITY_CURSED_BODY); Speed(user == player ? 100 : 50);
             if (user == player) {
                 Item(herb ? ITEM_MENTAL_HERB : ITEM_NONE); Status1(caller == MOVE_SLEEP_TALK ? STATUS1_SLEEP : STATUS1_NONE);
-                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0});
+                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
                 else MovesWithPP({caller, 10});
             }
         }
@@ -60,7 +60,7 @@ SINGLE_BATTLE_TEST("Polished Cursed Body rejects cleared Sleep Talk and Metronom
             Ability(user == opponent ? ABILITY_NONE : ABILITY_CURSED_BODY); Speed(user == opponent ? 100 : 50);
             if (user == opponent) {
                 Item(herb ? ITEM_MENTAL_HERB : ITEM_NONE); Status1(caller == MOVE_SLEEP_TALK ? STATUS1_SLEEP : STATUS1_NONE);
-                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0});
+                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
                 else MovesWithPP({caller, 10});
             }
         }

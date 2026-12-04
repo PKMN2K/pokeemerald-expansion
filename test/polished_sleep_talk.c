@@ -12,6 +12,6 @@ TEST("Polished Sleep Talk selection matches all source known-move effect exclusi
         bool32 eligible = !IsMoveSleepTalkBanned(move) && !gBattleMoveEffects[GetMoveEffect(move)].twoTurnEffect;
         EXPECT_EQ(eligible, sSourceSleepTalkMoves[i].eligible);
     }
-    // Struggle is not a legal source known move; retain the native guard.
+    // Copied Struggle is covered separately by the source short-list replay.
     EXPECT(IsMoveSleepTalkBanned(MOVE_STRUGGLE));
 }

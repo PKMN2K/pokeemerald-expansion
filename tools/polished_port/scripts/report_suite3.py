@@ -20,6 +20,7 @@ from trainer_move_history_cases import CALLED_MOVES
 import trainer_skill_swap_pack_cases as skill_swap
 import trainer_called_skill_swap_pack_cases as called_swap
 import trainer_delayed_trace_cases as delayed_trace
+import test_short_sleep_talk_emulator as short_talk
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
@@ -50,7 +51,7 @@ DOMAIN_CHECKS = {
         ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
          'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json', 'trainer-trace-packs/report.json',
          'trainer-skill-swap-packs/report.json', 'trainer-late-skill-swap-packs/report.json',
-         'trainer-called-skill-swap-packs/report.json', 'trainer-delayed-trace/report.json'],
+         'trainer-called-skill-swap-packs/report.json', 'trainer-delayed-trace/report.json', 'short-sleep-talk/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -267,6 +268,25 @@ def check_probe(path, rom_hash, pin):
                                                        player_attack_delta=recorded['player_attack_delta'],
                                                        player_speed=recorded['player_speed'])):
                 raise ValueError(f'incorrect copied Intimidate, order or trainer reserve for {context}')
+    if path.parent.name == 'short-sleep-talk':
+        release = json.loads(short_talk.REFERENCE.read_text())
+        records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:]
+        if [r['source_id'] for r in records] != list(range(1, 256)):
+            raise ValueError('incomplete short Sleep Talk move identities')
+        excluded = {'DIG', 'FLY', 'METRONOME', 'SKETCH', 'SLEEP_TALK', 'SOLAR_BEAM'}
+        slots = {str(i): [0 if r['source_move'] in excluded else 5-i for r in records] for i in (1, 2)}
+        contexts = {}
+        for trainer, slot, kind, first in short_talk.CASES:
+            outcome = {'skill_swap': 'miss', 'no_guard': 'hit', 'excluded': 'no_candidate', 'solo': 'no_candidate'}[kind]
+            contexts[short_talk.case_name(trainer, slot, kind, first)] = dict(
+                outcome=outcome, target_hp_lost=int(kind == 'no_guard'), caller_pp=9, partner_pp=0,
+                sleep_turns=2, pack='retained', known_moves=['SPLASH' if trainer else 'SLEEP_TALK'])
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('production_rom_sha256') != rom_hash or data.get('source_commit') != pin
+                or data['slots'] != slots or release['slots'] != slots or len(contexts) != 28
+                or data['disabled_failures'] != 510 or release['disabled_failures'] != 510
+                or data['contexts'] != contexts or release['contexts'] != contexts):
+            raise ValueError('incorrect short Sleep Talk slot, Disable result or live trainer turn')
     if path.parent.name in ('trainer-skill-swap-packs', 'trainer-late-skill-swap-packs', 'trainer-called-skill-swap-packs'):
         late = path.parent.name == 'trainer-late-skill-swap-packs'
         called = path.parent.name == 'trainer-called-skill-swap-packs'

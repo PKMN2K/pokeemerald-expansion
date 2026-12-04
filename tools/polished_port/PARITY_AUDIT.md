@@ -1466,17 +1466,19 @@ move record are preserved.
 The source fixture generator verifies the command, shared Disable/Encore reader,
 charging marker and announcement code, with exact pinned Git blob hashes. It
 also derives static eligibility for all 254 ordinary source entries from the
-five excluded effects (six moves). Struggle is never a legal source known move;
-the source loop does not implement the extra ban claimed by its comment, so
-retaining the native defensive ban is explicitly outside that comparison.
+five excluded effects (six moves). The short-list replay includes all 255 move
+IDs, including Struggle in a copied moveset. It compares both slot orders and
+all disabled partners with the v3.2.3 cartridge.
 
-The ordinary candidate pool remains the matching native implementation. Disable
-excludes its move; zero PP and Choice locks do not prevent calling it. The source
+An eligible partner on a two-move list leads to an empty third or fourth slot.
+The original repeats the Sleep Talk announcement and ordinarily misses. The
+No Guard replay deals one HP with the ability on either side. Disable excludes
+its move. Zero PP and Choice locks permit an otherwise eligible call. The source
 also discards Encore during candidate selection, but clears the history needed
 to Encore Sleep Talk. Artificial pre-encored states are not claimed as ported.
 The production-linked audit now rejects any static eligibility mismatch.
 
-Remaining scope: exact source RNG and slot ordering, sleep duration, interrupted
+Remaining scope includes selection on three- and four-move lists, global RNG timing, sleep duration, interrupted
 turn/history semantics and other move-calling consumers, complete Encore/Disable
 timing, individual called effects, smart AI, source presentation and optional
 Expansion interactions. A static eligibility match is not effect-level parity.

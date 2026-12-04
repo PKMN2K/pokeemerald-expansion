@@ -35,7 +35,7 @@ SINGLE_BATTLE_TEST("Polished forgetting a slot clears only its active player loc
 SINGLE_BATTLE_TEST("Polished rampage called by Sleep Talk never locks the sleeping user")
 {
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_SLEEP_TALK, MOVE_THRASH); Status1(STATUS1_SLEEP_TURN(4)); }
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_SLEEP_TALK, MOVE_THRASH, MOVE_FLY, MOVE_DIG); Status1(STATUS1_SLEEP_TURN(4)); }
         OPPONENT(SPECIES_WOBBUFFET) { HP(1000); MaxHP(1000); }
     } WHEN { TURN { MOVE(player, MOVE_SLEEP_TALK); } }
     SCENE { ANIMATION(ANIM_TYPE_MOVE, MOVE_THRASH, player); }
@@ -56,11 +56,11 @@ SINGLE_BATTLE_TEST("Polished Rollout called by Sleep Talk never advances the sle
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) {
             Ability(ABILITY_NONE); HP(1000); MaxHP(1000);
-            if (!enemy) { Moves(MOVE_SLEEP_TALK, MOVE_ROLLOUT); Status1(STATUS1_SLEEP_TURN(4)); }
+            if (!enemy) { Moves(MOVE_SLEEP_TALK, MOVE_ROLLOUT, MOVE_FLY, MOVE_DIG); Status1(STATUS1_SLEEP_TURN(4)); }
         }
         OPPONENT(SPECIES_WOBBUFFET) {
             Ability(ABILITY_NONE); HP(1000); MaxHP(1000);
-            if (enemy) { Moves(MOVE_SLEEP_TALK, MOVE_ROLLOUT); Status1(STATUS1_SLEEP_TURN(4)); }
+            if (enemy) { Moves(MOVE_SLEEP_TALK, MOVE_ROLLOUT, MOVE_FLY, MOVE_DIG); Status1(STATUS1_SLEEP_TURN(4)); }
         }
     } WHEN { TURN { MOVE(user, MOVE_SLEEP_TALK); } }
     SCENE { ANIMATION(ANIM_TYPE_MOVE, MOVE_ROLLOUT, user); }
@@ -374,13 +374,13 @@ SINGLE_BATTLE_TEST("Polished Rest rejection preserves HP and status for both bat
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) {
             if (!enemy) {
-                MaxHP(200); HP(hp); Ability(ability); MovesWithPP({MOVE_REST, 5}, {MOVE_SLEEP_TALK, 5});
+                MaxHP(200); HP(hp); Ability(ability); MovesWithPP({MOVE_REST, 5}, {MOVE_SLEEP_TALK, 5}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
                 if (reason == 3) Status1(STATUS1_SLEEP_TURN(3));
             }
         }
         OPPONENT(SPECIES_WOBBUFFET) {
             if (enemy) {
-                MaxHP(200); HP(hp); Ability(ability); MovesWithPP({MOVE_REST, 5}, {MOVE_SLEEP_TALK, 5});
+                MaxHP(200); HP(hp); Ability(ability); MovesWithPP({MOVE_REST, 5}, {MOVE_SLEEP_TALK, 5}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
                 if (reason == 3) Status1(STATUS1_SLEEP_TURN(3));
             }
         }
@@ -434,15 +434,19 @@ SINGLE_BATTLE_TEST("Polished called attacks spend only caller PP against Pressur
         PLAYER(SPECIES_WOBBUFFET) {
             Ability(enemy ? ABILITY_PRESSURE : ABILITY_NONE); HP(1000); MaxHP(1000);
             if (!enemy) {
-                MovesWithPP({caller, 5}, {caller == MOVE_SLEEP_TALK ? MOVE_TACKLE : MOVE_SPLASH, 0});
-                if (caller == MOVE_SLEEP_TALK) Status1(STATUS1_SLEEP_TURN(3));
+                if (caller == MOVE_SLEEP_TALK) {
+                    MovesWithPP({caller, 5}, {MOVE_TACKLE, 0}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
+                    Status1(STATUS1_SLEEP_TURN(3));
+                } else MovesWithPP({caller, 5}, {MOVE_SPLASH, 0});
             }
         }
         OPPONENT(SPECIES_WOBBUFFET) {
             Ability(enemy ? ABILITY_NONE : ABILITY_PRESSURE); HP(1000); MaxHP(1000);
             if (enemy) {
-                MovesWithPP({caller, 5}, {caller == MOVE_SLEEP_TALK ? MOVE_TACKLE : MOVE_SPLASH, 0});
-                if (caller == MOVE_SLEEP_TALK) Status1(STATUS1_SLEEP_TURN(3));
+                if (caller == MOVE_SLEEP_TALK) {
+                    MovesWithPP({caller, 5}, {MOVE_TACKLE, 0}, {MOVE_FLY, 0}, {MOVE_DIG, 0});
+                    Status1(STATUS1_SLEEP_TURN(3));
+                } else MovesWithPP({caller, 5}, {MOVE_SPLASH, 0});
             }
         }
     } WHEN { TURN { MOVE(user, caller, WITH_RNG(RNG_METRONOME, MOVE_TACKLE)); } }

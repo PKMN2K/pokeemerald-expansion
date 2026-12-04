@@ -41,8 +41,8 @@ def build():
     records = []
     for identity, row in zip(identities, rows, strict=True):
         assert identity['source_move'] == row[0]
-        # Struggle is never a source known move. Its native defensive ban is
-        # retained; the source comment is not an executable ban in this loop.
+        # This table checks the shared ordinary-move predicate. The cartridge
+        # and production short-list probes also exercise copied Struggle.
         if row[0] == 'STRUGGLE':
             continue
         records.append(dict(**identity, source_effect=row[1], eligible=row[1] not in excluded))
@@ -60,8 +60,8 @@ def build():
         runtime_contract=dict(disabled_move_excluded=True, last_counter_move_cleared=True,
             called_move_does_not_restore_last_move=True, following_disable_and_encore_fail=True,
             choice_ignored_for_called_move=True, called_move_pp_ignored=True, parent_pp_consumed=True),
-        gaps=['The native random stream, rejection sampling and slot order remain: this suite does not port source RandomRange or global RNG call timing.',
-              'Struggle is not a legal source known move; its defensive native ban remains, without claiming an executable source-list ban.',
+        gaps=['Three- and four-move lists retain native random selection. Short source lists use the release slot scan and consume one draw for an eligible pair.',
+              'The short-list cartridge replay includes Struggle as a copied partner. The shared static predicate covers the other 254 moves.',
               'Sleep duration, full Encore/Disable timing and interrupted-turn/called-move bookkeeping, called effects, smart AI, animations and UI remain separate audits.',
               'The source ignores Encore during candidate selection, but clears the history needed to Encore Sleep Talk; artificial pre-encored Sleep Talk states are not imported.',
               'Expansion-only moves, abilities and formats retain native framework rules.'])

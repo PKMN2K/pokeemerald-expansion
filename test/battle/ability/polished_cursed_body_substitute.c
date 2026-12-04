@@ -125,7 +125,7 @@ SINGLE_BATTLE_TEST("Polished Cursed Body substitute break rejects Sleep Talk and
             Ability(user == player ? ABILITY_NONE : ABILITY_CURSED_BODY);
             if (user == player) {
                 Item(ITEM_MENTAL_HERB); Status1(caller == MOVE_SLEEP_TALK ? STATUS1_SLEEP : STATUS1_NONE);
-                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0});
+                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0}, {MOVE_FLY, 5}, {MOVE_DIG, 0});
                 else MovesWithPP({caller, 10});
             } else { MaxHP(4); HP(4); }
         }
@@ -133,12 +133,15 @@ SINGLE_BATTLE_TEST("Polished Cursed Body substitute break rejects Sleep Talk and
             Ability(user == opponent ? ABILITY_NONE : ABILITY_CURSED_BODY);
             if (user == opponent) {
                 Item(ITEM_MENTAL_HERB); Status1(caller == MOVE_SLEEP_TALK ? STATUS1_SLEEP : STATUS1_NONE);
-                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0});
+                if (caller == MOVE_SLEEP_TALK) MovesWithPP({caller, 10}, {MOVE_TACKLE, 0}, {MOVE_FLY, 5}, {MOVE_DIG, 0});
                 else MovesWithPP({caller, 10});
             } else { MaxHP(4); HP(4); }
         }
     } WHEN {
-        TURN { MOVE(target, MOVE_SUBSTITUTE); }
+        TURN {
+            MOVE(target, MOVE_SUBSTITUTE);
+            if (caller == MOVE_SLEEP_TALK) MOVE(user, MOVE_FLY);
+        }
         TURN { MOVE(user, caller, WITH_RNG(RNG_METRONOME, B_POLISHED_MOVE_BALANCE ? 33 : MOVE_TACKLE)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, caller, user);

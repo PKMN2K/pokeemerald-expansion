@@ -2759,7 +2759,11 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
         }
         break;
     case STRINGID_USEDMOVE: // Pokémon used a move msg
-        if (gBattleMsgDataPtr->currentMove >= MOVES_COUNT
+        // UpdateMoveData clears the null move's stats but keeps the caller's display name.
+        if (B_POLISHED_MOVE_BALANCE && gBattleMsgDataPtr->currentMove == MOVE_NONE
+         && gBattleMsgDataPtr->originallyUsedMove == MOVE_SLEEP_TALK)
+            StringCopy(gBattleTextBuff3, GetMoveName(MOVE_SLEEP_TALK));
+        else if (gBattleMsgDataPtr->currentMove >= MOVES_COUNT
          && !IsZMove(gBattleMsgDataPtr->currentMove)
          && !IsMaxMove(gBattleMsgDataPtr->currentMove))
             StringCopy(gBattleTextBuff3, gTypesInfo[*(&gBattleStruct->stringMoveType)].generic);

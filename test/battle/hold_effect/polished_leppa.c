@@ -181,8 +181,24 @@ SINGLE_BATTLE_TEST("Polished Leppa restores the exhausted caller slot after Pres
     enum Move called = caller == MOVE_METRONOME ? MOVE_SCRATCH : MOVE_TACKLE;
     GIVEN {
         WITH_CONFIG(B_POLISHED_MOVE_PP, B_POLISHED_MOVE_BALANCE);
-        PLAYER(SPECIES_WOBBUFFET) { Speed(user == player ? 100 : 50); Attack(10); Defense(255); MaxHP(1000); HP(1000); Ability(user == player ? ABILITY_NONE : ABILITY_PRESSURE); Item(user == player ? ITEM_LEPPA_BERRY : ITEM_NONE); if (user == player) { MovesWithPP({MOVE_TACKLE, 17}, {caller, 1}); if (caller == MOVE_SLEEP_TALK) Status1(STATUS1_SLEEP_TURN(4)); } else Moves(MOVE_SPLASH); }
-        OPPONENT(SPECIES_WOBBUFFET) { Speed(user == opponent ? 100 : 50); Attack(10); Defense(255); MaxHP(1000); HP(1000); Ability(user == opponent ? ABILITY_NONE : ABILITY_PRESSURE); Item(user == opponent ? ITEM_LEPPA_BERRY : ITEM_NONE); if (user == opponent) { MovesWithPP({MOVE_TACKLE, 17}, {caller, 1}); if (caller == MOVE_SLEEP_TALK) Status1(STATUS1_SLEEP_TURN(4)); } else Moves(MOVE_SPLASH); }
+        PLAYER(SPECIES_WOBBUFFET) {
+            Speed(user == player ? 100 : 50); Attack(10); Defense(255); MaxHP(1000); HP(1000);
+            Ability(user == player ? ABILITY_NONE : ABILITY_PRESSURE); Item(user == player ? ITEM_LEPPA_BERRY : ITEM_NONE);
+            if (user != player) Moves(MOVE_SPLASH);
+            else if (caller == MOVE_SLEEP_TALK) {
+                MovesWithPP({MOVE_TACKLE, 17}, {caller, 1}, {MOVE_FLY, 10}, {MOVE_DIG, 10});
+                Status1(STATUS1_SLEEP_TURN(4));
+            } else MovesWithPP({MOVE_TACKLE, 17}, {caller, 1});
+        }
+        OPPONENT(SPECIES_WOBBUFFET) {
+            Speed(user == opponent ? 100 : 50); Attack(10); Defense(255); MaxHP(1000); HP(1000);
+            Ability(user == opponent ? ABILITY_NONE : ABILITY_PRESSURE); Item(user == opponent ? ITEM_LEPPA_BERRY : ITEM_NONE);
+            if (user != opponent) Moves(MOVE_SPLASH);
+            else if (caller == MOVE_SLEEP_TALK) {
+                MovesWithPP({MOVE_TACKLE, 17}, {caller, 1}, {MOVE_FLY, 10}, {MOVE_DIG, 10});
+                Status1(STATUS1_SLEEP_TURN(4));
+            } else MovesWithPP({MOVE_TACKLE, 17}, {caller, 1});
+        }
     } WHEN {
         TURN { MOVE(user, caller, WITH_RNG(RNG_METRONOME, called)); MOVE(other, MOVE_SPLASH); }
     } SCENE {
