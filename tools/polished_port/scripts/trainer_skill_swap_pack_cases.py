@@ -6,7 +6,7 @@ from test_johto_demo_emulator import A, B, LEFT, RIGHT, START, UP, Game
 from test_new_bark_battle_emulator import controller
 from test_new_bark_intro_emulator import party
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, L_BUTTON, SELECT, choices_digest, release_move_records,
-                                 reserve_move_ids, wait_for_action_menu)
+                                 replay_entry_pack_chart, reserve_move_ids, wait_for_action_menu)
 from trainer_transform_cases import battle_message, select_next_move
 
 REFERENCE = ENTRY_PACK_REFERENCE.with_name('trainer_skill_swap_pack_reserves.json')
@@ -64,6 +64,7 @@ def replay(driver, elf, directory, output, context):
         player = game.sym['gBattleMons']
         enemy = player + size
         indexes, history = game.sym['gBattlerPartyIndexes'], game.sym['gPolishedPlayerUsedMoves']
+        ready = game.sym['gEntryPackReady']
         pack, ability, intimidate, neutral, speed, insomnia, inner_focus = (layout[i] for i in (11, 12, 14, 15, 16, 17, 18))
         status = game.u32(game.sym['gHazardPackLayout'] + 4)
         sleeper = enemy if trainer_uses else player
@@ -74,12 +75,10 @@ def replay(driver, elf, directory, output, context):
         def half(mon, offset):
             return int.from_bytes(game.read(mon + offset, 2), 'little')
 
-        # Every move is the first living reserve's real move. The original
-        # trainer ranks that reserve against Water Absorb Poliwag with Bite.
-        trials = [(2 * n + 1 + inverse, ('inverse_' if inverse else '') + row['source_move'], row, None)
-                  for n, row in enumerate(rows) for inverse in (False, True)]
-        trials.extend((len(expected) + i + 1, c, rows[0], c) for i, c in enumerate(LATE_CONTROLS if late else CONTROLS))
-        for index, name, row, control in trials:
+        trials = [(1, None), (2, None)] + [(len(expected) + 1, c) for c in (LATE_CONTROLS if late else CONTROLS)]
+        for index, control in trials:
+            inverse = index == 2
+            name = control or ('inverse' if inverse else 'ordinary')
             game.restore('skill-swap-selection')
             keys = (index & ~START) | (L_BUTTON if index & START else 0)
             game.press((START | L_BUTTON) if control == 'no_reserve' else keys, 1)
@@ -128,26 +127,26 @@ def replay(driver, elf, directory, output, context):
                 if saw_swap:
                     saw_drop |= 'attack fell' in message or ('cuts' in message and 'attack' in message)
                     saw_pack |= 'eject pack!' in message
-                entrant = int.from_bytes(game.read(indexes + 2, 2), 'little')
-                if entrant or controller(game, 'HandleInputChooseAction'):
-                    assert saw_swap, (context, name, 'missing Skill Swap', entrant, message)
+                if game.u32(ready) or controller(game, 'HandleInputChooseAction'):
+                    assert saw_swap and game.read(indexes, 4) == bytes(4), (context, name, 'Skill Swap', message)
                     bench = party(game, enemy=True, details=True)
-                    move = ids['TACKLE' if control else row['target_move'].removeprefix('MOVE_')]
+                    move = ids['TACKLE' if control else rows[0]['target_move'].removeprefix('MOVE_')]
                     assert bench[0]['hp'] and not bench[1]['hp'] and bench[2]['moves'][0] == move and bench[3]['moves'][0] == ids['BITE']
                     if control:
-                        assert not saw_pack and not entrant and bench[0]['item'] == pack, (context, control, message)
+                        assert not game.u32(ready) and not saw_pack and bench[0]['item'] == pack, (context, control, message)
                         assert saw_drop == (control == 'no_reserve'), (context, control, 'Attack drop')
                         assert bool(bench[2]['hp']) == bool(bench[3]['hp']) == immune, (context, control, 'bench HP')
                         controls[control] = dict(pack='retained', trainer_attack_delta=game.read(enemy + layout[4], 1)[0] - neutral)
                         assert controls[control] == recorded['controls'][control], (context, control, controls[control])
                     else:
-                        assert saw_drop and saw_pack and entrant in (2, 3) and bench[0]['item'] == 0, (context, name, 'Pack', message)
+                        assert game.u32(ready) and saw_drop and saw_pack and bench[0]['item'] == 0, (context, name, 'Pack', message)
                         assert game.read(history, 8) == known, (context, name, 'history at switch')
-                        score = game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]
-                        choices[name] = [entrant, score]
-                        assert choices[name] == expected[name], (context, name, choices[name], expected[name])
-                        if bench[entrant]['moves'][0] == move:
-                            sent_in.add(row['source_move'])
+                        base = bench[0]['species'] if recorded['base_species'] == 'STANTLER' else party(game)[0]['species']
+                        assert half(game.sym['gEntryPackBase'], 0) == base, (context, name, 'reserve base')
+                        chart, sent = replay_entry_pack_chart(game, context, inverse, rows, ids, expected,
+                                                              holder_slot=0, backup=ids['BITE'], known=known)
+                        choices.update(chart)
+                        sent_in.update(sent)
                     break
                 game.press(A, 7)
             else:

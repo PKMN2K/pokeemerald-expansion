@@ -16,7 +16,13 @@ enum Species __wrap_PolishedEntryPackReserveBase(enum BattlerId holder)
     {
         u32 index = sourceId - 1;
         enum Move move = gPivotSets[index / 2][1 + index % 2];
-        SetMonData(&GetBattlerParty(holder)[2], MON_DATA_MOVE1, &move);
+        struct Pokemon *reserve = &GetBattlerParty(holder)[2];
+        // The called-move fixture gives both reserves a fixed ten PP. All
+        // other setups initialize the reserve with its move's ordinary PP.
+        if (sIndexedCases == CASES_SKILL_SWAP_PACK && sSkillSwapPacks[sSkillSwapCase - 1].caller != MOVE_SKILL_SWAP)
+            SetMonData(reserve, MON_DATA_MOVE1, &move);
+        else
+            SetMonMoveSlot(reserve, move, 0);
     }
     gEntryPackReady = FALSE;
     return base;

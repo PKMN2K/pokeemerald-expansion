@@ -7,7 +7,7 @@ from test_johto_demo_emulator import A, B, DOWN, LEFT, START, Game
 from test_new_bark_battle_emulator import controller, task_active
 from test_new_bark_intro_emulator import party
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, L_BUTTON, SELECT, choices_digest, release_move_records,
-                                 reserve_move_ids, switch_to_second_mon, wait_for_action_menu)
+                                 replay_entry_pack_chart, reserve_move_ids, switch_to_second_mon, wait_for_action_menu)
 from trainer_transform_cases import battle_message, select_next_move
 
 HAZARD_PACK_REFERENCE = ENTRY_PACK_REFERENCE.with_name('trainer_hazard_pack_reserves.json')
@@ -73,6 +73,7 @@ def replay(driver, elf, directory, output, context):
         game.snapshot('hazard-options')
         ids = reserve_move_ids(game)
         history, indexes = game.sym['gPolishedPlayerUsedMoves'], game.sym['gBattlerPartyIndexes']
+        ready = game.sym['gEntryPackReady']
         battle_mon = game.sym['gBattleMons']
         hp_offset = game.u32(game.sym['gPivotLayout'] + 8 * 4)
         pack = game.u32(game.sym['gPivotLayout'] + 11 * 4)
@@ -91,7 +92,7 @@ def replay(driver, elf, directory, output, context):
             game.press(hazard.setup_keys(scenes))
             game.snapshot('hazard-parties')
 
-        def decision(index, hazard, name):
+        def decision(index, hazard, name, rows, scores):
             game.restore('hazard-parties')
             game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
             wait_for_action_menu(game, name)
@@ -118,56 +119,59 @@ def replay(driver, elf, directory, output, context):
                 player, replacement = struct.unpack('<2H', game.read(indexes, 4))
                 if faint and player == 1 and game.read(battle_mon + hp_offset, 2) == bytes(2):
                     before_cleanup |= game.u32(battle_mon + status_offset)
-                if replacement or (faint and player == 1 and task_active(game, 'Task_HandleChooseMonInput')):
-                    assert player == 1 and game.read(history, 8) == bytes(8), (context, name, 'party and history', player, replacement, game.read(history, 8).hex(), saw_drop, saw_pack, msg)
+                if game.u32(ready) or (faint and player == 1 and task_active(game, 'Task_HandleChooseMonInput')):
+                    assert player == 1 and replacement == 0 and game.read(history, 8) == bytes(8), (context, name, 'party and history', player, replacement, msg)
                     hp = int.from_bytes(game.read(battle_mon + hp_offset, 2), 'little')
                     status = game.u32(battle_mon + status_offset)
                     spikes, toxic_spikes = layers()
                     held = party(game, enemy=True)[0]['item']
                     assert held == (pack if faint else 0), (context, name, 'Pack', held, hp, status, replacement, msg)
                     assert saw_drop == saw_pack == (not faint), (context, name, saw_drop, saw_pack, msg)
-                    if faint:
-                        assert hp == 0 and replacement == 0, (name, hp, replacement)
-                        # The party screen displays the fainted entrant after the entry batch.
-                        assert party(game, details=True)[1]['status'] == status, (name, status)
-                        choice = None
-                    else:
-                        assert hp and replacement in (2, 3), (name, hp, replacement)
-                        choice = [replacement, game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]]
                     state = dict(hp=hp, status={0: 'healthy', poison: 'poison', toxic: 'toxic'}[status],
                                  spikes=spikes, toxic_spikes=toxic_spikes, pack='retained' if faint else 'consumed')
                     if faint:
+                        assert hp == 0 and not game.u32(ready), (name, hp)
+                        assert party(game, details=True)[1]['status'] == status, (name, status)
                         state['status_before_faint_cleanup'] = {0: 'healthy', poison: 'poison', toxic: 'toxic'}[before_cleanup]
-                    sent = bool(replacement and trainer[replacement]['moves'][0] == candidate_move)
-                    return state, choice, sent
+                        return state, {}, set()
+                    assert hp and game.u32(ready), (name, hp)
+
+                    def check_field_after_send(key):
+                        assert int.from_bytes(game.read(indexes, 2), 'little') == 1, (context, key, 'player slot')
+                        assert int.from_bytes(game.read(battle_mon + hp_offset, 2), 'little') == hp, (context, key, 'HP')
+                        assert game.u32(battle_mon + status_offset) == status and layers() == (spikes, toxic_spikes), (context, key, 'field')
+
+                    choices, sent = replay_entry_pack_chart(game, context, index % 2 == 0, rows, ids, scores,
+                                                            holder_slot=0, backup=ids['THUNDERBOLT'], known=bytes(8),
+                                                            after_send=check_field_after_send)
+                    return state, choices, sent
                 assert not controller(game, 'HandleInputChooseAction'), (context, name, 'missing Pack or faint', msg)
                 game.press(A, 8)
             raise AssertionError((context, name, 'entry did not resolve', battle_message(game)))
 
         observed, sent_in = {}, set()
         configure(HAZARD_PACKS[group])
-        for index in range(1, 2 * len(identities) + 1):
-            move = identities[(index - 1) // 2]['source_move']
-            name = ('inverse_' if index % 2 == 0 else '') + move
-            state, choice, sent = decision(index, HAZARD_PACKS[group], name)
-            assert state == field_observation(target), (context, name, state, target)
-            assert choice == expected[name], (context, name, choice, expected[name])
-            observed[name] = choice
-            if sent:
-                sent_in.add(move)
+        for index in (1, 2):
+            state, chart, sent = decision(index, HAZARD_PACKS[group], context, identities, expected)
+            assert state == field_observation(target), (context, state, target)
+            observed.update(chart)
+            sent_in.update(sent)
         assert sent_in == {row['source_move'] for row in identities}, context
         primary_state = state
         controls = {}
-        index = 2 * next(i for i, row in enumerate(identities) if row['source_move'] == 'THUNDERPUNCH') + 1
+        row = next(row for row in identities if row['source_move'] == 'THUNDERPUNCH')
+        index = 2 * row['source_id'] - 1
+        move = row['source_move']
         for label, hazard in HAZARD_CONTROLS.items():
             if hazard_group(hazard) != group:
                 continue
             name = label + '_' + setting
             configure(hazard)
-            state, choice, _ = decision(index, hazard, name)
-            controls[name] = {**state, 'choice': choice}
             source = release['controls'][name]
+            state, choices, _ = decision(index, hazard, name, [row], {move: source['choice']})
+            controls[name] = {**state, 'choice': choices.get(move)}
             assert controls[name] == field_observation(source), (name, controls[name], source)
+        print(f'Passed {context} with {len(observed)} reserve choices and {len(controls)} hazard controls.', flush=True)
         return dict(choices=observed, state=primary_state, controls=controls)
     finally:
         game.close()

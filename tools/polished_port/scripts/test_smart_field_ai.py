@@ -330,7 +330,7 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     replacement_rows = list(replacements.cases())
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     wrap = ()
-    if pivot_group in ('called_swaps', 'delayed_traces'):
+    if pivot_group in ('entry', 'hazards', 'traces', 'swaps', 'late_swaps', 'called_swaps', 'delayed_traces'):
         code += (ROOT / 'tools/polished_port/tests/trainer_entry_pack_checkpoint.c').read_text()
         wrap = ('PolishedEntryPackReserveBase',)
     if pivot_group == 'called_swaps':
