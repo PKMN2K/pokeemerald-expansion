@@ -410,6 +410,35 @@ def reserve_move_ids(game):
     return move_ids
 
 
+def replay_entry_pack_chart(game, context, inverse, rows, move_ids, expected, *, holder_slot, backup, known):
+    # Resume the same live controller request for each reserve move. The
+    # fixture changes only slot three's move before the production selector runs.
+    ready = game.sym['gEntryPackReady']
+    indexes, history = game.sym['gBattlerPartyIndexes'], game.sym['gPolishedPlayerUsedMoves']
+    assert game.u32(ready)
+    choices, sent = {}, set()
+    game.snapshot('selector')
+    for row in rows:
+        key = ('inverse_' if inverse else '') + row['source_move']
+        game.restore('selector')
+        game.frames(1, R_BUTTON | row['source_id'])
+        for _ in range(160):
+            slot = int.from_bytes(game.read(indexes + 2, 2), 'little')
+            if slot != holder_slot:
+                break
+            game.press(A, 7)
+        assert slot in (2, 3) and not game.u32(ready), (context, key, 'reserve', slot)
+        bench = party(game, enemy=True, details=True)
+        move = move_ids[row['target_move'].removeprefix('MOVE_')]
+        assert bench[2]['moves'][0] == move and bench[3]['moves'][0] == backup and bench[holder_slot]['item'] == 0
+        assert game.read(history, 8) == known
+        choices[key] = [slot, game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]]
+        assert choices[key] == expected[key], (context, key, choices[key], expected[key])
+        if bench[slot]['moves'][0] == move:
+            sent.add(row['source_move'])
+    return choices, sent
+
+
 def open_reserve_trial(game, index, row, move_ids, indexes, history, expected_history):
     game.press((index & ~START) | (L_BUTTON if index & START else 0), 1)
     for _ in range(600):

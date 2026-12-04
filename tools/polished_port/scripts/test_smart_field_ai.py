@@ -9,6 +9,7 @@ from trainer_move_history_cases import CALLED_MOVES, replay_history
 import trainer_replacement_cases as replacements
 import trainer_pivot_cases as pivots
 import trainer_hazard_pack_cases as hazard_packs
+import trainer_delayed_trace_cases as delayed_trace
 import trainer_skill_swap_pack_cases as skill_swap
 import trainer_called_skill_swap_pack_cases as called_swap
 import trainer_transform_cases as transforms
@@ -329,12 +330,14 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
     replacement_rows = list(replacements.cases())
     code = code.replace('/* REPLACEMENT CASES */', replacements.fixture(replacement_rows))
     wrap = ()
+    if pivot_group in ('called_swaps', 'delayed_traces'):
+        code += (ROOT / 'tools/polished_port/tests/trainer_entry_pack_checkpoint.c').read_text()
+        wrap = ('PolishedEntryPackReserveBase',)
     if pivot_group == 'called_swaps':
         checkpoint = (ROOT / 'tools/polished_port/tests/called_skill_swap_pack_checkpoint.c').read_text()
         move_id = next(r['source_id'] for r in pivots.release_move_records() if r['source_move'] == 'SKILL_SWAP')
         seed = next(n for n in range(65536) if next(draws(n)) >> 8 == move_id)
         code += checkpoint.replace('/* METRONOME SEED */', str(seed))
-        wrap = ('PolishedEntryPackReserveBase',)
     elf = compile_probe(ROOT, directory, code.replace('/* SOURCE CASES */', '\n'.join(rows)), wrap=wrap)
     if pivot_group:
         contexts = {'items': pivots.ITEM_PIVOTS, 'hits': pivots.HIT_PIVOTS, 'entry': pivots.ENTRY_PACK_KEYS,
@@ -342,6 +345,7 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
                     'called_swaps': [f'{name}_{scene}' for name in called_swap.CASES for scene in ('off', 'on')],
                     'late_swaps': [f'{name}_{scene}' for name in skill_swap.LATE_CASES for scene in ('off', 'on')],
                     'traces': [f'{name}_{scene}' for name in pivots.TRACE_PACKS for scene in ('off', 'on')],
+                    'delayed_traces': [f'{name}_{scene}' for name in delayed_trace.HOLDERS for scene in ('off', 'on')],
                     'hazards': [f'{kind}_{scenes}' for kind in hazard_packs.HAZARD_PACKS for scenes in ('off', 'on')]}[pivot_group]
         hit_rows = pivots.hit_pivot_cases() if pivot_group == 'hits' else None
         workers_count = min(8, len(contexts)) if pivot_group == 'called_swaps' else len(contexts)
@@ -356,6 +360,8 @@ def replay(driver, directory, output, draws, *, pivot_group=None):
                     jobs[context] = workers.submit(skill_swap.replay, driver, elf, state, output, context)
                 elif pivot_group == 'hazards':
                     jobs[context] = workers.submit(hazard_packs.replay, driver, elf, state, output, context)
+                elif pivot_group == 'delayed_traces':
+                    jobs[context] = workers.submit(delayed_trace.replay, driver, elf, state, output, context)
                 elif pivot_group in ('entry', 'traces'):
                     jobs[context] = workers.submit(pivots.replay_entry_packs, driver, elf, state, output, context, trace=pivot_group == 'traces')
                 elif pivot_group == 'items':

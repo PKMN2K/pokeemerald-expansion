@@ -20,7 +20,7 @@ import trainer_skill_swap_pack_cases as skill_swap
 import trainer_called_skill_swap_pack_cases as called_swap
 
 
-def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False):
+def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False, delayed_traces=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -250,6 +250,61 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                         player_speed=int.from_bytes(bytes(read('wBattleMonSpeed', 2)), 'big')), choices
         return base, choices
 
+    def delayed_trace(player, scenes, inverse=False, control=None):
+        def stop_at(label):
+            with breakpoint(label):
+                run_to(label, 3400, advance_text=True)
+
+        reset_battle(scenes, inverse)
+        put('wPartyCount', 1)
+        put('wOTPartyCount', 4)
+        mon('wPartyMon1', player, 150, 'SEISMIC_TOSS')
+        slot = species[player]['abilities'].index('ABILITY_TRACE')
+        put('wPartyMon1Ability', (slot + 1) * 0x20)
+        mon('wOTPartyMon1', 'PORYGON', 40)
+        put('wOTPartyMon1MaxHP', 0, 40)
+        # Give the first reserve a super-effective attack on either chart.
+        # The original selector chooses it ahead of either tied later slot.
+        entrant = 'PORYGON' if control == 'uncopyable' else 'ARBOK'
+        mon('wOTPartyMon2', entrant, 150, 'BITE', items['EJECT_PACK'])
+        put('wOTPartyMon2Moves', *(moves[m] for m in ('BITE', 'PSYCHIC', 'LOW_KICK', 'SHADOW_BALL')))
+        put('wOTPartyMon2PP', 10, 10, 10, 10)
+        put('wOTPartyMon2Speed', 0, 1 if player == 'ABRA' else 240)
+        hp = 0 if control == 'no_reserve' else 150
+        mon('wOTPartyMon3', 'RATTATA', hp, 'TACKLE')
+        mon('wOTPartyMon4', 'POLIWAG', hp, 'BITE' if player == 'ABRA' else 'LOW_KICK')
+        begin_battle()
+        stop_at('BattleTurn')
+        assert read('wPlayerAbility') == read('wEnemyAbility') == [abilities.index('TRACE')]
+        assert read('wCurOTMon') == [0] and read('wPlayerUsedMoves', 4) == [0] * 4
+        stop_at('SendInUserPkmn')
+        assert read('wOTPartyMon1HP', 2) == [0, 0] and read('wEnemySwitchTarget') == [2]
+        assert read('wPlayerUsedMoves', 4) == [moves['SEISMIC_TOSS'], 0, 0, 0]
+        if control == 'uncopyable':
+            stop_at('BattleTurn')
+            assert read('wPlayerAbility') == read('wEnemyAbility') == [abilities.index('TRACE')]
+            assert read('wPlayerStatLevels') == read('wEnemyStatLevels') == [7]
+        else:
+            stop_at('IntimidateAbility')
+            assert read('wCurOTMon') == [1] and read('hBattleTurn') == [1]
+            stop_at('TraceAbility')
+            assert read('hBattleTurn') == [0] and read('wPlayerStatLevels') == [6]
+            speeds = [int.from_bytes(bytes(read(label, 2)), 'big') for label in ('wBattleMonSpeed', 'wEnemyMonSpeed')]
+            assert (speeds[0] > speeds[1]) == (player == 'ABRA') and speeds[0] != speeds[1]
+            assert read('wPlayerAbility') == [abilities.index('TRACE')] and read('wEnemyAbility') == [abilities.index('INTIMIDATE')]
+            stop_at('IntimidateAbility')
+            assert read('hBattleTurn') == [0] and read('wPlayerAbility') == [abilities.index('INTIMIDATE')]
+            stop_at('BattleTurn' if control else 'GetSwitchScores')
+            assert read('wPlayerStatLevels') == read('wEnemyStatLevels') == [6]
+        assert read('wCurOTMon') == [1] and read('wPlayerUsedMoves', 4) == [moves['SEISMIC_TOSS'], 0, 0, 0]
+        held = read('wOTPartyMon2Item')
+        assert held == read('wEnemyMonItem') == [items['EJECT_PACK'] if control else 0]
+        if control:
+            return dict(pack='retained', attack_delta=read('wPlayerStatLevels')[0] - 7)
+        assert read('wDeferredSwitch') == [0x45] and read('hBattleTurn') == [1]
+        assert read('wBaseType', 2) == [types[t.removeprefix('TYPE_')] for t in species[entrant]['types']]
+        return read_choices(inverse, identities)
+
     def swap_battle(context, scenes, inverse=False, control=None):
         trainer_uses = context.startswith('trainer_')
         player_first = context.endswith('_first') != trainer_uses
@@ -447,6 +502,18 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     print(f"Recorded {role} with scenes {'on' if scenes else 'off'}.", flush=True)
             return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
                         trigger='ResetTurn', routine='GetSwitchScores', deferred_switch=0x45, contexts=contexts, choices=tables)
+        if delayed_traces:
+            for player in ('ABRA', 'PORYGON2'):
+                for scenes in (False, True):
+                    choices = delayed_trace(player, scenes) | delayed_trace(player, scenes, inverse=True)
+                    digest = choices_digest(choices)
+                    tables[digest] = choices
+                    contexts[player.lower() + ('_on' if scenes else '_off')] = dict(
+                        base_species='ARBOK', choices_sha256=digest,
+                        controls={c: delayed_trace(player, scenes, control=c) for c in ('uncopyable', 'no_reserve')})
+            return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                        trigger='RunEntryAbilities', routine='GetSwitchScores', deferred_switch=0x45,
+                        contexts=contexts, choices=tables)
         if swaps or late_swaps:
             for context in (skill_swap.LATE_CASES if late_swaps else skill_swap.CASES):
                 for scenes in (False, True):
@@ -524,6 +591,7 @@ if __name__ == '__main__':
     parser.add_argument('--write', action='store_true')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--traces', action='store_true', help='Record Trace copying Intimidate on entry.')
+    modes.add_argument('--delayed-traces', action='store_true', help='Record Trace when a trainer replaces a fainted lead.')
     modes.add_argument('--hazards', action='store_true', help='Record the manual switch after Spikes and Toxic Spikes.')
     modes.add_argument('--skill-swap', action='store_true', help='Record Eject Pack switches during Skill Swap.')
     modes.add_argument('--late-skill-swap', action='store_true', help='Record Skill Swap on and after the natural wake turn.')
@@ -532,7 +600,10 @@ if __name__ == '__main__':
     reference = skill_swap.LATE_REFERENCE if args.late_skill_swap else skill_swap.REFERENCE if args.skill_swap else TRACE_PACK_REFERENCE if args.traces else HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
     if args.called_skill_swap:
         reference = called_swap.REFERENCE
-    observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces, swaps=args.skill_swap, late_swaps=args.late_skill_swap, called_swaps=args.called_skill_swap)
+    if args.delayed_traces:
+        reference = TRACE_PACK_REFERENCE.with_name('trainer_delayed_trace_reserves.json')
+    observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces, swaps=args.skill_swap,
+                      late_swaps=args.late_skill_swap, called_swaps=args.called_skill_swap, delayed_traces=args.delayed_traces)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -540,6 +611,8 @@ if __name__ == '__main__':
         raise ValueError('Release entry observations differ from the recorded fixture.')
     if args.skill_swap or args.late_skill_swap or args.called_skill_swap:
         print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} Skill Swap reserve choices and {sum(len(c['controls']) for c in observed['contexts'].values())} controls in Polished Crystal v3.2.3.")
+    elif args.delayed_traces:
+        print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} delayed Trace reserve choices and eight controls in Polished Crystal v3.2.3.")
     elif args.traces:
         print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} Trace reserve choices and {len(observed['contexts'])} controls in Polished Crystal v3.2.3.")
     elif args.hazards:

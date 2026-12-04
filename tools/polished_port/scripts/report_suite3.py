@@ -19,6 +19,7 @@ from trainer_hazard_pack_cases import HAZARD_CONTROLS, HAZARD_PACK_REFERENCE, HA
 from trainer_move_history_cases import CALLED_MOVES
 import trainer_skill_swap_pack_cases as skill_swap
 import trainer_called_skill_swap_pack_cases as called_swap
+import trainer_delayed_trace_cases as delayed_trace
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
@@ -49,7 +50,7 @@ DOMAIN_CHECKS = {
         ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
          'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json', 'trainer-trace-packs/report.json',
          'trainer-skill-swap-packs/report.json', 'trainer-late-skill-swap-packs/report.json',
-         'trainer-called-skill-swap-packs/report.json'],
+         'trainer-called-skill-swap-packs/report.json', 'trainer-delayed-trace/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -218,6 +219,25 @@ def check_probe(path, rom_hash, pin):
             if (set(choices) != both_charts or data['pivots'][context] != dict(choices=choices, control=control)
                     or release['contexts'][context] != dict(base_species=base, choices_sha256=choices_digest(choices), control=control)):
                 raise ValueError(f'incorrect entry Pack choices, source types or control for {context}')
+    if path.parent.name == 'trainer-delayed-trace':
+        release = json.loads(delayed_trace.REFERENCE.read_text())
+        identities = json.loads(MOVE_IDENTITIES.read_text())
+        moves = {r['source_move'] for r in identities['records'] if r['source_id']}
+        charts = moves | {'inverse_' + m for m in moves}
+        contexts = {f'{holder}_{scene}' for holder in ('abra', 'porygon2') for scene in ('off', 'on')}
+        controls = {k: dict(pack='retained', attack_delta=d) for k, d in [('uncopyable', 0), ('no_reserve', -1)]}
+        if (len(moves) != 255 or identities['source_commit'] != pin or release['source_commit'] != pin
+                or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or (release['trigger'], release['routine'], release['deferred_switch']) != ('RunEntryAbilities', 'GetSwitchScores', 0x45)
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash
+                or set(release['contexts']) != contexts or set(data['pivots']) != contexts):
+            raise ValueError('missing release or production evidence for delayed Trace')
+        for context in contexts:
+            recorded = release['contexts'][context]
+            choices = release['choices'][recorded['choices_sha256']]
+            if (set(choices) != charts or recorded != dict(base_species='ARBOK', controls=controls, choices_sha256=choices_digest(choices))
+                    or data['pivots'][context] != dict(base_species='ARBOK', choices=choices, controls=controls)):
+                raise ValueError(f'delayed Trace reserve mismatch in {context}')
     if path.parent.name == 'trainer-trace-packs':
         release = json.loads(TRACE_PACK_REFERENCE.read_text())
         identities = json.loads(MOVE_IDENTITIES.read_text())

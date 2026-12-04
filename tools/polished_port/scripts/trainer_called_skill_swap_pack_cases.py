@@ -6,7 +6,7 @@ from test_johto_demo_emulator import A, B, LEFT, RIGHT, START, UP, Game
 from test_new_bark_battle_emulator import controller
 from test_new_bark_intro_emulator import party
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, L_BUTTON, R_BUTTON, SELECT, choices_digest,
-                                 release_move_records, reserve_move_ids, wait_for_action_menu)
+                                 release_move_records, replay_entry_pack_chart, reserve_move_ids, wait_for_action_menu)
 from trainer_skill_swap_pack_cases import CASES as DIRECT_CASES, LATE_CASES
 from trainer_transform_cases import battle_message, select_next_move
 
@@ -63,7 +63,7 @@ def replay(driver, elf, directory, output, context):
         actor = enemy if trainer else player
         status = game.u32(game.sym['gHazardPackLayout'] + 4)
         indexes, history = game.sym['gBattlerPartyIndexes'], game.sym['gPolishedPlayerUsedMoves']
-        ready = game.sym['gCalledPackReady']
+        ready = game.sym['gEntryPackReady']
         names = known_moves(role)
         known = struct.pack('<4H', *[ids[m] for m in names], *([0] * (4 - len(names))))
         species = {layout[23]: 'SLOWBRO', layout[24]: 'STANTLER', layout[25]: 'JYNX', layout[26]: 'SNUBBULL'}
@@ -130,7 +130,7 @@ def replay(driver, elf, directory, output, context):
                             return dict(pack='retained', trainer_attack_delta=game.read(enemy + layout[4], 1)[0] - layout[15])
                         assert game.u32(ready) and packed and dropped and bench[0]['item'] == 0
                         assert game.read(enemy + layout[4], 1)[0] == layout[15] - 1
-                        base = species.get(half(game.sym['gCalledPackBase']))
+                        base = species.get(half(game.sym['gEntryPackBase']))
                         state = dict(base_species=base, caller=caller, known_moves=names, caller_pp=game.read(actor + pp, 1)[0],
                                      sleep_turns=game.u32(actor + status))
                         assert all(reference[k] == v for k, v in state.items()), (context, inverse, state, reference['base_species'])
@@ -142,25 +142,10 @@ def replay(driver, elf, directory, output, context):
 
         for inverse in (False, True):
             state = reach_switch(inverse)
-            game.snapshot('selector')
-            for row in rows:
-                game.restore('selector')
-                game.frames(1, R_BUTTON | row['source_id'])
-                for _ in range(160):
-                    slot = half(indexes + 2)
-                    if slot:
-                        break
-                    game.press(A, 7)
-                assert slot in (2, 3) and not game.u32(ready), (context, row['source_move'], slot)
-                bench = party(game, enemy=True, details=True)
-                move = ids[row['target_move'].removeprefix('MOVE_')]
-                assert bench[2]['moves'][0] == move and bench[3]['moves'][0] == ids['BITE'] and bench[0]['item'] == 0
-                assert game.read(history, 8) == known
-                key = ('inverse_' if inverse else '') + row['source_move']
-                choices[key] = [slot, game.read(game.sym['gPolishedAiSwitchScore'], 1)[0]]
-                assert choices[key] == expected[key], (context, key, choices[key], expected[key])
-                if bench[slot]['moves'][0] == move:
-                    sent_in.add(row['source_move'])
+            chart, sent = replay_entry_pack_chart(game, context, inverse, rows, ids, expected,
+                                                 holder_slot=0, backup=ids['BITE'], known=known)
+            choices.update(chart)
+            sent_in.update(sent)
         for control in ('immune', 'no_reserve'):
             controls[control] = reach_switch(control=control)
         assert controls == reference['controls']

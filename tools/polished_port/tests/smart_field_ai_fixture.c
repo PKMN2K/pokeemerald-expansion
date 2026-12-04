@@ -727,7 +727,7 @@ enum IndexedCases
 {
     CASES_NONE, CASES_HISTORY, CASES_REPLACEMENTS, CASES_PIVOTS, CASES_PIVOT_CHOICES,
     CASES_TELEPORT, CASES_U_TURN, CASES_VOLT_SWITCH, CASES_ITEM_PIVOTS,
-    CASES_OPENING_PACK, CASES_SWITCH_IN_PACK, CASES_HAZARD_PACK, CASES_TRACE_PACK, CASES_SKILL_SWAP_PACK,
+    CASES_OPENING_PACK, CASES_SWITCH_IN_PACK, CASES_HAZARD_PACK, CASES_TRACE_PACK, CASES_SKILL_SWAP_PACK, CASES_DELAYED_TRACE,
 };
 static EWRAM_DATA enum IndexedCases sIndexedCases = CASES_NONE;
 static EWRAM_DATA bool8 sEntryPackScenes = FALSE;
@@ -988,6 +988,28 @@ static void SetSkillSwapPackParties(u32 caseIndex, bool32 noReserve)
     gPartiesCount[B_TRAINER_PLAYER] = 1;
 }
 
+static void SetDelayedTraceParties(u32 caseIndex, bool32 noReserve)
+{
+    struct Pokemon *player = gParties[B_TRAINER_PLAYER], *trainer = gParties[B_TRAINER_OPPONENT_A];
+    bool32 abra = sTracePackIndex == 1;
+    bool32 uncopyable = caseIndex > 2 * ARRAY_COUNT(sPairedPivotChoices) && !noReserve;
+    enum Species holder = abra ? SPECIES_ABRA : SPECIES_PORYGON2;
+
+    SetPackBench(caseIndex, noReserve ? 0 : 150, abra ? MOVE_BITE : MOVE_LOW_KICK);
+    SetMon(player, holder, 150, MOVE_SEISMIC_TOSS, MOVE_NONE);
+    SetMonData(player, MON_DATA_ABILITY_NUM, &(u8){abra ? 2 : 0});
+    SetMonData(player, MON_DATA_SPEED, &(u16){GetSpeciesBaseSpeed(holder) + 5});
+    SetMon(&trainer[0], SPECIES_PORYGON, 40, MOVE_SPLASH, MOVE_NONE);
+    SetMonData(&trainer[0], MON_DATA_MAX_HP, &(u16){40});
+    SetMonData(&trainer[0], MON_DATA_ABILITY_NUM, &(u8){0});
+    SetMon(&trainer[1], uncopyable ? SPECIES_PORYGON : SPECIES_ARBOK, 150, MOVE_BITE, MOVE_PSYCHIC);
+    SetMonMoveSlot(&trainer[1], MOVE_LOW_KICK, 2);
+    SetMonMoveSlot(&trainer[1], MOVE_SHADOW_BALL, 3);
+    SetMonData(&trainer[1], MON_DATA_ABILITY_NUM, &(u8){0});
+    SetMonData(&trainer[1], MON_DATA_SPEED, &(u16){abra ? 1 : 240});
+    SetMonData(&trainer[1], MON_DATA_HELD_ITEM, &(enum Item){ITEM_EJECT_PACK});
+}
+
 static void SetEntryPackParties(u32 caseIndex, bool32 manualSwitch)
 {
     struct Pokemon *player = gParties[B_TRAINER_PLAYER];
@@ -1135,15 +1157,20 @@ void CB2_MoveMachineAudit(void)
         }
         return;
     }
+    if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON | DPAD_UP | DPAD_LEFT | A_BUTTON))
+    {
+        sIndexedCases = CASES_DELAYED_TRACE;
+        return;
+    }
     if (sIndexedCases == CASES_NONE && keys == (START_BUTTON | SELECT_BUTTON | DPAD_UP | DPAD_LEFT))
     {
         sIndexedCases = CASES_TRACE_PACK;
         return;
     }
-    if (sIndexedCases == CASES_TRACE_PACK && !sTracePackIndex)
+    if ((sIndexedCases == CASES_TRACE_PACK || sIndexedCases == CASES_DELAYED_TRACE) && !sTracePackIndex)
     {
         u16 index = keys & ~DPAD_RIGHT;
-        if (index && index <= ARRAY_COUNT(sTracePacks))
+        if (index && index <= (sIndexedCases == CASES_TRACE_PACK ? ARRAY_COUNT(sTracePacks) : 2))
         {
             sTracePackIndex = index;
             sEntryPackScenes = !!(keys & DPAD_RIGHT);
@@ -1205,8 +1232,9 @@ void CB2_MoveMachineAudit(void)
     u32 caseIndex = (keys & ~L_BUTTON) | ((keys & L_BUTTON) ? 8 : 0);
     // START is never sent literally for a numbered trial. START+L selects
     // the second control without consuming one of the 510 move/chart indices.
-    bool32 noSwapReserve = sIndexedCases == CASES_SKILL_SWAP_PACK && keys == (START_BUTTON | L_BUTTON);
-    if (noSwapReserve)
+    bool32 noPackReserve = (sIndexedCases == CASES_SKILL_SWAP_PACK || sIndexedCases == CASES_DELAYED_TRACE)
+                        && keys == (START_BUTTON | L_BUTTON);
+    if (noPackReserve)
         caseIndex = 2 * ARRAY_COUNT(sPairedPivotChoices) + 1;
     bool32 historyCase = sIndexedCases == CASES_HISTORY && caseIndex && caseIndex <= ARRAY_COUNT(gHistoryCalledMoves);
     bool32 transformCase = sIndexedCases == CASES_HISTORY && caseIndex > ARRAY_COUNT(gHistoryCalledMoves)
@@ -1214,7 +1242,8 @@ void CB2_MoveMachineAudit(void)
     bool32 replacementCase = sIndexedCases == CASES_REPLACEMENTS && caseIndex && caseIndex <= ARRAY_COUNT(sReplacementCases);
     bool32 pivotCase = sIndexedCases == CASES_PIVOTS && caseIndex && caseIndex <= ARRAY_COUNT(gPivotSets);
     bool32 entryPack = (sIndexedCases == CASES_OPENING_PACK || sIndexedCases == CASES_SWITCH_IN_PACK
-                   || sIndexedCases == CASES_HAZARD_PACK || sIndexedCases == CASES_TRACE_PACK || sIndexedCases == CASES_SKILL_SWAP_PACK)
+                   || sIndexedCases == CASES_HAZARD_PACK || sIndexedCases == CASES_TRACE_PACK
+                   || sIndexedCases == CASES_SKILL_SWAP_PACK || sIndexedCases == CASES_DELAYED_TRACE)
                     && caseIndex && caseIndex <= 2 * ARRAY_COUNT(sPairedPivotChoices) + (sIndexedCases != CASES_HAZARD_PACK);
     bool32 sun = keys & (DPAD_LEFT | DPAD_RIGHT);
     const struct PivotChoice *pivotChoice = NULL;
@@ -1294,7 +1323,9 @@ void CB2_MoveMachineAudit(void)
     if (entryPack)
     {
         if (sIndexedCases == CASES_SKILL_SWAP_PACK)
-            SetSkillSwapPackParties(caseIndex, noSwapReserve);
+            SetSkillSwapPackParties(caseIndex, noPackReserve);
+        else if (sIndexedCases == CASES_DELAYED_TRACE)
+            SetDelayedTraceParties(caseIndex, noPackReserve);
         else if (sIndexedCases == CASES_HAZARD_PACK)
             SetHazardPackParties(caseIndex);
         else

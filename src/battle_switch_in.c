@@ -127,17 +127,17 @@ static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId ta
                  && gBattlerByTurnOrder[gCurrentTurnActionNumber] == user
                  && gChosenActionByBattler[user] == B_ACTION_SWITCH
                  && !gBattleStruct->battlerState[target].switchIn;
-    if ((!opening && !manual) || !gBattleStruct->battlerState[user].switchIn
-     || gBattleStruct->eventState.switchIn != SWITCH_IN_EVENTS_FIRST_BLOCK)
+    if (gBattleStruct->eventState.switchIn != SWITCH_IN_EVENTS_FIRST_BLOCK)
         return SPECIES_NONE;
 
-    // BS_SwitchinAbilities advances to the return instruction before invoking
-    // the ability Trace just copied. Skill Swap and a delayed Trace have
-    // different entry and move-history contexts.
+    // RunEntryAbilities retries the waiting player's Trace after the sole
+    // trainer entrant finishes its ability. Player move history survives.
+    bool32 playerEntered = gBattleStruct->battlerState[user].switchIn && (opening || manual);
+    bool32 trainerEnteredAlone = !gBattleStruct->battlerState[user].switchIn && gBattleStruct->battlerState[target].switchIn;
     enum Ability innate = GetMonAbility(GetBattlerMon(user));
-    bool32 natural = innate == ABILITY_INTIMIDATE
+    bool32 natural = playerEntered && innate == ABILITY_INTIMIDATE
                   && gBattleStruct->eventState.battlerSwitchIn == FIRST_EVENT_BLOCK_GENERAL_ABILITIES;
-    bool32 traced = innate == ABILITY_TRACE && gBattlescriptCurrInstr == BattleScript_TraceEnd;
+    bool32 traced = (playerEntered || trainerEnteredAlone) && innate == ABILITY_TRACE && gBattlescriptCurrInstr == BattleScript_TraceEnd;
     if (!natural && !traced)
         return SPECIES_NONE;
 
@@ -146,7 +146,7 @@ static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId ta
     if (!gSaveBlock2Ptr->optionsBattleSceneOff || sPolishedEntryBase == ENTRY_BASE_TRAINER)
         return GetMonData(GetBattlerMon(target), MON_DATA_SPECIES);
     // Without that redraw, an intervening entry effect may have overwritten
-    // the player's send-in data before Intimidate. Do not guess its types.
+    // the send-in data before Intimidate.
     return sPolishedEntryBase == ENTRY_BASE_PLAYER ? GetMonData(GetBattlerMon(user), MON_DATA_SPECIES) : SPECIES_NONE;
 }
 
@@ -180,11 +180,11 @@ void PolishedBeginIntimidate(enum BattlerId battler)
     frame->reserveBase = IntimidateReserveBase(battler, target);
     frame->targetAttack = gBattleMons[target].statStages[STAT_ATK];
     enum Ability ability = GetBattlerAbility(target);
-    // At opening a faster trainer can lower the Trace holder's Attack first.
-    // With scenes off, that drop preserves the previous base data unless
-    // another item or switch interrupts it.
+    // If the trainer goes first at opening, or is the sole entrant, its
+    // Attack drop preserves the last base data with scenes off. An item or
+    // nested switch can replace those data before the waiting Trace runs.
     if (gSaveBlock2Ptr->optionsBattleSceneOff && sPolishedIntimidateDepth == 1
-     && gBattleStruct->eventState.beforeFirstTurn == FIRST_TURN_FAINTED_BATTLERS
+     && gBattleStruct->eventState.switchIn == SWITCH_IN_EVENTS_FIRST_BLOCK && gBattleStruct->battlerState[battler].switchIn
      && GetBattlerSide(battler) == B_SIDE_OPPONENT && ability == ABILITY_TRACE
      && gBattleMons[battler].item == ITEM_EJECT_PACK)
     {
@@ -351,6 +351,19 @@ static enum Hazards GetPolishedEntryHazard(enum BattleSide side)
     return HAZARDS_NONE;
 }
 
+static enum BattlerId GetEntryAbilityBattler(u32 index)
+{
+    if (UsesPolishedLifecycle())
+    {
+        // RunBothEntryAbilities uses Speed. RunEntryAbilities runs a lone
+        // entrant first, even if a faster opponent is waiting to retry Trace.
+        enum BattlerId faster = gBattlersBySpeed[0], slower = gBattlersBySpeed[1];
+        if (!gBattleStruct->battlerState[faster].switchIn && gBattleStruct->battlerState[slower].switchIn)
+            return index == 0 ? slower : faster;
+    }
+    return gBattlersBySpeed[index];
+}
+
 static bool32 RunSwitchInEvent(enum PolishedEntryBase *afterEffect)
 {
     enum BattlerId battler;
@@ -375,7 +388,10 @@ static bool32 RunSwitchInEvent(enum PolishedEntryBase *afterEffect)
             gBattlersBySpeed[i] = i;
         if (UsesPolishedLifecycle())
         {
-            sPolishedEntryBase = ENTRY_BASE_PLAYER;
+            // At opening the player is sent in last. A lone trainer send-in
+            // loads its own base data before hazards and entry abilities.
+            sPolishedEntryBase = gBattleStruct->battlerState[B_BATTLER_0].switchIn ? ENTRY_BASE_PLAYER
+                               : gBattleStruct->battlerState[B_BATTLER_1].switchIn ? ENTRY_BASE_TRAINER : ENTRY_BASE_UNKNOWN;
             PolishedBeginEntryHazards();
             SortPolishedBattlersBySpeed(gBattlersBySpeed);
         }
@@ -464,7 +480,7 @@ static bool32 RunSwitchInEvent(enum PolishedEntryBase *afterEffect)
     case SWITCH_IN_EVENTS_FIRST_BLOCK:
         while (gBattleStruct->switchInBattlerCounter < gBattlersCount)
         {
-            battler = gBattlersBySpeed[gBattleStruct->switchInBattlerCounter];
+            battler = GetEntryAbilityBattler(gBattleStruct->switchInBattlerCounter);
 
             if (UsesPolishedLifecycle() && gBattleStruct->eventState.battlerSwitchIn < FIRST_EVENT_BLOCK_GENERAL_ABILITIES)
                 gBattleStruct->eventState.battlerSwitchIn = FIRST_EVENT_BLOCK_POLISHED_GAS;
