@@ -4817,7 +4817,6 @@ static void SetActionsAndBattlersTurnOrder(void)
         enum BattlerId player = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
         enum BattlerId trainer = GetOppositeBattler(player);
         if (IsDoubleBattle() || gChosenActionByBattler[player] != B_ACTION_USE_MOVE || gChosenActionByBattler[trainer] != B_ACTION_USE_MOVE
-         || (gChosenMoveByBattler[player] != MOVE_SKILL_SWAP && gChosenMoveByBattler[trainer] != MOVE_SKILL_SWAP)
          || gBattleMons[player].item || gBattleMons[trainer].item != ITEM_EJECT_PACK
          || ((gBattleMons[player].status1 | gBattleMons[trainer].status1) & ~STATUS1_SLEEP)
          || gBattleMons[player].volatiles.confusionTimer || gBattleMons[trainer].volatiles.confusionTimer)

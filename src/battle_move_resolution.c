@@ -243,7 +243,8 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
                 TryDeactivateSleepClause(cv->battlerAtk, gBattlerPartyIndexes[cv->battlerAtk]);
                 gBattleMons[cv->battlerAtk].volatiles.nightmare = FALSE;
                 // The original ordinary wake refreshes just the sleeper's HUD before the move.
-                if (cv->move == MOVE_SKILL_SWAP && gBattleStruct->polishedSkillSwapBase == SKILL_SWAP_BASE_FIGHT_MENU)
+                if ((cv->move == MOVE_SKILL_SWAP || cv->move == MOVE_METRONOME)
+                 && gBattleStruct->polishedSkillSwapBase == SKILL_SWAP_BASE_FIGHT_MENU)
                     gBattleStruct->polishedSkillSwapBase = IsOnPlayerSide(cv->battlerAtk) ? SKILL_SWAP_BASE_PLAYER_WAKE : SKILL_SWAP_BASE_TRAINER_WAKE;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_WOKE_UP;
                 result = CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;

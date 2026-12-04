@@ -24,7 +24,7 @@ def fixture():
     for role in CASES + LATE_CASES:
         trainer = role.startswith('trainer_')
         fields = (trainer, role.endswith('_first') != trainer, role in LATE_CASES, 'recovered' in role)
-        rows.append('    {' + ', '.join('TRUE' if flag else 'FALSE' for flag in fields) + '},')
+        rows.append('    {' + ', '.join('TRUE' if flag else 'FALSE' for flag in fields) + ', MOVE_SKILL_SWAP},')
     return '\n'.join(rows)
 
 

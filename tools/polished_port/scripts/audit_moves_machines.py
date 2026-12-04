@@ -175,7 +175,7 @@ void CB2_MoveMachineAudit(void)
     return '\n'.join(definitions)
 
 
-def compile_probe(build_root, directory, code):
+def compile_probe(build_root, directory, code, *, wrap=()):
     c = directory / 'probe.c'
     obj = directory / 'probe.o'
     elf = directory / 'probe.elf'
@@ -193,7 +193,7 @@ def compile_probe(build_root, directory, code):
     objects = [line[5:] for line in (build_root/'pokeemerald-johto-demo.map').read_text().splitlines()
                if line.startswith('LOAD ') and line != 'LOAD linker stubs']
     assert objects, 'Build the production Johto ROM first'
-    subprocess.run(['arm-none-eabi-ld', '--gc-sections', '-T', str(linker),
+    subprocess.run(['arm-none-eabi-ld', '--gc-sections', *['--wrap=' + symbol for symbol in wrap], '-T', str(linker),
                     '-o', str(elf), str(obj), *objects],
                    cwd=build_root/'build/emerald-johto-demo', check=True)
     subprocess.run([str(build_root/'tools/gbafix/gbafix'), str(elf), '-tPOKEMON EMER',

@@ -12,7 +12,7 @@ from trainer_replacement_cases import Case, cases as replacement_cases
 from trainer_transform_cases import (TransformLayout, battle_message, check_conversion_choice, check_metronome_call,
                                      finish_announced_turn, select_next_move, wait_for_reveal)
 
-SELECT, L_BUTTON = 4, 512
+SELECT, R_BUTTON, L_BUTTON = 4, 256, 512
 RESERVE_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_baton_pass_reserves.json'
 TELEPORT_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_teleport_reserves.json'
 HIT_PIVOT_REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/trainer_hit_pivot_reserves.json'

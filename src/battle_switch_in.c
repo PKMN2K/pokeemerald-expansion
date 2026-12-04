@@ -98,17 +98,26 @@ static enum Species SkillSwapReserveBase(enum BattlerId player, enum BattlerId t
     return SPECIES_NONE;
 }
 
+static bool32 IsExecutingSkillSwap(void)
+{
+    // The two ability calls return here for either a selected or a called Skill Swap.
+    if (gCurrentMove != MOVE_SKILL_SWAP
+     || (gBattlescriptCurrInstr != BattleScript_SkillSwapTargetAbility && gBattlescriptCurrInstr != BattleScript_SkillSwapEnd)
+     || gCurrentTurnActionNumber >= gBattlersCount || gBattlerByTurnOrder[gCurrentTurnActionNumber] != gBattlerAttacker
+     || gChosenMoveByBattler[gBattlerAttacker] != gChosenMove)
+        return FALSE;
+    if (gChosenMove == MOVE_SKILL_SWAP)
+        return TRUE;
+    return (gChosenMove == MOVE_SLEEP_TALK || gChosenMove == MOVE_METRONOME)
+        && gCalledMove == MOVE_SKILL_SWAP && (gBattleStruct->polishedCalledMoveBattlers & (1u << gBattlerAttacker));
+}
+
 static enum Species IntimidateReserveBase(enum BattlerId user, enum BattlerId target)
 {
     if (sPolishedIntimidateDepth != 1 || GetBattlerSide(user) != B_SIDE_PLAYER
      || gBattleMons[user].volatiles.transformed || gBattleMons[target].volatiles.transformed)
         return SPECIES_NONE;
-    // BS_SwitchinAbilities advances to the instruction after the ability call.
-    // Only the directly selected move dispatches at these two return addresses.
-    if (gCurrentMove == MOVE_SKILL_SWAP && gChosenMove == MOVE_SKILL_SWAP
-     && (gBattlescriptCurrInstr == BattleScript_SkillSwapTargetAbility || gBattlescriptCurrInstr == BattleScript_SkillSwapEnd)
-     && gCurrentTurnActionNumber < gBattlersCount && gBattlerByTurnOrder[gCurrentTurnActionNumber] == gBattlerAttacker
-     && gChosenMoveByBattler[gBattlerAttacker] == MOVE_SKILL_SWAP)
+    if (IsExecutingSkillSwap())
         return SkillSwapReserveBase(user, target);
 
     // An ordinary trainer sends out first at battle opening. A manual player

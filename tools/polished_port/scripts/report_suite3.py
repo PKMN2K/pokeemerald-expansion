@@ -18,6 +18,7 @@ from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from trainer_hazard_pack_cases import HAZARD_CONTROLS, HAZARD_PACK_REFERENCE, HAZARD_PACKS, field_observation, hazard_group
 from trainer_move_history_cases import CALLED_MOVES
 import trainer_skill_swap_pack_cases as skill_swap
+import trainer_called_skill_swap_pack_cases as called_swap
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
@@ -47,7 +48,8 @@ DOMAIN_CHECKS = {
     'ai': (
         ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
          'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json', 'trainer-trace-packs/report.json',
-         'trainer-skill-swap-packs/report.json', 'trainer-late-skill-swap-packs/report.json'],
+         'trainer-skill-swap-packs/report.json', 'trainer-late-skill-swap-packs/report.json',
+         'trainer-called-skill-swap-packs/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -245,26 +247,49 @@ def check_probe(path, rom_hash, pin):
                                                        player_attack_delta=recorded['player_attack_delta'],
                                                        player_speed=recorded['player_speed'])):
                 raise ValueError(f'incorrect copied Intimidate, order or trainer reserve for {context}')
-    if path.parent.name in ('trainer-skill-swap-packs', 'trainer-late-skill-swap-packs'):
+    if path.parent.name in ('trainer-skill-swap-packs', 'trainer-late-skill-swap-packs', 'trainer-called-skill-swap-packs'):
         late = path.parent.name == 'trainer-late-skill-swap-packs'
-        release = json.loads((skill_swap.LATE_REFERENCE if late else skill_swap.REFERENCE).read_text())
+        called = path.parent.name == 'trainer-called-skill-swap-packs'
+        if called:
+            reference, trigger, immune = called_swap.REFERENCE, 'ResetTurn', 'immune'
+            roles = [f'{side}_{caller}' for side in ('player', 'trainer') for caller in ('sleep_talk', 'metronome', 'wake_metronome')]
+        else:
+            trigger = 'BattleCommand_skillswap'
+            reference, immune = (skill_swap.LATE_REFERENCE, 'own_tempo') if late else (skill_swap.REFERENCE, 'inner_focus')
+            roles = ('player_wakes', 'trainer_wakes', 'player_recovered') if late else ('player', 'trainer')
+        release = json.loads(reference.read_text())
         identities = json.loads(MOVE_IDENTITIES.read_text())
         moves = {r['source_move'] for r in identities['records'] if r['source_id']}
         both_charts = moves | {'inverse_' + m for m in moves}
-        roles = ('player_wakes', 'trainer_wakes', 'player_recovered') if late else ('player', 'trainer')
         contexts = {f'{role}_{order}_{scene}' for role in roles for order in ('first', 'second') for scene in ('off', 'on')}
         if (identities['source_commit'] != pin or len(moves) != 255 or release['source_commit'] != pin
                 or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
-                or (release['trigger'], release['routine'], release['deferred_switch']) != ('BattleCommand_skillswap', 'GetSwitchScores', 0x45)
+                or (release['trigger'], release['routine'], release['deferred_switch']) != (trigger, 'GetSwitchScores', 0x45)
                 or data.get('production_rom_sha256') != rom_hash or data.get('source_commit') != pin
                 or set(data['pivots']) != contexts or set(release['contexts']) != contexts
                 or set(release['choices']) != {c['choices_sha256'] for c in release['contexts'].values()}):
             raise ValueError('missing release or production evidence for Skill Swap Eject Pack')
-        controls = {('own_tempo' if late else 'inner_focus'): dict(pack='retained', trainer_attack_delta=0),
+        controls = {immune: dict(pack='retained', trainer_attack_delta=0),
                     'no_reserve': dict(pack='retained', trainer_attack_delta=-1)}
         for context in contexts:
             recorded = release['contexts'][context]
             choices = release['choices'][recorded['choices_sha256']]
+            if called:
+                talk = 'sleep_talk' in context
+                caller = 'SLEEP_TALK' if talk else 'METRONOME'
+                known = [caller, 'SKILL_SWAP']
+                if context.startswith('trainer_'):
+                    known = ['SEISMIC_TOSS'] if '_second_' in context else []
+                woke = context.startswith('player_wake_metronome') and context.endswith('_off')
+                state = dict(base_species='STANTLER' if talk else 'JYNX' if woke else 'SNUBBULL',
+                             caller=caller, known_moves=known, caller_pp=9, sleep_turns=2 if talk else 0)
+                sent = {key.removeprefix('inverse_') for key, (slot, _) in choices.items()
+                        if slot == 2 or key.removeprefix('inverse_') == 'BITE'}
+                if (set(choices) != both_charts or sent != moves
+                        or recorded != dict(**state, choices_sha256=choices_digest(choices), controls=controls)
+                        or data['pivots'][context] != dict(**state, choices=choices, controls=controls, moves_sent=len(moves))):
+                    raise ValueError(f'incorrect called Skill Swap reserve, PP, sleep, move history or controls for {context}')
+                continue
             known = skill_swap.known_moves(context.rsplit('_', 1)[0])
             base = 'SLOWBRO' if context.startswith('player_wakes') and context.endswith('_off') else 'STANTLER'
             turns = dict(wake_turn=2, swap_turn=3 if 'recovered' in context else 2) if late else {}

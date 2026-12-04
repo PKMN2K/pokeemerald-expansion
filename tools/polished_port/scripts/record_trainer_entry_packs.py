@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import random
 import re
 
 from pyboy import PyBoy
@@ -16,9 +17,10 @@ from record_trainer_replacements import source_tables
 from trainer_pivot_cases import ENTRY_PACK_REFERENCE, TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, release_move_records
 from trainer_hazard_pack_cases import HAZARD_PACKS, HAZARD_CONTROLS, HAZARD_PACK_REFERENCE
 import trainer_skill_swap_pack_cases as skill_swap
+import trainer_called_skill_swap_pack_cases as called_swap
 
 
-def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False):
+def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -337,11 +339,114 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         assert base == 'STANTLER'
         return choices
 
+    def called_swap_battle(role, scenes, inverse=False, control=None):
+        trainer = role.startswith('trainer_')
+        player_first = role.endswith('_first') != trainer
+        caller = called_swap.caller_move(role)
+        talk = caller == 'SLEEP_TALK'
+        player, lead = ('SLOWBRO', 'STANTLER') if talk else ('JYNX', 'SNUBBULL')
+        immunity = 'OWN_TEMPO' if talk else 'OBLIVIOUS'
+        passive = immunity if control == 'immune' else 'REGENERATOR' if talk else 'DRY_SKIN'
+        slot = species[player]['abilities'].index('ABILITY_' + passive)
+        party_user = 'wOTPartyMon1' if trainer else 'wPartyMon1'
+        active = 'wEnemyMon' if trainer else 'wBattleMon'
+        current = 'wCurEnemyMove' if trainer else 'wCurPlayerMove'
+        remaining = 2 if talk else 0
+
+        def stop(label):
+            with breakpoint(label):
+                run_to(label, 3400, advance_text=True)
+
+        for delay in range(32):
+            reset_battle(scenes, inverse, delay)
+            put('wPartyCount', 1)
+            put('wOTPartyCount', 4)
+            mon('wPartyMon1', player, 150, 'SEISMIC_TOSS' if trainer else caller)
+            put('wPartyMon1Ability', 0x20 * (slot + 1))
+            mon('wOTPartyMon1', lead, 150, caller if trainer else 'TACKLE', items['EJECT_PACK'])
+            put('wOTPartyMon1Speed', 0, 1 if player_first else 240)
+            if talk:
+                put(party_user + 'Moves', moves[caller], moves['SKILL_SWAP'],
+                    moves['SOLAR_BEAM' if trainer else 'DIG'], moves['TACKLE'])
+            put(party_user + 'PP', 10, 0, 0, 0)
+            put(party_user + 'Status', 3 if talk else int('wake_metronome' in role))
+            put('wEnemyTrainerItem1', items['FULL_RESTORE'] if inverse else 0)
+            mon('wOTPartyMon2', 'RATTATA', 0)
+            hp = 0 if control == 'no_reserve' else 150
+            mon('wOTPartyMon3', 'RATTATA', hp, 'TACKLE')
+            mon('wOTPartyMon4', 'POLIWAG', hp, 'BITE')
+            put('wOTPartyMon4Level', 51)
+            begin_battle()
+            stop('MoveSelectionScreen.menu_loop')
+            if not any(read('wEnemySwitchTarget')):
+                break
+        else:
+            raise AssertionError((role, scenes, inverse, 'optional switch before caller'))
+
+        stop('BattleCommand_sleeptalk' if talk else 'BattleCommand_metronome.GetMove')
+        assert read('hBattleTurn') == [int(trainer)] and read('wTotalBattleTurns') == [1]
+        assert read('wEnemyGoesFirst') == [int(not player_first)] and read(current) == [moves[caller]]
+        assert read(active + 'PP', 4) == [9, 0, 0, 0] and read(active + 'Status') == [remaining]
+        known = called_swap.known_moves(role)
+        before = known if trainer else [caller]
+        assert read('wPlayerUsedMoves', 4) == [moves[m] for m in before] + [0] * (4 - len(before))
+
+        # Vary only the RNG state at the actual caller. Its own selector must
+        # reach ResetTurn with Skill Swap. No move byte or return value is injected.
+        state = io.BytesIO()
+        emu.save_state(state)
+        seeds = random.Random(385)
+        with breakpoint('ResetTurn'):
+            for _ in range(4096):
+                state.seek(0)
+                emu.load_state(state)
+                put('wRNGState', *seeds.randbytes(4))
+                run_to('ResetTurn', 400, advance_text=True)
+                if read(current) == [moves['SKILL_SWAP']]:
+                    break
+            else:
+                raise AssertionError((role, 'caller did not roll Skill Swap'))
+
+        stop('BattleCommand_skillswap')
+        history = [moves[m] for m in known] + [0] * (4 - len(known))
+        assert read('wPlayerUsedMoves', 4) == history and read('hBattleTurn') == [int(trainer)]
+        assert read(active + 'PP', 4) == [9, 0, 0, 0] and read(active + 'Status') == [remaining]
+        assert read('wPlayerAbility') == [abilities.index(passive)] and read('wEnemyAbility') == [abilities.index('INTIMIDATE')]
+        stop('IntimidateAbility')
+        assert read('hBattleTurn') == [0] and read('wPlayerAbility') == [abilities.index('INTIMIDATE')]
+        assert read('wEnemyAbility') == [abilities.index(passive)] and read('wEnemyMonItem') == [items['EJECT_PACK']]
+        stop('BattleTurn' if control else 'GetSwitchScores')
+        assert read('wCurOTMon') == [0] and read('wEnemyStatLevels') == [7 if control == 'immune' else 6]
+        if control:
+            assert read('wOTPartyMon1Item') == read('wEnemyMonItem') == [items['EJECT_PACK']]
+            assert any(read('wOTPartyMon3HP', 2)) == any(read('wOTPartyMon4HP', 2)) == (control == 'immune')
+            return dict(pack='retained', trainer_attack_delta=read('wEnemyStatLevels')[0] - 7)
+        assert read('wDeferredSwitch') == [0x45] and read('hBattleTurn') == [1] and read('wPlayerUsedMoves', 4) == history
+        assert read('wOTPartyMon1Item') == read('wEnemyMonItem') == [0]
+        base, = [n for n in (player, lead) if read('wBaseType', 2) == [types[t[5:]] for t in species[n]['types']]]
+        observed = dict(base_species=base, caller=caller, known_moves=known, caller_pp=9, sleep_turns=remaining)
+        return observed, read_choices(inverse, identities)
+
     boot = io.BytesIO()
     tables, contexts = {}, {}
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if called_swaps:
+            for role in called_swap.CASES:
+                for scenes in (False, True):
+                    state, choices = called_swap_battle(role, scenes)
+                    inverse_state, inverse = called_swap_battle(role, scenes, inverse=True)
+                    assert state == inverse_state
+                    choices.update(inverse)
+                    digest = choices_digest(choices)
+                    tables[digest] = choices
+                    contexts[role + ('_on' if scenes else '_off')] = dict(
+                        **state, choices_sha256=digest,
+                        controls={c: called_swap_battle(role, scenes, control=c) for c in ('immune', 'no_reserve')})
+                    print(f"Recorded {role} with scenes {'on' if scenes else 'off'}.", flush=True)
+            return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST,
+                        trigger='ResetTurn', routine='GetSwitchScores', deferred_switch=0x45, contexts=contexts, choices=tables)
         if swaps or late_swaps:
             for context in (skill_swap.LATE_CASES if late_swaps else skill_swap.CASES):
                 for scenes in (False, True):
@@ -422,15 +527,18 @@ if __name__ == '__main__':
     modes.add_argument('--hazards', action='store_true', help='Record the manual switch after Spikes and Toxic Spikes.')
     modes.add_argument('--skill-swap', action='store_true', help='Record Eject Pack switches during Skill Swap.')
     modes.add_argument('--late-skill-swap', action='store_true', help='Record Skill Swap on and after the natural wake turn.')
+    modes.add_argument('--called-skill-swap', action='store_true', help='Record Sleep Talk and Metronome calling Skill Swap.')
     args = parser.parse_args()
     reference = skill_swap.LATE_REFERENCE if args.late_skill_swap else skill_swap.REFERENCE if args.skill_swap else TRACE_PACK_REFERENCE if args.traces else HAZARD_PACK_REFERENCE if args.hazards else ENTRY_PACK_REFERENCE
-    observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces, swaps=args.skill_swap, late_swaps=args.late_skill_swap)
+    if args.called_skill_swap:
+        reference = called_swap.REFERENCE
+    observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces, swaps=args.skill_swap, late_swaps=args.late_skill_swap, called_swaps=args.called_skill_swap)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
     elif observed != json.loads(reference.read_text()):
         raise ValueError('Release entry observations differ from the recorded fixture.')
-    if args.skill_swap or args.late_skill_swap:
+    if args.skill_swap or args.late_skill_swap or args.called_skill_swap:
         print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} Skill Swap reserve choices and {sum(len(c['controls']) for c in observed['contexts'].values())} controls in Polished Crystal v3.2.3.")
     elif args.traces:
         print(f"Verified {len(observed['contexts']) * 2 * len(release_move_records())} Trace reserve choices and {len(observed['contexts'])} controls in Polished Crystal v3.2.3.")

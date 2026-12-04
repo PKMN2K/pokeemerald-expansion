@@ -736,6 +736,7 @@ static EWRAM_DATA u8 sSkillSwapCase = 0;
 static const struct SkillSwapCase
 {
     bool8 trainerUsesSwap, playerIsFaster, asleep, recovered;
+    enum Move caller;
 } sSkillSwapPacks[] = {
     /* SKILL SWAP PACK CASES */
 };
@@ -780,7 +781,8 @@ const volatile u32 gPivotLayout[] = {
     offsetof(struct BattlePokemon, hp), offsetof(struct BattlePokemon, maxHP),
     ITEM_EJECT_BUTTON, ITEM_EJECT_PACK,
     offsetof(struct BattlePokemon, ability), ABILITY_TRACE, ABILITY_INTIMIDATE, DEFAULT_STAT_STAGE, offsetof(struct BattlePokemon, speed),
-    ABILITY_INSOMNIA, ABILITY_INNER_FOCUS, ABILITY_REGENERATOR, ABILITY_OWN_TEMPO,
+    ABILITY_INSOMNIA, ABILITY_INNER_FOCUS, ABILITY_REGENERATOR, ABILITY_OWN_TEMPO, ABILITY_DRY_SKIN, ABILITY_OBLIVIOUS,
+    SPECIES_SLOWBRO, SPECIES_STANTLER, SPECIES_JYNX, SPECIES_SNUBBULL,
 };
 
 const volatile struct SideTimer gHazardPackLayerUnits[] = {{.spikesAmount = 1}, {.toxicSpikesAmount = 1}};
@@ -925,12 +927,50 @@ static void SetPackBench(u32 caseIndex, u16 hp, enum Move backupMove)
     gPartiesCount[B_TRAINER_OPPONENT_A] = 4;
 }
 
+static void SetCalledSkillSwapParties(const struct SkillSwapCase *trial, u32 caseIndex, bool32 immune, bool32 noReserve)
+{
+    struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
+    struct Pokemon *trainer = gParties[B_TRAINER_OPPONENT_A];
+    bool32 talk = trial->caller == MOVE_SLEEP_TALK;
+    enum Species species = talk ? SPECIES_SLOWBRO : SPECIES_JYNX;
+    struct Pokemon *caller = trial->trainerUsesSwap ? trainer : player;
+    SetMon(player, species, 150, trial->trainerUsesSwap ? MOVE_SEISMIC_TOSS : trial->caller, MOVE_NONE);
+    SetMon(trainer, talk ? SPECIES_STANTLER : SPECIES_SNUBBULL, 150, trial->trainerUsesSwap ? trial->caller : MOVE_TACKLE, MOVE_NONE);
+    if (talk)
+    {
+        // Zero PP prevents a direct selection. Both cartridges can still call Skill Swap or Tackle.
+        SetMonMoveSlot(caller, MOVE_SKILL_SWAP, 1);
+        SetMonMoveSlot(caller, trial->trainerUsesSwap ? MOVE_SOLAR_BEAM : MOVE_DIG, 2);
+        SetMonMoveSlot(caller, MOVE_TACKLE, 3);
+        SetMonData(caller, MON_DATA_PP2, &(u8){0});
+        SetMonData(caller, MON_DATA_PP3, &(u8){0});
+        SetMonData(caller, MON_DATA_PP4, &(u8){0});
+    }
+    SetMonData(caller, MON_DATA_PP1, &(u8){10});
+    SetMonData(caller, MON_DATA_STATUS, &(u32){talk ? 3 : trial->asleep});
+    SetMonData(player, MON_DATA_ABILITY_NUM, &(u8){immune ? (talk ? 1 : 0) : 2});
+    SetMonData(trainer, MON_DATA_ABILITY_NUM, &(u8){0});
+    SetMonData(player, MON_DATA_SPEED, &(u16){GetSpeciesBaseSpeed(species) + 5});
+    SetMonData(trainer, MON_DATA_SPEED, &(u16){trial->playerIsFaster ? 1 : 240});
+    SetPackBench(caseIndex, noReserve ? 0 : 150, MOVE_BITE);
+    SetMonMoveSlot(&trainer[2], MOVE_TACKLE, 0);
+    SetMonData(&trainer[2], MON_DATA_PP1, &(u8){10});
+    SetMonData(&trainer[3], MON_DATA_PP1, &(u8){10});
+    SetMonData(&trainer[3], MON_DATA_LEVEL, &(u8){51}); // Inver keeps his Full Restore for Poliwag.
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+}
+
 static void SetSkillSwapPackParties(u32 caseIndex, bool32 noReserve)
 {
     struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
     struct Pokemon *trainer = &gParties[B_TRAINER_OPPONENT_A][0];
     const struct SkillSwapCase *trial = &sSkillSwapPacks[sSkillSwapCase - 1];
     bool32 immune = caseIndex > 2 * ARRAY_COUNT(sPairedPivotChoices) && !noReserve;
+    if (trial->caller != MOVE_SKILL_SWAP)
+    {
+        SetCalledSkillSwapParties(trial, caseIndex, immune, noReserve);
+        return;
+    }
     enum Species species = trial->asleep ? SPECIES_SLOWBRO : SPECIES_HYPNO;
     u8 playerAbility = trial->asleep ? (immune ? 1 : 2) : (immune ? 2 : 0);
     SetMon(player, species, 150, trial->trainerUsesSwap || trial->recovered ? MOVE_SEISMIC_TOSS : MOVE_SKILL_SWAP,
@@ -1086,7 +1126,8 @@ void CB2_MoveMachineAudit(void)
     }
     if (sIndexedCases == CASES_SKILL_SWAP_PACK && !sSkillSwapCase)
     {
-        u16 index = keys & ~DPAD_RIGHT;
+        // R can encode bit 3 so a numbered case never needs the soft-reset chord.
+        u16 index = (keys & 15) | ((keys & R_BUTTON) ? 8 : 0) | ((keys & L_BUTTON) ? 16 : 0);
         if (index && index <= ARRAY_COUNT(sSkillSwapPacks))
         {
             sSkillSwapCase = index;
