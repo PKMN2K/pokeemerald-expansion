@@ -554,7 +554,7 @@ static enum CancelerResult CancelerConfused(struct BattleCalcValues *cv)
         {
              // confusion dmg
             if (UsesPolishedStatusActionRules(cv->battlerAtk)
-                ? RandomChance(RNG_CONFUSION, POLISHED_CONFUSION_SELF_HIT, POLISHED_ACTION_ROLL_RANGE)
+                ? RandomByteBelow(RNG_CONFUSION, POLISHED_CONFUSION_SELF_HIT)
                 : RandomPercentage(RNG_CONFUSION, (GetConfig(B_CONFUSION_SELF_DMG_CHANCE) >= GEN_7 ? 33 : 50)))
             {
                 gBattleCommunication[MULTISTRING_CHOOSER] = TRUE;
@@ -614,7 +614,7 @@ static enum CancelerResult CancelerParalyzed(struct BattleCalcValues *cv)
     bool32 sourceRules = UsesPolishedStatusActionRules(cv->battlerAtk);
     if (gBattleMons[cv->battlerAtk].status1 & STATUS1_PARALYSIS
         && (sourceRules || !(B_MAGIC_GUARD == GEN_4 && IsAbilityAndRecord(cv->battlerAtk, cv->abilities[cv->battlerAtk], ABILITY_MAGIC_GUARD)))
-        && (sourceRules ? RandomChance(RNG_PARALYSIS, POLISHED_PARALYSIS_STOP, POLISHED_ACTION_ROLL_RANGE)
+        && (sourceRules ? RandomByteBelow(RNG_PARALYSIS, POLISHED_PARALYSIS_STOP)
             : RandomWeighted(RNG_PARALYSIS, (GetConfig(B_PARALYSIS_CHANCE) >= GEN_CHAMPIONS ? 7 : 3), 1)))
     {
         CancelMultiTurnMoves(gBattlerAttacker);

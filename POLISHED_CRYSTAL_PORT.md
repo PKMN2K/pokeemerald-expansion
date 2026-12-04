@@ -1627,11 +1627,18 @@ matches the cartridge on 77,280 slot and random-draw comparisons and 76 live
 trainer turns, including repeated draws and zero-PP partners.
 [Four-move cartridge results](tools/polished_port/fixtures/battle_logic/four_move_sleep_talk.json).
 
+Before a move begins, confusion stops the user on battle RNG bytes 0–84,
+attraction on 128–255, and paralysis on 0–63. The GBA now uses the same
+confusion and paralysis cutoffs as the original cartridge. All 255 moves
+were interrupted under each status. In 56 additional Sleep Talk turns, the
+first interruption preserves PP and leaves an unannounced player move out
+of the trainer’s history. [Action and RNG evidence](tools/polished_port/BATTLE_PARITY_PLAN.md#status-checks-before-a-selected-move).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The
-parent consumes PP while the called move does not. Sleep duration, interrupted
-turns, global called-move bookkeeping and RNG timing, smart AI,
+parent pays the PP cost. Other interruptions, global called-move bookkeeping,
+battle-wide RNG timing, smart AI,
 original animation and UI remain separate audits. This suite does not certify
 artificial pre-encored Sleep Talk states or all optional Expansion interactions.
 

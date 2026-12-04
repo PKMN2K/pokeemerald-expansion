@@ -1084,6 +1084,18 @@ u32 RandomUniform(enum RandomTag tag, u32 lo, u32 hi)
         return RandomUniformDefault(tag, lo, hi);
 }
 
+bool32 RandomByteBelow(enum RandomTag tag, u32 threshold)
+{
+    // Battle trials script the boolean outcome and use its real weight.
+    if (gTestRunnerState.test->runner->randomWeightedArray)
+    {
+        const u16 weights[] = {256 - threshold, threshold};
+        void *caller = __builtin_extract_return_addr(__builtin_return_address(0));
+        return gTestRunnerState.test->runner->randomWeightedArray(tag, 256, ARRAY_COUNT(weights), weights, caller);
+    }
+    return RandomByteBelowDefault(tag, threshold);
+}
+
 u32 RandomUniformExcept(enum RandomTag tag, u32 lo, u32 hi, bool32 (*reject)(u32))
 {
     void *caller = __builtin_extract_return_addr(__builtin_return_address(0));

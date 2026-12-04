@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Compare status-interrupted actions and Sleep Talk turns with the pinned GBC release."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import struct
+import tempfile
+
+import action_interrupt_cases as cases
+from audit_moves_machines import compile_probe
+from build_pokemon_learnsets import PIN, ROOT
+from test_johto_demo_emulator import DOWN, LEFT, RIGHT, UP, Game
+from test_short_sleep_talk_emulator import turn_messages
+from trainer_pivot_cases import L_BUTTON, R_BUTTON, release_move_records, wait_for_action_menu
+from trainer_transform_cases import select_next_move
+
+
+def link(directory, groups, targets):
+    code = (ROOT / 'tools/polished_port/tests/action_interrupt_fixture.c').read_text()
+    trials, ends = [], []
+    for _, group in groups:
+        for _, t in group:
+            fields = (t.trainer, t.first, t.sleep, t.confused, t.attracted, t.paralyzed)
+            trials.append('{' + targets[t.move] + ', ' + ', '.join(str(int(x)) for x in fields)
+                          + ', {' + ', '.join(map(str, t.rolls)) + '}}')
+        ends.append(len(trials))
+    code = code.replace('/* MOVE IDS */', ', '.join(targets.values()))
+    code = code.replace('/* GROUP ENDS */', ', '.join(map(str, ends))).replace('/* TRIALS */', ',\n'.join(trials))
+    return compile_probe(ROOT, directory, code, wrap=('RandomByteBelow', 'RandomUniform', 'DoAttackCanceler',
+                                                       'BtlController_EmitChooseAction', 'PrepareStringBattle'))
+
+
+def play_group(driver, elf, directory, group_index, group, move_names, output):
+    name, trials = group
+    game = Game(driver, elf, elf, output, directory)
+    def half(addr):
+        return int.from_bytes(game.read(addr, 2), 'little')
+    def number(symbol):
+        return game.read(game.sym[symbol], 1)[0]
+    try:
+        game.frames(160)
+        game.press(group_index + 1)
+        game.snapshot('group')
+        size, hp, pp, status, paralysis, moves = struct.unpack('<6I', game.read(game.sym['gInterruptLayout'], 24))
+        ids = dict(zip(struct.unpack('<255H', game.read(game.sym['gInterruptMoveIds'], 510)), move_names, strict=True))
+        ids[0] = 'NONE'
+        rows = []
+        for n, (key, trial) in enumerate(trials, 1):
+            game.restore('group')
+            index = n & 7 | (R_BUTTON if n & 8 else 0) | (L_BUTTON if n & 16 else 0)
+            game.press(index | (UP if n & 32 else 0) | (DOWN if n & 64 else 0)
+                       | (RIGHT if n & 128 else 0) | (LEFT if n & 256 else 0), 1)
+            wait_for_action_menu(game, (name, key))
+            actor = game.sym['gBattleMons'] + int(trial.trainer) * size
+            target = game.sym['gBattleMons'] + int(not trial.trainer) * size
+            def mon_moves():
+                return [ids[m] for m in struct.unpack('<4H', game.read(actor + moves, 8))]
+            assert mon_moves() == trial.moves() and game.read(actor + pp, 4) == bytes([10, 0, 0, 0]), (name, key, 'initial moves')
+            assert game.u32(actor + status) == (paralysis if trial.paralyzed else trial.sleep)
+            own_hp, target_hp = half(actor + hp), half(target + hp)
+            select_next_move(game, 0)
+            messages = turn_messages(game, (name, key))
+            assert ids[half(game.sym['gInterruptChosen'])] == trial.move, (name, key, 'selected move', messages)
+            assert mon_moves() == trial.moves() and game.read(actor + pp + 1, 3) == bytes(3)
+            if name == 'sleep_talk':
+                assert number('gInterruptSeenCount') == 2 and game.read(game.sym['gInterruptSeen'], 1)[0] == (trial.trainer == trial.first), (key, 'move order')
+            used_count, check_count = number('gInterruptUseCount'), number('gInterruptCheckCount')
+            assert used_count <= 2 and check_count <= 3, (name, key, 'announcement or RNG count', used_count, check_count)
+            used = [ids[m] for m in struct.unpack('<2H', game.read(game.sym['gInterruptUsed'], 4))[:used_count]]
+            checks = [[cases.CHECKS[tag], byte] for tag, byte in list(struct.iter_unpack('BB', game.read(game.sym['gInterruptChecks'], 6)))[:check_count]]
+            history = struct.unpack('<4H', game.read(game.sym['gPolishedPlayerUsedMoves'], 8))
+            flags = game.u32(actor + status)
+            blockers = [kind for kind, text in zip(cases.CHECKS, ('hurt itself in its confusion', 'immobilized by love', 'move because'))
+                        if any(text in message for message in messages)]
+            assert len(blockers) <= 1, (name, key, messages)
+            state = dict(checks=checks, blocked=next(iter(blockers), None),
+                         pp=game.read(actor + pp, 1)[0], sleep=flags & 7, paralyzed=bool(flags & paralysis),
+                         self_hit=half(actor + hp) < own_hp, target_hp_lost=target_hp - half(target + hp),
+                         used=used, history=[ids[m] for m in history if m], failed=any('but it failed' in message for message in messages))
+            assert state == cases.expected(trial), (name, key, state, cases.expected(trial), messages)
+            rows.append((key, state))
+        print(f'Passed {len(rows)} GBA turns for {name}.', flush=True)
+        return cases.pack_group(name, rows)
+    finally:
+        game.close()
+
+
+def run(driver, output):
+    targets = {r['source_move']: r['target_move'] for r in release_move_records()}
+    groups = list(cases.groups(targets))
+    reference = json.loads(cases.REFERENCE.read_text())
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='action-interrupts-') as tmp:
+        directory = Path(tmp)
+        elf = link(directory, groups, targets)
+        with ThreadPoolExecutor(max_workers=len(groups)) as pool:
+            jobs = {}
+            for i, group in enumerate(groups):
+                folder = directory / group[0]
+                folder.mkdir()
+                jobs[group[0]] = pool.submit(play_group, driver, elf, folder, i, group, targets, output)
+            measured = {key: future.result() for key, future in jobs.items()}
+    assert measured == reference['groups'], 'Action interruptions differ from the pinned release'
+    report = dict(source_commit=PIN, production_rom_sha256=hashlib.sha256((ROOT / 'pokeemerald-johto-demo.gba').read_bytes()).hexdigest(),
+                  groups=measured)
+    (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+    print(f'Passed {sum(len(rows) for _, rows in groups)} trainer turns against Polished Crystal.')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--driver', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    run(args.driver.resolve(), args.output.resolve())

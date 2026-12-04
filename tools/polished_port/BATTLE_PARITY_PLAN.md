@@ -351,7 +351,7 @@ The short-list replay checks all 255 release IDs in both positions, including co
 
 With three known moves, the release reads one slot beyond the selected eligible move. This can reach another attack, an empty slot, or Sleep Talk itself. Each of the 255 move IDs joins Sleep Talk and Scratch in all six slot arrangements. The replay exercises both possible ranks with and without Disable. Forty-four completed turns compare the full chain of called moves on either side and in either move order. Dig, Fly and Solar Beam fail while the user sleeps. Metronome can call another move, and a called Struggle deals damage and recoil. When the player calls Sketch, the copy occupies the Sleep Talk slot for the current battle. The opposing trainer writes the copied move to its Sketch slot in both the battle and party. A list with only a self-call available has no exit on the cartridge. The GBA lets that recursive call fail and advances to the next turn. [Recorded three-move battles](fixtures/battle_logic/three_move_sleep_talk.json).
 
-With four known moves, Sleep Talk reads the eligible slots from slot four back to slot one. A repeated move has one chance per eligible slot. Disable removes every copy of that move. With three eligible slots the release rejects the random byte 255 and draws again. With one or two candidates it accepts 255, and with no candidates it fails before drawing. The GBA replay compares 73,440 slot and Disable combinations across all 255 release move IDs and all 24 positions of Sleep Talk, Scratch, Seismic Toss and the partner under test. Another 3,840 comparisons cover each first byte for all 15 eligible-slot patterns. The 76 live turns check the chosen slot, raw draws, effects, PP, sleep and trainer move history in both action orders. Battle-wide RNG timing and interrupted calls remain open. [Recorded four-move battles](fixtures/battle_logic/four_move_sleep_talk.json).
+With four known moves, Sleep Talk reads the eligible slots from slot four back to slot one. A repeated move has one chance per eligible slot. Disable removes every copy of that move. With three eligible slots the release rejects the random byte 255 and draws again. With one or two candidates it accepts 255, and with no candidates it fails before drawing. The GBA replay compares 73,440 slot and Disable combinations across all 255 release move IDs and all 24 positions of Sleep Talk, Scratch, Seismic Toss and the partner under test. Another 3,840 comparisons cover each first byte for all 15 eligible-slot patterns. The 76 live turns check the chosen slot, raw draws, effects, PP, sleep and trainer move history in both action orders. Battle-wide RNG timing remains open. [Recorded four-move battles](fixtures/battle_logic/four_move_sleep_talk.json).
 
 The battle picture converter reads the pinned picture, palette and animation pointer tables. It places the original 40-, 48- or 56-pixel front pictures and 48-pixel back pictures in GBA OBJ tiles. The connected white background becomes transparent, with enclosed white kept in the palette. The picture probe compares OBJ VRAM during playback and checks the static backs, both palettes, summary Egg cycle thresholds and an unmapped Expansion control. Move-effect graphics, cries and whole-scene timing remain open.
 
@@ -365,6 +365,18 @@ The serial probe connects two emulated GBAs, negotiates the protocol over the ca
 retries an invalid guest choice and checks both battlers' Tackle PP on the following turn.
 The contexts probe verifies 127 seeded reward cases, 15 trainer medicine decisions,
 96 wild and scripted encounters, all 280 adjacent and random-jump cases with the player on Route 29, and every possible roaming encounter byte. Four Flash reloads cover win, capture, escape and defeat. Capture checks the caught Pokémon in the party and Honey in the bag.
+
+### Status checks before a selected move
+
+The release checks active confusion first, then attraction, then paralysis. Each applicable check consumes one battle RNG byte. A stop prevents the later checks and preserves the chosen move’s PP. Confusion ending on this turn consumes no confusion byte. [Original turn checks](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L330-L448).
+
+| Condition | Bytes that stop the move | Bytes that allow the next check |
+| --- | --- | --- |
+| Confusion | 0–84 | 85–255 |
+| Attraction | 128–255 | 0–127 |
+| Paralysis | 0–63 | 64–255 |
+
+The GBC and GBA replays cover all 255 selected moves under each interruption and all 256 bytes for each status with Seismic Toss. In 56 more turns, either side selects Sleep Talk before or after the opponent. A successful call while asleep spends one Sleep Talk PP and uses Seismic Toss at zero PP. An interrupted player reveals neither move. Waking before a successful status check spends one Sleep Talk PP and reports failure. These checks compare the status draws, move announcements, trainer history, PP and HP outcomes. The whole-battle RNG sequence and the exact damage of every confusion self-hit remain open. [Cartridge observations](fixtures/battle_logic/action_interrupts.json).
 
 ## Completed milestone and next suite
 

@@ -172,6 +172,14 @@ void ShuffleN(void *data, size_t n, size_t size)
 __attribute__((weak, alias("RandomUniformDefault")))
 u32 RandomUniform(enum RandomTag tag, u32 lo, u32 hi);
 
+__attribute__((weak, alias("RandomByteBelowDefault")))
+bool32 RandomByteBelow(enum RandomTag tag, u32 threshold);
+
+bool32 RandomByteBelowDefault(enum RandomTag tag, u32 threshold)
+{
+    return RandomUniformDefault(tag, 0, 255) < threshold;
+}
+
 __attribute__((weak, alias("RandomUniformExceptDefault")))
 u32 RandomUniformExcept(enum RandomTag, u32 lo, u32 hi, bool32 (*reject)(u32));
 
