@@ -1,0 +1,1269 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "slots": {
+    "012_0_0": "444444444444444444344444444444444444444444444444444444444444444444444444444344444444444444344444444444444444444444444344444444444444444444444444444444444444444444444344444444444444444444444444444444444444444444444344444444444444444444444444444444444444444",
+    "012_0_1": "333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333",
+    "012_1_0": "333333333033333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333",
+    "012_1_1": "333333333033333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333",
+    "021_0_0": "444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",
+    "021_0_1": "333333333333333333433333333333333333333333333333333333333333333333333333333433333333333333433333333333333333333333333433333333333333333333333333333333333333333333333433333333333333333333333333333333333333333333333433333333333333333333333333333333333333333",
+    "021_1_0": "444444444044444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",
+    "021_1_1": "444444444044444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",
+    "102_0_0": "444444444444444444244444444444444444444444444444444444444444444444444444444244444444444444244444444444444444444444444244444444444444444444444444444444444444444444444244444444444444444444444444444444444444444444444244444444444444444444444444444444444444444",
+    "102_0_1": "222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "102_1_0": "222222222022222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "102_1_1": "222222222022222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "120_0_0": "444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",
+    "120_0_1": "222222222222222222422222222222222222222222222222222222222222222222222222222422222222222222422222222222222222222222222422222222222222222222222222222222222222222222222422222222222222222222222222222222222222222222222422222222222222222222222222222222222222222",
+    "120_1_0": "444444444044444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",
+    "120_1_1": "444444444044444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444",
+    "201_0_0": "333333333333333333233333333333333333333333333333333333333333333333333333333233333333333333233333333333333333333333333233333333333333333333333333333333333333333333333233333333333333333333333333333333333333333333333233333333333333333333333333333333333333333",
+    "201_0_1": "222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "201_1_0": "222222222022222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "201_1_1": "222222222022222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "210_0_0": "333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333",
+    "210_0_1": "222222222222222222322222222222222222222222222222222222222222222222222222222322222222222222322222222222222222222222222322222222222222222222222222222222222222222222222322222222222222222222222222222222222222222222222322222222222222222222222222222222222222222",
+    "210_1_0": "333333333033333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333",
+    "210_1_1": "333333333033333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "contexts": {
+    "hit_player_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "hit_player_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "hit_trainer_last": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "hit_trainer_first": {
+      "calls": [
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "empty_player_last": {
+      "calls": [
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "empty_player_first": {
+      "calls": [
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "empty_trainer_last": {
+      "calls": [
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "empty_trainer_first": {
+      "calls": [
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "repeat_empty_player_last": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "repeat_empty_player_first": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "repeat_empty_trainer_last": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "repeat_empty_trainer_first": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "SEISMIC_TOSS",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": true
+    },
+    "repeat_hit_player_last": {
+      "calls": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "repeat_hit_player_first": {
+      "calls": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "repeat_hit_trainer_last": {
+      "calls": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "repeat_hit_trainer_first": {
+      "calls": [
+        "SLEEP_TALK",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SEISMIC_TOSS",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "no_candidate_player_last": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "FLY",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "no_candidate_player_first": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "FLY",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "no_candidate_trainer_last": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "FLY",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "no_candidate_trainer_first": {
+      "calls": [],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "moves": [
+        "DIG",
+        "FLY",
+        "SLEEP_TALK",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "self_only_player_last": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "DIG",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "self_only_player_first": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "DIG",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "self_only_trainer_last": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "DIG",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "self_only_trainer_first": {
+      "calls": [
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK",
+        "SLEEP_TALK"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        0,
+        9,
+        0,
+        0
+      ],
+      "moves": [
+        "TACKLE",
+        "SLEEP_TALK",
+        "DIG",
+        "NONE"
+      ],
+      "history": [],
+      "failed": false,
+      "missed": false
+    },
+    "called_dig_player_last": {
+      "calls": [
+        "DIG"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "DIG",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DIG"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_dig_player_first": {
+      "calls": [
+        "DIG"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "DIG",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "DIG"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_dig_trainer_last": {
+      "calls": [
+        "DIG"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "DIG",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_dig_trainer_first": {
+      "calls": [
+        "DIG"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "DIG",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_fly_player_last": {
+      "calls": [
+        "FLY"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "FLY",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "FLY"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_fly_player_first": {
+      "calls": [
+        "FLY"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "FLY",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "FLY"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_fly_trainer_last": {
+      "calls": [
+        "FLY"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "FLY",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_fly_trainer_first": {
+      "calls": [
+        "FLY"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "FLY",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_solar_beam_player_last": {
+      "calls": [
+        "SOLAR_BEAM"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SOLAR_BEAM",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SOLAR_BEAM"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_solar_beam_player_first": {
+      "calls": [
+        "SOLAR_BEAM"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SOLAR_BEAM",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SOLAR_BEAM"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_solar_beam_trainer_last": {
+      "calls": [
+        "SOLAR_BEAM"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SOLAR_BEAM",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_solar_beam_trainer_first": {
+      "calls": [
+        "SOLAR_BEAM"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SOLAR_BEAM",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": true,
+      "missed": false
+    },
+    "called_metronome_player_last": {
+      "calls": [
+        "METRONOME",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "METRONOME",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "METRONOME",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "called_metronome_player_first": {
+      "calls": [
+        "METRONOME",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "METRONOME",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "METRONOME",
+        "SEISMIC_TOSS"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "called_metronome_trainer_last": {
+      "calls": [
+        "METRONOME",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "METRONOME",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "called_metronome_trainer_first": {
+      "calls": [
+        "METRONOME",
+        "SEISMIC_TOSS"
+      ],
+      "hp_lost": 50,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "METRONOME",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false
+    },
+    "called_struggle_player_last": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 5,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "STRUGGLE",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "STRUGGLE"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 38
+    },
+    "called_struggle_player_first": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 5,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "STRUGGLE",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "STRUGGLE"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 38
+    },
+    "called_struggle_trainer_last": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 1,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "STRUGGLE",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 37
+    },
+    "called_struggle_trainer_first": {
+      "calls": [
+        "STRUGGLE"
+      ],
+      "hp_lost": 1,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "STRUGGLE",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "recoil": 37
+    },
+    "called_sketch_player_last": {
+      "calls": [
+        "SKETCH"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        40,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SPLASH",
+        "TACKLE",
+        "SKETCH",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SKETCH"
+      ],
+      "failed": false,
+      "missed": false,
+      "unaffected": false,
+      "party_moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SKETCH",
+        "NONE"
+      ]
+    },
+    "called_sketch_player_first": {
+      "calls": [
+        "SKETCH"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SKETCH",
+        "NONE"
+      ],
+      "history": [
+        "SLEEP_TALK",
+        "SKETCH"
+      ],
+      "failed": false,
+      "missed": false,
+      "unaffected": true,
+      "party_moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SKETCH",
+        "NONE"
+      ]
+    },
+    "called_sketch_trainer_last": {
+      "calls": [
+        "SKETCH"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        40,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SPLASH",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "unaffected": false,
+      "party_moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SPLASH",
+        "NONE"
+      ]
+    },
+    "called_sketch_trainer_first": {
+      "calls": [
+        "SKETCH"
+      ],
+      "hp_lost": 0,
+      "sleep": 2,
+      "pp": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SKETCH",
+        "NONE"
+      ],
+      "history": [
+        "SPLASH"
+      ],
+      "failed": false,
+      "missed": false,
+      "unaffected": true,
+      "party_moves": [
+        "SLEEP_TALK",
+        "TACKLE",
+        "SKETCH",
+        "NONE"
+      ]
+    }
+  }
+}

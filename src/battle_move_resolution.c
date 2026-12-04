@@ -70,7 +70,7 @@ static bool32 UsesPolishedPrimaryStatAccuracy(struct BattleCalcValues *cv);
 static enum Move GetMirrorMoveMove(void);
 static enum Move GetMetronomeMove(void);
 static enum Move GetAssistMove(void);
-static u32 GetSleepTalkMoveSlot(void);
+static u32 GetSleepTalkMoveSlot(bool32 *onlyCallsItself);
 static enum Move GetCopycatMove(void);
 static enum Move GetMeFirstMove(void);
 
@@ -687,10 +687,18 @@ static enum CancelerResult CancelerChoiceLock(struct BattleCalcValues *cv)
     return CANCELER_RESULT_SUCCESS;
 }
 
+static bool32 IsNestedPolishedSleepTalkCaller(enum Move move)
+{
+    return gBattleStruct->submoveAnnouncement == SUBMOVE_SUCCESS && gChosenMove == MOVE_SLEEP_TALK
+        && (move == MOVE_SLEEP_TALK || move == MOVE_METRONOME) && UsesPolishedActionRules(MOVE_SLEEP_TALK);
+}
+
 static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
 {
     bool32 noEffect = FALSE;
     bool32 emptySleepTalkSlot = FALSE;
+    bool32 nestedTalk = gChosenMove == MOVE_SLEEP_TALK && UsesPolishedActionRules(MOVE_SLEEP_TALK)
+        && (gBattleStruct->polishedCalledMoveBattlers & (1u << cv->battlerAtk));
     enum Move calledMove = MOVE_NONE;
     const u8 *battleScript = NULL;
     battleScript = BattleScript_SubmoveAttackstring;
@@ -702,7 +710,7 @@ static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
         break;
     case EFFECT_METRONOME:
         calledMove = GetMetronomeMove();
-        battleScript = BattleScript_MetronomeAttackstring;
+        battleScript = nestedTalk ? BattleScript_SubmoveAttackstring : BattleScript_MetronomeAttackstring;
         break;
     case EFFECT_ASSIST:
         calledMove = GetAssistMove();
@@ -713,13 +721,16 @@ static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
         break;
     case EFFECT_SLEEP_TALK:
     {
-        u32 slot = GetSleepTalkMoveSlot();
-        if (slot < MAX_MON_MOVES)
+        bool32 onlyCallsItself = FALSE;
+        u32 slot = GetSleepTalkMoveSlot(&onlyCallsItself);
+        // An all-self list re-enters the same source command forever. Return
+        // a normal failure on the repeated call, after the original PP charge.
+        if (slot < MAX_MON_MOVES && !(nestedTalk && onlyCallsItself))
         {
             calledMove = gBattleMons[cv->battlerAtk].moves[slot];
             emptySleepTalkSlot = calledMove == MOVE_NONE;
         }
-        battleScript = BattleScript_SleepTalkAttackstring;
+        battleScript = nestedTalk ? BattleScript_SubmoveAttackstring : BattleScript_SleepTalkAttackstring;
         break;
     }
     case EFFECT_COPYCAT:
@@ -806,6 +817,10 @@ static enum CancelerResult CancelerStanceChangeTwo(struct BattleCalcValues *cv)
 static enum CancelerResult CancelerAttackstring(struct BattleCalcValues *cv)
 {
     if (gBattleMons[cv->battlerAtk].volatiles.bideTurns)
+        return CANCELER_RESULT_SUCCESS;
+
+    // The nested command announces its own name when its selector runs.
+    if (IsNestedPolishedSleepTalkCaller(cv->move))
         return CANCELER_RESULT_SUCCESS;
 
     BattleScriptCall(BattleScript_Attackstring);
@@ -1158,15 +1173,19 @@ static enum CancelerResult CancelerSetTargets(struct BattleCalcValues *cv)
 
 static enum CancelerResult CancelerPPDeduction(struct BattleCalcValues *cv)
 {
+    // A copied Struggle costs no PP of its own, but its Sleep Talk caller
+    // still pays and dispatches Struggle's normal damage and recoil script.
     if (gBattleMons[cv->battlerAtk].volatiles.multipleTurns
      || gSpecialStatuses[cv->battlerAtk].dancerUsedMove
      || gBattleStruct->bouncedMoveIsUsed
      || gBattleStruct->snatchedMoveIsUsed
      || gBattleMons[cv->battlerAtk].volatiles.bideTurns
-     || cv->move == MOVE_STRUGGLE)
+     || (cv->move == MOVE_STRUGGLE && !(gChosenMove == MOVE_SLEEP_TALK
+          && gBattleStruct->submoveAnnouncement == SUBMOVE_SUCCESS && UsesPolishedActionRules(MOVE_SLEEP_TALK))))
         return CANCELER_RESULT_SUCCESS;
 
-    bool32 sourceCalled = UsesPolishedActionRules(cv->move)
+    bool32 sourceCalled = (UsesPolishedActionRules(cv->move)
+        || (cv->move == MOVE_NONE && gChosenMove == MOVE_SLEEP_TALK && UsesPolishedActionRules(MOVE_SLEEP_TALK)))
         && (gBattleStruct->polishedCalledMoveBattlers & (1u << cv->battlerAtk));
     s32 ppToDeduct = sourceCalled ? 0 : 1;
     enum MoveTarget moveTarget = GetBattlerMoveTargetType(cv->battlerAtk, cv->move);
@@ -1243,6 +1262,10 @@ static enum CancelerResult CancelerPPDeduction(struct BattleCalcValues *cv)
         }
         else
         {
+            // Resume at the selector without repeating sleep, obedience or PP
+            // checks. Each ResetTurn reuses this battle-script frame.
+            if (IsNestedPolishedSleepTalkCaller(cv->move))
+                gBattleStruct->eventState.atkCanceler = CANCELER_CALLSUBMOVE - 1;
             gBattleStruct->submoveAnnouncement = SUBMOVE_NO_EFFECT;
             gBattleScripting.animTurn = 0;
             gBattleScripting.animTargetsHit = 0;
@@ -2018,6 +2041,13 @@ static enum CancelerResult CancelerCharging(struct BattleCalcValues *cv)
         if (gBattleMoveEffects[cv->moveEffect].semiInvulnerableEffect)
             gBattleMons[cv->battlerAtk].volatiles.semiInvulnerable = STATE_NONE;
         result = CANCELER_RESULT_SUCCESS;
+    }
+    else if (gChosenMove == MOVE_SLEEP_TALK && (gBattleMons[cv->battlerAtk].status1 & STATUS1_SLEEP)
+          && (gBattleStruct->polishedCalledMoveBattlers & (1u << cv->battlerAtk)) && UsesPolishedActionRules(cv->move))
+    {
+        // BattleCommand_charge rejects a sleeping user before starting a new charge.
+        gBattlescriptCurrInstr = BattleScript_ButItFailed;
+        return CANCELER_RESULT_FAILURE;
     }
     else if (!gProtectStructs[cv->battlerAtk].chargingTurn) // First turn charge
     {
@@ -7248,29 +7278,51 @@ enum Move GetNaturePowerMove(void)
     return move;
 }
 
-bool32 TryPolishedSleepTalkPair(const enum Move *moves, enum Move disabled, u32 *slot)
+bool32 TryPolishedSleepTalkShort(const enum Move *moves, enum Move disabled, struct PolishedSleepTalkChoice *choice)
 {
-    if (moves[2] != MOVE_NONE || moves[3] != MOVE_NONE
-     || (moves[0] != MOVE_SLEEP_TALK && moves[1] != MOVE_SLEEP_TALK))
-        return FALSE;
-    u32 partner = moves[0] == MOVE_SLEEP_TALK ? 1 : 0;
-    enum Move move = moves[partner];
-    if (move != MOVE_NONE && ((u32)move >= MOVES_COUNT || !gPolishedMovePP[move]))
+    if (moves[3] != MOVE_NONE
+     || (moves[0] != MOVE_SLEEP_TALK && moves[1] != MOVE_SLEEP_TALK && moves[2] != MOVE_SLEEP_TALK))
         return FALSE;
 
-    *slot = MAX_MON_MOVES;
-    if (move != MOVE_NONE && move != disabled && (move == MOVE_STRUGGLE
-     || (!IsMoveSleepTalkBanned(move) && !gBattleMoveEffects[GetMoveEffect(move)].twoTurnEffect)))
+    u32 eligible[MAX_MON_MOVES];
+    u32 count = 0, known = 0;
+    for (; known < MAX_MON_MOVES && moves[known] != MOVE_NONE; known++)
     {
-        // The release stops shifting its flags at the first empty slot, but
-        // starts reading them from slot four. In a pair this shifts by two.
-        PolishedRandomRange(1);
-        *slot = partner + 2;
+        enum Move move = moves[known];
+        if ((u32)move >= MOVES_COUNT || !gPolishedMovePP[move])
+            return FALSE;
+        if (move != disabled && (move == MOVE_STRUGGLE
+         || (!IsMoveSleepTalkBanned(move) && !gBattleMoveEffects[GetMoveEffect(move)].twoTurnEffect)))
+            eligible[count++] = known;
+    }
+
+    choice->slot = MAX_MON_MOVES;
+    choice->onlyCallsItself = FALSE;
+    if (count)
+    {
+        // The release stops shifting flags at the first empty slot, then
+        // reads them from slot four backwards, even on a short list.
+        u32 shift = MAX_MON_MOVES - known;
+        u32 rank = PolishedRandomRange(count);
+        choice->slot = eligible[count - 1 - rank] + shift;
+        choice->onlyCallsItself = TRUE;
+        for (u32 i = 0; i < count; i++)
+            if (moves[eligible[i] + shift] != MOVE_SLEEP_TALK)
+                choice->onlyCallsItself = FALSE;
     }
     return TRUE;
 }
 
-static u32 GetSleepTalkMoveSlot(void)
+bool32 TryPolishedSleepTalkPair(const enum Move *moves, enum Move disabled, u32 *slot)
+{
+    struct PolishedSleepTalkChoice choice;
+    if (moves[2] != MOVE_NONE || !TryPolishedSleepTalkShort(moves, disabled, &choice))
+        return FALSE;
+    *slot = choice.slot;
+    return TRUE;
+}
+
+static u32 GetSleepTalkMoveSlot(bool32 *onlyCallsItself)
 {
     u32 i, unusableMovesBits = 0, movePosition;
 
@@ -7278,12 +7330,14 @@ static u32 GetSleepTalkMoveSlot(void)
      && !(gBattleMons[gBattlerAttacker].status1 & STATUS1_SLEEP))
         return MAX_MON_MOVES;
 
+    struct PolishedSleepTalkChoice choice;
     if (UsesPolishedActionRules(MOVE_SLEEP_TALK) && (gBattleMons[gBattlerAttacker].status1 & STATUS1_SLEEP)
-     && TryPolishedSleepTalkPair(gBattleMons[gBattlerAttacker].moves, gBattleMons[gBattlerAttacker].volatiles.disabledMove, &movePosition))
+     && TryPolishedSleepTalkShort(gBattleMons[gBattlerAttacker].moves, gBattleMons[gBattlerAttacker].volatiles.disabledMove, &choice))
     {
-        if (movePosition < MAX_MON_MOVES)
+        if (choice.slot < MAX_MON_MOVES)
             gBattleMons[gBattlerAttacker].volatiles.usedMoves |= 1u << gCurrMovePos;
-        return movePosition;
+        *onlyCallsItself = choice.onlyCallsItself;
+        return choice.slot;
     }
 
     for (i = 0; i < MAX_MON_MOVES; i++)

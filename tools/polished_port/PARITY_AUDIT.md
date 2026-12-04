@@ -1478,7 +1478,18 @@ also discards Encore during candidate selection, but clears the history needed
 to Encore Sleep Talk. Artificial pre-encored states are not claimed as ported.
 The production-linked audit now rejects any static eligibility mismatch.
 
-Remaining scope includes selection on three- and four-move lists, global RNG timing, sleep duration, interrupted
+Three occupied slots shift the physical read forward by one. The source and GBA
+probes compare 6,120 selections across all 255 IDs with two ranks, six slot
+arrangements and both Disable states. Forty-four completed turns cover live hits,
+empty reads, repeated Sleep Talk and calls into Dig, Fly, Solar Beam, Metronome
+and Sketch, plus copied Struggle at zero PP and its recoil. When the player calls Sketch, the copy occupies Sleep Talk’s battle
+slot for that battle. The opposing trainer replaces its actual Sketch slot in
+both the battle and the party.
+For a list that can only call Sleep Talk, the cartridge fixture captures eight
+consecutive self-calls on each side and in each move order. The GBA returns to
+the action menu after the first recursive call fails.
+
+Remaining scope includes four-move random selection, global RNG timing, sleep duration, interrupted
 turn/history semantics and other move-calling consumers, complete Encore/Disable
 timing, individual called effects, smart AI, source presentation and optional
 Expansion interactions. A static eligibility match is not effect-level parity.

@@ -6931,6 +6931,16 @@ bool32 TryPolishedSketch(void)
         if (user->moves[i] == copied)
             return FALSE;
 
+    // Sleep Talk restores wCurMoveNum only. For the opposing trainer,
+    // UpdateMoveData leaves the cursor on the first known copy of Sketch.
+    if (gChosenMove == MOVE_SLEEP_TALK && !IsOnPlayerSide(gBattlerAttacker)
+     && (gBattleStruct->polishedCalledMoveBattlers & (1u << gBattlerAttacker)))
+    {
+        u32 knownSlot = GetMoveSlot(user->moves, MOVE_SKETCH);
+        if (knownSlot < MAX_MON_MOVES)
+            slot = knownSlot;
+    }
+
     user->moves[slot] = copied;
     user->pp[slot] = GetMovePP(copied);
     // Source PP and its PP-Up bits share one byte; assigning base PP clears
@@ -6960,7 +6970,12 @@ static void Cmd_copymovepermanently(void)
 
     if (UsesPolishedBattleRules(gBattlerAttacker, gBattlerTarget))
     {
-        gBattlescriptCurrInstr = TryPolishedSketch() ? cmd->nextInstr : cmd->failInstr;
+        if (TryPolishedSketch())
+            gBattlescriptCurrInstr = cmd->nextInstr;
+        else if (gChosenMove == MOVE_SLEEP_TALK && (gBattleStruct->polishedCalledMoveBattlers & (1u << gBattlerAttacker)))
+            gBattlescriptCurrInstr = BattleScript_DoesntAffectTargetAtkString;
+        else
+            gBattlescriptCurrInstr = cmd->failInstr;
         return;
     }
 

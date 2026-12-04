@@ -170,11 +170,11 @@ SINGLE_BATTLE_TEST("Polished command sleeping Rollout skips the Defense Curl dam
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) {
             Ability(ABILITY_NONE); Level(50); Attack(200); Defense(100); HP(2000); MaxHP(2000); Speed(enemy ? 50 : 100);
-            if (!enemy) Moves(MOVE_METRONOME, MOVE_SLEEP_TALK, MOVE_ROLLOUT);
+            if (!enemy) Moves(MOVE_METRONOME, MOVE_SLEEP_TALK, MOVE_ROLLOUT, MOVE_FLY);
         }
         OPPONENT(SPECIES_WOBBUFFET) {
             Ability(ABILITY_NONE); Level(50); Attack(200); Defense(100); HP(2000); MaxHP(2000); Speed(enemy ? 100 : 50);
-            if (enemy) Moves(MOVE_METRONOME, MOVE_SLEEP_TALK, MOVE_ROLLOUT);
+            if (enemy) Moves(MOVE_METRONOME, MOVE_SLEEP_TALK, MOVE_ROLLOUT, MOVE_FLY);
         }
     } WHEN {
         // Calling Curl leaves Sleep Talk with Rollout as its only eligible slot.

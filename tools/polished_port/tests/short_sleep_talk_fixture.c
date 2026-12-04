@@ -11,6 +11,7 @@
 #include "polished_moves.h"
 #include "random.h"
 #include "save.h"
+#include "tools/polished_port/tests/sleep_talk_fixture.h"
 
 static const enum Move sPartnerMoves[] = { /* PARTNER MOVES */ };
 static const struct ShortTalkCase {
@@ -60,18 +61,6 @@ static void CheckSlots(void)
     gShortTalkChecks[0] = 1;
 }
 
-static void SetMon(struct Pokemon *mon, enum Species species, u16 hp, enum Move move)
-{
-    CreateMon(mon, species, 50, 42, OTID_STRUCT_PRESET(0));
-    SetMonData(mon, MON_DATA_DYNAMAX_LEVEL, &(u8){BLOCK_AI_DYNAMAX});
-    SetMonData(mon, MON_DATA_TERA_TYPE, &(u8){TYPE_MYSTERY});
-    SetMonData(mon, MON_DATA_MAX_HP, &(u16){150});
-    SetMonData(mon, MON_DATA_HP, &hp);
-    SetMonData(mon, MON_DATA_ABILITY_NUM, &(u8){0});
-    for (u32 i = 0; i < MAX_MON_MOVES; i++)
-        SetMonMoveSlot(mon, i == 0 ? move : MOVE_NONE, i);
-}
-
 void CB2_MoveMachineAudit(void)
 {
     (void)gShortTalkLayout[0];
@@ -93,13 +82,13 @@ void CB2_MoveMachineAudit(void)
     struct Pokemon *player = gParties[B_TRAINER_PLAYER];
     struct Pokemon *foe = gParties[B_TRAINER_OPPONENT_A];
     struct Pokemon *caller = trial->trainer ? foe : player;
-    SetMon(player, trial->kind == NO_GUARD ? SPECIES_MACHOP : SPECIES_SLOWBRO, 150, MOVE_SPLASH);
+    SetSleepTalkTestMon(player, trial->kind == NO_GUARD ? SPECIES_MACHOP : SPECIES_SLOWBRO, 150, MOVE_SPLASH);
     SetMonData(player, MON_DATA_ABILITY_NUM, &(u8){trial->kind == NO_GUARD ? 1 : 2});
-    SetMon(foe, SPECIES_STANTLER, 150, MOVE_SPLASH);
+    SetSleepTalkTestMon(foe, SPECIES_STANTLER, 150, MOVE_SPLASH);
     SetMonData(foe, MON_DATA_HELD_ITEM, &(enum Item){ITEM_EJECT_PACK});
-    SetMon(&foe[1], SPECIES_RATTATA, 0, MOVE_SPLASH);
-    SetMon(&foe[2], SPECIES_RATTATA, 150, MOVE_TACKLE);
-    SetMon(&foe[3], SPECIES_POLIWAG, 150, MOVE_BITE);
+    SetSleepTalkTestMon(&foe[1], SPECIES_RATTATA, 0, MOVE_SPLASH);
+    SetSleepTalkTestMon(&foe[2], SPECIES_RATTATA, 150, MOVE_TACKLE);
+    SetSleepTalkTestMon(&foe[3], SPECIES_POLIWAG, 150, MOVE_BITE);
     SetMonMoveSlot(caller, MOVE_SLEEP_TALK, trial->second);
     SetMonMoveSlot(caller, trial->kind == SOLO ? MOVE_NONE : trial->kind == EXCLUDED ? MOVE_DIG : MOVE_SKILL_SWAP, !trial->second);
     SetMonData(caller, MON_DATA_PP1 + trial->second, &(u8){10});

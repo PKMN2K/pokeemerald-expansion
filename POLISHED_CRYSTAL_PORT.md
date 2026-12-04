@@ -1610,11 +1610,21 @@ With an eligible two-move list, the release reads an empty slot and announces
 Sleep Talk again. The No Guard battles deal one HP, and ordinary accuracy misses. The production-linked move audit checks
 every ordinary entry independently of the battle regressions.
 
+With three known moves, Sleep Talk checks eligibility in the occupied slots and
+reads one slot past the chosen candidate. The GBA replay compares 6,120 slot
+reads with Sleep Talk, Scratch and each of the 255 release move IDs in all six
+arrangements. It exercises both random ranks with and without Disable. Forty-four trainer turns also match the release on
+called moves, PP, sleep, damage and revealed moves. Four more turns exercise
+the deliberate escape from a forced Sleep Talk loop. On the release, Tackle /
+Sleep Talk / Dig called Sleep Talk on eight consecutive selections. On GBA it
+fails on the first recursive call and the next turn is playable.
+[Cartridge observations](tools/polished_port/fixtures/battle_logic/three_move_sleep_talk.json).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The
 parent consumes PP while the called move does not. Sleep duration, interrupted
-turns, global called-move bookkeeping, larger-list selection and RNG timing, smart AI,
+turns, global called-move bookkeeping, four-move selection and RNG timing, smart AI,
 original animation and UI remain separate audits. This suite does not certify
 artificial pre-encored Sleep Talk states or all optional Expansion interactions.
 

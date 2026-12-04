@@ -280,6 +280,11 @@ jobs:
         timeout-minutes: 5
         run: python3 tools/polished_port/scripts/test_short_sleep_talk_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/short-sleep-talk
 
+      - name: Verify Sleep Talk with three known moves
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 10
+        run: python3 tools/polished_port/scripts/test_three_move_sleep_talk_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/three-move-sleep-talk
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

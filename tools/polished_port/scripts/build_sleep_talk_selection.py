@@ -60,8 +60,8 @@ def build():
         runtime_contract=dict(disabled_move_excluded=True, last_counter_move_cleared=True,
             called_move_does_not_restore_last_move=True, following_disable_and_encore_fail=True,
             choice_ignored_for_called_move=True, called_move_pp_ignored=True, parent_pp_consumed=True),
-        gaps=['Three- and four-move lists retain native random selection. Short source lists use the release slot scan and consume one draw for an eligible pair.',
-              'The short-list cartridge replay includes Struggle as a copied partner. The shared static predicate covers the other 254 moves.',
+        gaps=['Four-move random selection remains native. Short source lists use the release slot scan, including recursive three-move calls. A forced self-call ends in failure on re-entry.',
+              'The short-list cartridge replay includes Struggle as a copied partner. The three-move battle replay also checks its recoil. The shared static predicate covers the other 254 moves.',
               'Sleep duration, full Encore/Disable timing and interrupted-turn/called-move bookkeeping, called effects, smart AI, animations and UI remain separate audits.',
               'The source ignores Encore during candidate selection, but clears the history needed to Encore Sleep Talk; artificial pre-encored Sleep Talk states are not imported.',
               'Expansion-only moves, abilities and formats retain native framework rules.'])

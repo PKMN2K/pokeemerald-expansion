@@ -21,6 +21,7 @@ import trainer_skill_swap_pack_cases as skill_swap
 import trainer_called_skill_swap_pack_cases as called_swap
 import trainer_delayed_trace_cases as delayed_trace
 import test_short_sleep_talk_emulator as short_talk
+import three_move_sleep_talk as triples
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
@@ -51,7 +52,8 @@ DOMAIN_CHECKS = {
         ['suite3-contexts/report.json', 'trainer-hit-pivots/report.json', 'trainer-item-pivots/report.json',
          'trainer-entry-packs/report.json', 'trainer-hazard-packs/report.json', 'trainer-trace-packs/report.json',
          'trainer-skill-swap-packs/report.json', 'trainer-late-skill-swap-packs/report.json',
-         'trainer-called-skill-swap-packs/report.json', 'trainer-delayed-trace/report.json', 'short-sleep-talk/report.json'],
+         'trainer-called-skill-swap-packs/report.json', 'trainer-delayed-trace/report.json', 'short-sleep-talk/report.json',
+         'three-move-sleep-talk/report.json'],
         ['Polished action AI Destiny Bond failure queries cannot clear the live volatile',
          'Polished escape roamer AI and action execution both reject sleep and freeze']),
     'facility_link': (
@@ -287,6 +289,51 @@ def check_probe(path, rom_hash, pin):
                 or data['disabled_failures'] != 510 or release['disabled_failures'] != 510
                 or data['contexts'] != contexts or release['contexts'] != contexts):
             raise ValueError('incorrect short Sleep Talk slot, Disable result or live trainer turn')
+    if path.parent.name == 'three-move-sleep-talk':
+        release = json.loads(triples.REFERENCE.read_text())
+        records = json.loads(MOVE_IDENTITIES.read_text())['records'][1:]
+        if ([r['source_id'] for r in records] != list(range(1, 256)) or release['source_commit'] != pin
+                or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('wrong cartridge, move catalog or GBA build for three-move Sleep Talk')
+        slots = {}
+        excluded = {'DIG', 'FLY', 'METRONOME', 'SKETCH', 'SLEEP_TALK', 'SOLAR_BEAM'}
+        for talk, anchor, candidate in triples.LAYOUTS:
+            for disabled in (0, 1):
+                for byte in (0, 1):
+                    row = []
+                    for record in records:
+                        partner = record['source_move']
+                        moves = [None] * 3
+                        moves[talk], moves[anchor], moves[candidate] = 'SLEEP_TALK', 'SCRATCH', partner
+                        eligible = [slot + 2 for slot in (2, 1, 0) if moves[slot] not in excluded
+                                    and not (disabled and moves[slot] == partner)]
+                        row.append(str(eligible[byte % len(eligible)] if eligible else 0))
+                    slots[f'{talk}{anchor}{candidate}_{disabled}_{byte}'] = ''.join(row)
+        cases = {triples.name(t, e, f) for t, e, f in triples.BATTLES}
+        if (len(cases) != 48 or set(release['contexts']) != cases or set(data['contexts']) != cases
+                or release['slots'] != slots or data['slots'] != slots):
+            raise ValueError('incorrect three-move Sleep Talk slot or missing battle')
+        for trial, trainer, first in triples.BATTLES:
+            case = triples.name(trial, trainer, first)
+            original = release['contexts'][case]
+            if trial == 'self_only' and (original['calls'] != ['SLEEP_TALK'] * 8 or original['failed']
+                    or original['sleep'] != 2 or original['pp'] != [0, 9, 0, 0]):
+                raise ValueError(f'missing repeated cartridge selection in {case}')
+            if trial == 'called_struggle' and (original['calls'] != ['STRUGGLE'] or original['recoil'] != (37 if trainer else 38)
+                    or original['pp'][0] != 9 or original['hp_lost'] < 1):
+                raise ValueError(f'incorrect Struggle PP, damage or recoil in {case}')
+            if trial == 'called_sketch':
+                base = [*triples.TRIALS[trial][0], 'NONE']
+                active, party = base.copy(), base.copy()
+                if not first:
+                    active[2 if trainer else 0] = 'SPLASH'
+                    if trainer:
+                        party[2] = 'SPLASH'
+                if original['unaffected'] != first or original['party_moves'] != party or original['moves'] != active:
+                    raise ValueError(f'incorrect permanent or temporary Sketch move in {case}')
+            if data['contexts'][case] != triples.gba_turn(trial, trainer, original):
+                raise ValueError(f'incorrect three-move Sleep Talk turn in {case}')
     if path.parent.name in ('trainer-skill-swap-packs', 'trainer-late-skill-swap-packs', 'trainer-called-skill-swap-packs'):
         late = path.parent.name == 'trainer-late-skill-swap-packs'
         called = path.parent.name == 'trainer-called-skill-swap-packs'

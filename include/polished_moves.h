@@ -6,6 +6,14 @@
 #include "constants/polished_move_pp.h"
 
 extern const u8 gPolishedMovePP[MOVES_COUNT];
+
+struct PolishedSleepTalkChoice
+{
+    u32 slot;
+    bool32 onlyCallsItself;
+};
+
+bool32 TryPolishedSleepTalkShort(const enum Move *moves, enum Move disabled, struct PolishedSleepTalkChoice *choice);
 bool32 TryPolishedSleepTalkPair(const enum Move *moves, enum Move disabled, u32 *slot);
 
 static ALWAYS_INLINE bool32 PolishedMovePPEnabled(void)
