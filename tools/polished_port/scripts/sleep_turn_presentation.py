@@ -3,17 +3,6 @@ from action_interrupt_cases import Trial, digest, expected
 from build_pokemon_learnsets import ROOT
 
 REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/sleep_turn_presentation.json'
-TEXT_EVENTS = (
-    ('asleep', 'FastAsleepText', 'STRINGID_PKMNFASTASLEEP'),
-    ('woke', 'WokeUpText', 'STRINGID_PKMNWOKEUP'),
-    ('confused', 'IsConfusedText', 'STRINGID_PKMNISCONFUSED'),
-    ('self_hit', 'HurtItselfText', 'STRINGID_ITHURTCONFUSION'),
-    ('in_love', 'InLoveWithText', 'STRINGID_PKMNINLOVE'),
-    ('immobilized', 'InfatuationText', 'STRINGID_PKMNIMMOBILIZEDBYLOVE'),
-    ('flinch', 'FlinchedText', 'STRINGID_PKMNFLINCHED'),
-    ('recharge', 'MustRechargeText', 'STRINGID_PKMNMUSTRECHARGE'),
-    ('failed', 'ButItFailedText', 'STRINGID_BUTITFAILED'),
-)
 
 
 def groups(moves):

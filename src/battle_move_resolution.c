@@ -171,6 +171,13 @@ static bool32 UsesPolishedStatusActionRules(enum BattlerId battler)
     return UsesPolishedBattleRules(battler, GetOppositeBattler(battler));
 }
 
+static void ThawUserBeforeMove(const struct BattleCalcValues *cv)
+{
+    DefrostBattler(cv->battlerAtk, STATUS1_FREEZE);
+    gBattleCommunication[MULTISTRING_CHOOSER] = UsesPolishedActionRules(cv->move) ? B_MSG_POLISHED_DEFROSTED : B_MSG_DEFROSTED;
+    BattleScriptCall(BattleScript_BattlerDefrosted);
+}
+
 static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
 {
     enum CancelerResult result = CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
@@ -190,9 +197,7 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
     if ((gBattleMons[cv->battlerAtk].status1 & STATUS1_FREEZE)
      && sPolishedSelfThawMoves[cv->move] && UsesPolishedStatusActionRules(cv->battlerAtk))
     {
-        DefrostBattler(cv->battlerAtk, STATUS1_FREEZE);
-        BattleScriptCall(BattleScript_BattlerDefrosted);
-        gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_DEFROSTED;
+        ThawUserBeforeMove(cv);
         return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
     }
 
@@ -270,14 +275,20 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
             result = CANCELER_RESULT_FAILURE;
             if (!sourceFreeze && GetConfig(B_FREEZE_TURNS) >= GEN_CHAMPIONS)
                 GetBattlerPartyState(cv->battlerAtk)->freezeTurns++;
-            gBattlescriptCurrInstr = BattleScript_MoveUsedIsFrozen;
+            if (UsesPolishedActionRules(cv->move))
+            {
+                // CantMove clears Fly/Dig before the frozen-solid text is displayed.
+                gBattlescriptCurrInstr = IsSemiInvulnerable(cv->battlerAtk, CHECK_ALL) ? BattleScript_MoveEnd : BattleScript_PolishedFrozenAnimation;
+                BattleScriptCall(BattleScript_FrozenSolidText);
+            }
+            else
+            {
+                gBattlescriptCurrInstr = BattleScript_MoveUsedIsFrozen;
+            }
         }
         else // unfreeze
         {
-            DefrostBattler(cv->battlerAtk, STATUS1_FREEZE);
-            result = CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
-            BattleScriptCall(BattleScript_BattlerDefrosted);
-            gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_DEFROSTED;
+            ThawUserBeforeMove(cv);
         }
     }
 

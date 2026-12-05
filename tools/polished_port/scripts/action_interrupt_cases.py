@@ -8,6 +8,19 @@ from build_pokemon_learnsets import ROOT
 REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/action_interrupts.json'
 CHECKS = ('confusion', 'attraction', 'paralysis')
 BOUNDARIES = (85, 128, 64)
+TEXT_EVENTS = (
+    ('asleep', 'FastAsleepText', 'STRINGID_PKMNFASTASLEEP'),
+    ('woke', 'WokeUpText', 'STRINGID_PKMNWOKEUP'),
+    ('confused', 'IsConfusedText', 'STRINGID_PKMNISCONFUSED'),
+    ('self_hit', 'HurtItselfText', 'STRINGID_ITHURTCONFUSION'),
+    ('in_love', 'InLoveWithText', 'STRINGID_PKMNINLOVE'),
+    ('immobilized', 'InfatuationText', 'STRINGID_PKMNIMMOBILIZEDBYLOVE'),
+    ('flinch', 'FlinchedText', 'STRINGID_PKMNFLINCHED'),
+    ('recharge', 'MustRechargeText', 'STRINGID_PKMNMUSTRECHARGE'),
+    ('failed', 'ButItFailedText', 'STRINGID_BUTITFAILED'),
+    ('frozen', 'FrozenSolidText', 'STRINGID_PKMNISFROZEN'),
+    ('thawed', 'WasDefrostedText', 'STRINGID_POLISHED_DEFROSTED'),
+)
 
 
 class Trial(NamedTuple):
@@ -24,6 +37,7 @@ class Trial(NamedTuple):
     scenes: bool = False
     solo: bool = False
     setup: str = 'ordinary'
+    thaw_roll: int | None = None
 
     def moves(self):
         if not self.solo and self.move == 'SLEEP_TALK':

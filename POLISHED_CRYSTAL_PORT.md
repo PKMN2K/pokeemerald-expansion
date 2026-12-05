@@ -1645,6 +1645,11 @@ confusion or attraction. Early Bird announces its activation before the wake-up
 message. The GBC and GBA replays check these events across 1,140 trainer turns,
 including both battle scene settings. [Sleep and wake results](tools/polished_port/BATTLE_PARITY_PLAN.md#sleep-and-wake-messages-during-a-move).
 
+The ice animation now plays behind Substitute and stays hidden during Fly or
+Dig. A Pokémon that thaws at the start of its move gets the original “was
+defrosted!” message. The cartridge and GBA replays compare all 255 moves and
+all 256 natural-thaw rolls. [Freeze and thaw results](tools/polished_port/BATTLE_PARITY_PLAN.md#freeze-and-thaw-during-a-move).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The

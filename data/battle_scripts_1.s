@@ -4331,9 +4331,17 @@ BattleScript_FrostbiteTurnDmg::
 	goto BattleScript_DoStatusTurnDmg
 
 BattleScript_MoveUsedIsFrozen::
+	call BattleScript_FrozenSolidText
+	statusanimation BS_ATTACKER
+	goto BattleScript_MoveEnd
+
+BattleScript_FrozenSolidText::
 	printstring STRINGID_PKMNISFROZEN
 	waitmessage B_WAIT_TIME_LONG
-	statusanimation BS_ATTACKER
+	return
+
+BattleScript_PolishedFrozenAnimation::
+	statusanimation BS_ATTACKER, flags=STATUS_ANIM_ALLOW_SUBSTITUTE
 	goto BattleScript_MoveEnd
 
 BattleScript_BattlerDefrosted::

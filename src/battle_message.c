@@ -202,6 +202,7 @@ static const u8 sText_TerrainReturnedToNormal[] = _("The terrain returned to nor
 const u8 *const gBattleStringsTable[STRINGID_COUNT] =
 {
     [STRINGID_POLISHED_PAY_DAY] = COMPOUND_STRING("{B_PLAYER_NAME} picked up\n¥{B_BUFF1}!"),
+    [STRINGID_POLISHED_DEFROSTED] = COMPOUND_STRING("{B_SCR_NAME_WITH_PREFIX} was defrosted!"),
     [STRINGID_POLISHED_PICKED_UP_ITEM] = COMPOUND_STRING("{B_BUFF1} picked up {B_BUFF2}."),
     [STRINGID_POLISHED_CONVERSION_CHOOSE] = COMPOUND_STRING("Change into which move's type?"),
     [STRINGID_POLISHED_CONVERSION_INVALID] = COMPOUND_STRING("Cannot change into that type!"),
@@ -1249,7 +1250,8 @@ const u16 gGotFrozenStringIds[] =
 const u16 gGotDefrostedStringIds[] =
 {
     [B_MSG_DEFROSTED]         = STRINGID_PKMNWASDEFROSTED,
-    [B_MSG_DEFROSTED_BY_MOVE] = STRINGID_PKMNWASDEFROSTEDBY
+    [B_MSG_DEFROSTED_BY_MOVE] = STRINGID_PKMNWASDEFROSTEDBY,
+    [B_MSG_POLISHED_DEFROSTED] = STRINGID_POLISHED_DEFROSTED,
 };
 
 const u16 gKOFailedStringIds[] =

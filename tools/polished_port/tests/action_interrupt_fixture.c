@@ -27,6 +27,8 @@ struct InterruptTrial
     u8 rolls[3];
     bool8 earlyBird, scenes, solo;
     u8 setup;
+    bool8 frozen;
+    u8 thawRoll;
 };
 
 const u16 gInterruptMoveIds[] = {/* MOVE IDS */};
@@ -37,18 +39,20 @@ static EWRAM_DATA const struct InterruptTrial *sTrial = NULL;
 static EWRAM_DATA enum BattlerId sActor = 0;
 static EWRAM_DATA u8 sGroup = 0;
 static EWRAM_DATA bool8 sInitialized = FALSE, sPrepared = FALSE;
-EWRAM_DATA volatile u8 gInterruptChecks[3][2] = {};
+enum { CHECK_CONFUSION, CHECK_ATTRACTION, CHECK_PARALYSIS, CHECK_THAW, CHECK_COUNT };
+EWRAM_DATA volatile u8 gInterruptChecks[CHECK_COUNT][2] = {};
 EWRAM_DATA volatile u8 gInterruptCheckCount = 0;
 EWRAM_DATA volatile u16 gInterruptChosen = MOVE_NONE, gInterruptUsed[2] = {};
 EWRAM_DATA volatile u8 gInterruptUseCount = 0, gInterruptSeen[2] = {}, gInterruptSeenCount = 0;
-enum { EVENT_TEXT, EVENT_MOVE, EVENT_SLEEP_ANIMATION, EVENT_EARLY_BIRD };
+enum { EVENT_TEXT, EVENT_MOVE, EVENT_SLEEP_ANIMATION, EVENT_EARLY_BIRD, EVENT_FREEZE_ANIMATION };
 EWRAM_DATA volatile u16 gInterruptEvents[16][2] = {};
 EWRAM_DATA volatile u8 gInterruptEventCount = 0;
+EWRAM_DATA volatile u8 gFreezeStatusAtMessage[2] = {}, gFreezeMessageCount = 0;
 
 const volatile u32 gInterruptLayout[] = {
     sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, hp),
     offsetof(struct BattlePokemon, pp), offsetof(struct BattlePokemon, status1),
-    STATUS1_PARALYSIS, offsetof(struct BattlePokemon, moves),
+    STATUS1_PARALYSIS, offsetof(struct BattlePokemon, moves), STATUS1_FREEZE, offsetof(struct Pokemon, status),
 };
 
 // Feed the requested byte to an unmodified production draw. Distinguish the
@@ -61,7 +65,7 @@ static u32 ObserveRoll(u32 check, enum RandomTag tag, u32 lo, u32 hi, bool32 uni
     u16 ime = REG_IME;
     REG_IME = 0;
     rng_value_t ambient = gRngValue;
-    u8 byte = sTrial->rolls[check];
+    u8 byte = check == CHECK_THAW ? sTrial->thawRoll : sTrial->rolls[check];
     rng_value_t expected = {.a = ((u32)byte << 24) | 0x005a0000, .ctr = 1};
     gRngValue = expected;
     u32 value = uniform ? __real_RandomUniform(tag, lo, hi) : __real_RandomByteBelow(tag, hi);
@@ -83,14 +87,19 @@ static u32 ObserveRoll(u32 check, enum RandomTag tag, u32 lo, u32 hi, bool32 uni
 bool32 __wrap_RandomByteBelow(enum RandomTag tag, u32 threshold)
 {
     if (sTrial && gBattlerAttacker == sActor && (tag == RNG_CONFUSION || tag == RNG_PARALYSIS))
-        return ObserveRoll(tag == RNG_CONFUSION ? 0 : 2, tag, 0, threshold, FALSE);
+        return ObserveRoll(tag == RNG_CONFUSION ? CHECK_CONFUSION : CHECK_PARALYSIS, tag, 0, threshold, FALSE);
     return __real_RandomByteBelow(tag, threshold);
 }
 
 u32 __wrap_RandomUniform(enum RandomTag tag, u32 lo, u32 hi)
 {
-    if (sTrial && gBattlerAttacker == sActor && tag == RNG_INFATUATION)
-        return ObserveRoll(1, tag, lo, hi, TRUE);
+    if (sTrial && gBattlerAttacker == sActor)
+    {
+        if (tag == RNG_INFATUATION)
+            return ObserveRoll(CHECK_ATTRACTION, tag, lo, hi, TRUE);
+        if (tag == RNG_FROZEN && sTrial->frozen)
+            return ObserveRoll(CHECK_THAW, tag, lo, hi, TRUE);
+    }
     return __real_RandomUniform(tag, lo, hi);
 }
 
@@ -152,6 +161,15 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
 {
     if (gInterruptChosen && battler == sActor && gBattlerAttacker == sActor)
     {
+        if (sTrial->frozen && (id == STRINGID_PKMNISFROZEN || id == STRINGID_POLISHED_DEFROSTED || id == STRINGID_PKMNWASDEFROSTED))
+        {
+            u8 status = (gBattleMons[sActor].status1 & STATUS1_FREEZE) ? 1 : 0;
+            if (GetMonData(GetBattlerMon(sActor), MON_DATA_STATUS) & STATUS1_FREEZE)
+                status |= 2;
+            if (gFreezeMessageCount < ARRAY_COUNT(gFreezeStatusAtMessage))
+                gFreezeStatusAtMessage[gFreezeMessageCount] = status;
+            gFreezeMessageCount++;
+        }
         if (id == STRINGID_USEDMOVE)
         {
             if (gInterruptUseCount < ARRAY_COUNT(gInterruptUsed))
@@ -174,6 +192,8 @@ void __wrap_LaunchStatusAnimation(enum BattlerId battler, u8 animation)
 {
     if (gInterruptChosen && battler == sActor && animation == B_ANIM_STATUS_SLP)
         ObserveEvent(EVENT_SLEEP_ANIMATION, 0);
+    if (gInterruptChosen && battler == sActor && animation == B_ANIM_STATUS_FRZ)
+        ObserveEvent(EVENT_FREEZE_ANIMATION, 0);
     __real_LaunchStatusAnimation(battler, animation);
 }
 
@@ -216,5 +236,6 @@ void CB2_MoveMachineAudit(void)
     gSaveBlock2Ptr->optionsBattleSceneOff = !sTrial->scenes;
     struct Pokemon *actor = &gParties[sTrial->trainer ? B_TRAINER_OPPONENT_A : B_TRAINER_PLAYER][0];
     SetMonData(actor, MON_DATA_PP1, &(u8){10});
-    SetMonData(actor, MON_DATA_STATUS, &(u32){sTrial->paralyzed ? STATUS1_PARALYSIS : sTrial->sleep});
+    u32 status = sTrial->frozen ? STATUS1_FREEZE : sTrial->paralyzed ? STATUS1_PARALYSIS : sTrial->sleep;
+    SetMonData(actor, MON_DATA_STATUS, &status);
 }

@@ -390,6 +390,12 @@ While a Pokémon is still asleep, the original game plays the sleep animation an
 
 The GBC and GBA replays compare 1,140 trainer turns. They select all 255 moves with battle scenes on and off while asleep, then select them again on ordinary and Early Bird wake-up turns. Another 120 turns cover both battlers and both move orders, including a failed Sleep Talk, flinch, recharge and ability suppression. With scenes on, Substitute permits the sleep animation and the airborne and underground states suppress it. The comparison checks the order of animation starts, status messages, ability activations and move announcements, along with PP, sleep counters, status rolls, HP outcomes and trainer move history. [Recorded trainer turns](fixtures/battle_logic/sleep_turn_presentation.json).
 
+### Freeze and thaw during a move
+
+A frozen user of Sacred Fire, Scald or Flare Blitz thaws before confusion or attraction, without drawing a thaw byte. Every other move draws one byte. Values 0–51 thaw the user and 52–255 keep it frozen. Both the active Pokémon and its party slot are already thawed when the game says it “was defrosted!” A Pokémon that stays frozen gets the frozen-solid message before the ice animation. With battle scenes on, the animation plays behind Substitute and is hidden during Fly or Dig. [Frozen action and thaw check](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L300-L335) · [Animation visibility](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L4658-L4679).
+
+The cartridge and GBA replays cover 1,197 trainer turns. All 255 moves are selected at byte 52 with scenes on and off and at byte 51 with confusion waiting after a thaw. Seismic Toss exercises all 256 byte values. Another 176 turns cover either battler acting first or second, both scene settings, the three guaranteed thaws, preemption by recharge or flinch, and later interruptions. The checks compare the ordered messages and ice animation, status in battle and in the party, draws, PP, move announcements and trainer move history. The GBA uses Expansion’s ice artwork. The original artwork and frame timing are open presentation work. [Recorded trainer turns](fixtures/battle_logic/freeze_turns.json).
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from
