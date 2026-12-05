@@ -1634,6 +1634,12 @@ were interrupted under each status. In 56 additional Sleep Talk turns, the
 first interruption preserves PP and leaves an unannounced player move out
 of the trainer’s history. [Action and RNG evidence](tools/polished_port/BATTLE_PARITY_PLAN.md#status-checks-before-a-selected-move).
 
+Sing, Sleep Powder, Hypnosis and Spore now discard a battle RNG byte of 255
+and retry before choosing the duration. Effect Spore uses the same draw with a
+shorter stored counter. Rest uses its fixed counter. The original and GBA
+trainer battles compare 1,294 inflictions and Rest turns, plus one sleeping
+attempt for each of the 255 moves. [Sleep duration results](tools/polished_port/BATTLE_PARITY_PLAN.md#sleep-duration-and-moves-selected-while-asleep).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The

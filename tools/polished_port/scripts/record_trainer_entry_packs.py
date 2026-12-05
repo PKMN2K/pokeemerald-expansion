@@ -22,9 +22,10 @@ import test_short_sleep_talk_emulator as short_lists
 import three_move_sleep_talk as triples
 import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
+import sleep_duration_cases as durations
 
 
-def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False, delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False):
+def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False, delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False, sleep_rolls=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -491,7 +492,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         with breakpoint(label):
             run_to(label, 3400, advance_text=True)
 
-    def prepare_talk(name, trainer, slot, caller_first, player, passive, known, disabled_slot=0, *, menu_only=False):
+    def prepare_talk(name, trainer, slot, caller_first, player, passive, known, disabled_slot=0, *, menu_only=False, initial_sleep=3):
         enemy_first = trainer == caller_first
         actor = 'wOTPartyMon1' if trainer else 'wPartyMon1'
         active = 'wEnemyMon' if trainer else 'wBattleMon'
@@ -509,7 +510,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 put(('wPartyMon1' if trainer else 'wOTPartyMon1') + 'Defense', 0, 240)
             put(actor + 'Moves', *known)
             put(actor + 'PP', *pp)
-            put(actor + 'Status', 3)
+            put(actor + 'Status', initial_sleep)
             mon('wOTPartyMon2', 'RATTATA', 0)
             mon('wOTPartyMon3', 'RATTATA', 150, 'TACKLE')
             mon('wOTPartyMon4', 'POLIWAG', 150, 'BITE')
@@ -619,7 +620,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         finally:
             emu.hook_deregister(bank, addr + offset)
 
-    def interrupted_actions():
+    def action_menus(move='SLEEP_TALK', initial_sleep=3):
         # Each snapshot is at the first Fight menu of a real trainer battle.
         # Set the actor's move and status before confirmation. The original
         # checks the turn, handles the interruption and returns to BattleTurn.
@@ -627,11 +628,15 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         for trainer in (False, True):
             for first in (False, True):
                 prepare_talk('action interruptions', trainer, 0, first, 'SLOWBRO', 'REGENERATOR',
-                             [moves['SLEEP_TALK'], 0, 0, 0], menu_only=True)
+                             [moves[move], 0, 0, 0], menu_only=True, initial_sleep=initial_sleep)
                 menu = io.BytesIO()
                 emu.save_state(menu)
                 menus[trainer, first] = menu
 
+        return menus
+
+    def interrupted_actions():
+        menus = action_menus()
         # Supply a byte at the cartridge's CP instruction, after BattleRandom.
         # Leave its comparison, branch, messages, HP, PP and history untouched.
         random_addr = labels['BattleRandom'][1]
@@ -701,6 +706,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                         assert order == [first, 1 - first], (group, key, 'action order', order)
                     assert read(active + 'PP', 4)[1:] == [0, 0, 0]
                     blocked = [texts[m] for m in messages if m in texts]
+                    if trial.move != 'SLEEP_TALK' and labels['FastAsleepText'][1] in messages:
+                        blocked.append('sleep')
                     assert len(blocked) <= 1
                     status = read(active + 'Status')[0]
                     state = dict(checks=checks, blocked=next(iter(blocked), None), pp=read(active+'PP')[0],
@@ -712,6 +719,90 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     rows.append((key, state))
                 groups[group] = interrupts.pack_group(group, rows)
                 print(f'Recorded {len(rows)} cartridge turns for {group}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=groups)
+
+    def sleep_durations():
+        origin = labels['BattleRandom'][1]
+        ranged = labels['BattleRandomRange'][1]
+        def after_call(label, address, suffix):
+            bank, start = labels[label]
+            code = bytes(mem[bank, start:start + 116])
+            opcodes = bytes([0xcd, address & 255, address >> 8, *suffix])
+            return code.index(opcodes) + 3
+
+        # At the range comparison, the stack contains saved BC followed by
+        # the return address to the sleep command or the contact ability.
+        move = 'BattleCommand_sleep'
+        ability = '_AfflictStatusAbility'
+        duration_returns = {labels[label][1] + after_call(label, ranged, suffix)
+                            for label, suffix in ((move, [0xc6, 2]), (ability, [0x3c]))}
+        proc_return = labels[ability][1] + after_call(ability, ranged, [0xfe, 3])
+        def roll(_):
+            caller = int.from_bytes(bytes(mem[emu.register_file.SP + 2:emu.register_file.SP + 4]), 'little')
+            if caller in duration_returns:
+                assert emu.register_file.B == 3 and len(seen) < len(trial.rolls), (key, caller, seen)
+                emu.register_file.A = trial.rolls[len(seen)]
+                seen.append(emu.register_file.A)
+            elif caller == proc_return and trial.source == 'EFFECT_SPORE':
+                emu.register_file.A = 0
+
+        def spore_type(_):
+            if trial.source == 'EFFECT_SPORE':
+                emu.register_file.A = 255
+
+        def selected(_):
+            side = read('hBattleTurn')[0]
+            order.append(side)
+            if side == int(trial.trainer):
+                chosen.append(read('wCurEnemyMove' if side else 'wCurPlayerMove')[0])
+
+        def status(_):
+            statuses.append(read(sleeper + 'Status')[0] & 7)
+
+        def hp(label):
+            return int.from_bytes(bytes(read(label, 2)), 'big')
+
+        groups = {}
+        trials = list(durations.groups())
+        menus_by_source = {source: action_menus(cases[0][1].move, initial_sleep=0) for source, cases in trials}
+        with ExitStack() as hooks:
+            hooks.enter_context(observe('BattleRandomRange.loop2', after_call('BattleRandomRange.loop2', origin, [0xb9]), roll))
+            hooks.enter_context(observe('EffectSporeAbility', after_call('EffectSporeAbility', origin, [0xfe, 85]), spore_type))
+            hooks.enter_context(observe('CheckTurn', 0, selected))
+            hooks.enter_context(observe('StdBattleTextbox', 0, status))
+            for source, cases in trials:
+                menus = menus_by_source[source]
+                rows = []
+                for key, trial in cases:
+                    snap = menus[trial.trainer, trial.first]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    actor, other = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    sleeper = other if trial.targets_other else actor
+                    for side, (active, party, prefix) in enumerate((('wBattleMon', 'wPartyMon1', 'wPlayer'),
+                                                                     ('wEnemyMon', 'wOTPartyMon1', 'wEnemy'))):
+                        is_actor = side == int(trial.trainer)
+                        for mon_label in (active, party):
+                            put(mon_label + 'Moves', moves[trial.move if is_actor else 'SPLASH'], 0, 0, 0)
+                            put(mon_label + 'PP', 10, 0, 0, 0)
+                            put(mon_label + 'Status', 0)
+                            if is_actor and source == 'REST':
+                                put(mon_label + 'HP', 0, 50)
+                        passive = 'NO_GUARD' if is_actor else 'EFFECT_SPORE' if source == 'EFFECT_SPORE' else 'REGENERATOR'
+                        put(prefix + 'Ability', abilities.index(passive))
+                    before, other_before = hp(actor + 'HP'), hp(other + 'HP')
+                    seen, statuses, chosen, order = [], [], [], []
+                    stop('BattleTurn')
+                    assert chosen == [moves[trial.move]] and len(order) == 2 and order[0] != order[1], (source, key, chosen, order)
+                    assert read((actor if trial.targets_other else other) + 'Status') == [0]
+                    state = dict(rolls=seen, stored=max(statuses), remaining=read(sleeper + 'Status')[0],
+                                 actor_pp=read(actor + 'PP')[0], other_pp=read(other + 'PP')[0],
+                                 actor_first=order[0] == int(trial.trainer), contact_hit=hp(other + 'HP') < other_before,
+                                 healed=before < hp(actor + 'HP') == hp(actor + 'MaxHP'))
+                    assert state == durations.expected(trial), (source, key, state, durations.expected(trial))
+                    rows.append((key, state))
+                groups[source] = durations.pack(source, rows)
+                print(f'Recorded {len(rows)} cartridge sleep turns for {source}.', flush=True)
         return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=groups)
 
     def three_move_talk():
@@ -872,6 +963,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if sleep_rolls:
+            return sleep_durations()
         if action_interrupts:
             return interrupted_actions()
         if four_talk:
@@ -998,6 +1091,7 @@ if __name__ == '__main__':
     modes.add_argument('--called-skill-swap', action='store_true', help='Record Sleep Talk and Metronome calling Skill Swap.')
     modes.add_argument('--short-sleep-talk', action='store_true', help='Record short Sleep Talk move lists and live Eject Pack controls.')
     modes.add_argument('--three-move-sleep-talk', action='store_true', help='Record three-slot reads and called moves in live trainer battles.')
+    modes.add_argument('--sleep-durations', action='store_true', help='Record direct sleep, Effect Spore and Rest in trainer battles.')
     modes.add_argument('--action-interrupts', action='store_true', help='Record action checks for confusion, attraction and paralysis.')
     modes.add_argument('--four-move-sleep-talk', action='store_true', help='Record full Sleep Talk selection, byte consumption and turns.')
     args = parser.parse_args()
@@ -1010,19 +1104,23 @@ if __name__ == '__main__':
         reference = short_lists.REFERENCE
     if args.three_move_sleep_talk:
         reference = triples.REFERENCE
+    if args.sleep_durations:
+        reference = durations.REFERENCE
     if args.action_interrupts:
         reference = interrupts.REFERENCE
     if args.four_move_sleep_talk:
         reference = full_talk.REFERENCE
     observed = record(args.rom, args.symbols, hazards=args.hazards, traces=args.traces, swaps=args.skill_swap,
                       late_swaps=args.late_skill_swap, called_swaps=args.called_skill_swap, delayed_traces=args.delayed_traces, short_talk=args.short_sleep_talk, three_talk=args.three_move_sleep_talk,
-                      four_talk=args.four_move_sleep_talk, action_interrupts=args.action_interrupts)
+                      four_talk=args.four_move_sleep_talk, action_interrupts=args.action_interrupts, sleep_rolls=args.sleep_durations)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
     elif observed != json.loads(reference.read_text()):
         raise ValueError('Release entry observations differ from the recorded fixture.')
-    if args.action_interrupts:
+    if args.sleep_durations:
+        print('Verified the cartridge sleep duration groups.')
+    elif args.action_interrupts:
         print("Verified the cartridge action interruption groups.")
     elif args.four_move_sleep_talk:
         print(f"Verified 77,280 four-slot selections and {len(observed['contexts'])} cartridge turns.")

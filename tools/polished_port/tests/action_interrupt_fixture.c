@@ -139,9 +139,7 @@ void CB2_MoveMachineAudit(void)
             sGroup = keys;
         return;
     }
-    u32 n = (keys & 7) | (keys & R_BUTTON ? 8 : 0) | (keys & L_BUTTON ? 16 : 0)
-          | (keys & DPAD_UP ? 32 : 0) | (keys & DPAD_DOWN ? 64 : 0)
-          | (keys & DPAD_RIGHT ? 128 : 0) | (keys & DPAD_LEFT ? 256 : 0);
+    u32 n = SleepTestTrialIndex(keys);
     if (!n || sGroupEnds[sGroup - 1] + n > sGroupEnds[sGroup])
         return;
     sTrial = &sTrials[sGroupEnds[sGroup - 1] + n - 1];

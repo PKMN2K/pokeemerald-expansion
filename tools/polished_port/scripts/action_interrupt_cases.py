@@ -59,19 +59,20 @@ def groups(moves):
                 key = f"{label}_{'trainer' if trainer else 'player'}_{'first' if first else 'second'}"
                 turns.append((key, Trial('SLEEP_TALK', trainer, first, sleep, confused, attracted, paralyzed, rolls)))
     yield 'sleep_talk', turns
+    yield 'moves_asleep', [(move, Trial(move=move, sleep=3)) for move in moves]
 
 
 def expected(trial):
     checks = []
-    blocked = None
+    remaining = max(0, trial.sleep - 1)
+    blocked = 'sleep' if remaining and trial.move != 'SLEEP_TALK' else None
     for applies, name, byte, threshold in zip((trial.confused > 1, trial.attracted, trial.paralyzed),
                                                CHECKS, trial.rolls, BOUNDARIES):
-        if applies:
+        if blocked is None and applies:
             checks.append([name, byte])
             if (byte >= threshold if name == 'attraction' else byte < threshold):
                 blocked = name
                 break
-    remaining = max(0, trial.sleep - 1)
     used = [] if blocked else [trial.move]
     if used == ['SLEEP_TALK'] and remaining:
         used.append('SEISMIC_TOSS')

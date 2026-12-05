@@ -1,6 +1,13 @@
 #ifndef GUARD_SLEEP_TALK_FIXTURE_H
 #define GUARD_SLEEP_TALK_FIXTURE_H
 
+static inline u32 SleepTestTrialIndex(u16 keys)
+{
+    return (keys & 7) | (keys & R_BUTTON ? 8 : 0) | (keys & L_BUTTON ? 16 : 0)
+          | (keys & DPAD_UP ? 32 : 0) | (keys & DPAD_DOWN ? 64 : 0)
+          | (keys & DPAD_RIGHT ? 128 : 0) | (keys & DPAD_LEFT ? 256 : 0);
+}
+
 static void SetSleepTalkTestMon(struct Pokemon *mon, enum Species species, u16 hp, enum Move move)
 {
     CreateMon(mon, species, 50, 42, OTID_STRUCT_PRESET(0));

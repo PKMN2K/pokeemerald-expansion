@@ -1809,9 +1809,9 @@ void SetNonVolatileStatus(enum BattlerId battlerAtk, enum BattlerId effectBattle
         if (trigger == TRIGGER_ON_ABILITY
          && GetBattlerAbility(battlerAtk) == ABILITY_EFFECT_SPORE
          && UsesPolishedContactStatusRules(battlerAtk, effectBattler, gCurrentMove))
-            gBattleMons[effectBattler].status1 |= STATUS1_SLEEP_TURN(RandomUniform(RNG_SLEEP_TURNS, 1, POLISHED_CONTACT_SLEEP_MAX));
+            gBattleMons[effectBattler].status1 |= STATUS1_SLEEP_TURN(PolishedSleepTurns(1, POLISHED_CONTACT_SLEEP_MAX));
         else if (trigger == TRIGGER_ON_MOVE && UsesPolishedBattleRules(battlerAtk, effectBattler))
-            gBattleMons[effectBattler].status1 |= STATUS1_SLEEP_TURN(RandomUniform(RNG_SLEEP_TURNS, POLISHED_MOVE_SLEEP_MIN, POLISHED_MOVE_SLEEP_MAX));
+            gBattleMons[effectBattler].status1 |= STATUS1_SLEEP_TURN(PolishedSleepTurns(POLISHED_MOVE_SLEEP_MIN, POLISHED_MOVE_SLEEP_MAX));
         else if (GetConfig(B_SLEEP_TURNS) >= GEN_CHAMPIONS)
             gBattleMons[effectBattler].status1 |= STATUS1_SLEEP_TURN(RandomWeighted(RNG_SLEEP_TURNS, 0, 0, 1, 2));
         else if (GetConfig(B_SLEEP_TURNS) >= GEN_5)

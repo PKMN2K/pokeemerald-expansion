@@ -24,6 +24,7 @@ import test_short_sleep_talk_emulator as short_talk
 import three_move_sleep_talk as triples
 import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
+import sleep_duration_cases as durations
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
 import basic_ai_field_cases as basic_cases
@@ -66,7 +67,8 @@ DOMAIN_CHECKS = {
          'Polished Sketch boundary rejects link mode and invalid or duplicate Sketch history without mutation']),
     'presentation_rng': (
         ['mon-pictures/report.json', 'trainer-roster/report.json', 'battle-art/report.json', 'link-conversion/report.json', 'conversion-selection/report.json', 'metronome-pool/report.json', 'new-bark/validation.json',
-         'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json', 'action-interrupts/report.json'],
+         'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json', 'action-interrupts/report.json',
+         'sleep-duration/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -336,6 +338,19 @@ def check_probe(path, rom_hash, pin):
                     raise ValueError(f'incorrect permanent or temporary Sketch move in {case}')
             if data['contexts'][case] != triples.gba_turn(trial, trainer, original):
                 raise ValueError(f'incorrect three-move Sleep Talk turn in {case}')
+    if path.parent.name == 'sleep-duration':
+        release = json.loads(durations.REFERENCE.read_text())
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('incorrect source or production ROM for sleep durations')
+        catalog = json.loads(MOVE_IDENTITIES.with_name('attack_suite.json').read_text())
+        sleep_moves = [m['source_move'] for m in catalog['moves'] if m['source_effect'] == 'EFFECT_SLEEP']
+        groups = list(durations.groups())
+        expected = {source: durations.pack(source, [(key, durations.expected(t)) for key, t in rows]) for source, rows in groups}
+        if (catalog['source_commit'] != pin or [source for source, _ in groups] != [*sleep_moves, 'EFFECT_SPORE', 'REST']
+                or [len(rows) for _, rows in groups] != [258, 258, 258, 258, 258, 4]
+                or release['groups'] != expected or data.get('groups') != expected):
+            raise ValueError('incorrect sleep duration, RNG consumption, PP or turn order')
     if path.parent.name == 'action-interrupts':
         release = json.loads(interrupts.REFERENCE.read_text())
         catalog = json.loads(MOVE_IDENTITIES.read_text())
@@ -348,8 +363,8 @@ def check_probe(path, rom_hash, pin):
         expected = {name: interrupts.pack_group(name, [(key, interrupts.expected(trial)) for key, trial in rows])
                     for name, rows in groups}
         if (set(expected) != {'moves_confusion', 'bytes_confusion', 'moves_attraction', 'bytes_attraction',
-                              'moves_paralysis', 'bytes_paralysis', 'sleep_talk'}
-                or [len(rows) for _, rows in groups] != [255, 256, 255, 256, 255, 256, 56]
+                              'moves_paralysis', 'bytes_paralysis', 'sleep_talk', 'moves_asleep'}
+                or [len(rows) for _, rows in groups] != [255, 256, 255, 256, 255, 256, 56, 255]
                 or release['groups'] != expected or data['groups'] != expected):
             raise ValueError('incorrect status roll, interruption, PP, HP or move history')
     if path.parent.name == 'four-move-sleep-talk':

@@ -107,6 +107,15 @@ u32 PolishedRandomRange(u32 range)
     return roll % range;
 }
 
+__attribute__((weak, alias("PolishedSleepTurnsDefault")))
+u32 PolishedSleepTurns(u32 minimum, u32 maximum);
+
+u32 PolishedSleepTurnsDefault(u32 minimum, u32 maximum)
+{
+    // Both sleep sources use BattleRandomRange(3), then add their own minimum.
+    return minimum + PolishedRandomRange(maximum - minimum + 1);
+}
+
 void AdvanceRandom(void)
 {
     if (sRngLoopUnlocked == TRUE)

@@ -1084,6 +1084,14 @@ u32 RandomUniform(enum RandomTag tag, u32 lo, u32 hi)
         return RandomUniformDefault(tag, lo, hi);
 }
 
+u32 PolishedSleepTurns(u32 minimum, u32 maximum)
+{
+    void *caller = __builtin_extract_return_addr(__builtin_return_address(0));
+    if (gTestRunnerState.test->runner->randomUniform)
+        return gTestRunnerState.test->runner->randomUniform(RNG_SLEEP_TURNS, minimum, maximum, NULL, caller);
+    return PolishedSleepTurnsDefault(minimum, maximum);
+}
+
 bool32 RandomByteBelow(enum RandomTag tag, u32 threshold)
 {
     // Battle trials script the boolean outcome and use its real weight.

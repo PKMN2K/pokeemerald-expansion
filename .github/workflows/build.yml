@@ -290,10 +290,15 @@ jobs:
         timeout-minutes: 5
         run: python3 tools/polished_port/scripts/test_four_move_sleep_talk_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/four-move-sleep-talk
 
-      - name: Verify confusion, attraction and paralysis across all release moves
+      - name: Verify sleep, confusion, attraction and paralysis across all release moves
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 12
         run: python3 tools/polished_port/scripts/test_action_interrupts_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/action-interrupts
+
+      - name: Compare sleep duration rolls for moves, Effect Spore and Rest
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 12
+        run: python3 tools/polished_port/scripts/test_sleep_durations_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/sleep-duration
 
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}

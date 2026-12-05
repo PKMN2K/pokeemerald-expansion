@@ -1242,6 +1242,10 @@
         ],
         "failed": true
       }
+    },
+    "moves_asleep": {
+      "rows": 255,
+      "sha256": "6f7ca27b1d87da089904592b398687818b0891d9bd8ece757f34f203b82224dd"
     }
   }
 }

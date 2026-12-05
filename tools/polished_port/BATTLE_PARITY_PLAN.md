@@ -378,6 +378,12 @@ The release checks active confusion first, then attraction, then paralysis. Each
 
 The GBC and GBA replays cover all 255 selected moves under each interruption and all 256 bytes for each status with Seismic Toss. In 56 more turns, either side selects Sleep Talk before or after the opponent. A successful call while asleep spends one Sleep Talk PP and uses Seismic Toss at zero PP. An interrupted player reveals neither move. Waking before a successful status check spends one Sleep Talk PP and reports failure. These checks compare the status draws, move announcements, trainer history, PP and HP outcomes. The whole-battle RNG sequence and the exact damage of every confusion self-hit remain open. [Cartridge observations](fixtures/battle_logic/action_interrupts.json).
 
+### Sleep duration and moves selected while asleep
+
+Sing, Sleep Powder, Hypnosis and Spore draw a battle RNG byte. They discard 255 and retry until they receive a byte from 0 to 254. The stored sleep counter is two plus that byte modulo three. Effect Spore uses the same sampler and adds one. Rest always stores three. An ordinary sleeping Pokémon decrements the counter before acting and wakes when it reaches zero. [Original move and Rest commands](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm) · [Effect Spore](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/abilities.asm) · [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L250).
+
+The original and GBA trainer battles cover every initial byte for each of the five random paths, including one and two consecutive rejections, plus four Rest turns. The 1,294 turns compare actual draws, the stored counter, the counter after both actions and each side’s PP. The Effect Spore cases select its sleep outcome on contact. Another 255 turns select each release move with three ticks of sleep left. Only Sleep Talk spends PP, calls its zero-PP partner and enters the trainer’s move history. The other 254 moves leave both PP and history untouched. [Recorded duration results](fixtures/battle_logic/sleep_durations.json) · [Sleeping move results](fixtures/battle_logic/action_interrupts.json).
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

@@ -1,0 +1,433 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "SING": {
+      "turns": 258,
+      "sha256": "74d361055e7d13fd325204728fbd98c46f7057512d0ccec4d892f4bf9b87d054",
+      "samples": {
+        "00": {
+          "rolls": [
+            0
+          ],
+          "stored": 2,
+          "remaining": 2,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "01": {
+          "rolls": [
+            1
+          ],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "fe": {
+          "rolls": [
+            254
+          ],
+          "stored": 4,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-00": {
+          "rolls": [255, 0],
+          "stored": 2,
+          "remaining": 1,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-01": {
+          "rolls": [255, 1],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-ff-02": {
+          "rolls": [
+            255,
+            255,
+            2
+          ],
+          "stored": 4,
+          "remaining": 4,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        }
+      }
+    },
+    "SLEEP_POWDER": {
+      "turns": 258,
+      "sha256": "74d361055e7d13fd325204728fbd98c46f7057512d0ccec4d892f4bf9b87d054",
+      "samples": {
+        "00": {
+          "rolls": [
+            0
+          ],
+          "stored": 2,
+          "remaining": 2,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "01": {
+          "rolls": [
+            1
+          ],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "fe": {
+          "rolls": [
+            254
+          ],
+          "stored": 4,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-00": {
+          "rolls": [255, 0],
+          "stored": 2,
+          "remaining": 1,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-01": {
+          "rolls": [255, 1],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-ff-02": {
+          "rolls": [
+            255,
+            255,
+            2
+          ],
+          "stored": 4,
+          "remaining": 4,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        }
+      }
+    },
+    "HYPNOSIS": {
+      "turns": 258,
+      "sha256": "74d361055e7d13fd325204728fbd98c46f7057512d0ccec4d892f4bf9b87d054",
+      "samples": {
+        "00": {
+          "rolls": [
+            0
+          ],
+          "stored": 2,
+          "remaining": 2,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "01": {
+          "rolls": [
+            1
+          ],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "fe": {
+          "rolls": [
+            254
+          ],
+          "stored": 4,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-00": {
+          "rolls": [255, 0],
+          "stored": 2,
+          "remaining": 1,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-01": {
+          "rolls": [255, 1],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-ff-02": {
+          "rolls": [
+            255,
+            255,
+            2
+          ],
+          "stored": 4,
+          "remaining": 4,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        }
+      }
+    },
+    "SPORE": {
+      "turns": 258,
+      "sha256": "74d361055e7d13fd325204728fbd98c46f7057512d0ccec4d892f4bf9b87d054",
+      "samples": {
+        "00": {
+          "rolls": [
+            0
+          ],
+          "stored": 2,
+          "remaining": 2,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "01": {
+          "rolls": [
+            1
+          ],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "fe": {
+          "rolls": [
+            254
+          ],
+          "stored": 4,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-00": {
+          "rolls": [255, 0],
+          "stored": 2,
+          "remaining": 1,
+          "actor_pp": 9,
+          "other_pp": 10,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-01": {
+          "rolls": [255, 1],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        },
+        "ff-ff-02": {
+          "rolls": [
+            255,
+            255,
+            2
+          ],
+          "stored": 4,
+          "remaining": 4,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": false
+        }
+      }
+    },
+    "EFFECT_SPORE": {
+      "turns": 258,
+      "sha256": "0affefb6e2ec43db6c6e37ca7adc6fe666c00feeba39cac3bcee445e318f54b1",
+      "samples": {
+        "00": {
+          "rolls": [
+            0
+          ],
+          "stored": 1,
+          "remaining": 1,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": true,
+          "healed": false
+        },
+        "01": {
+          "rolls": [
+            1
+          ],
+          "stored": 2,
+          "remaining": 2,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": true,
+          "healed": false
+        },
+        "fe": {
+          "rolls": [
+            254
+          ],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": true,
+          "contact_hit": true,
+          "healed": false
+        },
+        "ff-00": {
+          "rolls": [255, 0],
+          "stored": 1,
+          "remaining": 1,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": true,
+          "contact_hit": true,
+          "healed": false
+        },
+        "ff-01": {
+          "rolls": [255, 1],
+          "stored": 2,
+          "remaining": 2,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": true,
+          "healed": false
+        },
+        "ff-ff-02": {
+          "rolls": [
+            255,
+            255,
+            2
+          ],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": true,
+          "healed": false
+        }
+      }
+    },
+    "REST": {
+      "turns": 4,
+      "sha256": "daca42062526e4bd1df145dfec895424350367ec8f8652c07807006b4cf729f8",
+      "samples": {
+        "player_second": {
+          "rolls": [],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": true
+        },
+        "player_first": {
+          "rolls": [],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": true
+        },
+        "trainer_second": {
+          "rolls": [],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": false,
+          "contact_hit": false,
+          "healed": true
+        },
+        "trainer_first": {
+          "rolls": [],
+          "stored": 3,
+          "remaining": 3,
+          "actor_pp": 9,
+          "other_pp": 9,
+          "actor_first": true,
+          "contact_hit": false,
+          "healed": true
+        }
+      }
+    }
+  }
+}

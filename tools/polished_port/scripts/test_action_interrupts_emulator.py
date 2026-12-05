@@ -32,6 +32,12 @@ def link(directory, groups, targets):
                                                        'BtlController_EmitChooseAction', 'PrepareStringBattle'))
 
 
+def press_trial(game, n):
+    index = n & 7 | (R_BUTTON if n & 8 else 0) | (L_BUTTON if n & 16 else 0)
+    game.press(index | (UP if n & 32 else 0) | (DOWN if n & 64 else 0)
+               | (RIGHT if n & 128 else 0) | (LEFT if n & 256 else 0), 1)
+
+
 def play_group(driver, elf, directory, group_index, group, move_names, output):
     name, trials = group
     game = Game(driver, elf, elf, output, directory)
@@ -49,9 +55,7 @@ def play_group(driver, elf, directory, group_index, group, move_names, output):
         rows = []
         for n, (key, trial) in enumerate(trials, 1):
             game.restore('group')
-            index = n & 7 | (R_BUTTON if n & 8 else 0) | (L_BUTTON if n & 16 else 0)
-            game.press(index | (UP if n & 32 else 0) | (DOWN if n & 64 else 0)
-                       | (RIGHT if n & 128 else 0) | (LEFT if n & 256 else 0), 1)
+            press_trial(game, n)
             wait_for_action_menu(game, (name, key))
             actor = game.sym['gBattleMons'] + int(trial.trainer) * size
             target = game.sym['gBattleMons'] + int(not trial.trainer) * size
@@ -74,6 +78,8 @@ def play_group(driver, elf, directory, group_index, group, move_names, output):
             flags = game.u32(actor + status)
             blockers = [kind for kind, text in zip(cases.CHECKS, ('hurt itself in its confusion', 'immobilized by love', 'move because'))
                         if any(text in message for message in messages)]
+            if trial.move != 'SLEEP_TALK' and any('fast asleep' in message for message in messages):
+                blockers.append('sleep')
             assert len(blockers) <= 1, (name, key, messages)
             state = dict(checks=checks, blocked=next(iter(blockers), None),
                          pp=game.read(actor + pp, 1)[0], sleep=flags & 7, paralyzed=bool(flags & paralysis),
