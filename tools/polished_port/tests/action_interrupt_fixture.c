@@ -32,6 +32,7 @@ struct InterruptTrial
 };
 
 const u16 gInterruptMoveIds[] = {/* MOVE IDS */};
+#define TRACE_CONFUSION /* TRACE CONFUSION */
 static const u16 sTextIds[] = {/* TEXT IDS */};
 static const struct InterruptTrial sTrials[] = {/* TRIALS */};
 static const u16 sGroupEnds[] = {0, /* GROUP ENDS */};
@@ -44,7 +45,9 @@ EWRAM_DATA volatile u8 gInterruptChecks[CHECK_COUNT][2] = {};
 EWRAM_DATA volatile u8 gInterruptCheckCount = 0;
 EWRAM_DATA volatile u16 gInterruptChosen = MOVE_NONE, gInterruptUsed[2] = {};
 EWRAM_DATA volatile u8 gInterruptUseCount = 0, gInterruptSeen[2] = {}, gInterruptSeenCount = 0;
-enum { EVENT_TEXT, EVENT_MOVE, EVENT_SLEEP_ANIMATION, EVENT_EARLY_BIRD, EVENT_FREEZE_ANIMATION };
+enum { EVENT_TEXT, EVENT_MOVE, EVENT_SLEEP_ANIMATION, EVENT_EARLY_BIRD, EVENT_FREEZE_ANIMATION,
+       EVENT_CONFUSION_ANIMATION, EVENT_CONFUSION_ROLL };
+EWRAM_DATA volatile u8 gInterruptFinalConfusion = 0;
 EWRAM_DATA volatile u16 gInterruptEvents[16][2] = {};
 EWRAM_DATA volatile u8 gInterruptEventCount = 0;
 EWRAM_DATA volatile u8 gFreezeStatusAtMessage[2] = {}, gFreezeMessageCount = 0;
@@ -60,6 +63,16 @@ const volatile u32 gInterruptLayout[] = {
 bool32 __real_RandomByteBelow(enum RandomTag tag, u32 threshold);
 u32 __real_RandomUniform(enum RandomTag tag, u32 lo, u32 hi);
 
+static void ObserveEvent(u16 kind, u16 value)
+{
+    u32 index = gInterruptEventCount++;
+    if (index < ARRAY_COUNT(gInterruptEvents))
+    {
+        gInterruptEvents[index][0] = kind;
+        gInterruptEvents[index][1] = value;
+    }
+}
+
 static u32 ObserveRoll(u32 check, enum RandomTag tag, u32 lo, u32 hi, bool32 uniform)
 {
     u16 ime = REG_IME;
@@ -67,6 +80,8 @@ static u32 ObserveRoll(u32 check, enum RandomTag tag, u32 lo, u32 hi, bool32 uni
     rng_value_t ambient = gRngValue;
     u8 byte = check == CHECK_THAW ? sTrial->thawRoll : sTrial->rolls[check];
     rng_value_t expected = {.a = ((u32)byte << 24) | 0x005a0000, .ctr = 1};
+    if (TRACE_CONFUSION && check == CHECK_CONFUSION)
+        ObserveEvent(EVENT_CONFUSION_ROLL, gBattleSpritesDataPtr->healthBoxesData[sActor].statusAnimActive);
     gRngValue = expected;
     u32 value = uniform ? __real_RandomUniform(tag, lo, hi) : __real_RandomByteBelow(tag, hi);
     u16 draw = LocalRandom(&expected);
@@ -121,6 +136,8 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             gBattleMons[sActor].volatiles.infatuation = GetOppositeBattler(sActor) + 1;
         sPrepared = TRUE;
     }
+    if (TRACE_CONFUSION && gInterruptChosen)
+        gInterruptFinalConfusion = gBattleMons[sActor].volatiles.confusionTimer;
     __real_BtlController_EmitChooseAction(battler, buffer, action, item);
 }
 
@@ -144,16 +161,6 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
         }
     }
     return __real_DoAttackCanceler();
-}
-
-static void ObserveEvent(u16 kind, u16 value)
-{
-    u32 index = gInterruptEventCount++;
-    if (index < ARRAY_COUNT(gInterruptEvents))
-    {
-        gInterruptEvents[index][0] = kind;
-        gInterruptEvents[index][1] = value;
-    }
 }
 
 void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID id);
@@ -194,6 +201,8 @@ void __wrap_LaunchStatusAnimation(enum BattlerId battler, u8 animation)
         ObserveEvent(EVENT_SLEEP_ANIMATION, 0);
     if (gInterruptChosen && battler == sActor && animation == B_ANIM_STATUS_FRZ)
         ObserveEvent(EVENT_FREEZE_ANIMATION, 0);
+    if (TRACE_CONFUSION && gInterruptChosen && battler == sActor && animation == B_ANIM_STATUS_CONFUSION)
+        ObserveEvent(EVENT_CONFUSION_ANIMATION, 0);
     __real_LaunchStatusAnimation(battler, animation);
 }
 

@@ -555,58 +555,65 @@ static enum CancelerResult CancelerImprisoned(struct BattleCalcValues *cv)
     return CANCELER_RESULT_SUCCESS;
 }
 
+static enum CancelerResult CancelerPolishedConfusionNotice(struct BattleCalcValues *cv)
+{
+    struct Volatiles *vol = &gBattleMons[cv->battlerAtk].volatiles;
+    if (!vol->confusionTimer || !UsesPolishedActionRules(cv->move))
+        return CANCELER_RESULT_SUCCESS;
+
+    // CheckTurn finishes the text and animation before drawing the self-hit byte.
+    if (vol->confusionTimer != PERMANENT_VOLATILE)
+        vol->confusionTimer--;
+    BattleScriptCall(vol->confusionTimer ? BattleScript_PolishedConfusionNotice : BattleScript_PolishedConfusedNoMore);
+    return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
+}
+
 static enum CancelerResult CancelerConfused(struct BattleCalcValues *cv)
 {
     struct Volatiles *vol = &gBattleMons[cv->battlerAtk].volatiles;
+    if (!vol->confusionTimer)
+        return CANCELER_RESULT_SUCCESS;
 
-    if (vol->confusionTimer)
+    bool32 sourceMove = UsesPolishedActionRules(cv->move);
+    if (!sourceMove && vol->confusionTimer != PERMANENT_VOLATILE && --vol->confusionTimer == 0)
     {
-        if (vol->confusionTimer != PERMANENT_VOLATILE)
-            vol->confusionTimer--;
-
-        if (vol->confusionTimer)
-        {
-             // confusion dmg
-            if (UsesPolishedStatusActionRules(cv->battlerAtk)
-                ? RandomByteBelow(RNG_CONFUSION, POLISHED_CONFUSION_SELF_HIT)
-                : RandomPercentage(RNG_CONFUSION, (GetConfig(B_CONFUSION_SELF_DMG_CHANCE) >= GEN_7 ? 33 : 50)))
-            {
-                gBattleCommunication[MULTISTRING_CHOOSER] = TRUE;
-                gBattlerTarget = gBattlerAttacker;
-                struct DamageContext dmgCtx = {0};
-                dmgCtx.battlerAtk = dmgCtx.battlerDef = cv->battlerAtk;
-                dmgCtx.move = dmgCtx.chosenMove = dmgCtx.baseMove = MOVE_NONE;
-                dmgCtx.moveType = TYPE_MYSTERY;
-                dmgCtx.isCrit = FALSE;
-                dmgCtx.randomFactor = FALSE;
-                dmgCtx.updateFlags = TRUE;
-                dmgCtx.isSelfInflicted = TRUE;
-                dmgCtx.fixedBasePower = 40;
-                dmgCtx.abilities[gBattlerAttacker] = cv->abilities[gBattlerAttacker];
-                dmgCtx.holdEffects[gBattlerAttacker] = cv->holdEffects[gBattlerAttacker];
-                gBattleStruct->passiveHpUpdate[cv->battlerAtk] = CalculateMoveDamage(&dmgCtx);
-                if (UsesPolishedLifecycle())
-                {
-                    gBattleStruct->polishedSelfHitBattlers |= 1u << cv->battlerAtk;
-                    gBattleStruct->polishedSelfHitHpWrites |= 1u << cv->battlerAtk;
-                }
-                gBattlescriptCurrInstr = BattleScript_MoveUsedIsConfused;
-                return CANCELER_RESULT_FAILURE;
-            }
-            else
-            {
-                gBattleCommunication[MULTISTRING_CHOOSER] = FALSE;
-                BattleScriptCall(BattleScript_MoveUsedIsConfused);
-                return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
-            }
-        }
-        else // snapped out of confusion
-        {
-            BattleScriptCall(BattleScript_MoveUsedIsConfusedNoMore);
-            return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
-        }
+        BattleScriptCall(BattleScript_MoveUsedIsConfusedNoMore);
+        return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
     }
-    return CANCELER_RESULT_SUCCESS;
+
+    bool32 selfHit = UsesPolishedStatusActionRules(cv->battlerAtk)
+        ? RandomByteBelow(RNG_CONFUSION, POLISHED_CONFUSION_SELF_HIT)
+        : RandomPercentage(RNG_CONFUSION, (GetConfig(B_CONFUSION_SELF_DMG_CHANCE) >= GEN_7 ? 33 : 50));
+    if (!selfHit)
+    {
+        if (sourceMove)
+            return CANCELER_RESULT_SUCCESS;
+        gBattleCommunication[MULTISTRING_CHOOSER] = FALSE;
+        BattleScriptCall(BattleScript_MoveUsedIsConfused);
+        return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
+    }
+
+    gBattleCommunication[MULTISTRING_CHOOSER] = TRUE;
+    gBattlerTarget = gBattlerAttacker;
+    struct DamageContext dmgCtx = {0};
+    dmgCtx.battlerAtk = dmgCtx.battlerDef = cv->battlerAtk;
+    dmgCtx.move = dmgCtx.chosenMove = dmgCtx.baseMove = MOVE_NONE;
+    dmgCtx.moveType = TYPE_MYSTERY;
+    dmgCtx.isCrit = FALSE;
+    dmgCtx.randomFactor = FALSE;
+    dmgCtx.updateFlags = TRUE;
+    dmgCtx.isSelfInflicted = TRUE;
+    dmgCtx.fixedBasePower = 40;
+    dmgCtx.abilities[gBattlerAttacker] = cv->abilities[gBattlerAttacker];
+    dmgCtx.holdEffects[gBattlerAttacker] = cv->holdEffects[gBattlerAttacker];
+    gBattleStruct->passiveHpUpdate[cv->battlerAtk] = CalculateMoveDamage(&dmgCtx);
+    if (UsesPolishedLifecycle())
+    {
+        gBattleStruct->polishedSelfHitBattlers |= 1u << cv->battlerAtk;
+        gBattleStruct->polishedSelfHitHpWrites |= 1u << cv->battlerAtk;
+    }
+    gBattlescriptCurrInstr = sourceMove ? BattleScript_DoSelfConfusionDmg : BattleScript_MoveUsedIsConfused;
+    return CANCELER_RESULT_FAILURE;
 }
 
 static enum CancelerResult CancelerGhost(struct BattleCalcValues *cv) // GHOST in Pokémon Tower
@@ -3780,6 +3787,7 @@ static enum CancelerResult (*const sMoveSuccessOrderCancelers[])(struct BattleCa
     [CANCELER_RECHARGE] = CancelerRecharge,
     [CANCELER_CHILLY_RECEPTION] = CancelerChillyReception,
     [CANCELER_ASLEEP_OR_FROZEN] = CancelerAsleepOrFrozen,
+    [CANCELER_POLISHED_CONFUSION_NOTICE] = CancelerPolishedConfusionNotice,
     [CANCELER_OBEDIENCE] = CancelerObedience,
     [CANCELER_POWER_POINTS] = CancelerPowerPoints,
     [CANCELER_TRUANT] = CancelerTruant,

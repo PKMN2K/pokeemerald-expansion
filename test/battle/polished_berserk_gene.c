@@ -80,7 +80,7 @@ SINGLE_BATTLE_TEST("Polished Berserk Gene ignores Safeguard and expires within t
     } SCENE {
         if (B_POLISHED_MOVE_BALANCE) {
             MESSAGE("Wobbuffet became confused!");
-            MESSAGE("Wobbuffet snapped out of its confusion!");
+            MESSAGE("Wobbuffet is confused no more!");
         } else {
             NOT MESSAGE("Wobbuffet became confused!");
         }

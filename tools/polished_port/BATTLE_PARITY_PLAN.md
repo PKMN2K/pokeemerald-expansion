@@ -396,6 +396,12 @@ A frozen user of Sacred Fire, Scald or Flare Blitz thaws before confusion or att
 
 The cartridge and GBA replays cover 1,197 trainer turns. All 255 moves are selected at byte 52 with scenes on and off and at byte 51 with confusion waiting after a thaw. Seismic Toss exercises all 256 byte values. Another 176 turns cover either battler acting first or second, both scene settings, the three guaranteed thaws, preemption by recharge or flinch, and later interruptions. The checks compare the ordered messages and ice animation, status in battle and in the party, draws, PP, move announcements and trainer move history. The GBA uses Expansion’s ice artwork. The original artwork and frame timing are open presentation work. [Recorded trainer turns](fixtures/battle_logic/freeze_turns.json).
 
+### Confusion before a move
+
+When confusion has turns left, the Pokémon gets the “is confused!” message. With battle scenes on, its confusion animation plays behind Substitute and stays hidden during Fly or Dig. Only then does the game draw a byte. Values 0–84 cause a self-hit and 85–255 let the next action check run. When the counter reaches zero, the Pokémon gets the “is confused no more!” message and continues without a confusion animation or draw. [Original confusion check](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L335-L378) · [Original battle text](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/text/battle.asm#L621-L634).
+
+The cartridge and GBA replays compare 1,165 trainer turns. All 255 moves are selected on a self-hit, a passing roll and the turn confusion expires. Attraction stops the last two sweeps before the selected move executes. Seismic Toss plays through all 256 possible confusion bytes. Another 144 turns exercise both sides and turn orders, both scene settings, counters up to five, and interactions with sleep, flinch, recharge and paralysis. The checks compare the counter, message and animation order, draws, HP outcomes, PP and trainer move history. The GBA still uses Expansion’s confusion artwork. Exact self-hit damage and original animation frames and timing remain open. [Recorded trainer turns](fixtures/battle_logic/confusion_turns.json).
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

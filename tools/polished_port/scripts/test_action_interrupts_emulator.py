@@ -9,6 +9,7 @@ import struct
 import tempfile
 
 import action_interrupt_cases as cases
+import confusion_turns
 import freeze_turns
 import sleep_turn_presentation as sleep_turns
 from audit_moves_machines import compile_probe
@@ -19,7 +20,7 @@ from trainer_pivot_cases import L_BUTTON, R_BUTTON, release_move_records, wait_f
 from trainer_transform_cases import select_next_move
 
 
-def link(directory, groups, targets):
+def link(directory, groups, targets, *, trace_confusion=False):
     code = (ROOT / 'tools/polished_port/tests/action_interrupt_fixture.c').read_text()
     trials, ends = [], []
     for _, group in groups:
@@ -30,7 +31,9 @@ def link(directory, groups, targets):
                           + ', '.join(str(int(flag)) for flag in (t.early_bird, t.scenes, t.solo))
                           + ', SETUP_' + t.setup.upper() + f', {int(t.thaw_roll is not None)}, {t.thaw_roll or 0}' + '}')
         ends.append(len(trials))
-    code = code.replace('/* TEXT IDS */', ', '.join(string for _, _, string in cases.TEXT_EVENTS))
+    text_events = cases.TEXT_EVENTS + (confusion_turns.TEXT_EVENTS if trace_confusion else ())
+    code = code.replace('/* TRACE CONFUSION */', str(int(trace_confusion)))
+    code = code.replace('/* TEXT IDS */', ', '.join(string for _, _, string in text_events))
     code = code.replace('/* MOVE IDS */', ', '.join(targets.values()))
     code = code.replace('/* GROUP ENDS */', ', '.join(map(str, ends))).replace('/* TRIALS */', ',\n'.join(trials))
     return compile_probe(ROOT, directory, code, wrap=('RandomByteBelow', 'RandomUniform', 'DoAttackCanceler',
@@ -50,7 +53,7 @@ def presentation_events(game, ids):
     events = []
     for kind, value in struct.iter_unpack('<HH', game.read(game.sym['gInterruptEvents'], count * 4)):
         if kind == 0:
-            events.append(cases.TEXT_EVENTS[value][0])
+            events.append((cases.TEXT_EVENTS + confusion_turns.TEXT_EVENTS)[value][0])
         elif kind == 1:
             events.append('used ' + ids[value])
         elif kind == 2:
@@ -59,6 +62,11 @@ def presentation_events(game, ids):
             events.append('early_bird')
         elif kind == 4:
             events.append('freeze_animation')
+        elif kind == 5:
+            events.append('confusion_animation')
+        elif kind == 6:
+            assert not value, 'confusion roll during active status animation'
+            events.append('confusion_roll')
         else:
             raise AssertionError(('unknown presentation event', kind, value))
     return events
@@ -129,6 +137,13 @@ def play_group(driver, elf, directory, group_index, group, move_names, output, *
             else:
                 state.update(sleep=flags & 7, paralyzed=bool(flags & paralysis), self_hit=half(actor + hp) < own_hp,
                              target_hp_lost=target_hp - half(target + hp), failed=any('but it failed' in m for m in messages))
+            if suite is confusion_turns:
+                state['confusion_timer'] = number('gInterruptFinalConfusion')
+                subject = 'the opposing stantler' if trial.trainer else 'slowbro'
+                for event, message in (('confused', subject + ' is confused!'),
+                                       ('clear_confusion', subject + ' is confused no more!'),
+                                       ('self_hit', 'it hurt itself in its confusion!')):
+                    assert (message in messages) == (event in events), (name, key, message, messages)
             if presentation:
                 state['events'] = events
             wanted = suite.expected_turn(trial) if presentation else cases.expected(trial)
@@ -147,7 +162,7 @@ def run(driver, output, *, suite=cases):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='action-interrupts-') as tmp:
         directory = Path(tmp)
-        elf = link(directory, groups, targets)
+        elf = link(directory, groups, targets, trace_confusion=suite is confusion_turns)
         with ThreadPoolExecutor(max_workers=len(groups)) as pool:
             jobs = {}
             for i, group in enumerate(groups):
@@ -168,6 +183,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--sleep-presentation', dest='suite', action='store_const', const=sleep_turns)
+    modes.add_argument('--confusion-turns', dest='suite', action='store_const', const=confusion_turns)
     modes.add_argument('--freeze-turns', dest='suite', action='store_const', const=freeze_turns)
     parser.set_defaults(suite=cases)
     args = parser.parse_args()

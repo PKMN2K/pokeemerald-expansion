@@ -26,6 +26,7 @@ import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
+import confusion_turns
 import freeze_turns
 from trainer_pivot_cases import (ENTRY_PACK_REFERENCE, HIT_PIVOT_REFERENCE, ITEM_PIVOT_REFERENCE, RESERVE_REFERENCE, TELEPORT_REFERENCE,
                                  TRACE_PACK_REFERENCE, TRACE_PACKS, choices_digest, reserve_move_catalog)
@@ -70,7 +71,7 @@ DOMAIN_CHECKS = {
     'presentation_rng': (
         ['mon-pictures/report.json', 'trainer-roster/report.json', 'battle-art/report.json', 'link-conversion/report.json', 'conversion-selection/report.json', 'metronome-pool/report.json', 'new-bark/validation.json',
          'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json', 'action-interrupts/report.json',
-         'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json'],
+         'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json', 'confusion-turns/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -353,8 +354,11 @@ def check_probe(path, rom_hash, pin):
                 or [len(rows) for _, rows in groups] != [258, 258, 258, 258, 258, 4]
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect sleep duration, RNG consumption, PP or turn order')
-    if path.parent.name in ('sleep-presentation', 'freeze-turns'):
-        if path.parent.name == 'freeze-turns':
+    if path.parent.name in ('sleep-presentation', 'freeze-turns', 'confusion-turns'):
+        if path.parent.name == 'confusion-turns':
+            suite = confusion_turns
+            sizes = [('self_hit', 255), ('continue', 255), ('expire', 255), ('confusion_bytes', 256), ('controls', 144)]
+        elif path.parent.name == 'freeze-turns':
             suite = freeze_turns
             sizes = [('frozen_scenes_off', 255), ('frozen_scenes_on', 255), ('thaw_boundary', 255),
                      ('thaw_bytes', 256), ('controls', 176)]

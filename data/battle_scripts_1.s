@@ -4407,6 +4407,18 @@ BattleScript_ConfusionAfterRampage::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_PolishedConfusionNotice::
+	printstring STRINGID_PKMNISCONFUSED
+	waitmessage B_WAIT_TIME_LONG
+	statusanimation BS_ATTACKER, VOLATILE_CONFUSION, TRUE, STATUS_ANIM_ALLOW_SUBSTITUTE
+	waitstate
+	return
+
+BattleScript_PolishedConfusedNoMore::
+	printstring STRINGID_POLISHED_CONFUSED_NO_MORE
+	waitmessage B_WAIT_TIME_LONG
+	return
+
 BattleScript_MoveUsedIsConfused::
 	printstring STRINGID_PKMNISCONFUSED
 	waitmessage B_WAIT_TIME_LONG
