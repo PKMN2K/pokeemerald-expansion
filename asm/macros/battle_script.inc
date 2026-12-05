@@ -544,11 +544,11 @@
 	.byte \notChosenMove
 	.endm
 
-	.macro statusanimation battler:req, status=0, isVolatile=FALSE
+	.macro statusanimation battler:req, status=0, isVolatile=FALSE, flags=0
 	.byte B_SCR_OP_STATUSANIMATION
 	.byte \battler
 	.4byte \status
-	.byte \isVolatile
+	.byte (\isVolatile | \flags)
 	.endm
 
 	.macro volatileanimation battler:req, volatile:req

@@ -4262,6 +4262,13 @@ BattleScript_DampPreventsAftermath::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_PolishedFastAsleep::
+	statusanimation BS_ATTACKER, flags=STATUS_ANIM_ALLOW_SUBSTITUTE
+BattleScript_PolishedFastAsleepText::
+	printstring STRINGID_PKMNFASTASLEEP
+	waitmessage B_WAIT_TIME_LONG
+	return
+
 BattleScript_MoveUsedIsAsleep::
 	printstring STRINGID_PKMNFASTASLEEP
 	waitmessage B_WAIT_TIME_LONG
@@ -4274,6 +4281,9 @@ BattleScript_BeforeSnoreMessage::
 	statusanimation BS_ATTACKER
 	return
 
+BattleScript_PolishedEarlyBirdWokeUp::
+	copybyte gBattlerAbility, gBattlerAttacker
+	call BattleScript_AbilityPopUp
 BattleScript_MoveUsedWokeUp::
 	printfromtable gWokeUpStringIds
 	waitmessage B_WAIT_TIME_LONG

@@ -1,0 +1,508 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "asleep_scenes_off": {
+      "turns": 255,
+      "sha256": "0ad260a7850e58a859b4f15179e61697f97b63e61b2315a6a289a0043ad67a68",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [],
+          "blocked": "sleep",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "asleep"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "asleep",
+            "used SLEEP_TALK",
+            "used SEISMIC_TOSS"
+          ]
+        }
+      }
+    },
+    "asleep_scenes_on": {
+      "turns": 255,
+      "sha256": "a82eaafd759d3c7715635837fffe8687335dcc5add4158a542d260f773403925",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [],
+          "blocked": "sleep",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "used SLEEP_TALK",
+            "used SEISMIC_TOSS"
+          ]
+        }
+      }
+    },
+    "wake_ordinary": {
+      "turns": 255,
+      "sha256": "b060503499709a50be094fbd8d1bab8da6ad9b0d07d98b1b82a635556c93dca1",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [
+            [
+              "confusion",
+              84
+            ]
+          ],
+          "blocked": "confusion",
+          "pp": 10,
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": true,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "woke",
+            "confused",
+            "self_hit"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [
+            [
+              "confusion",
+              84
+            ]
+          ],
+          "blocked": "confusion",
+          "pp": 10,
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": true,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "woke",
+            "confused",
+            "self_hit"
+          ]
+        }
+      }
+    },
+    "wake_early_bird": {
+      "turns": 255,
+      "sha256": "a8c84a67a41c9058954f5749dd0e14f63cb33aeb97fe5b6efa37394a211cdd0a",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [
+            [
+              "confusion",
+              84
+            ]
+          ],
+          "blocked": "confusion",
+          "pp": 10,
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": true,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "early_bird",
+            "woke",
+            "confused",
+            "self_hit"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [
+            [
+              "confusion",
+              84
+            ]
+          ],
+          "blocked": "confusion",
+          "pp": 10,
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": true,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "early_bird",
+            "woke",
+            "confused",
+            "self_hit"
+          ]
+        }
+      }
+    },
+    "controls": {
+      "turns": 120,
+      "sha256": "0b2e3bfd2b788922230f316d6ea6510bbc137eb8cd0266e2ea275b9a2b65cbf4",
+      "samples": {
+        "successful_call_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "used SLEEP_TALK",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "no_candidate_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [
+            "SLEEP_TALK"
+          ],
+          "history": [
+            "SLEEP_TALK"
+          ],
+          "failed": true,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "used SLEEP_TALK",
+            "failed"
+          ]
+        },
+        "self_hit_player_first_on": {
+          "checks": [
+            [
+              "confusion",
+              84
+            ]
+          ],
+          "blocked": "confusion",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": true,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "confused",
+            "self_hit"
+          ]
+        },
+        "love_stops_player_first_on": {
+          "checks": [
+            [
+              "attraction",
+              128
+            ]
+          ],
+          "blocked": "attraction",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "in_love",
+            "immobilized"
+          ]
+        },
+        "early_still_asleep_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 1,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "used SLEEP_TALK",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "early_wakes_at_one_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "early_bird",
+            "woke",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "early_wakes_at_two_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [
+            "SLEEP_TALK"
+          ],
+          "history": [
+            "SLEEP_TALK"
+          ],
+          "failed": true,
+          "events": [
+            "early_bird",
+            "woke",
+            "used SLEEP_TALK",
+            "failed"
+          ]
+        },
+        "gas_suppresses_early_bird_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 1,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "used SLEEP_TALK",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "ordinary_wake_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "woke",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "flinch_before_wake_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "flinch"
+          ]
+        },
+        "recharge_before_wake_player_first_on": {
+          "checks": [],
+          "blocked": "recharge",
+          "pp": 10,
+          "sleep": 1,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "recharge"
+          ]
+        },
+        "substitute_player_first_on": {
+          "checks": [],
+          "blocked": "sleep",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep"
+          ]
+        },
+        "substitute_call_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "used": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "failed": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "used SLEEP_TALK",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "flying_player_first_on": {
+          "checks": [],
+          "blocked": "sleep",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "asleep"
+          ]
+        },
+        "underground_player_first_on": {
+          "checks": [],
+          "blocked": "sleep",
+          "pp": 10,
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "used": [],
+          "history": [],
+          "failed": false,
+          "events": [
+            "asleep"
+          ]
+        }
+      }
+    }
+  }
+}

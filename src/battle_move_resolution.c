@@ -210,11 +210,9 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
         }
         else
         {
-            u32 toSub;
-            if (IsAbilityAndRecord(cv->battlerAtk, cv->abilities[cv->battlerAtk], ABILITY_EARLY_BIRD))
-                toSub = 2;
-            else
-                toSub = 1;
+            bool32 earlyBird = IsAbilityAndRecord(cv->battlerAtk, cv->abilities[cv->battlerAtk], ABILITY_EARLY_BIRD);
+            bool32 sourceMove = UsesPolishedActionRules(cv->move);
+            u32 toSub = earlyBird ? 2 : 1;
 
             if ((gBattleMons[cv->battlerAtk].status1 & STATUS1_SLEEP) < toSub)
                 gBattleMons[cv->battlerAtk].status1 &= ~STATUS1_SLEEP;
@@ -223,16 +221,22 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
 
             if (gBattleMons[cv->battlerAtk].status1 & STATUS1_SLEEP)
             {
-                if (cv->moveEffect == EFFECT_SNORE)
+                if (sourceMove)
+                {
+                    if (cv->moveEffect != EFFECT_SLEEP_TALK)
+                    {
+                        gBattlescriptCurrInstr = BattleScript_MoveEnd;
+                        result = CANCELER_RESULT_FAILURE;
+                    }
+                    // A failed action clears Fly/Dig before the queued message runs.
+                    BattleScriptCall(IsSemiInvulnerable(cv->battlerAtk, CHECK_ALL) ? BattleScript_PolishedFastAsleepText
+                                                                                  : BattleScript_PolishedFastAsleep);
+                }
+                else if (cv->moveEffect == EFFECT_SNORE)
                 {
                     BattleScriptCall(BattleScript_BeforeSnoreMessage);
-                    result = CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
                 }
-                else if (cv->moveEffect == EFFECT_SLEEP_TALK)
-                {
-                    result = CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
-                }
-                else
+                else if (cv->moveEffect != EFFECT_SLEEP_TALK)
                 {
                     gBattlescriptCurrInstr = BattleScript_MoveUsedIsAsleep;
                     result = CANCELER_RESULT_FAILURE;
@@ -247,8 +251,7 @@ static enum CancelerResult CancelerAsleepOrFrozen(struct BattleCalcValues *cv)
                  && gBattleStruct->polishedSkillSwapBase == SKILL_SWAP_BASE_FIGHT_MENU)
                     gBattleStruct->polishedSkillSwapBase = IsOnPlayerSide(cv->battlerAtk) ? SKILL_SWAP_BASE_PLAYER_WAKE : SKILL_SWAP_BASE_TRAINER_WAKE;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_WOKE_UP;
-                result = CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
-                BattleScriptCall(BattleScript_MoveUsedWokeUp);
+                BattleScriptCall(earlyBird && sourceMove ? BattleScript_PolishedEarlyBirdWokeUp : BattleScript_MoveUsedWokeUp);
             }
         }
         RequestNonVolatileChange(cv->battlerAtk);
@@ -730,7 +733,9 @@ static enum CancelerResult CancelerCallSubmove(struct BattleCalcValues *cv)
             calledMove = gBattleMons[cv->battlerAtk].moves[slot];
             emptySleepTalkSlot = calledMove == MOVE_NONE;
         }
-        battleScript = nestedTalk ? BattleScript_SubmoveAttackstring : BattleScript_SleepTalkAttackstring;
+        // The release already presented sleep at CheckTurn, before any interruption.
+        if (!nestedTalk && !(UsesPolishedActionRules(cv->move) && (gBattleMons[cv->battlerAtk].status1 & STATUS1_SLEEP)))
+            battleScript = BattleScript_SleepTalkAttackstring;
         break;
     }
     case EFFECT_COPYCAT:

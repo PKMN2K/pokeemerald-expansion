@@ -49,7 +49,7 @@ def run(driver, output):
     observed = {}
     with tempfile.TemporaryDirectory(prefix='short-sleep-talk-') as tmp:
         directory = Path(tmp)
-        elf = compile_probe(ROOT, directory, code)
+        elf = compile_probe(ROOT, directory, code, wrap=('BufferStringBattle',))
         game = Game(driver, elf, elf, output, directory)
         try:
             game.frames(170)
@@ -83,7 +83,13 @@ def run(driver, output):
                 hp_lost = hp_before - int.from_bytes(game.read(target + hp, 2), 'little')
                 failed = any('but it failed' in m for m in messages)
                 missed = any('avoided' in m or 'missed' in m for m in messages)
-                assert sum('used sleep talk' in m for m in messages) == (1 if failed else 2), (name, messages)
+                # An empty called slot prints the previous move name again. Count
+                # actual announcements even when consecutive text is identical.
+                count = game.read(game.sym['gShortTalkCount'], 1)[0]
+                assert count == (1 if failed else 2), (name, count, messages)
+                assert game.read(game.sym['gShortTalkWrongName'], 1) == bytes(1), (name, 'wrong displayed move name')
+                announced = struct.unpack('<2H', game.read(game.sym['gShortTalkAnnouncements'], 4))
+                assert announced[:count] == ((talk,) if failed else (talk, 0)), (name, announced, messages)
                 assert not (failed and missed) and (failed or missed or hp_lost), (name, messages, hp_lost)
                 assert not any('swapped abilities' in m or 'eject pack!' in m for m in messages), (name, messages)
                 assert game.read(game.sym['gBattlerPartyIndexes'], 4) == bytes(4), name

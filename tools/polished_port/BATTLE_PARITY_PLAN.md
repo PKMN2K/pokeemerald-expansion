@@ -384,6 +384,12 @@ Sing, Sleep Powder, Hypnosis and Spore draw a battle RNG byte. They discard 255 
 
 The original and GBA trainer battles cover every initial byte for each of the five random paths, including one and two consecutive rejections, plus four Rest turns. The 1,294 turns compare actual draws, the stored counter, the counter after both actions and each side’s PP. The Effect Spore cases select its sleep outcome on contact. Another 255 turns select each release move with three ticks of sleep left. Only Sleep Talk spends PP, calls its zero-PP partner and enters the trainer’s move history. The other 254 moves leave both PP and history untouched. [Recorded duration results](fixtures/battle_logic/sleep_durations.json) · [Sleeping move results](fixtures/battle_logic/action_interrupts.json).
 
+### Sleep and wake messages during a move
+
+While a Pokémon is still asleep, the original game plays the sleep animation and then says it is fast asleep. Sleep Talk continues from that point. Confusion or attraction can interrupt it before either move is announced. When Early Bird brings the sleep counter to zero, its activation appears before the wake-up message. Neutralizing Gas suppresses both the extra decrement and the activation. [Original turn checks](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L206-L295).
+
+The GBC and GBA replays compare 1,140 trainer turns. They select all 255 moves with battle scenes on and off while asleep, then select them again on ordinary and Early Bird wake-up turns. Another 120 turns cover both battlers and both move orders, including a failed Sleep Talk, flinch, recharge and ability suppression. With scenes on, Substitute permits the sleep animation and the airborne and underground states suppress it. The comparison checks the order of animation starts, status messages, ability activations and move announcements, along with PP, sleep counters, status rolls, HP outcomes and trainer move history. [Recorded trainer turns](fixtures/battle_logic/sleep_turn_presentation.json).
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

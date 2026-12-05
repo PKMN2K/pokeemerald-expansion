@@ -4538,17 +4538,18 @@ static void Cmd_jumptocalledmove(void)
 
 static void Cmd_statusanimation(void)
 {
-    CMD_ARGS(u8 battler, u32 status, bool8 isVolatile);
+    CMD_ARGS(u8 battler, u32 status, u8 flags);
 
     if (gBattleControllerExecFlags == 0)
     {
         enum BattlerId battler = GetBattlerForBattleScript(cmd->battler);
-        u32 statusFlag = (cmd->isVolatile || cmd->status) ? cmd->status : gBattleMons[battler].status1;
+        bool8 isVolatile = (cmd->flags & STATUS_ANIM_VOLATILE) != 0;
+        u32 statusFlag = (isVolatile || cmd->status) ? cmd->status : gBattleMons[battler].status1;
         if (!IsSemiInvulnerable(battler, CHECK_ALL)
-            && gBattleMons[battler].volatiles.substituteHP == 0
+            && (!gBattleMons[battler].volatiles.substituteHP || (cmd->flags & STATUS_ANIM_ALLOW_SUBSTITUTE))
             && !(gHitMarker & (HITMARKER_NO_ANIMATIONS | HITMARKER_DISABLE_ANIMATION)))
         {
-            BtlController_EmitStatusAnimation(battler, B_COMM_TO_CONTROLLER, cmd->isVolatile, statusFlag);
+            BtlController_EmitStatusAnimation(battler, B_COMM_TO_CONTROLLER, isVolatile, statusFlag);
             MarkBattlerForControllerExec(battler);
         }
         gBattlescriptCurrInstr = cmd->nextInstr;

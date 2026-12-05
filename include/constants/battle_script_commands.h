@@ -3,6 +3,10 @@
 
 #include "constants/battle_set_effect.h"
 
+// Flags in the statusanimation command's final byte.
+#define STATUS_ANIM_VOLATILE         (1 << 0)
+#define STATUS_ANIM_ALLOW_SUBSTITUTE (1 << 1)
+
 enum BattleScriptOpcode
 {
     B_SCR_OP_ATTACKCANCELER,

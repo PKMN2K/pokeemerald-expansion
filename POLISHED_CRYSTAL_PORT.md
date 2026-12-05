@@ -1640,6 +1640,11 @@ shorter stored counter. Rest uses its fixed counter. The original and GBA
 trainer battles compare 1,294 inflictions and Rest turns, plus one sleeping
 attempt for each of the 255 moves. [Sleep duration results](tools/polished_port/BATTLE_PARITY_PLAN.md#sleep-duration-and-moves-selected-while-asleep).
 
+Sleep Talk displays the sleep animation and fast-asleep message before checking
+confusion or attraction. Early Bird announces its activation before the wake-up
+message. The GBC and GBA replays check these events across 1,140 trainer turns,
+including both battle scene settings. [Sleep and wake results](tools/polished_port/BATTLE_PARITY_PLAN.md#sleep-and-wake-messages-during-a-move).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The

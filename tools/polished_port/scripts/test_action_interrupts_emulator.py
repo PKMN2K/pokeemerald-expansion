@@ -9,6 +9,7 @@ import struct
 import tempfile
 
 import action_interrupt_cases as cases
+import sleep_turn_presentation as sleep_turns
 from audit_moves_machines import compile_probe
 from build_pokemon_learnsets import PIN, ROOT
 from test_johto_demo_emulator import DOWN, LEFT, RIGHT, UP, Game
@@ -24,12 +25,16 @@ def link(directory, groups, targets):
         for _, t in group:
             fields = (t.trainer, t.first, t.sleep, t.confused, t.attracted, t.paralyzed)
             trials.append('{' + targets[t.move] + ', ' + ', '.join(str(int(x)) for x in fields)
-                          + ', {' + ', '.join(map(str, t.rolls)) + '}}')
+                          + ', {' + ', '.join(map(str, t.rolls)) + '}, '
+                          + ', '.join(str(int(flag)) for flag in (t.early_bird, t.scenes, t.solo))
+                          + ', SETUP_' + t.setup.upper() + '}')
         ends.append(len(trials))
+    code = code.replace('/* TEXT IDS */', ', '.join(string for _, _, string in sleep_turns.TEXT_EVENTS))
     code = code.replace('/* MOVE IDS */', ', '.join(targets.values()))
     code = code.replace('/* GROUP ENDS */', ', '.join(map(str, ends))).replace('/* TRIALS */', ',\n'.join(trials))
     return compile_probe(ROOT, directory, code, wrap=('RandomByteBelow', 'RandomUniform', 'DoAttackCanceler',
-                                                       'BtlController_EmitChooseAction', 'PrepareStringBattle'))
+                                                       'BtlController_EmitChooseAction', 'BtlController_EmitPrintString',
+                                                       'LaunchStatusAnimation', 'CreateAbilityPopUp'))
 
 
 def press_trial(game, n):
@@ -38,7 +43,25 @@ def press_trial(game, n):
                | (RIGHT if n & 128 else 0) | (LEFT if n & 256 else 0), 1)
 
 
-def play_group(driver, elf, directory, group_index, group, move_names, output):
+def presentation_events(game, ids):
+    count = game.read(game.sym['gInterruptEventCount'], 1)[0]
+    assert count <= 16, 'event log overflow'
+    events = []
+    for kind, value in struct.iter_unpack('<HH', game.read(game.sym['gInterruptEvents'], count * 4)):
+        if kind == 0:
+            events.append(sleep_turns.TEXT_EVENTS[value][0])
+        elif kind == 1:
+            events.append('used ' + ids[value])
+        elif kind == 2:
+            events.append('sleep_animation')
+        elif kind == 3:
+            events.append('early_bird')
+        else:
+            raise AssertionError(('unknown presentation event', kind, value))
+    return events
+
+
+def play_group(driver, elf, directory, group_index, group, move_names, output, *, presentation=False):
     name, trials = group
     game = Game(driver, elf, elf, output, directory)
     def half(addr):
@@ -68,7 +91,7 @@ def play_group(driver, elf, directory, group_index, group, move_names, output):
             messages = turn_messages(game, (name, key))
             assert ids[half(game.sym['gInterruptChosen'])] == trial.move, (name, key, 'selected move', messages)
             assert mon_moves() == trial.moves() and game.read(actor + pp + 1, 3) == bytes(3)
-            if name == 'sleep_talk':
+            if name in ('sleep_talk', 'controls'):
                 assert number('gInterruptSeenCount') == 2 and game.read(game.sym['gInterruptSeen'], 1)[0] == (trial.trainer == trial.first), (key, 'move order')
             used_count, check_count = number('gInterruptUseCount'), number('gInterruptCheckCount')
             assert used_count <= 2 and check_count <= 3, (name, key, 'announcement or RNG count', used_count, check_count)
@@ -80,23 +103,30 @@ def play_group(driver, elf, directory, group_index, group, move_names, output):
                         if any(text in message for message in messages)]
             if trial.move != 'SLEEP_TALK' and any('fast asleep' in message for message in messages):
                 blockers.append('sleep')
+            if presentation:
+                events = presentation_events(game, ids)
+                blockers.extend(kind for kind in ('flinch', 'recharge') if kind in events)
             assert len(blockers) <= 1, (name, key, messages)
             state = dict(checks=checks, blocked=next(iter(blockers), None),
                          pp=game.read(actor + pp, 1)[0], sleep=flags & 7, paralyzed=bool(flags & paralysis),
                          self_hit=half(actor + hp) < own_hp, target_hp_lost=target_hp - half(target + hp),
                          used=used, history=[ids[m] for m in history if m], failed=any('but it failed' in message for message in messages))
-            assert state == cases.expected(trial), (name, key, state, cases.expected(trial), messages)
+            if presentation:
+                state['events'] = events
+            wanted = sleep_turns.expected_turn(trial) if presentation else cases.expected(trial)
+            assert state == wanted, (name, key, state, wanted, messages)
             rows.append((key, state))
         print(f'Passed {len(rows)} GBA turns for {name}.', flush=True)
-        return cases.pack_group(name, rows)
+        return sleep_turns.pack(name, rows) if presentation else cases.pack_group(name, rows)
     finally:
         game.close()
 
 
-def run(driver, output):
+def run(driver, output, *, presentation=False):
     targets = {r['source_move']: r['target_move'] for r in release_move_records()}
-    groups = list(cases.groups(targets))
-    reference = json.loads(cases.REFERENCE.read_text())
+    suite = sleep_turns if presentation else cases
+    groups = list(suite.groups(targets))
+    reference = json.loads(suite.REFERENCE.read_text())
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='action-interrupts-') as tmp:
         directory = Path(tmp)
@@ -106,7 +136,7 @@ def run(driver, output):
             for i, group in enumerate(groups):
                 folder = directory / group[0]
                 folder.mkdir()
-                jobs[group[0]] = pool.submit(play_group, driver, elf, folder, i, group, targets, output)
+                jobs[group[0]] = pool.submit(play_group, driver, elf, folder, i, group, targets, output, presentation=presentation)
             measured = {key: future.result() for key, future in jobs.items()}
     assert measured == reference['groups'], 'Action interruptions differ from the pinned release'
     report = dict(source_commit=PIN, production_rom_sha256=hashlib.sha256((ROOT / 'pokeemerald-johto-demo.gba').read_bytes()).hexdigest(),
@@ -119,5 +149,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--driver', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--sleep-presentation', action='store_true')
     args = parser.parse_args()
-    run(args.driver.resolve(), args.output.resolve())
+    run(args.driver.resolve(), args.output.resolve(), presentation=args.sleep_presentation)

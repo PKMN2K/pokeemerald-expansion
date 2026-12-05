@@ -1,9 +1,12 @@
 #include "global.h"
 #include "battle.h"
+#include "battle_anim.h"
 #include "battle_controllers.h"
+#include "battle_interface.h"
 #include "battle_main.h"
 #include "battle_move_resolution.h"
 #include "battle_setup.h"
+#include "constants/battle_anim.h"
 #include "constants/battle_string_ids.h"
 #include "constants/opponents.h"
 #include "event_data.h"
@@ -15,14 +18,19 @@
 #include "save.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
+enum { SETUP_ORDINARY, SETUP_FLINCH, SETUP_RECHARGE, SETUP_SUBSTITUTE, SETUP_FLYING, SETUP_UNDERGROUND, SETUP_GAS };
+
 struct InterruptTrial
 {
     enum Move move;
     u8 trainer, first, sleep, confused, attracted, paralyzed;
     u8 rolls[3];
+    bool8 earlyBird, scenes, solo;
+    u8 setup;
 };
 
 const u16 gInterruptMoveIds[] = {/* MOVE IDS */};
+static const u16 sTextIds[] = {/* TEXT IDS */};
 static const struct InterruptTrial sTrials[] = {/* TRIALS */};
 static const u16 sGroupEnds[] = {0, /* GROUP ENDS */};
 static EWRAM_DATA const struct InterruptTrial *sTrial = NULL;
@@ -33,6 +41,10 @@ EWRAM_DATA volatile u8 gInterruptChecks[3][2] = {};
 EWRAM_DATA volatile u8 gInterruptCheckCount = 0;
 EWRAM_DATA volatile u16 gInterruptChosen = MOVE_NONE, gInterruptUsed[2] = {};
 EWRAM_DATA volatile u8 gInterruptUseCount = 0, gInterruptSeen[2] = {}, gInterruptSeenCount = 0;
+enum { EVENT_TEXT, EVENT_MOVE, EVENT_SLEEP_ANIMATION, EVENT_EARLY_BIRD };
+EWRAM_DATA volatile u16 gInterruptEvents[16][2] = {};
+EWRAM_DATA volatile u8 gInterruptEventCount = 0;
+
 const volatile u32 gInterruptLayout[] = {
     sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, hp),
     offsetof(struct BattlePokemon, pp), offsetof(struct BattlePokemon, status1),
@@ -88,6 +100,14 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
     if (sTrial && !sPrepared)
     {
         gBattleMons[sActor].volatiles.confusionTimer = sTrial->confused;
+        if (sTrial->earlyBird)
+            gBattleMons[sActor].ability = ABILITY_EARLY_BIRD;
+        if (sTrial->setup == SETUP_GAS)
+        {
+            struct BattlePokemon *opponent = &gBattleMons[GetOppositeBattler(sActor)];
+            opponent->ability = ABILITY_NEUTRALIZING_GAS;
+            opponent->volatiles.neutralizingGas = TRUE;
+        }
         if (sTrial->attracted)
             gBattleMons[sActor].volatiles.infatuation = GetOppositeBattler(sActor) + 1;
         sPrepared = TRUE;
@@ -102,20 +122,67 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
      && (!gInterruptSeenCount || gInterruptSeen[0] != gBattlerAttacker))
         gInterruptSeen[gInterruptSeenCount++] = gBattlerAttacker;
     if (sTrial && gBattlerAttacker == sActor && !gInterruptChosen)
+    {
         gInterruptChosen = gCurrentMove;
+        struct Volatiles *v = &gBattleMons[sActor].volatiles;
+        switch (sTrial->setup)
+        {
+        case SETUP_FLINCH:      v->flinched = TRUE; break;
+        case SETUP_RECHARGE:    v->rechargeTimer = 1; break;
+        case SETUP_SUBSTITUTE:  v->substituteHP = 30; break;
+        case SETUP_FLYING:      v->semiInvulnerable = STATE_ON_AIR; break;
+        case SETUP_UNDERGROUND: v->semiInvulnerable = STATE_UNDERGROUND; break;
+        }
+    }
     return __real_DoAttackCanceler();
 }
 
-void __real_PrepareStringBattle(enum StringID id, enum BattlerId battler);
-void __wrap_PrepareStringBattle(enum StringID id, enum BattlerId battler)
+static void ObserveEvent(u16 kind, u16 value)
 {
-    if (sTrial && battler == sActor && id == STRINGID_USEDMOVE)
+    u32 index = gInterruptEventCount++;
+    if (index < ARRAY_COUNT(gInterruptEvents))
     {
-        if (gInterruptUseCount < ARRAY_COUNT(gInterruptUsed))
-            gInterruptUsed[gInterruptUseCount] = gCurrentMove;
-        gInterruptUseCount++;
+        gInterruptEvents[index][0] = kind;
+        gInterruptEvents[index][1] = value;
     }
-    __real_PrepareStringBattle(id, battler);
+}
+
+void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID id);
+void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID id)
+{
+    if (gInterruptChosen && battler == sActor && gBattlerAttacker == sActor)
+    {
+        if (id == STRINGID_USEDMOVE)
+        {
+            if (gInterruptUseCount < ARRAY_COUNT(gInterruptUsed))
+                gInterruptUsed[gInterruptUseCount] = gCurrentMove;
+            gInterruptUseCount++;
+            ObserveEvent(EVENT_MOVE, gCurrentMove);
+        }
+        else
+        {
+            for (u32 i = 0; i < ARRAY_COUNT(sTextIds); i++)
+                if (sTextIds[i] == id)
+                    ObserveEvent(EVENT_TEXT, i);
+        }
+    }
+    __real_BtlController_EmitPrintString(battler, buffer, id);
+}
+
+void __real_LaunchStatusAnimation(enum BattlerId battler, u8 animation);
+void __wrap_LaunchStatusAnimation(enum BattlerId battler, u8 animation)
+{
+    if (gInterruptChosen && battler == sActor && animation == B_ANIM_STATUS_SLP)
+        ObserveEvent(EVENT_SLEEP_ANIMATION, 0);
+    __real_LaunchStatusAnimation(battler, animation);
+}
+
+void __real_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 doubles);
+void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 doubles)
+{
+    if (gInterruptChosen && battler == sActor && ability == ABILITY_EARLY_BIRD)
+        ObserveEvent(EVENT_EARLY_BIRD, 0);
+    __real_CreateAbilityPopUp(battler, ability, doubles);
 }
 
 void CB2_MoveMachineAudit(void)
@@ -145,7 +212,8 @@ void CB2_MoveMachineAudit(void)
     sTrial = &sTrials[sGroupEnds[sGroup - 1] + n - 1];
     sActor = sTrial->trainer ? B_BATTLER_1 : B_BATTLER_0;
     enum Move moves[MAX_MON_MOVES] = {sTrial->move, MOVE_DIG, MOVE_FLY, MOVE_SEISMIC_TOSS};
-    StartSleepTalkTestBattle(moves, sTrial->move == MOVE_SLEEP_TALK ? 4 : 1, sTrial->trainer, sTrial->first);
+    StartSleepTalkTestBattle(moves, sTrial->move == MOVE_SLEEP_TALK && !sTrial->solo ? 4 : 1, sTrial->trainer, sTrial->first);
+    gSaveBlock2Ptr->optionsBattleSceneOff = !sTrial->scenes;
     struct Pokemon *actor = &gParties[sTrial->trainer ? B_TRAINER_OPPONENT_A : B_TRAINER_PLAYER][0];
     SetMonData(actor, MON_DATA_PP1, &(u8){10});
     SetMonData(actor, MON_DATA_STATUS, &(u32){sTrial->paralyzed ? STATUS1_PARALYSIS : sTrial->sleep});

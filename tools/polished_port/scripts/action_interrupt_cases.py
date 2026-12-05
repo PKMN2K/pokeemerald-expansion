@@ -20,8 +20,13 @@ class Trial(NamedTuple):
     paralyzed: bool = False
     rolls: tuple = (85, 127, 64)
 
+    early_bird: bool = False
+    scenes: bool = False
+    solo: bool = False
+    setup: str = 'ordinary'
+
     def moves(self):
-        if self.move == 'SLEEP_TALK':
+        if not self.solo and self.move == 'SLEEP_TALK':
             return ['SLEEP_TALK', 'DIG', 'FLY', 'SEISMIC_TOSS']
         return [self.move, 'NONE', 'NONE', 'NONE']
 
@@ -64,8 +69,12 @@ def groups(moves):
 
 def expected(trial):
     checks = []
-    remaining = max(0, trial.sleep - 1)
-    blocked = 'sleep' if remaining and trial.move != 'SLEEP_TALK' else None
+    decrement = 2 if trial.early_bird and trial.setup != 'gas' else 1
+    if trial.setup in ('flinch', 'recharge'):
+        remaining, blocked = trial.sleep, trial.setup
+    else:
+        remaining = max(0, trial.sleep - decrement)
+        blocked = 'sleep' if remaining and trial.move != 'SLEEP_TALK' else None
     for applies, name, byte, threshold in zip((trial.confused > 1, trial.attracted, trial.paralyzed),
                                                CHECKS, trial.rolls, BOUNDARIES):
         if blocked is None and applies:
@@ -74,7 +83,7 @@ def expected(trial):
                 blocked = name
                 break
     used = [] if blocked else [trial.move]
-    if used == ['SLEEP_TALK'] and remaining:
+    if used == ['SLEEP_TALK'] and remaining and not trial.solo:
         used.append('SEISMIC_TOSS')
     return dict(checks=checks, blocked=blocked, pp=10 - bool(used), sleep=remaining, paralyzed=trial.paralyzed,
                 self_hit=blocked == 'confusion', target_hp_lost=50 if 'SEISMIC_TOSS' in used else 0,

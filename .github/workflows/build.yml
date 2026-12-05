@@ -300,6 +300,11 @@ jobs:
         timeout-minutes: 12
         run: python3 tools/polished_port/scripts/test_sleep_durations_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/sleep-duration
 
+      - name: Compare sleep animations, wake messages and Sleep Talk order across all release moves
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 12
+        run: python3 tools/polished_port/scripts/test_action_interrupts_emulator.py --sleep-presentation --driver /tmp/johto-demo-driver --output /tmp/johto-validation/sleep-presentation
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

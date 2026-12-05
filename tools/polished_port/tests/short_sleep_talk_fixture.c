@@ -1,16 +1,20 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_main.h"
+#include "battle_message.h"
 #include "battle_setup.h"
+#include "constants/battle_string_ids.h"
 #include "constants/opponents.h"
 #include "event_data.h"
 #include "load_save.h"
 #include "main.h"
+#include "move.h"
 #include "new_game.h"
 #include "pokemon.h"
 #include "polished_moves.h"
 #include "random.h"
 #include "save.h"
+#include "string_util.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
 static const enum Move sPartnerMoves[] = { /* PARTNER MOVES */ };
@@ -21,11 +25,29 @@ static const struct ShortTalkCase {
 
 EWRAM_DATA volatile u8 gShortTalkSlots[2][ARRAY_COUNT(sPartnerMoves)] = {};
 EWRAM_DATA volatile u32 gShortTalkChecks[4] = {};
+static EWRAM_DATA enum BattlerId sCaller = 0;
+EWRAM_DATA volatile u16 gShortTalkAnnouncements[2] = {};
+EWRAM_DATA volatile u8 gShortTalkCount = 0;
+EWRAM_DATA volatile bool8 gShortTalkWrongName = FALSE;
 const volatile u32 gShortTalkLayout[] = {
     sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, hp), offsetof(struct BattlePokemon, pp),
     offsetof(struct BattlePokemon, status1), offsetof(struct BattlePokemon, ability), offsetof(struct BattlePokemon, statStages[STAT_ATK]),
     offsetof(struct BattlePokemon, speed), ITEM_EJECT_PACK, ABILITY_REGENERATOR, ABILITY_NO_GUARD, ABILITY_INTIMIDATE, MOVE_SLEEP_TALK, MOVE_SPLASH,
 };
+
+void __real_BufferStringBattle(enum StringID id, enum BattlerId battler);
+void __wrap_BufferStringBattle(enum StringID id, enum BattlerId battler)
+{
+    __real_BufferStringBattle(id, battler);
+    if (battler == sCaller && id == STRINGID_USEDMOVE)
+    {
+        if (StringCompare(gBattleTextBuff3, GetMoveName(MOVE_SLEEP_TALK)) != 0)
+            gShortTalkWrongName = TRUE;
+        if (gShortTalkCount < ARRAY_COUNT(gShortTalkAnnouncements))
+            gShortTalkAnnouncements[gShortTalkCount] = gCurrentMove;
+        gShortTalkCount++;
+    }
+}
 
 static void CheckSlots(void)
 {
@@ -79,6 +101,7 @@ void CB2_MoveMachineAudit(void)
     if (!index || index > ARRAY_COUNT(sCases))
         return;
     const struct ShortTalkCase *trial = &sCases[index - 1];
+    sCaller = trial->trainer ? B_BATTLER_1 : B_BATTLER_0;
     struct Pokemon *player = gParties[B_TRAINER_PLAYER];
     struct Pokemon *foe = gParties[B_TRAINER_OPPONENT_A];
     struct Pokemon *caller = trial->trainer ? foe : player;
