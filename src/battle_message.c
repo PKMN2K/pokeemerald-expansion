@@ -266,6 +266,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_POLISHED_INFATUATION]                 = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX}'s infatuation kept it from attacking!"),
     [STRINGID_PKMNCHANGEDTYPE]                      = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX} transformed into the {B_BUFF1} type!"),
     [STRINGID_PKMNFLINCHED]                         = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX} flinched and couldn't move!"),
+    [STRINGID_POLISHED_FLINCHED]                    = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX} flinched!"),
     [STRINGID_PKMNREGAINEDHEALTH]                   = COMPOUND_STRING("{B_DEF_NAME_WITH_PREFIX}'s HP was restored."),
     [STRINGID_PKMNHPFULL]                           = COMPOUND_STRING("{B_DEF_NAME_WITH_PREFIX}'s HP is full!"),
     [STRINGID_PKMNRAISEDSPDEF]                      = COMPOUND_STRING("Light Screen made {B_ATK_TEAM2} side stronger against special moves!"),

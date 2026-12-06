@@ -141,6 +141,8 @@ static enum CancelerResult CancelerRecharge(struct BattleCalcValues *cv)
 {
     if (gBattleMons[cv->battlerAtk].volatiles.rechargeTimer > 0)
     {
+        if (UsesPolishedActionRules(cv->move))
+            gBattleMons[cv->battlerAtk].volatiles.rechargeTimer = 0;
         CancelMultiTurnMoves(cv->battlerAtk);
         gBattlescriptCurrInstr = BattleScript_MoveUsedMustRecharge;
         return CANCELER_RESULT_FAILURE;
@@ -459,25 +461,31 @@ static enum CancelerResult CancelerFlinch(struct BattleCalcValues *cv)
 {
     if (gBattleMons[cv->battlerAtk].volatiles.flinched)
     {
+        bool32 sourceMove = UsesPolishedActionRules(cv->move);
         // Source checks the acting battler's active ability, independently of
         // status and without the previous attacker's Mold Breaker bypass.
-        if (UsesPolishedStatusActionRules(cv->battlerAtk)
-         && cv->abilities[cv->battlerAtk] == ABILITY_INNER_FOCUS)
-        {
+        bool32 innerFocus = UsesPolishedStatusActionRules(cv->battlerAtk)
+                         && cv->abilities[cv->battlerAtk] == ABILITY_INNER_FOCUS;
+        // CheckTurn consumes a pending flinch before displaying any text.
+        if (sourceMove || innerFocus)
             gBattleMons[cv->battlerAtk].volatiles.flinched = FALSE;
+        if (innerFocus)
             return CANCELER_RESULT_SUCCESS;
-        }
 
         CancelMultiTurnMoves(cv->battlerAtk);
-        if (cv->abilities[cv->battlerAtk] == ABILITY_STEADFAST)
+        // Steadfast's silent stat raise shows no activation at the Speed cap.
+        if (cv->abilities[cv->battlerAtk] == ABILITY_STEADFAST
+         && (!sourceMove || gBattleMons[cv->battlerAtk].statStages[STAT_SPEED] < MAX_STAT_STAGE))
         {
             SetStatChange(cv->battlerAtk, STAT_SPEED, 1);
             gBattlerAbility = cv->battlerAtk;
-            gBattlescriptCurrInstr = BattleScript_MoveUsedFlinchedAndSteadfast;
+            if (sourceMove)
+                gEffectBattler = cv->battlerAtk;
+            gBattlescriptCurrInstr = sourceMove ? BattleScript_PolishedFlinchedAndSteadfast : BattleScript_MoveUsedFlinchedAndSteadfast;
         }
         else
         {
-            gBattlescriptCurrInstr = BattleScript_MoveUsedFlinched;
+            gBattlescriptCurrInstr = sourceMove ? BattleScript_PolishedFlinched : BattleScript_MoveUsedFlinched;
         }
         return CANCELER_RESULT_FAILURE;
     }

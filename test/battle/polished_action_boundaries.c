@@ -103,7 +103,8 @@ SINGLE_BATTLE_TEST("Polished rampage confuses on final-turn flinch despite an ol
         TURN { MOVE(opponent, MOVE_BITE, secondaryEffect: TRUE); SKIP_TURN(player); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_THRASH, player);
-        MESSAGE("Wobbuffet flinched and couldn't move!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Wobbuffet flinched!");
+        else MESSAGE("Wobbuffet flinched and couldn't move!");
         if (B_POLISHED_MOVE_BALANCE && ability != ABILITY_OWN_TEMPO)
             ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_CONFUSION, player);
         else NOT ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_CONFUSION, player);
@@ -311,7 +312,8 @@ SINGLE_BATTLE_TEST("Polished charging interruption releases Fly Dig and Solar Be
         TURN { MOVE(opponent, MOVE_BITE, secondaryEffect: TRUE); SKIP_TURN(player); }
         TURN { MOVE(player, MOVE_SPLASH); }
     } SCENE {
-        MESSAGE("Wobbuffet flinched and couldn't move!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Wobbuffet flinched!");
+        else MESSAGE("Wobbuffet flinched and couldn't move!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SPLASH, player);
     } THEN {
         EXPECT_EQ(player->pp[0], 4);

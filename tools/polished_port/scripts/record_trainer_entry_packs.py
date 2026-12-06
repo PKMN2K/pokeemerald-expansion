@@ -23,6 +23,7 @@ import three_move_sleep_talk as triples
 import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
 import attraction_paralysis
+import flinch_recharge_turns
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -33,7 +34,7 @@ import freeze_turns
 def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False,
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
-           late_checks=False):
+           late_checks=False, early_checks=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -777,7 +778,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
     def interrupted_actions(suite):
         presentation = suite is not interrupts
-        trace_late = suite is attraction_paralysis
+        trace_early = suite is flinch_recharge_turns
+        trace_late = suite is attraction_paralysis or trace_early
         trace_confusion = suite is confusion_turns or trace_late
         trials = list(suite.groups([row['source_move'] for row in identities]))
         # Enemy AI commits its move before the player's Fight menu.
@@ -822,16 +824,22 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         text_events = interrupts.TEXT_EVENTS + (confusion_turns.TEXT_EVENTS if trace_confusion else ())
         if trace_late:
             text_events += attraction_paralysis.TEXT_EVENTS
+        if trace_early:
+            text_events += flinch_recharge_turns.TEXT_EVENTS
         event_texts = {labels[label][1]: event for event, label, _ in text_events}
+        def pending_flags():
+            return [bool(read(side + 'SubStatus4')[0] & 0x20), bool(read(side + 'SubStatus3')[0] & 8)]
         def selected(_):
             order.append(read('hBattleTurn')[0])
             if actor():
                 committed.append(names[read(current)[0]])
                 # Apply the preceding hit or recharge at action entry. The move
                 # has already been chosen and its normal check runs unchanged.
-                if trial.setup == 'flinch':
+                if trace_early:
+                    put(side + 'SpeLevel', 7 + trial.speed_stage)
+                if trial.setup == 'flinch' or trial.flinch_ability:
                     put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x20)
-                elif trial.setup == 'recharge':
+                if trial.setup == 'recharge':
                     put(side + 'SubStatus3', read(side + 'SubStatus3')[0] | 8)
                 elif trial.setup == 'disabled':
                     put(side + 'DisableCount', 0x13)  # First move slot, three turns left.
@@ -852,9 +860,13 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     events.append('attraction_animation')
                 elif trace_late and anim == 0x09:  # ANIM_PAR
                     events.append('paralysis_animation')
+                elif trace_early and anim == 0x0f:  # ANIM_STAT_UP
+                    events.append('speed_animation')
         def ability(_):
             if actor() and read(side + 'Ability') == [abilities.index('EARLY_BIRD')]:
                 events.append('early_bird')
+            elif trace_early and actor() and read(side + 'Ability') == [abilities.index('STEADFAST')]:
+                events.append('steadfast')
         def textbox(_):
             if actor():
                 messages.append(emu.register_file.HL)
@@ -863,6 +875,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     events.append(event)
                     if suite is freeze_turns and event in ('frozen', 'thawed'):
                         at_message.append([bool(read(mon + 'Status')[0] & 0x20) for mon in (active, party)])
+                    if trace_early and event in ('flinch', 'recharge'):
+                        at_message.append(pending_flags())
         def hp(mon):
             return int.from_bytes(bytes(read(mon + 'HP', 2)), 'big')
 
@@ -884,6 +898,11 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
                     side = 'wEnemy' if trial.trainer else 'wPlayer'
                     current = 'wCurEnemyMove' if trial.trainer else 'wCurPlayerMove'
+                    if trace_early:
+                        # The shared menu snapshot equips Eject Pack. Its switch
+                        # would replace the battler at negative Speed stages.
+                        put('wEnemyMonItem', 0)
+                        put('wOTPartyMon1Item', 0)
                     for mon_label in (party, active):
                         put(mon_label + 'Moves', *[source_ids[m] for m in trial.moves()])
                         put(mon_label + 'PP', 10, 0, 0, 0)
@@ -893,6 +912,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     put(side + 'SubStatus1', read(side + 'SubStatus1')[0] | (0x80 if trial.attracted else 0))
                     if trial.early_bird:
                         put(side + 'Ability', abilities.index('EARLY_BIRD'))
+                    if trial.flinch_ability:
+                        put(side + 'Ability', abilities.index(trial.flinch_ability))
                     if trial.setup == 'gas':
                         put(('wPlayer' if trial.trainer else 'wEnemy') + 'Ability', abilities.index('NEUTRALIZING_GAS'))
                     if trial.setup == 'substitute':
@@ -932,6 +953,11 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                         state.update(attracted=bool(read(side + 'SubStatus1')[0] & 0x80),
                                      party_paralyzed=bool(read(party + 'Status')[0] & 0x40),
                                      disable_timer=read(side + 'DisableCount')[0] & 0x0f)
+                    if trace_early:
+                        assert read('wCurOTMon') == [0], (group, key, 'unexpected replacement')
+                        flinched, recharging = pending_flags()
+                        state.update(speed_stage=read(side + 'SpeLevel')[0] - 7, flags_at_message=at_message,
+                                     flinched=flinched, recharging=recharging)
                     if presentation:
                         state['events'] = events
                     wanted = suite.expected_turn(trial) if presentation else interrupts.expected(trial)
@@ -1187,6 +1213,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             return sleep_durations()
         if confusion_damage:
             return confusion_damage_record()
+        if early_checks:
+            return interrupted_actions(flinch_recharge_turns)
         if late_checks:
             return interrupted_actions(attraction_paralysis)
         if confused_turns:
@@ -1322,6 +1350,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-damage', action='store_true', help='Record exact confusion damage and HP writes.')
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
+    modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
     modes.add_argument('--freeze-turns', action='store_true', help='Record frozen moves, thaw rolls and status messages.')
     modes.add_argument('--sleep-presentation', action='store_true', help='Record sleep animations, wake announcements and selected moves.')
     modes.add_argument('--sleep-durations', action='store_true', help='Record direct sleep, Effect Spore and Rest in trainer battles.')
@@ -1343,6 +1372,8 @@ if __name__ == '__main__':
         reference = confusion_turns.REFERENCE
     if args.attraction_paralysis:
         reference = attraction_paralysis.REFERENCE
+    if args.flinch_recharge:
+        reference = flinch_recharge_turns.REFERENCE
     if args.freeze_turns:
         reference = freeze_turns.REFERENCE
     if args.sleep_presentation:
@@ -1358,7 +1389,7 @@ if __name__ == '__main__':
                       short_talk=args.short_sleep_talk, three_talk=args.three_move_sleep_talk, four_talk=args.four_move_sleep_talk,
                       action_interrupts=args.action_interrupts, sleep_rolls=args.sleep_durations,
                       sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns,
-                      confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis)
+                      confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis, early_checks=args.flinch_recharge)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -1368,6 +1399,8 @@ if __name__ == '__main__':
         print('Verified the cartridge confusion damage matrix and self-hit HP writes.')
     elif args.attraction_paralysis:
         print('Verified cartridge attraction, Disable and paralysis turns.')
+    elif args.flinch_recharge:
+        print('Verified cartridge flinch, recharge and ability turns.')
     elif args.confusion_turns:
         print('Verified cartridge confusion checks and presentation.')
     elif args.freeze_turns:

@@ -25,6 +25,7 @@ import three_move_sleep_talk as triples
 import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
 import attraction_paralysis
+import flinch_recharge_turns
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -74,7 +75,8 @@ DOMAIN_CHECKS = {
         ['mon-pictures/report.json', 'trainer-roster/report.json', 'battle-art/report.json', 'link-conversion/report.json', 'conversion-selection/report.json', 'metronome-pool/report.json', 'new-bark/validation.json',
          'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json', 'action-interrupts/report.json',
          'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json',
-         'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json'],
+         'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
+         'flinch-recharge/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -363,8 +365,12 @@ def check_probe(path, rom_hash, pin):
         if catalog['source_commit'] != pin or [row['source_id'] for row in records] != list(range(1, 256)):
             raise ValueError('incorrect confusion damage move catalog')
         confusion_damage.verify(data, [row['source_move'] for row in records], rom_hash, pin)
-    if path.parent.name in ('sleep-presentation', 'freeze-turns', 'confusion-turns', 'attraction-paralysis'):
-        if path.parent.name == 'attraction-paralysis':
+    if path.parent.name in ('sleep-presentation', 'freeze-turns', 'confusion-turns', 'attraction-paralysis', 'flinch-recharge'):
+        if path.parent.name == 'flinch-recharge':
+            suite = flinch_recharge_turns
+            sizes = [('controls', 160), ('speed_stages', 52), ('recharge', 255), ('flinch', 255),
+                     ('steadfast', 255), ('inner_focus', 255)]
+        elif path.parent.name == 'attraction-paralysis':
             suite = attraction_paralysis
             sizes = [('attraction', 255), ('disable', 255), ('paralysis', 255),
                      ('attraction_bytes', 256), ('paralysis_bytes', 256), ('controls', 176)]

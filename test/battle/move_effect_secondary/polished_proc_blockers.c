@@ -36,8 +36,8 @@ SINGLE_BATTLE_TEST("Polished proc blockers allows both held items and Stench thr
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, holder);
     } THEN {
         EXPECT_EQ(holder->pp[0], B_POLISHED_MOVE_BALANCE ? 5 : 4);
@@ -115,8 +115,8 @@ SINGLE_BATTLE_TEST("Polished proc blockers clears recharge through Covert Cloak 
         if (B_POLISHED_MOVE_BALANCE) {
             if (ability == ABILITY_INNER_FOCUS) ANIMATION(ANIM_TYPE_MOVE, recharge, holder);
             else {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+                if (holder == player) MESSAGE("Wobbuffet flinched!");
+                else MESSAGE("The opposing Wobbuffet flinched!");
             }
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");

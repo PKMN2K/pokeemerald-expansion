@@ -30,7 +30,10 @@ SINGLE_BATTLE_TEST("Polished sleeping flinch preserves the sleep timer and resol
         TURN { MOVE(other, MOVE_TACKLE, WITH_RNG(attackerAbility == ABILITY_STENCH ? RNG_STENCH : RNG_HOLD_EFFECT_FLINCH, TRUE)); MOVE(holder, chosen); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, other);
-        if (B_POLISHED_MOVE_BALANCE || sleep == 1 || chosen == MOVE_SLEEP_TALK) {
+        if (B_POLISHED_MOVE_BALANCE) {
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
+        } else if (sleep == 1 || chosen == MOVE_SLEEP_TALK) {
             if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
             else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
         } else {
@@ -72,7 +75,10 @@ SINGLE_BATTLE_TEST("Polished sleeping flinch blocks Sleep Talk without advancing
         TURN { MOVE(other, MOVE_TACKLE, WITH_RNG(attackerAbility == ABILITY_STENCH ? RNG_STENCH : RNG_HOLD_EFFECT_FLINCH, TRUE)); MOVE(holder, chosen); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, other);
-        if (B_POLISHED_MOVE_BALANCE || sleep == 1 || chosen == MOVE_SLEEP_TALK) {
+        if (B_POLISHED_MOVE_BALANCE) {
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
+        } else if (sleep == 1 || chosen == MOVE_SLEEP_TALK) {
             if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
             else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
         } else {

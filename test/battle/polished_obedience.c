@@ -200,7 +200,10 @@ WILD_BATTLE_TEST("Polished obedience does not run before flinch or spend selecte
         OPPONENT(SPECIES_WOBBUFFET) { Speed(100); }
     } WHEN {
         TURN { MOVE(opponent, MOVE_FAKE_OUT); MOVE(player, MOVE_GROWL, WITH_RNG(RNG_POLISHED_OBEDIENCE_OUTCOME, 0)); }
-    } SCENE { MESSAGE("Wobbuffet flinched and couldn't move!"); }
+    } SCENE {
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Wobbuffet flinched!");
+        else MESSAGE("Wobbuffet flinched and couldn't move!");
+    }
     THEN {
         EXPECT_EQ(player->pp[0], 10);
         EXPECT_EQ(player->status1, STATUS1_NONE);

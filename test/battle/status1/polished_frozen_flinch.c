@@ -26,7 +26,10 @@ SINGLE_BATTLE_TEST("Polished frozen flinch prevents both natural thaw outcomes a
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, other);
         if (!B_POLISHED_MOVE_BALANCE && thaw) STATUS_ICON(holder, none: TRUE);
-        if (B_POLISHED_MOVE_BALANCE || thaw) {
+        if (B_POLISHED_MOVE_BALANCE) {
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
+        } else if (thaw) {
             if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
             else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
         } else {

@@ -4386,6 +4386,17 @@ BattleScript_PowderMoveNoEffectWaitMsg:
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_PolishedFlinched::
+	printstring STRINGID_POLISHED_FLINCHED
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
+
+BattleScript_PolishedFlinchedAndSteadfast::
+	printstring STRINGID_POLISHED_FLINCHED
+	waitmessage B_WAIT_TIME_LONG
+	call BattleScript_AbilityStatChange
+	goto BattleScript_MoveEnd
+
 BattleScript_MoveUsedFlinched::
 	printstring STRINGID_PKMNFLINCHED
 	waitmessage B_WAIT_TIME_LONG

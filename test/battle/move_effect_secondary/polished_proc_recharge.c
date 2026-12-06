@@ -39,8 +39,8 @@ SINGLE_BATTLE_TEST("Polished proc recharge clears pending recharge for both item
         ANIMATION(ANIM_TYPE_MOVE, recharge, holder);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -128,8 +128,8 @@ SINGLE_BATTLE_TEST("Polished proc recharge activates Steadfast after removing pe
         ANIMATION(ANIM_TYPE_MOVE, recharge, holder);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -265,8 +265,8 @@ SINGLE_BATTLE_TEST("Polished proc recharge honors Neutralizing Gas suppression o
         ANIMATION(ANIM_TYPE_MOVE, recharge, holder);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -345,8 +345,8 @@ SINGLE_BATTLE_TEST("Polished proc recharge clears recharge even when the same hi
     } SCENE {
         STATUS_ICON(holder, status1: STATUS1_FREEZE);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -390,8 +390,8 @@ SINGLE_BATTLE_TEST("Polished proc recharge clears recharge while the target rema
         STATUS_ICON(holder, status1: STATUS1_SLEEP);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -473,8 +473,8 @@ SINGLE_BATTLE_TEST("Polished proc recharge retains Shield Dust and integrates so
         TURN { MOVE(other, MOVE_CELEBRATE); MOVE(holder, MOVE_TACKLE); }
     } SCENE {
         if (B_POLISHED_MOVE_BALANCE && blocker != 0) {
-            if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-            else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
             if (holder == player) MESSAGE("Wobbuffet must recharge!");
             else MESSAGE("The opposing Wobbuffet must recharge!");

@@ -147,6 +147,8 @@ extern const u8 BattleScript_MoveUsedIsParalyzed[];
 extern const u8 BattleScript_PolishedFullyParalyzed[];
 extern const u8 BattleScript_MoveUsedFlinched[];
 extern const u8 BattleScript_MoveUsedFlinchedAndSteadfast[];
+extern const u8 BattleScript_PolishedFlinched[];
+extern const u8 BattleScript_PolishedFlinchedAndSteadfast[];
 extern const u8 BattleScript_PrintUproarOverTurns[];
 extern const u8 BattleScript_ThrashConfuses[];
 extern const u8 BattleScript_ConfusionAfterRampage[];

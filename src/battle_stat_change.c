@@ -654,6 +654,11 @@ static void TryPlayStatChangeAnimation(struct BattleCalcValues *cv, struct StatC
 {
     u32 statAnimId = st->stat;
 
+    // PlayStatChangeAnim checks the battle scene setting before either animation.
+    if ((gHitMarker & (HITMARKER_NO_ANIMATIONS | HITMARKER_DISABLE_ANIMATION))
+     && UsesPolishedStatCommandRules(cv))
+        return;
+
     if (st->stage <= -1) // goes down
     {
         if (gBattleStruct->negativeAnimPlayed)

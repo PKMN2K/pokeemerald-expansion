@@ -1665,6 +1665,12 @@ roll. If it can act, the game checks Disable before full paralysis. The GBA
 matches the release's messages and animation visibility behind Substitute and
 during Fly or Dig. [Attraction, Disable and paralysis results](tools/polished_port/BATTLE_PARITY_PLAN.md#attraction-disable-and-full-paralysis).
 
+The GBA now clears recharge and flinch before their respective messages.
+Inner Focus lets the Pokémon continue. Steadfast stays silent at maximum
+Speed and its animation follows the battle scene setting. The cartridge and
+GBA comparison covers all 255 selected moves and all 13 Speed stages.
+[Flinch and recharge results](tools/polished_port/BATTLE_PARITY_PLAN.md#flinch-recharge-and-steadfast).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The

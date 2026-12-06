@@ -69,7 +69,8 @@ SINGLE_BATTLE_TEST("Polished move history Metronome ignores a flinched selection
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, player);
         HP_BAR(opponent, captureDamage: &first);
-        MESSAGE("Wobbuffet flinched and couldn't move!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Wobbuffet flinched!");
+        else MESSAGE("Wobbuffet flinched and couldn't move!");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, player);
         HP_BAR(opponent, captureDamage: &after);
     } THEN {

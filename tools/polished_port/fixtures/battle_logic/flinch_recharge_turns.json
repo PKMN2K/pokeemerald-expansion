@@ -1,0 +1,951 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "controls": {
+      "turns": 160,
+      "sha256": "920c843106fd7c8e6f3c77f79107367c19831d6a6b722186a0b67c31bc6635ca",
+      "samples": {
+        "steadfast_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 1,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        },
+        "at_limit_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 6,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        },
+        "recharge_player_first_on": {
+          "checks": [],
+          "blocked": "recharge",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "recharge"
+          ]
+        },
+        "both_player_first_on": {
+          "checks": [],
+          "blocked": "recharge",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              true,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "recharge"
+          ]
+        },
+        "flinch_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        },
+        "focus_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "used": [
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SEISMIC_TOSS"
+          ],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "ordinary_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "used": [
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SEISMIC_TOSS"
+          ],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "gas_focus_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        },
+        "gas_steadfast_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        },
+        "sleep_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 1,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        },
+        "recharge_before_wake_player_first_on": {
+          "checks": [],
+          "blocked": "recharge",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 1,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "recharge"
+          ]
+        },
+        "steadfast_asleep_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 1,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        },
+        "focus_wake_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "used": [
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SEISMIC_TOSS"
+          ],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "woke",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "sleep_talk_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 3,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 1,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        },
+        "focus_sleep_talk_player_first_on": {
+          "checks": [],
+          "blocked": null,
+          "pp": 9,
+          "used": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "history": [
+            "SLEEP_TALK",
+            "SEISMIC_TOSS"
+          ],
+          "sleep": 2,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 50,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "sleep_animation",
+            "asleep",
+            "used SLEEP_TALK",
+            "used SEISMIC_TOSS"
+          ]
+        },
+        "recharge_confused_player_first_on": {
+          "checks": [],
+          "blocked": "recharge",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 2,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "recharge"
+          ]
+        },
+        "focus_confused_player_first_on": {
+          "checks": [
+            [
+              "confusion",
+              84
+            ]
+          ],
+          "blocked": "confusion",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": true,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 1,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "confused",
+            "confusion_animation",
+            "confusion_roll",
+            "self_hit"
+          ]
+        },
+        "focus_paralyzed_player_first_on": {
+          "checks": [
+            [
+              "paralysis",
+              63
+            ]
+          ],
+          "blocked": "paralysis",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "paralysis_roll",
+            "paralyzed",
+            "paralysis_animation"
+          ]
+        },
+        "steadfast_paralyzed_player_first_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 1,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        },
+        "focus_attracted_player_first_on": {
+          "checks": [
+            [
+              "attraction",
+              128
+            ]
+          ],
+          "blocked": "attraction",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "in_love",
+            "attraction_animation",
+            "attraction_roll",
+            "immobilized"
+          ]
+        }
+      }
+    },
+    "speed_stages": {
+      "turns": 52,
+      "sha256": "f467e4414daf8f50bfb480d75a9f215398027f044b71d486e029c86ecdf2ae42",
+      "samples": {
+        "-6_player_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": -5,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        },
+        "5_player_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 6,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        },
+        "6_player_on": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": false,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": false,
+          "party_paralyzed": false,
+          "disable_timer": 0,
+          "speed_stage": 6,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        }
+      }
+    },
+    "recharge": {
+      "turns": 255,
+      "sha256": "9d105109f8fda232ba940cb1094108faff377396a8f9e31420c299916eb179fe",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [],
+          "blocked": "recharge",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "recharge"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [],
+          "blocked": "recharge",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "recharge"
+          ]
+        }
+      }
+    },
+    "flinch": {
+      "turns": 255,
+      "sha256": "b19b814cd73f20561c4186fdc28927dc501894af9656b75d208b06262f4bb666",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch"
+          ]
+        }
+      }
+    },
+    "steadfast": {
+      "turns": 255,
+      "sha256": "2069be231cadba52a60310d60d5c6496974bd77cda4f9679643fbce19f7b0748",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 1,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [],
+          "blocked": "flinch",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 1,
+          "flags_at_message": [
+            [
+              false,
+              false
+            ]
+          ],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "flinch",
+            "steadfast",
+            "speed_animation",
+            "speed_rose"
+          ]
+        }
+      }
+    },
+    "inner_focus": {
+      "turns": 255,
+      "sha256": "cd457c39d644b4e655812f00b59fcf79b012840e00cd5d57c6e9428d056740ce",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "checks": [
+            [
+              "attraction",
+              128
+            ]
+          ],
+          "blocked": "attraction",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "in_love",
+            "attraction_animation",
+            "attraction_roll",
+            "immobilized"
+          ]
+        },
+        "SLEEP_TALK": {
+          "checks": [
+            [
+              "attraction",
+              128
+            ]
+          ],
+          "blocked": "attraction",
+          "pp": 10,
+          "used": [],
+          "history": [],
+          "sleep": 0,
+          "paralyzed": true,
+          "self_hit": false,
+          "target_hp_lost": 0,
+          "failed": false,
+          "confusion_timer": 0,
+          "attracted": true,
+          "party_paralyzed": true,
+          "disable_timer": 0,
+          "speed_stage": 0,
+          "flags_at_message": [],
+          "flinched": false,
+          "recharging": false,
+          "events": [
+            "in_love",
+            "attraction_animation",
+            "attraction_roll",
+            "immobilized"
+          ]
+        }
+      }
+    }
+  }
+}

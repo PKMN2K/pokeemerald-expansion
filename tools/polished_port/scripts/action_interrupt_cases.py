@@ -15,7 +15,7 @@ TEXT_EVENTS = (
     ('self_hit', 'HurtItselfText', 'STRINGID_ITHURTCONFUSION'),
     ('in_love', 'InLoveWithText', 'STRINGID_PKMNINLOVE'),
     ('immobilized', 'InfatuationText', 'STRINGID_POLISHED_INFATUATION'),
-    ('flinch', 'FlinchedText', 'STRINGID_PKMNFLINCHED'),
+    ('flinch', 'FlinchedText', 'STRINGID_POLISHED_FLINCHED'),
     ('recharge', 'MustRechargeText', 'STRINGID_PKMNMUSTRECHARGE'),
     ('failed', 'ButItFailedText', 'STRINGID_BUTITFAILED'),
     ('frozen', 'FrozenSolidText', 'STRINGID_PKMNISFROZEN'),
@@ -39,6 +39,8 @@ class Trial(NamedTuple):
     setup: str = 'ordinary'
     thaw_roll: int | None = None
     damage_profile: str = 'staged'
+    flinch_ability: str | None = None
+    speed_stage: int = 0
 
     def moves(self):
         if not self.solo and self.move == 'SLEEP_TALK':

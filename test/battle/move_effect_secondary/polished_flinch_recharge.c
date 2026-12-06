@@ -39,8 +39,8 @@ SINGLE_BATTLE_TEST("Polished flinch recharge clears both source recharge moves a
         ANIMATION(ANIM_TYPE_MOVE, recharge, holder);
         ANIMATION(ANIM_TYPE_MOVE, flinch, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -126,8 +126,8 @@ SINGLE_BATTLE_TEST("Polished flinch recharge activates Steadfast instead of cons
         ANIMATION(ANIM_TYPE_MOVE, recharge, holder);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BITE, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -213,8 +213,8 @@ SINGLE_BATTLE_TEST("Polished flinch recharge flinches through Inner Focus suppre
         ANIMATION(ANIM_TYPE_MOVE, recharge, holder);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BITE, other);
         if (B_POLISHED_MOVE_BALANCE) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -294,8 +294,8 @@ SINGLE_BATTLE_TEST("Polished flinch recharge honors Shield Dust Covert Cloak and
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BITE, other);
         if (B_POLISHED_MOVE_BALANCE && mode == 3) {
-        if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-        else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
         if (holder == player) MESSAGE("Wobbuffet must recharge!");
         else MESSAGE("The opposing Wobbuffet must recharge!");
@@ -451,8 +451,8 @@ SINGLE_BATTLE_TEST("Polished flinch recharge integrates the source item and Sten
         TURN { MOVE(other, MOVE_CELEBRATE); MOVE(holder, MOVE_TACKLE); }
     } SCENE {
         if (B_POLISHED_MOVE_BALANCE) {
-            if (holder == player) MESSAGE("Wobbuffet flinched and couldn't move!");
-            else MESSAGE("The opposing Wobbuffet flinched and couldn't move!");
+            if (holder == player) MESSAGE("Wobbuffet flinched!");
+            else MESSAGE("The opposing Wobbuffet flinched!");
         } else {
             if (holder == player) MESSAGE("Wobbuffet must recharge!");
             else MESSAGE("The opposing Wobbuffet must recharge!");
