@@ -20,7 +20,7 @@ from trainer_pivot_cases import L_BUTTON, R_BUTTON, release_move_records, wait_f
 from trainer_transform_cases import select_next_move
 
 
-def link(directory, groups, targets, *, trace_confusion=False):
+def link(directory, groups, targets, *, trace_confusion=False, damage_fixture=None):
     code = (ROOT / 'tools/polished_port/tests/action_interrupt_fixture.c').read_text()
     trials, ends = [], []
     for _, group in groups:
@@ -36,9 +36,12 @@ def link(directory, groups, targets, *, trace_confusion=False):
     code = code.replace('/* TEXT IDS */', ', '.join(string for _, _, string in text_events))
     code = code.replace('/* MOVE IDS */', ', '.join(targets.values()))
     code = code.replace('/* GROUP ENDS */', ', '.join(map(str, ends))).replace('/* TRIALS */', ',\n'.join(trials))
-    return compile_probe(ROOT, directory, code, wrap=('RandomByteBelow', 'RandomUniform', 'DoAttackCanceler',
-                                                       'BtlController_EmitChooseAction', 'BtlController_EmitPrintString',
-                                                       'LaunchStatusAnimation', 'CreateAbilityPopUp'))
+    wrap = ('RandomByteBelow', 'RandomUniform', 'DoAttackCanceler', 'BtlController_EmitChooseAction',
+            'BtlController_EmitPrintString', 'LaunchStatusAnimation', 'CreateAbilityPopUp')
+    if damage_fixture is not None:
+        code = '#define TEST_CONFUSION_DAMAGE\n' + code.replace('/* OPTIONAL DAMAGE FIXTURE */', damage_fixture)
+        wrap += ('CalculateMoveDamage', 'BtlController_EmitSetMonData')
+    return compile_probe(ROOT, directory, code, wrap=wrap)
 
 
 def press_trial(game, n):

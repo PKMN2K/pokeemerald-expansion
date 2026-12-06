@@ -1,0 +1,467 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "vectors": {
+    "player": {
+      "cases": 8112,
+      "sha256": "8f111cf6423b4d0df1dfa38394e8722ed9215dc764191ea7b798cafc03084500",
+      "samples": {
+        "1,1,1,0,12": 2,
+        "50,255,256,9,4": 89,
+        "100,511,512,6,6": 35,
+        "100,65535,1,12,0": 65280
+      }
+    },
+    "trainer": {
+      "cases": 8112,
+      "sha256": "8f111cf6423b4d0df1dfa38394e8722ed9215dc764191ea7b798cafc03084500",
+      "samples": {
+        "1,1,1,0,12": 2,
+        "50,255,256,9,4": 89,
+        "100,511,512,6,6": 35,
+        "100,65535,1,12,0": 65280
+      }
+    }
+  },
+  "groups": {
+    "moves": {
+      "turns": 255,
+      "sha256": "85893a6f0ba879ce88936980c6ff7866bf50584783e4656b6e2a66e98806e2ba",
+      "samples": {
+        "SEISMIC_TOSS": {
+          "damage": 89,
+          "hp_before": 300,
+          "hp_after": 211,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "SLEEP_TALK": {
+          "damage": 89,
+          "hp_before": 300,
+          "hp_after": 211,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "STRUGGLE": {
+          "damage": 89,
+          "hp_before": 300,
+          "hp_after": 211,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        }
+      }
+    },
+    "self_hit_bytes": {
+      "turns": 85,
+      "sha256": "68bcee1c2bcfb9380d77dde13b1b8d4bc654f7f3e9dc9f1dbf7be191099df71c",
+      "samples": {
+        "0": {
+          "damage": 89,
+          "hp_before": 300,
+          "hp_after": 211,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            0
+          ]
+        },
+        "84": {
+          "damage": 89,
+          "hp_before": 300,
+          "hp_after": 211,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        }
+      }
+    },
+    "controls": {
+      "turns": 120,
+      "sha256": "148f09fd99a830f5cbd541f115fd3855f9efe7081021e91d887f0039059cb5de",
+      "samples": {
+        "staged_ordinary_player_first": {
+          "damage": 89,
+          "hp_before": 300,
+          "hp_after": 211,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "staged_substitute_trainer_second": {
+          "damage": 89,
+          "hp_before": 300,
+          "hp_after": 211,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "odd_stats_ordinary_player_first": {
+          "damage": 15,
+          "hp_before": 300,
+          "hp_after": 285,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "odd_stats_substitute_trainer_second": {
+          "damage": 15,
+          "hp_before": 300,
+          "hp_after": 285,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "low_attack_ordinary_player_first": {
+          "damage": 2,
+          "hp_before": 300,
+          "hp_after": 298,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "low_attack_substitute_trainer_second": {
+          "damage": 2,
+          "hp_before": 300,
+          "hp_after": 298,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "halve_twice_ordinary_player_first": {
+          "damage": 35,
+          "hp_before": 300,
+          "hp_after": 265,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "halve_twice_substitute_trainer_second": {
+          "damage": 35,
+          "hp_before": 300,
+          "hp_after": 265,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "burn_and_guts_ordinary_player_first": {
+          "damage": 99,
+          "hp_before": 300,
+          "hp_after": 201,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "burn_and_guts_substitute_trainer_second": {
+          "damage": 99,
+          "hp_before": 300,
+          "hp_after": 201,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "self_unaware_ordinary_player_first": {
+          "damage": 99,
+          "hp_before": 300,
+          "hp_after": 201,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "self_unaware_substitute_trainer_second": {
+          "damage": 99,
+          "hp_before": 300,
+          "hp_after": 201,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "one_hp_left_ordinary_player_first": {
+          "damage": 19,
+          "hp_before": 20,
+          "hp_after": 1,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "one_hp_left_substitute_trainer_second": {
+          "damage": 19,
+          "hp_before": 20,
+          "hp_after": 1,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "exact_ko_ordinary_player_first": {
+          "damage": 19,
+          "hp_before": 19,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "exact_ko_substitute_trainer_second": {
+          "damage": 19,
+          "hp_before": 19,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "sash_ordinary_player_first": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "FOCUS_SASH",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "sash_substitute_trainer_second": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "FOCUS_SASH",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "band_ordinary_player_first": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "FOCUS_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "band_substitute_trainer_second": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "FOCUS_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "sturdy_ordinary_player_first": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "NONE",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "sturdy_substitute_trainer_second": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "NONE",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "endure_ordinary_player_first": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "NONE",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "endure_substitute_trainer_second": {
+          "damage": 89,
+          "hp_before": 1,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "NONE",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "below_signed_limit_ordinary_player_first": {
+          "damage": 32765,
+          "hp_before": 300,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "below_signed_limit_substitute_trainer_second": {
+          "damage": 32765,
+          "hp_before": 300,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "above_signed_limit_ordinary_player_first": {
+          "damage": 32769,
+          "hp_before": 200,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "above_signed_limit_substitute_trainer_second": {
+          "damage": 32769,
+          "hp_before": 200,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "saturated_ordinary_player_first": {
+          "damage": 65280,
+          "hp_before": 300,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 0,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        },
+        "saturated_substitute_trainer_second": {
+          "damage": 65280,
+          "hp_before": 300,
+          "hp_after": 0,
+          "target_hp_lost": 0,
+          "substitute_hp": 30,
+          "item": "CHOICE_BAND",
+          "pp": 10,
+          "rolls": [
+            84
+          ]
+        }
+      }
+    }
+  }
+}

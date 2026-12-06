@@ -38,6 +38,7 @@ class Trial(NamedTuple):
     solo: bool = False
     setup: str = 'ordinary'
     thaw_roll: int | None = None
+    damage_profile: str = 'staged'
 
     def moves(self):
         if not self.solo and self.move == 'SLEEP_TALK':

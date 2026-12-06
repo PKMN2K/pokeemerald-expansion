@@ -1247,9 +1247,8 @@ static void Cmd_datahpupdate(void)
     if (gBattleStruct->passiveHpUpdate[battler] < 0)
     {
         // Negative damage is HP gain
-        gBattleMons[battler].hp += -gBattleStruct->passiveHpUpdate[battler];
-        if (gBattleMons[battler].hp > gBattleMons[battler].maxHP)
-            gBattleMons[battler].hp = gBattleMons[battler].maxHP;
+        gBattleMons[battler].hp = min(gBattleMons[battler].maxHP,
+            gBattleMons[battler].hp - gBattleStruct->passiveHpUpdate[battler]);
         // CheckEnigmaBerry precedes the source's Berserk threshold decision.
         // Other healing berries run after that decision, including the final
         // ordinary berry heal of a multihit move. The held item is still present

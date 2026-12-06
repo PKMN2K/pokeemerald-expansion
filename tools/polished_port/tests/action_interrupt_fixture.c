@@ -52,6 +52,8 @@ EWRAM_DATA volatile u16 gInterruptEvents[16][2] = {};
 EWRAM_DATA volatile u8 gInterruptEventCount = 0;
 EWRAM_DATA volatile u8 gFreezeStatusAtMessage[2] = {}, gFreezeMessageCount = 0;
 
+/* OPTIONAL DAMAGE FIXTURE */
+
 const volatile u32 gInterruptLayout[] = {
     sizeof(struct BattlePokemon), offsetof(struct BattlePokemon, hp),
     offsetof(struct BattlePokemon, pp), offsetof(struct BattlePokemon, status1),
@@ -134,6 +136,9 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
         }
         if (sTrial->attracted)
             gBattleMons[sActor].volatiles.infatuation = GetOppositeBattler(sActor) + 1;
+#ifdef TEST_CONFUSION_DAMAGE
+        PrepareDamageBattler();
+#endif
         sPrepared = TRUE;
     }
     if (TRACE_CONFUSION && gInterruptChosen)
@@ -247,4 +252,7 @@ void CB2_MoveMachineAudit(void)
     SetMonData(actor, MON_DATA_PP1, &(u8){10});
     u32 status = sTrial->frozen ? STATUS1_FREEZE : sTrial->paralyzed ? STATUS1_PARALYSIS : sTrial->sleep;
     SetMonData(actor, MON_DATA_STATUS, &status);
+#ifdef TEST_CONFUSION_DAMAGE
+    PrepareDamageParty(actor);
+#endif
 }

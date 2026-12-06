@@ -3605,9 +3605,8 @@ static bool32 TryMoveDamageUpdate(struct BattleCalcValues *cv)
         if (gBattleStruct->moveDamage[cv->battlerDef] < 0)
         {
             // Negative damage is HP gain
-            gBattleMons[cv->battlerDef].hp += -gBattleStruct->moveDamage[cv->battlerDef];
-            if (gBattleMons[cv->battlerDef].hp > gBattleMons[cv->battlerDef].maxHP)
-                gBattleMons[cv->battlerDef].hp = gBattleMons[cv->battlerDef].maxHP;
+            gBattleMons[cv->battlerDef].hp = min(gBattleMons[cv->battlerDef].maxHP,
+                gBattleMons[cv->battlerDef].hp - gBattleStruct->moveDamage[cv->battlerDef]);
         }
         else
         {

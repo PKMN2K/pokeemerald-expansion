@@ -24,13 +24,14 @@ import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
+import confusion_damage as damage_turns
 import confusion_turns
 import freeze_turns
 
 
 def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False,
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
-           sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False):
+           sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -78,8 +79,9 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         finally:
             mem[bank, addr:addr + 2] = original
 
-    def run_to(label, limit, *, advance_text=False):
+    def run_to(label, limit, *, advance_text=False, offset=0):
         bank, addr = labels[label]
+        addr += offset
         for frame in range(limit):
             if advance_text and frame % 8 == 0:
                 emu.button('a', delay=2)
@@ -640,6 +642,137 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
         return menus
 
+    def confusion_damage_record():
+        def put_word(label, value):
+            put(label, value >> 8, value & 255)
+
+        def word(label):
+            return int.from_bytes(bytes(read(label, 2)), 'big')
+
+        def user_stats(trainer, level, attack, defense, astage, dstage):
+            active, side = ('wEnemyMon', 'wEnemy') if trainer else ('wBattleMon', 'wPlayer')
+            put(active + 'Level', level)
+            put_word(active + 'Attack', attack)
+            put_word(active + 'Defense', defense)
+            put(side + 'AtkLevel', astage + 1)
+            put(side + 'DefLevel', dstage + 1)
+
+        # Run the two consecutive damage routines from HitConfusion, returning
+        # to a WRAM loop. The original arithmetic, banks and registers run in PyBoy.
+        bank, hit = labels['HitSelfInConfusion']
+        calc_bank, calc = labels['ConfusedDamageCalc']
+        assert bank == calc_bank
+        mem[0xffff] = 0
+        mem[0xff70] = 1
+        mem[0x2000] = bank
+        put('hROMBank', bank)
+        put('wMoveHitState', 0)
+        stub = 0xc080
+        mem[stub:stub + 9] = [0xf3, 0xcd, hit & 255, hit >> 8, 0xcd, calc & 255, calc >> 8, 0x18, 0xfe]
+        matrices = {}
+        for trainer, role in enumerate(('player', 'trainer')):
+            put('hBattleTurn', trainer)
+            user_stats(not trainer, 1, 1, 255, 0, 12)
+            damages = []
+            for inputs in damage_turns.confusion_inputs():
+                user_stats(trainer, *inputs)
+                emu.register_file.SP = 0xc0f0
+                emu.register_file.PC = stub
+                for _ in range(8):
+                    emu.tick(1, False)
+                    if emu.register_file.PC == stub + 7:
+                        break
+                else:
+                    raise RuntimeError((role, inputs, 'confusion calculation did not return'))
+                assert emu.register_file.SP == 0xc0f0 and read('hROMBank') == [bank]
+                damages.append(word('wCurDamage'))
+            matrices[role] = damage_turns.vector_record(damages)
+        assert matrices['player'] == matrices['trainer']
+
+        # At the Fight menu the trainer has already chosen Seismic Toss or
+        # Splash. Both sides' real turn order and HP subtraction still execute.
+        menus = action_menus('SEISMIC_TOSS')
+        names = {row['source_move']: row['source_id'] for row in identities}
+        hit_bank, start_addr = labels['HitConfusion']
+        subtract = labels['TakeOpponentDamage'][1]
+        raise_sub = labels['BattleCommand_raisesub'][1]
+        code = bytes(mem[hit_bank, start_addr:start_addr + 70])
+        op = bytes([0xcd, subtract & 255, subtract >> 8, 0xc3, raise_sub & 255, raise_sub >> 8])
+        calls = bytes([0xcd, hit & 255, hit >> 8, 0xcd, calc & 255, calc >> 8])
+        assert code.count(calls) == code.count(op) == 1 and code.index(calls) < code.index(op)
+        write_offset = code.index(op)
+        label = 'BattleCommand_checkturn.not_frozen'
+        check_bank, check_addr = labels[label]
+        random_addr = labels['BattleRandom'][1]
+        comparison = bytes([0xcd, random_addr & 255, random_addr >> 8, 0xfe, 85])
+        code = bytes(mem[check_bank, check_addr:check_addr + 90])
+        assert code.count(comparison) == 1
+
+        def supply_roll(_):
+            emu.register_file.A = trial.rolls[0]
+            rolls.append((read('hBattleTurn')[0], emu.register_file.A))
+
+        def record_pre_write(_):
+            inputs = (read(active + 'Level')[0], word(active + 'Attack'), word(active + 'Defense'),
+                      read(side + 'AtkLevel')[0] - 1, read(side + 'DefLevel')[0] - 1, word(active + 'MaxHP'),
+                      read(side + 'Ability')[0], read(active + 'Item')[0], bool(read(active + 'Status')[0] & 0x10),
+                      bool(read(side + 'SubStatus1')[0] & 0x20))
+            before.append((word('wCurDamage'), word(active + 'HP'), inputs))
+
+        def selected(_):
+            turn = read('hBattleTurn')[0]
+            order.append(turn)
+            if turn == int(trial.trainer) and profile.endure:
+                put(side + 'SubStatus1', read(side + 'SubStatus1')[0] | 0x20)
+
+        groups = {}
+        with observe(label, code.index(comparison) + 3, supply_roll), observe('CheckTurn', 0, selected), \
+                observe('HitConfusion', write_offset, record_pre_write), breakpoint('HitConfusion', write_offset + 3):
+            for name, trials in damage_turns.groups(names):
+                rows = []
+                for key, trial in trials:
+                    profile = damage_turns.PROFILES[trial.damage_profile]
+                    snap = menus[trial.trainer, trial.first]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    active, other = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    side = 'wEnemy' if trial.trainer else 'wPlayer'
+                    party = 'wOTPartyMon1' if trial.trainer else 'wPartyMon1'
+                    for mon_label in (active, party):
+                        put(mon_label + 'Moves', names[trial.move], 0, 0, 0)
+                        put(mon_label + 'PP', 10, 0, 0, 0)
+                        put(mon_label + 'Item', items[profile.item])
+                        put(mon_label + 'Status', 0x10 if profile.burn else 0)
+                        put_word(mon_label + 'HP', profile.hp)
+                        put_word(mon_label + 'MaxHP', profile.max_hp)
+                    user_stats(trial.trainer, profile.level, profile.attack, profile.defense, profile.attack_stage, profile.defense_stage)
+                    put(side + 'Ability', abilities.index(profile.ability))
+                    put(side + 'ConfuseCount', 2)
+                    put(side + 'SubStatus3', read(side + 'SubStatus3')[0] | 0x80)
+                    if trial.setup == 'substitute':
+                        put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x10)
+                        put_word(side + 'SubstituteHP', 30)
+                    rolls, before, order = [], [], []
+                    other_hp = word(other + 'HP')
+                    run_to('HitConfusion', 3400, advance_text=True, offset=write_offset + 3)
+                    (roller, roll), = rolls
+                    assert (roller, roll) == (int(trial.trainer), trial.rolls[0]), (name, key, 'self-hit draw', rolls)
+                    assert order[-1] == int(trial.trainer) and order.count(int(trial.trainer)) == 1, (name, key, order)
+                    if name == 'controls':
+                        assert len(order) == (1 if trial.first else 2), (name, key, order)
+                    assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [names[trial.move]], (name, key, 'chosen move')
+                    (raw, hp_before, inputs), = before
+                    wanted_inputs = (*profile[:5], profile.max_hp, abilities.index(profile.ability), items[profile.item], profile.burn, profile.endure)
+                    assert inputs == wanted_inputs, (name, key, 'damage inputs', inputs, wanted_inputs)
+                    assert read(active + 'Item') == [items[profile.item]], (name, key, 'held item')
+                    state = dict(damage=raw, hp_before=hp_before, hp_after=word(active + 'HP'), target_hp_lost=other_hp - word(other + 'HP'),
+                                 substitute_hp=word(side + 'SubstituteHP'), item=profile.item, pp=read(active + 'PP')[0], rolls=[roll])
+                    assert state == damage_turns.expected_turn(trial, raw), (name, key, state)
+                    rows.append((key, state))
+                groups[name] = damage_turns.pack(name, rows)
+                print(f'Recorded {len(rows)} cartridge self-hits for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, vectors=matrices, groups=groups)
+
     def interrupted_actions(suite):
         presentation = suite is not interrupts
         trials = list(suite.groups([row['source_move'] for row in identities]))
@@ -1036,6 +1169,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         emu.save_state(boot)
         if sleep_rolls:
             return sleep_durations()
+        if confusion_damage:
+            return confusion_damage_record()
         if confused_turns:
             return interrupted_actions(confusion_turns)
         if frozen_turns:
@@ -1166,6 +1301,7 @@ if __name__ == '__main__':
     modes.add_argument('--called-skill-swap', action='store_true', help='Record Sleep Talk and Metronome calling Skill Swap.')
     modes.add_argument('--short-sleep-talk', action='store_true', help='Record short Sleep Talk move lists and live Eject Pack controls.')
     modes.add_argument('--three-move-sleep-talk', action='store_true', help='Record three-slot reads and called moves in live trainer battles.')
+    modes.add_argument('--confusion-damage', action='store_true', help='Record exact confusion damage and HP writes.')
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--freeze-turns', action='store_true', help='Record frozen moves, thaw rolls and status messages.')
     modes.add_argument('--sleep-presentation', action='store_true', help='Record sleep animations, wake announcements and selected moves.')
@@ -1182,6 +1318,8 @@ if __name__ == '__main__':
         reference = short_lists.REFERENCE
     if args.three_move_sleep_talk:
         reference = triples.REFERENCE
+    if args.confusion_damage:
+        reference = damage_turns.REFERENCE
     if args.confusion_turns:
         reference = confusion_turns.REFERENCE
     if args.freeze_turns:
@@ -1198,13 +1336,16 @@ if __name__ == '__main__':
                       late_swaps=args.late_skill_swap, called_swaps=args.called_skill_swap, delayed_traces=args.delayed_traces,
                       short_talk=args.short_sleep_talk, three_talk=args.three_move_sleep_talk, four_talk=args.four_move_sleep_talk,
                       action_interrupts=args.action_interrupts, sleep_rolls=args.sleep_durations,
-                      sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns)
+                      sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns,
+                      confusion_damage=args.confusion_damage)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
     elif observed != json.loads(reference.read_text()):
         raise ValueError('Release entry observations differ from the recorded fixture.')
-    if args.confusion_turns:
+    if args.confusion_damage:
+        print('Verified the cartridge confusion damage matrix and self-hit HP writes.')
+    elif args.confusion_turns:
         print('Verified cartridge confusion checks and presentation.')
     elif args.freeze_turns:
         print('Verified the cartridge freeze, thaw and presentation results.')

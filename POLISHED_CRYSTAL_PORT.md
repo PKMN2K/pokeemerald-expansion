@@ -1655,6 +1655,11 @@ roll. When the counter expires, it “is confused no more!” and skips that rol
 The cartridge and GBA replays cover all 255 moves and all 256 roll values.
 [Confusion turn results](tools/polished_port/BATTLE_PARITY_PLAN.md#confusion-before-a-move).
 
+The existing GBA self-hit damage calculation matched the cartridge on 8,112 inputs
+for each battler. The GBA now carries large damage values through to the HP
+write without changing their sign. Another 460 self-hits checked HP loss,
+including lethal hits through Substitute and Focus Sash. [Confusion damage results](tools/polished_port/BATTLE_PARITY_PLAN.md#confusion-self-hit-damage).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The

@@ -128,17 +128,31 @@ WILD_BATTLE_TEST("Polished obedience napping overwrites poison below the source 
 WILD_BATTLE_TEST("Polished obedience self damage occurs between the two source outcome boundaries")
 {
     u32 otId = 1, roll = 90;
+    bool32 boosted = FALSE;
     PARAMETRIZE { roll = 90; }
     PARAMETRIZE { roll = 179; }
     PARAMETRIZE { roll = 180; }
+    PARAMETRIZE { boosted = TRUE; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { MaxHP(1000); HP(1000); Ability(ABILITY_NONE); MovesWithPP({MOVE_GROWL, 10}); }
+        PLAYER(SPECIES_WOBBUFFET) {
+            MaxHP(1000); HP(1000); Ability(ABILITY_NONE);
+            if (boosted) {
+                Level(100); Attack(255); Defense(1);
+                MovesWithPP({MOVE_GROWL, 10}, {MOVE_BELLY_DRUM, 10});
+            } else {
+                MovesWithPP({MOVE_GROWL, 10});
+            }
+        }
         if (B_POLISHED_MOVE_BALANCE) SetMonData(&PLAYER_PARTY[0], MON_DATA_OT_ID, &otId);
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
+        if (boosted) {
+            TURN { MOVE(player, MOVE_BELLY_DRUM, WITH_RNG(RNG_POLISHED_OBEDIENCE_FIRST, 0)); }
+        }
         TURN { MOVE(player, MOVE_GROWL, WITH_RNG(RNG_POLISHED_OBEDIENCE_OUTCOME, roll)); }
     } THEN {
-        if (B_POLISHED_MOVE_BALANCE && roll < 180) EXPECT_LT(player->hp, 1000);
+        if (boosted) EXPECT_EQ(player->hp, B_POLISHED_MOVE_BALANCE ? 0 : 500); // 34,274 raw self-damage
+        else if (B_POLISHED_MOVE_BALANCE && roll < 180) EXPECT_LT(player->hp, 1000);
         else EXPECT_EQ(player->hp, 1000);
         EXPECT_EQ(player->pp[0], B_POLISHED_MOVE_BALANCE ? 10 : 9);
     }
