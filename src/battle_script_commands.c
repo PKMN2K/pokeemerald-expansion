@@ -1959,6 +1959,12 @@ static void Cmd_setadditionaleffects(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+void BS_JumpIfPolishedAction(void)
+{
+    NATIVE_ARGS(const u8 *jump);
+    gBattlescriptCurrInstr = UsesPolishedActionRules(gCurrentMove) ? cmd->jump : cmd->nextInstr;
+}
+
 static void Cmd_seteffectprimary(void)
 {
     CMD_ARGS(u8 battler, u8 effectBattler);
@@ -11966,6 +11972,14 @@ void BS_PlayMoveAnimation(void)
     enum Move move = cmd->move;
     if (move == MOVE_NONE)
         move = gCurrentMove;
+
+    // Swagger plays its move through the stat script, bypassing attackanimation.
+    if (move == MOVE_SWAGGER && (gHitMarker & (HITMARKER_NO_ANIMATIONS | HITMARKER_DISABLE_ANIMATION))
+     && UsesPolishedActionRules(move))
+    {
+        gBattlescriptCurrInstr = cmd->nextInstr;
+        return;
+    }
 
     BtlController_EmitMoveAnimation(
         gBattlerAttacker,

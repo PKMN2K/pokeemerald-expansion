@@ -35,7 +35,14 @@ SINGLE_BATTLE_TEST("Swagger raises the target's Attack even when protected Own T
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SWAGGER, player);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
-        ABILITY_POPUP(opponent, ABILITY_OWN_TEMPO);
+        if (B_POLISHED_MOVE_BALANCE) {
+            NONE_OF {
+                ABILITY_POPUP(opponent, ABILITY_OWN_TEMPO);
+                MESSAGE("The opposing Slowbro cannot be confused!");
+            }
+        } else {
+            ABILITY_POPUP(opponent, ABILITY_OWN_TEMPO);
+        }
     } THEN {
         EXPECT_EQ(opponent->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 2);
         EXPECT(opponent->volatiles.confusionTimer == 0);

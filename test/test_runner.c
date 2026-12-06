@@ -1084,12 +1084,12 @@ u32 RandomUniform(enum RandomTag tag, u32 lo, u32 hi)
         return RandomUniformDefault(tag, lo, hi);
 }
 
-u32 PolishedRampageDuration(enum RandomTag tag)
+u32 PolishedRampageOrConfusionTurns(enum RandomTag tag)
 {
     void *caller = __builtin_extract_return_addr(__builtin_return_address(0));
     if (gTestRunnerState.test->runner->randomUniform)
         return gTestRunnerState.test->runner->randomUniform(tag, 2, tag == RNG_RAMPAGE_TURNS ? 3 : 5, NULL, caller);
-    return PolishedRampageDurationDefault(tag);
+    return PolishedRampageOrConfusionTurnsDefault(tag);
 }
 
 u32 PolishedSleepTurns(u32 minimum, u32 maximum)

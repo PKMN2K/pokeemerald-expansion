@@ -25,6 +25,7 @@ import action_interrupt_cases as interrupts
 import attraction_paralysis
 import flinch_recharge_turns
 import rampage_turns
+import confusion_duration as inflicted_confusion
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -35,7 +36,7 @@ import freeze_turns
 def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False,
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
-           late_checks=False, early_checks=False, rampage=False):
+           late_checks=False, early_checks=False, rampage=False, confusion_duration=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -645,6 +646,112 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 menus[trainer, first] = menu
 
         return menus
+
+    def confusion_duration_record():
+        groups = list(inflicted_confusion.groups())
+        menus = {}
+        for move, trainer, scenes in sorted({(t.move, t.trainer, t.scenes) for _, rows in groups for _, t in rows}):
+            prepare_talk(move, trainer, 0, False, 'SLOWBRO', 'REGENERATOR', [moves[move], 0, 0, 0],
+                         menu_only=True, initial_status=0, scenes=scenes)
+            snap = io.BytesIO()
+            emu.save_state(snap)
+            menus[move, trainer, scenes] = snap
+
+        text = {labels[label][1]: event for label, event in [
+            ('BecameConfusedText', 'confused'), ('AlreadyConfusedText', 'already'),
+            ('DoesntAffectText', 'unaffected'), ('SafeguardProtectText', 'safeguard')]}
+
+        def actor():
+            return read('hBattleTurn') == [int(trial.trainer)]
+
+        def selected(_):
+            order.append(read('hBattleTurn')[0])
+            if actor():
+                assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [moves[trial.move]]
+                # Insert guards after the target's Splash so it cannot spend a confusion turn.
+                if trial.setup == 'already':
+                    put(other + 'SubStatus3', read(other + 'SubStatus3')[0] | 0x80)
+                    put(other + 'ConfuseCount', 4)
+                if trial.setup in ('safeguard', 'guard_tempo'):
+                    put(other + 'Guards', 5)
+                if trial.setup in ('own_tempo', 'guard_tempo'):
+                    put(other + 'Ability', abilities.index('OWN_TEMPO'))
+                if trial.setup == 'shield_dust':
+                    put(other + 'Ability', abilities.index('SHIELD_DUST'))
+                if trial.setup == 'covert_cloak':
+                    put(target + 'Item', items['COVERT_CLOAK'])
+
+        def duration(_):
+            assert actor()
+            events.append(['duration', trial.byte])
+            emu.register_file.A = trial.byte
+
+        def secondary(_):
+            if actor() and trial.move in inflicted_confusion.DAMAGING:
+                emu.register_file.A = 99 if trial.setup == 'no_proc' else 0
+
+        def used(_):
+            if actor():
+                events.append('used')
+
+        def animated(_):
+            anim = read('wFXAnimIDHi')[0] * 256 + read('wFXAnimIDLo')[0]
+            if anim == 0x10e:
+                events.append('animation')
+            elif anim == moves[trial.move] and actor():
+                events.append('move')
+
+        def ability(_):
+            if read(other + 'Ability') == [abilities.index('OWN_TEMPO')]:
+                events.append('own_tempo')
+
+        def textbox(_):
+            event = text.get(emu.register_file.HL)
+            if event:
+                assert actor(), (key, event)
+                events.append(event)
+
+        result = {}
+        with ExitStack() as hooks:
+            for label, callback in [('CheckTurn', selected), ('DisplayUsedMoveText', used),
+                                    ('StdBattleTextbox', textbox), ('RunBattleAnimScript', animated),
+                                    ('ShowEnemyAbilityActivation', ability)]:
+                hooks.enter_context(observe(label, 0, callback))
+            # Supply inputs only at the returns from the two release RNG calls.
+            for label, routine, suffix, callback in [
+                    ('FinishConfusingTarget.got_confuse_count', 'BattleRandom', [0xe6, 3], duration),
+                    ('_CheckEffectChance.skip_serene_grace', 'BattleRandomRange', [0xb8], secondary)]:
+                bank, addr = labels[label]
+                rng = labels[routine][1]
+                code = bytes(mem[bank, addr:addr + 16])
+                pattern = bytes([0xcd, rng & 255, rng >> 8, *suffix])
+                assert code.count(pattern) == 1, label
+                hooks.enter_context(observe(label, code.index(pattern) + 3, callback))
+            for name, cases in groups:
+                rows = []
+                for key, trial in cases:
+                    snap = menus[trial.move, trial.trainer, trial.scenes]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side, other = ('wEnemy', 'wPlayer') if trial.trainer else ('wPlayer', 'wEnemy')
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    put(side + 'Ability', abilities.index('NO_GUARD'))
+                    put(active + 'Attack', 0, 1)
+                    put(active + 'SpAtk', 0, 1)
+                    order, events = [], []
+                    hp = read(target + 'HP', 2)
+                    attack = read(other + 'AtkLevel')[0]
+                    stop('BattleTurn')
+                    assert order == [1 - int(trial.trainer), int(trial.trainer)], (name, key, order)
+                    assert any(read(target + 'HP', 2)) and read('wCurOTMon') == [0]
+                    timer = read(other + 'ConfuseCount')[0] if read(other + 'SubStatus3')[0] & 0x80 else 0
+                    row = dict(events=events, confused=timer, pp=read(active + 'PP')[0],
+                               hit=read(target + 'HP', 2) < hp, attack=read(other + 'AtkLevel')[0] - attack)
+                    assert row == inflicted_confusion.expected(trial), (name, key, row, inflicted_confusion.expected(trial))
+                    rows.append((key, row))
+                result[name] = inflicted_confusion.pack(name, rows)
+                print(f'Recorded {len(rows)} confusion turns for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def rampage_record():
         groups = list(rampage_turns.groups())
@@ -1337,6 +1444,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if confusion_duration:
+            return confusion_duration_record()
         if rampage:
             return rampage_record()
         if sleep_rolls:
@@ -1481,6 +1590,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--confusion-duration', action='store_true', help='Record move-inflicted confusion.')
     modes.add_argument('--rampage', action='store_true', help='Record rampage locks, interruptions and fatigue.')
     modes.add_argument('--freeze-turns', action='store_true', help='Record frozen moves, thaw rolls and status messages.')
     modes.add_argument('--sleep-presentation', action='store_true', help='Record sleep animations, wake announcements and selected moves.')
@@ -1505,6 +1615,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.confusion_duration:
+        reference = inflicted_confusion.REFERENCE
     if args.rampage:
         reference = rampage_turns.REFERENCE
     if args.freeze_turns:
@@ -1523,7 +1635,7 @@ if __name__ == '__main__':
                       action_interrupts=args.action_interrupts, sleep_rolls=args.sleep_durations,
                       sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns,
                       confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis,
-                      early_checks=args.flinch_recharge, rampage=args.rampage)
+                      early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -1535,6 +1647,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.confusion_duration:
+        print('Verified cartridge move-inflicted confusion.')
     elif args.rampage:
         print('Verified cartridge rampage locks, interruptions and fatigue.')
     elif args.confusion_turns:

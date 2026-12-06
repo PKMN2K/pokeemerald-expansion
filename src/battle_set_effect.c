@@ -80,9 +80,15 @@ static void HandleSetEffectConfusion(struct BattleCalcValues *cv, struct SetEffe
     }
     else
     {
-        gBattleMons[se->effectBattler].volatiles.confusionTimer = RandomUniform(RNG_CONFUSION_TURNS, 2, B_CONFUSION_TURNS); // 2-5 turns
+        bool32 source = UsesPolishedActionRules(cv->move);
+        gBattleMons[se->effectBattler].volatiles.confusionTimer = source
+            ? PolishedRampageOrConfusionTurns(RNG_CONFUSION_TURNS)
+            : RandomUniform(RNG_CONFUSION_TURNS, 2, B_CONFUSION_TURNS);
         BattleScriptPush(se->script);
-        gBattlescriptCurrInstr = BattleScript_MoveEffectConfusion;
+        // Direct confusion rolls before AnimateCurrentMove. Damaging moves
+        // and Swagger already played their move animation before this point.
+        gBattlescriptCurrInstr = source && GetMoveEffect(cv->move) == EFFECT_CONFUSE
+            ? BattleScript_PolishedDirectConfusion : BattleScript_MoveEffectConfusion;
     }
 }
 

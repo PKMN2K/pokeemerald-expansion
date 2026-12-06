@@ -27,6 +27,7 @@ import action_interrupt_cases as interrupts
 import attraction_paralysis
 import flinch_recharge_turns
 import rampage_turns
+import confusion_duration
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -77,7 +78,7 @@ DOMAIN_CHECKS = {
          'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json', 'action-interrupts/report.json',
          'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json',
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
-         'flinch-recharge/report.json', 'rampage/report.json'],
+         'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -373,6 +374,19 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'confusion-duration':
+        release = json.loads(confusion_duration.REFERENCE.read_text())
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('incorrect source or production ROM for move-inflicted confusion')
+        groups = list(confusion_duration.groups())
+        expected = {name: confusion_duration.pack(name, [(key, confusion_duration.expected(t)) for key, t in rows])
+                    for name, rows in groups}
+        if (len(groups) != 10 or sum(len(rows) for _, rows in groups) != 2828
+                or any([t.byte for _, t in rows[:256] if t.move == name and t.setup == 'apply'] != list(range(256))
+                       for name, rows in groups)
+                or release['groups'] != expected or data.get('groups') != expected):
+            raise ValueError('incorrect confusion duration, guard, message, animation or Attack boost')
     if path.parent.name == 'confusion-damage':
         catalog = json.loads(MOVE_IDENTITIES.read_text())
         records = catalog['records'][1:]

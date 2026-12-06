@@ -181,13 +181,14 @@ void ShuffleN(void *data, size_t n, size_t size)
 __attribute__((weak, alias("RandomUniformDefault")))
 u32 RandomUniform(enum RandomTag tag, u32 lo, u32 hi);
 
-__attribute__((weak, alias("PolishedRampageDurationDefault")))
-u32 PolishedRampageDuration(enum RandomTag tag);
+__attribute__((weak, alias("PolishedRampageOrConfusionTurnsDefault")))
+u32 PolishedRampageOrConfusionTurns(enum RandomTag tag);
 
-u32 PolishedRampageDurationDefault(enum RandomTag tag)
+u32 PolishedRampageOrConfusionTurnsDefault(enum RandomTag tag)
 {
     // BattleCommand_rampage counts future actions. The GBA counter also
-    // includes this action. Fatigue takes the low two bits of a fresh byte.
+    // includes this action. Both fatigue and FinishConfusingTarget use the
+    // low two bits of one fresh byte for confusion.
     assertf(tag == RNG_RAMPAGE_TURNS || tag == RNG_CONFUSION_TURNS);
     return 2 + (Random() & (tag == RNG_RAMPAGE_TURNS ? 1 : 3));
 }

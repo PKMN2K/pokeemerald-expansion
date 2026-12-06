@@ -1,0 +1,778 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "SUPERSONIC": {
+      "battles": 276,
+      "sha256": "651ea2b06dcaca6131465179cb75ea173b6c4dcafb7edd0143e56db89cb58901",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            [
+              "duration",
+              3
+            ],
+            "move",
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "own_tempo",
+            "unaffected"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        }
+      }
+    },
+    "CONFUSE_RAY": {
+      "battles": 276,
+      "sha256": "651ea2b06dcaca6131465179cb75ea173b6c4dcafb7edd0143e56db89cb58901",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "apply_player_on": {
+          "events": [
+            "used",
+            [
+              "duration",
+              1
+            ],
+            "move",
+            "animation",
+            "confused"
+          ],
+          "confused": 3,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            [
+              "duration",
+              3
+            ],
+            "move",
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "already_player_on": {
+          "events": [
+            "used",
+            "already"
+          ],
+          "confused": 4,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "own_tempo",
+            "unaffected"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "safeguard_player_on": {
+          "events": [
+            "used",
+            "safeguard"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "guard_tempo_player_on": {
+          "events": [
+            "used",
+            "safeguard"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        }
+      }
+    },
+    "SWEET_KISS": {
+      "battles": 276,
+      "sha256": "651ea2b06dcaca6131465179cb75ea173b6c4dcafb7edd0143e56db89cb58901",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            [
+              "duration",
+              3
+            ],
+            "move",
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "own_tempo",
+            "unaffected"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 0
+        }
+      }
+    },
+    "PSYBEAM": {
+      "battles": 288,
+      "sha256": "8be58422856db19810eb558b514222c4afe45339e4c67577fe1c9cd7d99cd5c5",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              3
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        }
+      }
+    },
+    "CONFUSION": {
+      "battles": 288,
+      "sha256": "8be58422856db19810eb558b514222c4afe45339e4c67577fe1c9cd7d99cd5c5",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              3
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        }
+      }
+    },
+    "WATER_PULSE": {
+      "battles": 288,
+      "sha256": "8be58422856db19810eb558b514222c4afe45339e4c67577fe1c9cd7d99cd5c5",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              3
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        }
+      }
+    },
+    "DIZZY_PUNCH": {
+      "battles": 288,
+      "sha256": "8be58422856db19810eb558b514222c4afe45339e4c67577fe1c9cd7d99cd5c5",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              3
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        }
+      }
+    },
+    "DYNAMICPUNCH": {
+      "battles": 284,
+      "sha256": "5be94fb99df338e085ce9064afe479d2aa78bc5bf2d85cedb698b041031bdd17",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              3
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        }
+      }
+    },
+    "HURRICANE": {
+      "battles": 288,
+      "sha256": "8be58422856db19810eb558b514222c4afe45339e4c67577fe1c9cd7d99cd5c5",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "apply_player_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              1
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 3,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              3
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "already_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 4,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "safeguard_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "guard_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "shield_dust_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "covert_cloak_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        },
+        "no_proc_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": true,
+          "attack": 0
+        }
+      }
+    },
+    "SWAGGER": {
+      "battles": 276,
+      "sha256": "d6c916afa9da18cf5a5fdbdb764e2465587ed41f7361bb9df9d4ddc3920cccfa",
+      "samples": {
+        "0": {
+          "events": [
+            "used",
+            [
+              "duration",
+              0
+            ],
+            "confused"
+          ],
+          "confused": 2,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        },
+        "255": {
+          "events": [
+            "used",
+            [
+              "duration",
+              255
+            ],
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        },
+        "apply_player_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              1
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 3,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        },
+        "apply_trainer_on": {
+          "events": [
+            "used",
+            "move",
+            [
+              "duration",
+              3
+            ],
+            "animation",
+            "confused"
+          ],
+          "confused": 5,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        },
+        "already_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 4,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        },
+        "own_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        },
+        "safeguard_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        },
+        "guard_tempo_player_on": {
+          "events": [
+            "used",
+            "move"
+          ],
+          "confused": 0,
+          "pp": 9,
+          "hit": false,
+          "attack": 2
+        }
+      }
+    }
+  }
+}

@@ -1794,14 +1794,30 @@ BattleScript_EffectFocusEnergy::
 
 BattleScript_EffectConfuse::
 	attackcanceler
+	callnative BS_JumpIfPolishedAction
+	.4byte BattleScript_PolishedConfuse
 	jumpifability BS_TARGET, ABILITY_OWN_TEMPO, BattleScript_OwnTempoPrevents
 	jumpifvolatile BS_TARGET, VOLATILE_CONFUSION, BattleScript_AlreadyConfused
 	jumpifterrainaffected BS_TARGET, B_TERRAIN_MISTY, BattleScript_MistyTerrainPrevents
 	jumpifsafeguard BattleScript_SafeguardProtected
 	attackanimation
 	waitanimation
+BattleScript_ApplyConfusion:
 	seteffectprimary BS_ATTACKER, BS_TARGET, MOVE_EFFECT_CONFUSION
 	resultmessage
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
+
+BattleScript_PolishedConfuse:
+	jumpifsafeguard BattleScript_PolishedConfusionSafeguard
+	jumpifability BS_TARGET, ABILITY_OWN_TEMPO, BattleScript_PolishedOwnTempoPrevents
+	jumpifvolatile BS_TARGET, VOLATILE_CONFUSION, BattleScript_AlreadyConfused
+	jumpifterrainaffected BS_TARGET, B_TERRAIN_MISTY, BattleScript_MistyTerrainPrevents
+	goto BattleScript_ApplyConfusion
+
+BattleScript_PolishedOwnTempoPrevents:
+	call BattleScript_AbilityPopUp
+	printstring STRINGID_POLISHED_DOESNT_AFFECT
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_MoveEnd
 
@@ -3396,6 +3412,8 @@ BattleScript_GravityEnds::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_PolishedConfusionSafeguard:
+	copybyte sBATTLER, gBattlerTarget
 BattleScript_SafeguardProtected::
 	pause B_WAIT_TIME_SHORT
 	printstring STRINGID_PKMNUSEDSAFEGUARD
@@ -4667,6 +4685,9 @@ BattleScript_MoveEffectWrap::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_PolishedDirectConfusion::
+	attackanimation
+	waitanimation
 BattleScript_MoveEffectConfusion::
 	volatileanimation BS_EFFECT_BATTLER, VOLATILE_CONFUSION
 	printstring STRINGID_PKMNWASCONFUSED

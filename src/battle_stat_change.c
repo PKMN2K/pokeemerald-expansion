@@ -288,7 +288,8 @@ static bool32 CheckSpecificMoveCondition(struct BattleCalcValues *cv, struct Sta
     case EFFECT_SWAGGER:
         if (cv->abilities[cv->battlerDef] == ABILITY_OWN_TEMPO)
         {
-            if (!st->onlyChecking)
+            // Swagger uses confusetarget, which silently returns after the boost.
+            if (!st->onlyChecking && !UsesPolishedActionRules(cv->move))
             {
                 st->moveScript = BattleScript_SwaggerOwnTempoPrevents;
                 gBattlerAbility = cv->battlerDef;

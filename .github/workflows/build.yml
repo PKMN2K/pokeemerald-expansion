@@ -335,6 +335,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_rampage_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/rampage
 
+      - name: Replay confusion duration and protection for all ten release moves
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 20
+        run: python3 tools/polished_port/scripts/test_confusion_duration_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/confusion-duration
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

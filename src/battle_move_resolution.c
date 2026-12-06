@@ -2291,7 +2291,7 @@ static enum CancelerResult CancelerNoTarget(struct BattleCalcValues *cv)
     {
         gBattleMons[cv->battlerAtk].volatiles.multipleTurns = TRUE;
         gLockedMoves[cv->battlerAtk] = cv->move;
-        gBattleMons[cv->battlerAtk].volatiles.rampageTurns = PolishedRampageDuration(RNG_RAMPAGE_TURNS);
+        gBattleMons[cv->battlerAtk].volatiles.rampageTurns = PolishedRampageOrConfusionTurns(RNG_RAMPAGE_TURNS);
     }
 
     gBattleStruct->eventState.moveEndBlock = 0;
@@ -6278,7 +6278,7 @@ static enum MoveEndResult MoveEndRampage(struct BattleCalcValues *cv)
         {
             gBattleScripting.battler = cv->battlerAtk;
             gBattleMons[cv->battlerAtk].volatiles.confusionTimer = source
-                ? PolishedRampageDuration(RNG_CONFUSION_TURNS)
+                ? PolishedRampageOrConfusionTurns(RNG_CONFUSION_TURNS)
                 : RandomUniform(RNG_CONFUSION_TURNS, 2, B_CONFUSION_TURNS);
             BattleScriptCall(source ? BattleScript_PolishedRampageFatigue : BattleScript_ConfusionAfterRampage);
             result = MOVEEND_RESULT_BREAK;

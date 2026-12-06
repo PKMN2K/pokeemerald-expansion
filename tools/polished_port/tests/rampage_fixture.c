@@ -48,11 +48,11 @@ static void Observe(u8 event, u8 value)
     }
 }
 
-u32 __real_PolishedRampageDuration(enum RandomTag tag);
-u32 __wrap_PolishedRampageDuration(enum RandomTag tag)
+u32 __real_PolishedRampageOrConfusionTurns(enum RandomTag tag);
+u32 __wrap_PolishedRampageOrConfusionTurns(enum RandomTag tag)
 {
     if (!sTrial)
-        return __real_PolishedRampageDuration(tag);
+        return __real_PolishedRampageOrConfusionTurns(tag);
     bool32 length = tag == RNG_RAMPAGE_TURNS;
     if (gBattlerAttacker != sActor || (!length && tag != RNG_CONFUSION_TURNS)
      || (length && gBattleMons[GetOppositeBattler(sActor)].hp != sInitialHP))
@@ -64,7 +64,7 @@ u32 __wrap_PolishedRampageDuration(enum RandomTag tag)
     u32 byte = length ? sTrial->length : sTrial->fatigue;
     rng_value_t expected = {.a = 0x7a000000 | (byte << 16), .ctr = 1};
     gRngValue = expected;
-    u32 turns = __real_PolishedRampageDuration(tag);
+    u32 turns = __real_PolishedRampageOrConfusionTurns(tag);
     Observe(length ? LENGTH_BYTE : FATIGUE_BYTE, LocalRandom(&expected) & 0xff);
     if (memcmp(&expected, &gRngValue, sizeof(expected)))
         gRampageErrors++;

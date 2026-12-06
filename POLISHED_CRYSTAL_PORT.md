@@ -1677,6 +1677,12 @@ confusion, and shows the fatigue animation behind Substitute. The comparison
 covers 2,214 turns, including interrupted attacks and first-turn Protect.
 [Rampage results](tools/polished_port/BATTLE_PARITY_PLAN.md#rampage-length-and-fatigue).
 
+All ten moves that confuse a target use the release's two-to-five-turn
+counter. Direct confusion checks Safeguard before Own Tempo and names the
+protected target. Swagger retains its Attack boost when Own Tempo blocks
+confusion silently. The comparison covers 2,828 trainer turns.
+[Move-inflicted confusion results](tools/polished_port/BATTLE_PARITY_PLAN.md#move-inflicted-confusion).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The
