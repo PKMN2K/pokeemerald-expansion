@@ -770,6 +770,10 @@ AI_DOUBLE_BATTLE_TEST("Trainer Slide: Doubles: Self Last Low Hp")
 
 AI_DOUBLE_BATTLE_TEST("Trainer Slide: Doubles: Opponent Last Low Hp")
 {
+    u32 celebratePP;
+    PARAMETRIZE { celebratePP = 1; }
+    PARAMETRIZE { celebratePP = 0; }
+
     GIVEN {
         FLAG_SET(TESTING_FLAG_TRAINER_SLIDES);
         VAR_SET(TESTING_VAR_TRAINER_SLIDES, TRAINER_SLIDE_OPPONENT_LAST_LOW_HP);
@@ -777,14 +781,23 @@ AI_DOUBLE_BATTLE_TEST("Trainer Slide: Doubles: Opponent Last Low Hp")
         PLAYER(SPECIES_WOBBUFFET) { Defense(1); Speed(4); }
         PLAYER(SPECIES_WOBBUFFET) { Defense(1); Speed(3); Moves(MOVE_MEMENTO); }
         OPPONENT(SPECIES_WOBBUFFET) { Attack(999); Speed(2); }
-        OPPONENT(SPECIES_WOBBUFFET) { Attack(999); Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Attack(999); Speed(1); MovesWithPP({MOVE_CELEBRATE, celebratePP}); }
     } WHEN {
         TURN {
             MOVE(playerRight, MOVE_MEMENTO, target: playerLeft);
             EXPECT_MOVE(opponentLeft, MOVE_FALSE_SWIPE);
         }
     } SCENE {
-        MESSAGE("Trainer A: Opponent last Mon has < 26% HP.{PAUSE_UNTIL_PRESS}");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FALSE_SWIPE, opponentLeft);
+        HP_BAR(playerLeft, hp: 1);
+        if (celebratePP != 0) {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_CELEBRATE, opponentRight);
+            MESSAGE("Trainer A: Opponent last Mon has < 26% HP.{PAUSE_UNTIL_PRESS}");
+        } else {
+            // With no PP, Struggle deals over 32767 damage and ends the battle before the slide.
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_STRUGGLE, opponentRight);
+            HP_BAR(playerLeft, hp: 0);
+        }
         NONE_OF {
             MESSAGE("Trainer A: Opponent last Mon has < 26% HP.{PAUSE_UNTIL_PRESS}");
         }
