@@ -4420,8 +4420,14 @@ BattleScript_ThrashConfuses::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_PolishedRampageFatigue::
+	statusanimation BS_SCRIPTING, VOLATILE_CONFUSION, TRUE, STATUS_ANIM_ALLOW_SUBSTITUTE
+	waitstate
+	goto BattleScript_RampageFatigueText
+
 BattleScript_ConfusionAfterRampage::
 	volatileanimation BS_SCRIPTING, VOLATILE_CONFUSION
+BattleScript_RampageFatigueText:
 	printstring STRINGID_PKMNFATIGUECONFUSION
 	waitmessage B_WAIT_TIME_LONG
 	return

@@ -26,6 +26,7 @@ import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
 import attraction_paralysis
 import flinch_recharge_turns
+import rampage_turns
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -76,7 +77,7 @@ DOMAIN_CHECKS = {
          'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json', 'action-interrupts/report.json',
          'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json',
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
-         'flinch-recharge/report.json'],
+         'flinch-recharge/report.json', 'rampage/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -359,6 +360,19 @@ def check_probe(path, rom_hash, pin):
                 or [len(rows) for _, rows in groups] != [258, 258, 258, 258, 258, 4]
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect sleep duration, RNG consumption, PP or turn order')
+    if path.parent.name == 'rampage':
+        release = json.loads(rampage_turns.REFERENCE.read_text())
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('incorrect source or production ROM for rampage turns')
+        groups = list(rampage_turns.groups())
+        expected = {name: rampage_turns.pack(name, [(key, rampage_turns.expected(t)) for key, t in rows])
+                    for name, rows in groups}
+        if ([(v['battles'], v['turns']) for v in expected.values()] != [(256, 640)] * 3 + [(6, 6), (288, 288)]
+                or any(sorted(getattr(t, field) for _, t in rows) != list(range(256))
+                       for _, rows in groups[:3] for field in ('length', 'fatigue'))
+                or release['groups'] != expected or data.get('groups') != expected):
+            raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
     if path.parent.name == 'confusion-damage':
         catalog = json.loads(MOVE_IDENTITIES.read_text())
         records = catalog['records'][1:]

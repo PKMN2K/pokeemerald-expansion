@@ -152,6 +152,7 @@ extern const u8 BattleScript_PolishedFlinchedAndSteadfast[];
 extern const u8 BattleScript_PrintUproarOverTurns[];
 extern const u8 BattleScript_ThrashConfuses[];
 extern const u8 BattleScript_ConfusionAfterRampage[];
+extern const u8 BattleScript_PolishedRampageFatigue[];
 extern const u8 BattleScript_PolishedConfusionNotice[];
 extern const u8 BattleScript_PolishedConfusedNoMore[];
 extern const u8 BattleScript_DoSelfConfusionDmg[];

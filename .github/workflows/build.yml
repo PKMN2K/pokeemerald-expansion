@@ -330,6 +330,11 @@ jobs:
         timeout-minutes: 12
         run: python3 tools/polished_port/scripts/test_action_interrupts_emulator.py --flinch-recharge --driver /tmp/johto-demo-driver --output /tmp/johto-validation/flinch-recharge
 
+      - name: Replay Thrash, Petal Dance and Outrage through fatigue
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_rampage_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/rampage
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

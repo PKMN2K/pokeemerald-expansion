@@ -461,9 +461,9 @@ static void HandleSetEffectRemoveStatus(struct BattleCalcValues *cv, struct SetE
 
 static void HandleSetEffectThrash(struct BattleCalcValues *cv, struct SetEffect *se)
 {
-    // Petal Dance (dance move) doesn't lock mons that copy the move with Dancer
-    if (gSpecialStatuses[se->effectBattler].dancerUsedMove || gBattleMons[se->effectBattler].volatiles.rampageTurns
-     || (UsesPolishedActionRules(cv->move) && gBattleMons[se->effectBattler].status1 & STATUS1_SLEEP))
+    // Source moves checked the lock before accuracy. Dancer copies never lock.
+    if (UsesPolishedActionRules(cv->move) || gSpecialStatuses[se->effectBattler].dancerUsedMove
+     || gBattleMons[se->effectBattler].volatiles.rampageTurns)
     {
         gBattlescriptCurrInstr = se->script;
     }
@@ -471,7 +471,7 @@ static void HandleSetEffectThrash(struct BattleCalcValues *cv, struct SetEffect 
     {
         gBattleMons[se->effectBattler].volatiles.multipleTurns = TRUE;
         gLockedMoves[se->effectBattler] = cv->move;
-        gBattleMons[se->effectBattler].volatiles.rampageTurns = RandomUniform(RNG_RAMPAGE_TURNS, 2, UsesPolishedActionRules(cv->move) ? 3 : B_RAMPAGE_TURNS);
+        gBattleMons[se->effectBattler].volatiles.rampageTurns = RandomUniform(RNG_RAMPAGE_TURNS, 2, B_RAMPAGE_TURNS);
     }
 }
 

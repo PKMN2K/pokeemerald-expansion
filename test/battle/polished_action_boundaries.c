@@ -32,13 +32,18 @@ SINGLE_BATTLE_TEST("Polished forgetting a slot clears only its active player loc
     }
 }
 
+static const enum Move sRampageMoves[] = { MOVE_THRASH, MOVE_PETAL_DANCE, MOVE_OUTRAGE };
+
 SINGLE_BATTLE_TEST("Polished rampage called by Sleep Talk never locks the sleeping user")
 {
+    enum Move move = MOVE_THRASH;
+    for (u32 i = 0; i < ARRAY_COUNT(sRampageMoves); i++)
+        PARAMETRIZE { move = sRampageMoves[i]; }
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_SLEEP_TALK, MOVE_THRASH, MOVE_FLY, MOVE_DIG); Status1(STATUS1_SLEEP_TURN(4)); }
+        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_SLEEP_TALK, move, MOVE_FLY, MOVE_DIG); Status1(STATUS1_SLEEP_TURN(4)); }
         OPPONENT(SPECIES_WOBBUFFET) { HP(1000); MaxHP(1000); }
     } WHEN { TURN { MOVE(player, MOVE_SLEEP_TALK); } }
-    SCENE { ANIMATION(ANIM_TYPE_MOVE, MOVE_THRASH, player); }
+    SCENE { ANIMATION(ANIM_TYPE_MOVE, move, player); }
     THEN {
         if (B_POLISHED_MOVE_BALANCE) {
             EXPECT_EQ((u32)player->volatiles.rampageTurns, 0);
@@ -72,12 +77,15 @@ SINGLE_BATTLE_TEST("Polished Rollout called by Sleep Talk never advances the sle
 
 SINGLE_BATTLE_TEST("Polished rampage clears its lock when the middle turn is protected")
 {
+    enum Move move = MOVE_THRASH;
+    for (u32 i = 0; i < ARRAY_COUNT(sRampageMoves); i++)
+        PARAMETRIZE { move = sRampageMoves[i]; }
     GIVEN {
         WITH_CONFIG(B_RAMPAGE_CONFUSION, GEN_5);
-        PLAYER(SPECIES_WOBBUFFET) { Moves(MOVE_THRASH, MOVE_SPLASH); }
+        PLAYER(SPECIES_WOBBUFFET) { Moves(move, MOVE_SPLASH); }
         OPPONENT(SPECIES_WOBBUFFET) { HP(1000); MaxHP(1000); }
     } WHEN {
-        TURN { MOVE(player, MOVE_THRASH, WITH_RNG(RNG_RAMPAGE_TURNS, 3)); }
+        TURN { MOVE(player, move, WITH_RNG(RNG_RAMPAGE_TURNS, 3)); }
         TURN { SKIP_TURN(player); MOVE(opponent, MOVE_PROTECT); }
     } THEN {
         if (B_POLISHED_MOVE_BALANCE) {
@@ -92,17 +100,21 @@ SINGLE_BATTLE_TEST("Polished rampage clears its lock when the middle turn is pro
 SINGLE_BATTLE_TEST("Polished rampage confuses on final-turn flinch despite an older native preset")
 {
     enum Ability ability = ABILITY_NONE;
-    PARAMETRIZE { ability = ABILITY_NONE; }
-    PARAMETRIZE { ability = ABILITY_OWN_TEMPO; }
+    enum Move move = MOVE_THRASH;
+    for (u32 i = 0; i < ARRAY_COUNT(sRampageMoves); i++)
+    {
+        PARAMETRIZE { move = sRampageMoves[i]; ability = ABILITY_NONE; }
+        PARAMETRIZE { move = sRampageMoves[i]; ability = ABILITY_OWN_TEMPO; }
+    }
     GIVEN {
         WITH_CONFIG(B_RAMPAGE_CONFUSION, GEN_3);
-        PLAYER(SPECIES_WOBBUFFET) { Ability(ability); Speed(50); Moves(MOVE_THRASH, MOVE_SPLASH); }
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ability); Speed(50); Moves(move, MOVE_SPLASH); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(100); HP(1000); MaxHP(1000); }
     } WHEN {
-        TURN { MOVE(player, MOVE_THRASH, WITH_RNG(RNG_RAMPAGE_TURNS, 2)); }
+        TURN { MOVE(player, move, WITH_RNG(RNG_RAMPAGE_TURNS, 2)); }
         TURN { MOVE(opponent, MOVE_BITE, secondaryEffect: TRUE); SKIP_TURN(player); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, MOVE_THRASH, player);
+        ANIMATION(ANIM_TYPE_MOVE, move, player);
         if (B_POLISHED_MOVE_BALANCE) MESSAGE("Wobbuffet flinched!");
         else MESSAGE("Wobbuffet flinched and couldn't move!");
         if (B_POLISHED_MOVE_BALANCE && ability != ABILITY_OWN_TEMPO)

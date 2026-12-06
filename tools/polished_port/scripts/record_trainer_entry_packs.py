@@ -24,6 +24,7 @@ import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
 import attraction_paralysis
 import flinch_recharge_turns
+import rampage_turns
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -34,7 +35,7 @@ import freeze_turns
 def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False,
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
-           late_checks=False, early_checks=False):
+           late_checks=False, early_checks=False, rampage=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -645,6 +646,133 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
         return menus
 
+    def rampage_record():
+        groups = list(rampage_turns.groups())
+        menu_keys = {(t.move, t.scenes) for _, rows in groups for _, t in rows}
+        menus = {key: action_menus(key[0], initial_status=0, scenes=key[1]) for key in sorted(menu_keys)}
+        text = {labels[label][1]: event for label, event in [
+            ('FlinchedText', 'flinch'), ('MustRechargeText', 'recharge'), ('FastAsleepText', 'sleep'),
+            ('DisabledMoveText', 'disabled'), ('InfatuationText', 'attraction'),
+            ('FullyParalyzedText', 'paralysis'), ('BecameConfusedDueToFatigueText', 'fatigue_text')]}
+
+        def actor():
+            return read('hBattleTurn') == [int(trial.trainer)]
+
+        def selected(_):
+            order.append(read('hBattleTurn')[0])
+            if not actor():
+                return
+            assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [moves[trial.move]]
+            if trial.setup in ('complete', 'protected'):
+                return
+            # Apply the interrupted lock only after the menu and speed decision.
+            put(side + 'RolloutCount', 2 if trial.setup.startswith('mid_') else 1)
+            flags = read(side + 'SubStatus3')[0] | 2  # SUBSTATUS_RAMPAGE
+            if trial.setup == 'recharge':
+                flags |= 8
+            elif trial.setup in ('sleep', 'mid_sleep'):
+                put(active + 'Status', 3)
+            elif trial.setup == 'disabled':
+                put(side + 'DisableCount', 0x13)
+            elif trial.setup == 'paralysis':
+                put(active + 'Status', 0x40)
+            elif trial.setup == 'attraction':
+                put(side + 'SubStatus1', read(side + 'SubStatus1')[0] | 0x80)
+            else:
+                put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x20)
+                if trial.setup == 'confused':
+                    flags |= 0x80
+                    put(side + 'ConfuseCount', 3)
+                if trial.setup == 'substitute':
+                    put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x10)
+                    put(side + 'SubstituteHP', 0, 30)
+            put(side + 'SubStatus3', flags)
+
+        def draw(event):
+            def supply(_):
+                if actor():
+                    byte = getattr(trial, event)
+                    if event == 'length':
+                        assert read(target + 'HP', 2) == before, (group, key, 'draw after damage')
+                    events.append([event, byte])
+                    emu.register_file.A = byte
+            return supply
+
+        def block(_):
+            if actor():
+                emu.register_file.A = 128 if trial.setup == 'attraction' else 0
+
+        def used(_):
+            if actor():
+                events.append('used')
+
+        def animated(_):
+            if read('wFXAnimIDHi') == [1] and read('wFXAnimIDLo') == [0x0e]:
+                events.append('animation')
+
+        def textbox(_):
+            event = text.get(emu.register_file.HL)
+            if event:
+                # Fatigue targets the user by temporarily reversing hBattleTurn.
+                assert actor() == (event != 'fatigue_text'), (key, event)
+                events.append(event)
+
+        result = {}
+        with ExitStack() as hooks:
+            for label, callback in [('CheckTurn', selected), ('DisplayUsedMoveText', used),
+                                    ('StdBattleTextbox', textbox), ('RunBattleAnimScript', animated)]:
+                hooks.enter_context(observe(label, 0, callback))
+            # Supply the byte immediately after BattleRandom, before the release's AND or CP.
+            rng = labels['BattleRandom'][1]
+            for label, op, arg, callback in [
+                    ('BattleCommand_rampage', 0xe6, 1, draw('length')),
+                    ('HandleRampage_ConfuseUser', 0xe6, 3, draw('fatigue')),
+                    ('BattleCommand_checkturn.not_confused', 0xfe, 128, block),
+                    ('BattleCommand_checkturn.not_disabled', 0xfe, 64, block)]:
+                bank, addr = labels[label]
+                code = bytes(mem[bank, addr:addr + 72])
+                pattern = bytes([0xcd, rng & 255, rng >> 8, op, arg])
+                assert code.count(pattern) == 1, label
+                hooks.enter_context(observe(label, code.index(pattern) + 3, callback))
+            for group, cases in groups:
+                rows = []
+                for key, trial in cases:
+                    snap = menus[trial.move, trial.scenes][trial.trainer, trial.first]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side, other = ('wEnemy', 'wPlayer') if trial.trainer else ('wPlayer', 'wEnemy')
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    # Keep both sides alive through all three attacks.
+                    put(active + 'Attack', 0, 1)
+                    put(active + 'SpAtk', 0, 1)
+                    if trial.setup == 'protected':
+                        put(target + 'Moves', moves['PROTECT'], 0, 0, 0)
+                        put('wPartyMon1Moves', moves['PROTECT'], 0, 0, 0)
+                    if trial.setup in ('own_tempo', 'gas'):
+                        put(side + 'Ability', abilities.index('OWN_TEMPO'))
+                    if trial.setup == 'gas':
+                        put(other + 'Ability', abilities.index('NEUTRALIZING_GAS'))
+                    turns = []
+                    for turn in range(trial.turns):
+                        order, events = [], []
+                        before = read(target + 'HP', 2)
+                        if turn:
+                            emu.tick(1, False)  # Leave the preceding BattleTurn breakpoint.
+                        stop('BattleTurn')
+                        first = int(trial.trainer == trial.first)
+                        assert order == [first, 1 - first], (group, key, turn, order)
+                        flags = read(side + 'SubStatus3')[0]
+                        remaining = read(side + 'RolloutCount')[0] if flags & 2 else 0
+                        timer = read(side + 'ConfuseCount')[0] if flags & 0x80 else 0
+                        assert any(read(target + 'HP', 2)) and read('wCurOTMon') == [0]
+                        turns.append(dict(events=events, remaining=remaining, confused=timer,
+                                          pp=read(active + 'PP')[0], hit=read(target + 'HP', 2) < before))
+                    assert turns == rampage_turns.expected(trial), (group, key, turns, rampage_turns.expected(trial))
+                    rows.append((key, turns))
+                result[group] = rampage_turns.pack(group, rows)
+                print(f'Recorded {len(rows)} rampage battles for {group}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
+
     def confusion_damage_record():
         def put_word(label, value):
             put(label, value >> 8, value & 255)
@@ -1209,6 +1337,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if rampage:
+            return rampage_record()
         if sleep_rolls:
             return sleep_durations()
         if confusion_damage:
@@ -1351,6 +1481,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--rampage', action='store_true', help='Record rampage locks, interruptions and fatigue.')
     modes.add_argument('--freeze-turns', action='store_true', help='Record frozen moves, thaw rolls and status messages.')
     modes.add_argument('--sleep-presentation', action='store_true', help='Record sleep animations, wake announcements and selected moves.')
     modes.add_argument('--sleep-durations', action='store_true', help='Record direct sleep, Effect Spore and Rest in trainer battles.')
@@ -1374,6 +1505,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.rampage:
+        reference = rampage_turns.REFERENCE
     if args.freeze_turns:
         reference = freeze_turns.REFERENCE
     if args.sleep_presentation:
@@ -1389,7 +1522,8 @@ if __name__ == '__main__':
                       short_talk=args.short_sleep_talk, three_talk=args.three_move_sleep_talk, four_talk=args.four_move_sleep_talk,
                       action_interrupts=args.action_interrupts, sleep_rolls=args.sleep_durations,
                       sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns,
-                      confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis, early_checks=args.flinch_recharge)
+                      confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis,
+                      early_checks=args.flinch_recharge, rampage=args.rampage)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -1401,6 +1535,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.rampage:
+        print('Verified cartridge rampage locks, interruptions and fatigue.')
     elif args.confusion_turns:
         print('Verified cartridge confusion checks and presentation.')
     elif args.freeze_turns:

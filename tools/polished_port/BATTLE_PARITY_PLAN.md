@@ -422,6 +422,14 @@ The [release turn check](https://github.com/Rangi42/polishedcrystal/blob/3fa4319
 
 The [1,232 recorded turns](fixtures/battle_logic/flinch_recharge_turns.json) include four sweeps of all 255 selected moves with recharge, ordinary flinch, Steadfast and Inner Focus. The probes set the pending flags at action entry, after move selection. This isolates the turn check from how a preceding hit applies flinch or clears recharge. Attraction stops the Inner Focus sweep at the next applicable check. Another 160 turns vary the acting side, order, scenes, ability suppression and other interruptions. The last 52 cover both battlers at every Speed stage with scenes on and off. The comparison checks the flags at each interruption message and at the next menu, event order, Speed, status, PP, HP and move history.
 
+### Rampage length and fatigue
+
+Thrash, Petal Dance and Outrage share the [Rampage script](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L1104-L1125). After confirming a target, the release draws the duration before checking for a hit. Protect on the first turn still consumes that byte and ends the lock. An even byte gives two attacks and an odd byte gives three. Only the first attack spends PP. The GBA includes the current attack in its counter until move end, when both engines report the same number of turns left.
+
+At the end of the lock, [fatigue](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L5494-L5554) sets confusion to two plus the low two bits of a new byte. Active Own Tempo or existing confusion prevents the draw. With scenes on, the [confusion animation](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L6038-L6046) plays before the fatigue message, including behind Substitute. [CantMove](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L455-L471) also checks fatigue when the last locked action is interrupted.
+
+The [cartridge recordings](fixtures/battle_logic/rampage_turns.json) cover 1,062 battles and 2,214 turns. For each move, 256 trainer battles play through the entire lock. Each duration and fatigue byte occurs once per move, with the fatigue bytes reordered so both lengths exercise all four confusion durations. Six more battles open against Protect. Another 288 tests set a pending lock at action entry on either side and vary turn order, scenes, interruptions, Substitute and ability suppression. The probes compare the draws, PP, remaining lock, confusion timer, messages, animation visibility and whether the target lost HP. Exact damage, animation artwork and frame timing are outside this comparison.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

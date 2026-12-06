@@ -1671,6 +1671,12 @@ Speed and its animation follows the battle scene setting. The cartridge and
 GBA comparison covers all 255 selected moves and all 13 Speed stages.
 [Flinch and recharge results](tools/polished_port/BATTLE_PARITY_PLAN.md#flinch-recharge-and-steadfast).
 
+Thrash, Petal Dance and Outrage now draw their duration before the hit check.
+The GBA uses the release's low bits for both the attack length and fatigue
+confusion, and shows the fatigue animation behind Substitute. The comparison
+covers 2,214 turns, including interrupted attacks and first-turn Protect.
+[Rampage results](tools/polished_port/BATTLE_PARITY_PLAN.md#rampage-length-and-fatigue).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The

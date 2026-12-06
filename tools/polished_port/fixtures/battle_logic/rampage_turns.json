@@ -1,0 +1,623 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "THRASH": {
+      "battles": 256,
+      "turns": 640,
+      "sha256": "7085793f5db837a8313b278f363d7f3d551d42bb180f975a0346a455cb54def9",
+      "samples": {
+        "0": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                0
+              ]
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                0
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 2,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "1": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                1
+              ]
+            ],
+            "remaining": 2,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used"
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                128
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 2,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "254": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                254
+              ]
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                127
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 5,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "255": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                255
+              ]
+            ],
+            "remaining": 2,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used"
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                255
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 5,
+            "pp": 9,
+            "hit": true
+          }
+        ]
+      }
+    },
+    "PETAL_DANCE": {
+      "battles": 256,
+      "turns": 640,
+      "sha256": "7085793f5db837a8313b278f363d7f3d551d42bb180f975a0346a455cb54def9",
+      "samples": {
+        "0": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                0
+              ]
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                0
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 2,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "1": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                1
+              ]
+            ],
+            "remaining": 2,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used"
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                128
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 2,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "254": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                254
+              ]
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                127
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 5,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "255": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                255
+              ]
+            ],
+            "remaining": 2,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used"
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                255
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 5,
+            "pp": 9,
+            "hit": true
+          }
+        ]
+      }
+    },
+    "OUTRAGE": {
+      "battles": 256,
+      "turns": 640,
+      "sha256": "7085793f5db837a8313b278f363d7f3d551d42bb180f975a0346a455cb54def9",
+      "samples": {
+        "0": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                0
+              ]
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                0
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 2,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "1": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                1
+              ]
+            ],
+            "remaining": 2,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used"
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                128
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 2,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "254": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                254
+              ]
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                127
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 5,
+            "pp": 9,
+            "hit": true
+          }
+        ],
+        "255": [
+          {
+            "events": [
+              "used",
+              [
+                "length",
+                255
+              ]
+            ],
+            "remaining": 2,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used"
+            ],
+            "remaining": 1,
+            "confused": 0,
+            "pp": 9,
+            "hit": true
+          },
+          {
+            "events": [
+              "used",
+              [
+                "fatigue",
+                255
+              ],
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 5,
+            "pp": 9,
+            "hit": true
+          }
+        ]
+      }
+    },
+    "protected": {
+      "battles": 6,
+      "turns": 6,
+      "sha256": "8f33632263bf9b8f3a8f57f44e055a8324d8bf3956680227082a4570b8f72c58",
+      "samples": {}
+    },
+    "controls": {
+      "battles": 288,
+      "turns": 288,
+      "sha256": "183d63f8059c1d7c64f92d1440b76dc4878875171f87312baeb4ea7df1dd590a",
+      "samples": {
+        "THRASH_flinch_player_first_on": [
+          {
+            "events": [
+              "flinch",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_mid_flinch_player_first_on": [
+          {
+            "events": [
+              "flinch"
+            ],
+            "remaining": 0,
+            "confused": 0,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_own_tempo_player_first_on": [
+          {
+            "events": [
+              "flinch"
+            ],
+            "remaining": 0,
+            "confused": 0,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_gas_player_first_on": [
+          {
+            "events": [
+              "flinch",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_confused_player_first_on": [
+          {
+            "events": [
+              "flinch"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_substitute_player_first_on": [
+          {
+            "events": [
+              "flinch",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_recharge_player_first_on": [
+          {
+            "events": [
+              "recharge",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_sleep_player_first_on": [
+          {
+            "events": [
+              "sleep",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_mid_sleep_player_first_on": [
+          {
+            "events": [
+              "sleep"
+            ],
+            "remaining": 0,
+            "confused": 0,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_disabled_player_first_on": [
+          {
+            "events": [
+              "disabled",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_attraction_player_first_on": [
+          {
+            "events": [
+              "attraction",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ],
+        "THRASH_paralysis_player_first_on": [
+          {
+            "events": [
+              "paralysis",
+              [
+                "fatigue",
+                1
+              ],
+              "animation",
+              "fatigue_text"
+            ],
+            "remaining": 0,
+            "confused": 3,
+            "pp": 10,
+            "hit": false
+          }
+        ]
+      }
+    }
+  }
+}

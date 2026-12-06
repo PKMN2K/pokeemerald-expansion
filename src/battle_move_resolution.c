@@ -2282,6 +2282,18 @@ static enum CancelerResult CancelerNoTarget(struct BattleCalcValues *cv)
         return CANCELER_RESULT_FAILURE;
     }
 
+    // The release's Rampage script starts the lock between hastarget and
+    // checkhit. Even a protected first attack consumes the length byte.
+    if (UsesPolishedActionRules(cv->move) && MoveHasAdditionalEffectSelf(cv->move, MOVE_EFFECT_THRASH)
+     && !gBattleMons[cv->battlerAtk].volatiles.rampageTurns
+     && !(gBattleMons[cv->battlerAtk].status1 & STATUS1_SLEEP)
+     && !gSpecialStatuses[cv->battlerAtk].dancerUsedMove)
+    {
+        gBattleMons[cv->battlerAtk].volatiles.multipleTurns = TRUE;
+        gLockedMoves[cv->battlerAtk] = cv->move;
+        gBattleMons[cv->battlerAtk].volatiles.rampageTurns = PolishedRampageDuration(RNG_RAMPAGE_TURNS);
+    }
+
     gBattleStruct->eventState.moveEndBlock = 0;
     return CANCELER_RESULT_SUCCESS;
 }
@@ -6258,14 +6270,17 @@ static enum MoveEndResult MoveEndRampage(struct BattleCalcValues *cv)
     }
     else if (--gBattleMons[cv->battlerAtk].volatiles.rampageTurns == 0)
     {
+        bool32 source = UsesPolishedActionRules(cv->move);
         CancelMultiTurnMoves(cv->battlerAtk);
-        if (UsesPolishedActionRules(cv->move)
+        if (source
           ? (!gBattleMons[cv->battlerAtk].volatiles.confusionTimer && GetBattlerAbility(cv->battlerAtk) != ABILITY_OWN_TEMPO)
           : CanBeConfused(cv->battlerAtk, cv->battlerAtk))
         {
             gBattleScripting.battler = cv->battlerAtk;
-            gBattleMons[cv->battlerAtk].volatiles.confusionTimer = RandomUniform(RNG_CONFUSION_TURNS, 2, UsesPolishedActionRules(cv->move) ? 5 : B_CONFUSION_TURNS);
-            BattleScriptCall(BattleScript_ConfusionAfterRampage);
+            gBattleMons[cv->battlerAtk].volatiles.confusionTimer = source
+                ? PolishedRampageDuration(RNG_CONFUSION_TURNS)
+                : RandomUniform(RNG_CONFUSION_TURNS, 2, B_CONFUSION_TURNS);
+            BattleScriptCall(source ? BattleScript_PolishedRampageFatigue : BattleScript_ConfusionAfterRampage);
             result = MOVEEND_RESULT_BREAK;
         }
     }
