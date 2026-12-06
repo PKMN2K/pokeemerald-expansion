@@ -410,6 +410,12 @@ The release ROM and the production GBA battle engine agree on 8,112 damage value
 
 The GBA now carries pending damage through to the HP update in 32 bits. Its previous signed 16-bit field interpreted a 65,280-damage self-hit as healing. That hit now reduces 300 HP to zero, as on the cartridge. The engines also agree on 32,765- and 32,769-damage hits on opposite sides of the signed 16-bit limit. A separate battle regression covers the same overflow when a disobedient Pokémon hits itself after Belly Drum. [Disobedience regression](../../test/battle/polished_obedience.c).
 
+### Attraction, Disable and full paralysis
+
+The [release turn check](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L380-L472) names the Pokémon the user loves, plays the hearts, then draws a byte. Values 128–255 stop the attack. With a lower value the game checks the chosen move's slot for Disable. A disabled move ends the action without a paralysis roll. Only then can a paralyzed user draw a byte. Values 0–63 produce the [full paralysis message](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/text/battle.asm#L1211-L1214) followed by sparks. Both animations play behind Substitute and stay hidden during Fly or Dig. The GBA retains Expansion's animation artwork and timing.
+
+The [release recordings](fixtures/battle_logic/attraction_paralysis.json) cover 1,453 trainer turns. The three 255-move sweeps stop at attraction, Disable and paralysis respectively. For the Disable cases, the probes mark the chosen slot after move selection. This isolates the turn check even for Struggle, which the [Disable command](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/move_effects/encore_disable.asm#L21-L32) rejects in ordinary play. Seismic Toss covers all 256 bytes for each roll. Another 176 turns vary the acting side, turn order and scene settings, and cover Substitute, Fly, Dig, sleep, confusion, recharge and flinch. The comparison includes event order, PP, HP, active and party status, the Disable timer and trainer move history.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

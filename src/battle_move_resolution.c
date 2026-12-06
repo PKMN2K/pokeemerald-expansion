@@ -638,32 +638,55 @@ static enum CancelerResult CancelerParalyzed(struct BattleCalcValues *cv)
         && (sourceRules ? RandomByteBelow(RNG_PARALYSIS, POLISHED_PARALYSIS_STOP)
             : RandomWeighted(RNG_PARALYSIS, (GetConfig(B_PARALYSIS_CHANCE) >= GEN_CHAMPIONS ? 7 : 3), 1)))
     {
-        CancelMultiTurnMoves(gBattlerAttacker);
-        gBattlescriptCurrInstr = BattleScript_MoveUsedIsParalyzed;
+        if (UsesPolishedActionRules(cv->move))
+            gBattlescriptCurrInstr = BattleScript_PolishedFullyParalyzed;
+        else
+        {
+            CancelMultiTurnMoves(gBattlerAttacker);
+            gBattlescriptCurrInstr = BattleScript_MoveUsedIsParalyzed;
+        }
         return CANCELER_RESULT_FAILURE;
     }
     return CANCELER_RESULT_SUCCESS;
 }
 
+static enum CancelerResult CancelerPolishedInfatuationNotice(struct BattleCalcValues *cv)
+{
+    u32 infatuation = gBattleMons[cv->battlerAtk].volatiles.infatuation;
+    if (!infatuation || !UsesPolishedActionRules(cv->move))
+        return CANCELER_RESULT_SUCCESS;
+
+    // CheckTurn finishes the hearts animation before drawing the attraction byte.
+    gBattleScripting.battler = infatuation - 1;
+    BattleScriptCall(BattleScript_PolishedInfatuationNotice);
+    return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
+}
+
 static enum CancelerResult CancelerInfatuation(struct BattleCalcValues *cv)
 {
-    if (gBattleMons[cv->battlerAtk].volatiles.infatuation)
+    u32 infatuation = gBattleMons[cv->battlerAtk].volatiles.infatuation;
+    if (!infatuation)
+        return CANCELER_RESULT_SUCCESS;
+
+    bool32 sourceMove = UsesPolishedActionRules(cv->move);
+    gBattleScripting.battler = infatuation - 1;
+    if (!RandomPercentage(RNG_INFATUATION, 50))
     {
-        gBattleScripting.battler = gBattleMons[cv->battlerAtk].volatiles.infatuation - 1;
-        if (!RandomPercentage(RNG_INFATUATION, 50))
-        {
-            BattleScriptCall(BattleScript_MoveUsedIsInLove);
-            return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
-        }
-        else
-        {
-            BattleScriptPush(BattleScript_MoveUsedIsInLoveCantAttack);
-            CancelMultiTurnMoves(cv->battlerAtk);
-            gBattlescriptCurrInstr = BattleScript_MoveUsedIsInLove;
-            return CANCELER_RESULT_FAILURE;
-        }
+        if (sourceMove)
+            return CANCELER_RESULT_SUCCESS;
+        BattleScriptCall(BattleScript_MoveUsedIsInLove);
+        return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
     }
-    return CANCELER_RESULT_SUCCESS;
+
+    if (sourceMove)
+        gBattlescriptCurrInstr = BattleScript_PolishedInfatuationStop;
+    else
+    {
+        BattleScriptPush(BattleScript_MoveUsedIsInLoveCantAttack);
+        CancelMultiTurnMoves(cv->battlerAtk);
+        gBattlescriptCurrInstr = BattleScript_MoveUsedIsInLove;
+    }
+    return CANCELER_RESULT_FAILURE;
 }
 
 static enum CancelerResult CancelerZMoves(struct BattleCalcValues *cv)
@@ -3787,6 +3810,7 @@ static enum CancelerResult (*const sMoveSuccessOrderCancelers[])(struct BattleCa
     [CANCELER_CHILLY_RECEPTION] = CancelerChillyReception,
     [CANCELER_ASLEEP_OR_FROZEN] = CancelerAsleepOrFrozen,
     [CANCELER_POLISHED_CONFUSION_NOTICE] = CancelerPolishedConfusionNotice,
+    [CANCELER_POLISHED_INFATUATION_NOTICE] = CancelerPolishedInfatuationNotice,
     [CANCELER_OBEDIENCE] = CancelerObedience,
     [CANCELER_POWER_POINTS] = CancelerPowerPoints,
     [CANCELER_TRUANT] = CancelerTruant,
@@ -3889,7 +3913,9 @@ enum CancelerResult DoAttackCanceler(void)
           || state == CANCELER_PARALYZED))
         {
             gBattleMons[cv.battlerAtk].volatiles.destinyBond = 0; // Source CantMove, including a repeated choice.
-            CancelMultiTurnMoves(cv.battlerAtk);
+            // The paralysis script needs the Fly/Dig state to decide whether to show sparks.
+            if (state != CANCELER_PARALYZED || !UsesPolishedActionRules(cv.move))
+                CancelMultiTurnMoves(cv.battlerAtk);
         }
 
 

@@ -62,8 +62,13 @@ SINGLE_BATTLE_TEST("Polished foundations paralysis keeps a one in four stop chan
     } WHEN {
         TURN { MOVE(holder, MOVE_TACKLE); }
     } SCENE {
-        if (holder == player) MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
-        else MESSAGE("The opposing Wobbuffet couldn't move because it's paralyzed!");
+        if (B_POLISHED_MOVE_BALANCE) {
+            if (holder == player) MESSAGE("Wobbuffet is fully paralyzed!");
+            else MESSAGE("The opposing Wobbuffet is fully paralyzed!");
+        } else {
+            if (holder == player) MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
+            else MESSAGE("The opposing Wobbuffet couldn't move because it's paralyzed!");
+        }
         NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, holder);
     }
 }
@@ -119,7 +124,8 @@ SINGLE_BATTLE_TEST("Polished foundations Quick Feet bypasses paralysis speed los
         TURN { MOVE(player, MOVE_TACKLE, WITH_RNG(RNG_PARALYSIS, TRUE)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, player); ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, opponent);
-        MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Wobbuffet is fully paralyzed!");
+        else MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
     }
 }
 

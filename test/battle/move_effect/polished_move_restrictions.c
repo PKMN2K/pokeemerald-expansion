@@ -230,10 +230,13 @@ SINGLE_BATTLE_TEST("Polished move restrictions tick even when paralysis interrup
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SPLASH, target);
             ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, target);
         }
-        if (target == player)
-            MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
-        else
-            MESSAGE("The opposing Wobbuffet couldn't move because it's paralyzed!");
+        if (B_POLISHED_MOVE_BALANCE) {
+            if (target == player) MESSAGE("Wobbuffet is fully paralyzed!");
+            else MESSAGE("The opposing Wobbuffet is fully paralyzed!");
+        } else {
+            if (target == player) MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
+            else MESSAGE("The opposing Wobbuffet couldn't move because it's paralyzed!");
+        }
     } THEN {
         if (restriction == MOVE_DISABLE) {
             EXPECT_EQ((u32)target->volatiles.disabledMove, MOVE_SPLASH);

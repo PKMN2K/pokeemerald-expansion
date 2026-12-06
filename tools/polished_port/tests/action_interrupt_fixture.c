@@ -18,7 +18,7 @@
 #include "save.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
-enum { SETUP_ORDINARY, SETUP_FLINCH, SETUP_RECHARGE, SETUP_SUBSTITUTE, SETUP_FLYING, SETUP_UNDERGROUND, SETUP_GAS };
+enum { SETUP_ORDINARY, SETUP_FLINCH, SETUP_RECHARGE, SETUP_SUBSTITUTE, SETUP_FLYING, SETUP_UNDERGROUND, SETUP_GAS, SETUP_DISABLED };
 
 struct InterruptTrial
 {
@@ -33,6 +33,7 @@ struct InterruptTrial
 
 const u16 gInterruptMoveIds[] = {/* MOVE IDS */};
 #define TRACE_CONFUSION /* TRACE CONFUSION */
+#define TRACE_LATE_CHECKS /* TRACE LATE CHECKS */
 static const u16 sTextIds[] = {/* TEXT IDS */};
 static const struct InterruptTrial sTrials[] = {/* TRIALS */};
 static const u16 sGroupEnds[] = {0, /* GROUP ENDS */};
@@ -46,8 +47,10 @@ EWRAM_DATA volatile u8 gInterruptCheckCount = 0;
 EWRAM_DATA volatile u16 gInterruptChosen = MOVE_NONE, gInterruptUsed[2] = {};
 EWRAM_DATA volatile u8 gInterruptUseCount = 0, gInterruptSeen[2] = {}, gInterruptSeenCount = 0;
 enum { EVENT_TEXT, EVENT_MOVE, EVENT_SLEEP_ANIMATION, EVENT_EARLY_BIRD, EVENT_FREEZE_ANIMATION,
-       EVENT_CONFUSION_ANIMATION, EVENT_CONFUSION_ROLL };
+       EVENT_CONFUSION_ANIMATION, EVENT_CONFUSION_ROLL, EVENT_ATTRACTION_ANIMATION,
+       EVENT_ATTRACTION_ROLL, EVENT_PARALYSIS_ANIMATION, EVENT_PARALYSIS_ROLL };
 EWRAM_DATA volatile u8 gInterruptFinalConfusion = 0;
+EWRAM_DATA volatile u8 gInterruptFinalAttraction = 0, gInterruptFinalDisable = 0;
 EWRAM_DATA volatile u16 gInterruptEvents[16][2] = {};
 EWRAM_DATA volatile u8 gInterruptEventCount = 0;
 EWRAM_DATA volatile u8 gFreezeStatusAtMessage[2] = {}, gFreezeMessageCount = 0;
@@ -84,6 +87,9 @@ static u32 ObserveRoll(u32 check, enum RandomTag tag, u32 lo, u32 hi, bool32 uni
     rng_value_t expected = {.a = ((u32)byte << 24) | 0x005a0000, .ctr = 1};
     if (TRACE_CONFUSION && check == CHECK_CONFUSION)
         ObserveEvent(EVENT_CONFUSION_ROLL, gBattleSpritesDataPtr->healthBoxesData[sActor].statusAnimActive);
+    if (TRACE_LATE_CHECKS && (check == CHECK_ATTRACTION || check == CHECK_PARALYSIS))
+        ObserveEvent(check == CHECK_ATTRACTION ? EVENT_ATTRACTION_ROLL : EVENT_PARALYSIS_ROLL,
+                     gBattleSpritesDataPtr->healthBoxesData[sActor].statusAnimActive);
     gRngValue = expected;
     u32 value = uniform ? __real_RandomUniform(tag, lo, hi) : __real_RandomByteBelow(tag, hi);
     u16 draw = LocalRandom(&expected);
@@ -143,6 +149,11 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
     }
     if (TRACE_CONFUSION && gInterruptChosen)
         gInterruptFinalConfusion = gBattleMons[sActor].volatiles.confusionTimer;
+    if (TRACE_LATE_CHECKS && gInterruptChosen)
+    {
+        gInterruptFinalAttraction = gBattleMons[sActor].volatiles.infatuation;
+        gInterruptFinalDisable = gBattleMons[sActor].volatiles.disableTimer;
+    }
     __real_BtlController_EmitChooseAction(battler, buffer, action, item);
 }
 
@@ -163,6 +174,10 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
         case SETUP_SUBSTITUTE:  v->substituteHP = 30; break;
         case SETUP_FLYING:      v->semiInvulnerable = STATE_ON_AIR; break;
         case SETUP_UNDERGROUND: v->semiInvulnerable = STATE_UNDERGROUND; break;
+        case SETUP_DISABLED:
+            v->disabledMove = gBattleMons[sActor].moves[0];
+            v->disableTimer = 3;
+            break;
         }
     }
     return __real_DoAttackCanceler();
@@ -208,6 +223,13 @@ void __wrap_LaunchStatusAnimation(enum BattlerId battler, u8 animation)
         ObserveEvent(EVENT_FREEZE_ANIMATION, 0);
     if (TRACE_CONFUSION && gInterruptChosen && battler == sActor && animation == B_ANIM_STATUS_CONFUSION)
         ObserveEvent(EVENT_CONFUSION_ANIMATION, 0);
+    if (TRACE_LATE_CHECKS && gInterruptChosen && battler == sActor)
+    {
+        if (animation == B_ANIM_STATUS_INFATUATION)
+            ObserveEvent(EVENT_ATTRACTION_ANIMATION, 0);
+        if (animation == B_ANIM_STATUS_PRZ)
+            ObserveEvent(EVENT_PARALYSIS_ANIMATION, 0);
+    }
     __real_LaunchStatusAnimation(battler, animation);
 }
 

@@ -14,7 +14,7 @@ TEXT_EVENTS = (
     ('confused', 'IsConfusedText', 'STRINGID_PKMNISCONFUSED'),
     ('self_hit', 'HurtItselfText', 'STRINGID_ITHURTCONFUSION'),
     ('in_love', 'InLoveWithText', 'STRINGID_PKMNINLOVE'),
-    ('immobilized', 'InfatuationText', 'STRINGID_PKMNIMMOBILIZEDBYLOVE'),
+    ('immobilized', 'InfatuationText', 'STRINGID_POLISHED_INFATUATION'),
     ('flinch', 'FlinchedText', 'STRINGID_PKMNFLINCHED'),
     ('recharge', 'MustRechargeText', 'STRINGID_PKMNMUSTRECHARGE'),
     ('failed', 'ButItFailedText', 'STRINGID_BUTITFAILED'),
@@ -92,6 +92,9 @@ def expected(trial):
         blocked = 'sleep' if remaining and trial.move != 'SLEEP_TALK' else None
     for applies, name, byte, threshold in zip((trial.confused > 1, trial.attracted, trial.paralyzed),
                                                CHECKS, trial.rolls, BOUNDARIES):
+        if blocked is None and name == 'paralysis' and trial.setup == 'disabled':
+            blocked = 'disabled'
+            break
         if blocked is None and applies:
             checks.append([name, byte])
             if (byte >= threshold if name == 'attraction' else byte < threshold):

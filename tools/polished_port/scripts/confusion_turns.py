@@ -5,7 +5,7 @@ from build_pokemon_learnsets import ROOT
 REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/confusion_turns.json'
 TEXT_EVENTS = (
     ('clear_confusion', 'ConfusedNoMoreText', 'STRINGID_POLISHED_CONFUSED_NO_MORE'),
-    ('paralyzed', 'FullyParalyzedText', 'STRINGID_PKMNISPARALYZED'),
+    ('paralyzed', 'FullyParalyzedText', 'STRINGID_POLISHED_FULLY_PARALYZED'),
 )
 
 
@@ -36,7 +36,7 @@ def groups(moves):
         for name, trial in controls for trainer in (False, True) for first in (True, False) for scenes in (False, True)]
 
 
-def expected_turn(trial):
+def expected_turn(trial, *, trace_late_checks=False):
     state = expected(trial)
     events = []
     blocked = state['blocked']
@@ -62,10 +62,20 @@ def expected_turn(trial):
                 events.append('clear_confusion')
         if any(check == 'attraction' for check, _ in state['checks']):
             events.append('in_love')
+            if trace_late_checks:
+                if visible:
+                    events.append('attraction_animation')
+                events.append('attraction_roll')
             if blocked == 'attraction':
                 events.append('immobilized')
+        if blocked == 'disabled':
+            events.append('disabled')
+        if trace_late_checks and any(check == 'paralysis' for check, _ in state['checks']):
+            events.append('paralysis_roll')
         if blocked == 'paralysis':
             events.append('paralyzed')
+            if trace_late_checks and visible:
+                events.append('paralysis_animation')
         events.extend('used ' + move for move in state['used'])
         if state['failed']:
             events.append('failed')

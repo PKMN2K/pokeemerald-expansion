@@ -9,6 +9,7 @@ import struct
 import tempfile
 
 import action_interrupt_cases as cases
+import attraction_paralysis
 import confusion_turns
 import freeze_turns
 import sleep_turn_presentation as sleep_turns
@@ -20,7 +21,7 @@ from trainer_pivot_cases import L_BUTTON, R_BUTTON, release_move_records, wait_f
 from trainer_transform_cases import select_next_move
 
 
-def link(directory, groups, targets, *, trace_confusion=False, damage_fixture=None):
+def link(directory, groups, targets, *, trace_confusion=False, trace_late=False, damage_fixture=None):
     code = (ROOT / 'tools/polished_port/tests/action_interrupt_fixture.c').read_text()
     trials, ends = [], []
     for _, group in groups:
@@ -32,6 +33,9 @@ def link(directory, groups, targets, *, trace_confusion=False, damage_fixture=No
                           + ', SETUP_' + t.setup.upper() + f', {int(t.thaw_roll is not None)}, {t.thaw_roll or 0}' + '}')
         ends.append(len(trials))
     text_events = cases.TEXT_EVENTS + (confusion_turns.TEXT_EVENTS if trace_confusion else ())
+    if trace_late:
+        text_events += attraction_paralysis.TEXT_EVENTS
+    code = code.replace('/* TRACE LATE CHECKS */', str(int(trace_late)))
     code = code.replace('/* TRACE CONFUSION */', str(int(trace_confusion)))
     code = code.replace('/* TEXT IDS */', ', '.join(string for _, _, string in text_events))
     code = code.replace('/* MOVE IDS */', ', '.join(targets.values()))
@@ -56,7 +60,7 @@ def presentation_events(game, ids):
     events = []
     for kind, value in struct.iter_unpack('<HH', game.read(game.sym['gInterruptEvents'], count * 4)):
         if kind == 0:
-            events.append((cases.TEXT_EVENTS + confusion_turns.TEXT_EVENTS)[value][0])
+            events.append((cases.TEXT_EVENTS + confusion_turns.TEXT_EVENTS + attraction_paralysis.TEXT_EVENTS)[value][0])
         elif kind == 1:
             events.append('used ' + ids[value])
         elif kind == 2:
@@ -67,9 +71,13 @@ def presentation_events(game, ids):
             events.append('freeze_animation')
         elif kind == 5:
             events.append('confusion_animation')
-        elif kind == 6:
-            assert not value, 'confusion roll during active status animation'
-            events.append('confusion_roll')
+        elif kind in (6, 8, 10):
+            assert not value, ('roll during active status animation', kind)
+            events.append({6: 'confusion_roll', 8: 'attraction_roll', 10: 'paralysis_roll'}[kind])
+        elif kind == 7:
+            events.append('attraction_animation')
+        elif kind == 9:
+            events.append('paralysis_animation')
         else:
             raise AssertionError(('unknown presentation event', kind, value))
     return events
@@ -116,13 +124,13 @@ def play_group(driver, elf, directory, group_index, group, move_names, output, *
             checks = [[check_names[tag], byte] for tag, byte in list(struct.iter_unpack('BB', game.read(game.sym['gInterruptChecks'], 8)))[:check_count]]
             history = struct.unpack('<4H', game.read(game.sym['gPolishedPlayerUsedMoves'], 8))
             flags = game.u32(actor + status)
-            blockers = [kind for kind, text in zip(cases.CHECKS, ('hurt itself in its confusion', 'immobilized by love', 'move because'))
+            blockers = [kind for kind, text in zip(cases.CHECKS, ('hurt itself in its confusion', 'infatuation kept it from attacking', 'is fully paralyzed'))
                         if any(text in message for message in messages)]
             if trial.move != 'SLEEP_TALK' and any('fast asleep' in message for message in messages):
                 blockers.append('sleep')
             if presentation:
                 events = presentation_events(game, ids)
-                blockers.extend(kind for kind in ('flinch', 'recharge') if kind in events)
+                blockers.extend(kind for kind in ('flinch', 'recharge', 'disabled') if kind in events)
                 if 'frozen' in events:
                     blockers.append('freeze')
             assert len(blockers) <= 1, (name, key, messages)
@@ -140,13 +148,26 @@ def play_group(driver, elf, directory, group_index, group, move_names, output, *
             else:
                 state.update(sleep=flags & 7, paralyzed=bool(flags & paralysis), self_hit=half(actor + hp) < own_hp,
                              target_hp_lost=target_hp - half(target + hp), failed=any('but it failed' in m for m in messages))
-            if suite is confusion_turns:
+            if suite in (confusion_turns, attraction_paralysis):
                 state['confusion_timer'] = number('gInterruptFinalConfusion')
                 subject = 'the opposing stantler' if trial.trainer else 'slowbro'
                 for event, message in (('confused', subject + ' is confused!'),
                                        ('clear_confusion', subject + ' is confused no more!'),
                                        ('self_hit', 'it hurt itself in its confusion!')):
                     assert (message in messages) == (event in events), (name, key, message, messages)
+            if suite is attraction_paralysis:
+                partner = 'slowbro' if trial.trainer else 'the opposing stantler'
+                party = game.u32(game.sym['gEnemyPartyPtr' if trial.trainer else 'gPlayerPartyPtr'])
+                attraction = number('gInterruptFinalAttraction')
+                assert attraction in (0, 1 if trial.trainer else 2), (name, key, 'wrong attraction target', attraction)
+                state.update(attracted=bool(attraction),
+                             party_paralyzed=bool(game.u32(party + party_status) & paralysis),
+                             disable_timer=number('gInterruptFinalDisable'))
+                for event, message in (('in_love', f'{subject} is in love with {partner}!'),
+                                       ('immobilized', f"{subject}'s infatuation kept it from attacking!"),
+                                       ('paralyzed', f'{subject} is fully paralyzed!')):
+                    assert any(m.replace('’', "'") == message for m in messages) == (event in events), (name, key, message, messages)
+                assert any(m.endswith(' is disabled!') for m in messages) == ('disabled' in events), (name, key, messages)
             if presentation:
                 state['events'] = events
             wanted = suite.expected_turn(trial) if presentation else cases.expected(trial)
@@ -165,7 +186,8 @@ def run(driver, output, *, suite=cases):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='action-interrupts-') as tmp:
         directory = Path(tmp)
-        elf = link(directory, groups, targets, trace_confusion=suite is confusion_turns)
+        elf = link(directory, groups, targets, trace_confusion=suite in (confusion_turns, attraction_paralysis),
+                   trace_late=suite is attraction_paralysis)
         with ThreadPoolExecutor(max_workers=len(groups)) as pool:
             jobs = {}
             for i, group in enumerate(groups):
@@ -187,6 +209,7 @@ if __name__ == '__main__':
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--sleep-presentation', dest='suite', action='store_const', const=sleep_turns)
     modes.add_argument('--confusion-turns', dest='suite', action='store_const', const=confusion_turns)
+    modes.add_argument('--attraction-paralysis', dest='suite', action='store_const', const=attraction_paralysis)
     modes.add_argument('--freeze-turns', dest='suite', action='store_const', const=freeze_turns)
     parser.set_defaults(suite=cases)
     args = parser.parse_args()

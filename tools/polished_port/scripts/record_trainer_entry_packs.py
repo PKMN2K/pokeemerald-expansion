@@ -22,6 +22,7 @@ import test_short_sleep_talk_emulator as short_lists
 import three_move_sleep_talk as triples
 import four_move_sleep_talk as full_talk
 import action_interrupt_cases as interrupts
+import attraction_paralysis
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -31,7 +32,8 @@ import freeze_turns
 
 def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False,
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
-           sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False):
+           sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
+           late_checks=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -775,6 +777,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
     def interrupted_actions(suite):
         presentation = suite is not interrupts
+        trace_late = suite is attraction_paralysis
+        trace_confusion = suite is confusion_turns or trace_late
         trials = list(suite.groups([row['source_move'] for row in identities]))
         # Enemy AI commits its move before the player's Fight menu.
         def menu_key(t):
@@ -810,12 +814,14 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                         name, value = 'thaw', trial.thaw_roll
                     else:
                         name, value = interrupts.CHECKS[index], trial.rolls[index]
-                    if suite is confusion_turns and name == 'confusion':
-                        events.append('confusion_roll')
+                    if trace_late or (trace_confusion and name == 'confusion'):
+                        events.append(name + '_roll')
                     checks.append([name, value])
                     emu.register_file.A = value
             return supply
-        text_events = interrupts.TEXT_EVENTS + (confusion_turns.TEXT_EVENTS if suite is confusion_turns else ())
+        text_events = interrupts.TEXT_EVENTS + (confusion_turns.TEXT_EVENTS if trace_confusion else ())
+        if trace_late:
+            text_events += attraction_paralysis.TEXT_EVENTS
         event_texts = {labels[label][1]: event for event, label, _ in text_events}
         def selected(_):
             order.append(read('hBattleTurn')[0])
@@ -827,6 +833,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x20)
                 elif trial.setup == 'recharge':
                     put(side + 'SubStatus3', read(side + 'SubStatus3')[0] | 8)
+                elif trial.setup == 'disabled':
+                    put(side + 'DisableCount', 0x13)  # First move slot, three turns left.
         def announce(_):
             if actor():
                 used.append(names[read(current)[0]])
@@ -838,8 +846,12 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     events.append('sleep_animation')
                 elif anim == 8:  # ANIM_FRZ
                     events.append('freeze_animation')
-                elif suite is confusion_turns and anim == 0x0e:  # ANIM_CONFUSED
+                elif trace_confusion and anim == 0x0e:  # ANIM_CONFUSED
                     events.append('confusion_animation')
+                elif trace_late and anim == 0x0a:  # ANIM_IN_LOVE
+                    events.append('attraction_animation')
+                elif trace_late and anim == 0x09:  # ANIM_PAR
+                    events.append('paralysis_animation')
         def ability(_):
             if actor() and read(side + 'Ability') == [abilities.index('EARLY_BIRD')]:
                 events.append('early_bird')
@@ -899,7 +911,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     blocked = [texts[m] for m in messages if m in texts]
                     if trial.move != 'SLEEP_TALK' and labels['FastAsleepText'][1] in messages:
                         blocked.append('sleep')
-                    blocked.extend(kind for kind in ('flinch', 'recharge') if kind in events)
+                    blocked.extend(kind for kind in ('flinch', 'recharge', 'disabled') if kind in events)
                     if 'frozen' in events:
                         blocked.append('freeze')
                     assert len(blocked) <= 1
@@ -912,10 +924,14 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     else:
                         state.update(sleep=status & 7, paralyzed=bool(status & 0x40), self_hit=hp(active) < own_hp,
                                      target_hp_lost=other_hp - hp(target), failed=labels['ButItFailedText'][1] in messages)
-                    if suite is confusion_turns:
+                    if trace_confusion:
                         timer = read(side + 'ConfuseCount')[0]
                         assert bool(read(side + 'SubStatus3')[0] & 0x80) == bool(timer), (group, key, 'confused flag', timer)
                         state['confusion_timer'] = timer
+                    if trace_late:
+                        state.update(attracted=bool(read(side + 'SubStatus1')[0] & 0x80),
+                                     party_paralyzed=bool(read(party + 'Status')[0] & 0x40),
+                                     disable_timer=read(side + 'DisableCount')[0] & 0x0f)
                     if presentation:
                         state['events'] = events
                     wanted = suite.expected_turn(trial) if presentation else interrupts.expected(trial)
@@ -1171,6 +1187,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             return sleep_durations()
         if confusion_damage:
             return confusion_damage_record()
+        if late_checks:
+            return interrupted_actions(attraction_paralysis)
         if confused_turns:
             return interrupted_actions(confusion_turns)
         if frozen_turns:
@@ -1303,6 +1321,7 @@ if __name__ == '__main__':
     modes.add_argument('--three-move-sleep-talk', action='store_true', help='Record three-slot reads and called moves in live trainer battles.')
     modes.add_argument('--confusion-damage', action='store_true', help='Record exact confusion damage and HP writes.')
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
+    modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--freeze-turns', action='store_true', help='Record frozen moves, thaw rolls and status messages.')
     modes.add_argument('--sleep-presentation', action='store_true', help='Record sleep animations, wake announcements and selected moves.')
     modes.add_argument('--sleep-durations', action='store_true', help='Record direct sleep, Effect Spore and Rest in trainer battles.')
@@ -1322,6 +1341,8 @@ if __name__ == '__main__':
         reference = damage_turns.REFERENCE
     if args.confusion_turns:
         reference = confusion_turns.REFERENCE
+    if args.attraction_paralysis:
+        reference = attraction_paralysis.REFERENCE
     if args.freeze_turns:
         reference = freeze_turns.REFERENCE
     if args.sleep_presentation:
@@ -1337,7 +1358,7 @@ if __name__ == '__main__':
                       short_talk=args.short_sleep_talk, three_talk=args.three_move_sleep_talk, four_talk=args.four_move_sleep_talk,
                       action_interrupts=args.action_interrupts, sleep_rolls=args.sleep_durations,
                       sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns,
-                      confusion_damage=args.confusion_damage)
+                      confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -1345,6 +1366,8 @@ if __name__ == '__main__':
         raise ValueError('Release entry observations differ from the recorded fixture.')
     if args.confusion_damage:
         print('Verified the cartridge confusion damage matrix and self-hit HP writes.')
+    elif args.attraction_paralysis:
+        print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.confusion_turns:
         print('Verified cartridge confusion checks and presentation.')
     elif args.freeze_turns:

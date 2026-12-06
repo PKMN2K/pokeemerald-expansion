@@ -170,8 +170,13 @@ SINGLE_BATTLE_TEST("Polished Encore commitment spends no PP on a paralyzed actio
             ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, target);
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SPLASH, target);
         }
-        if (target == player) MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
-        else MESSAGE("The opposing Wobbuffet couldn't move because it's paralyzed!");
+        if (B_POLISHED_MOVE_BALANCE) {
+            if (target == player) MESSAGE("Wobbuffet is fully paralyzed!");
+            else MESSAGE("The opposing Wobbuffet is fully paralyzed!");
+        } else {
+            if (target == player) MESSAGE("Wobbuffet couldn't move because it's paralyzed!");
+            else MESSAGE("The opposing Wobbuffet couldn't move because it's paralyzed!");
+        }
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SPLASH, target);
     } THEN {
         EXPECT_EQ(target->pp[0], 9);

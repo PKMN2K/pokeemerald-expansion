@@ -4356,6 +4356,14 @@ BattleScript_BattlerFrostbiteHealed::
 	updatestatusicon BS_SCRIPTING
 	return
 
+BattleScript_PolishedFullyParalyzed::
+	printstring STRINGID_POLISHED_FULLY_PARALYZED
+	waitmessage B_WAIT_TIME_LONG
+	statusanimation BS_ATTACKER, flags=STATUS_ANIM_ALLOW_SUBSTITUTE
+	waitstate
+	cancelmultiturnmoves
+	goto BattleScript_MoveEnd
+
 BattleScript_MoveUsedIsParalyzed::
 	printstring STRINGID_PKMNISPARALYZED
 	waitmessage B_WAIT_TIME_LONG
@@ -4477,6 +4485,18 @@ BattleScript_WrapEnds::
 	printstring STRINGID_PKMNFREEDFROM
 	waitmessage B_WAIT_TIME_LONG
 	return
+
+BattleScript_PolishedInfatuationNotice::
+	printstring STRINGID_PKMNINLOVE
+	waitmessage B_WAIT_TIME_LONG
+	statusanimation BS_ATTACKER, VOLATILE_INFATUATION, TRUE, STATUS_ANIM_ALLOW_SUBSTITUTE
+	waitstate
+	return
+
+BattleScript_PolishedInfatuationStop::
+	printstring STRINGID_POLISHED_INFATUATION
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_MoveEnd
 
 BattleScript_MoveUsedIsInLove::
 	printstring STRINGID_PKMNINLOVE
