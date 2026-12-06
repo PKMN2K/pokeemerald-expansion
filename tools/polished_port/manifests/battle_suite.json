@@ -37964,7 +37964,7 @@
       "path": "test/battle/move_effect/polished_attack_suite.c"
     },
     {
-      "name": "Polished attack suite Substitute intercepts direct attacks except source sound moves",
+      "name": "Polished attack suite Substitute intercepts direct attacks including source sound damage",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/move_effect/polished_attack_suite.c"
     },

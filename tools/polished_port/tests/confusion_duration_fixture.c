@@ -71,11 +71,11 @@ u32 __wrap_PolishedRampageOrConfusionTurns(enum RandomTag tag)
 }
 
 // Keep the independent secondary chance fixed. DynamicPunch is already certain.
-u32 __real_RandomWeightedArray(enum RandomTag tag, u32 sum, u32 n, const u16 *weights);
-u32 __wrap_RandomWeightedArray(enum RandomTag tag, u32 sum, u32 n, const u16 *weights)
+bool32 __real_PolishedEffectChance(enum RandomTag tag, u32 chance);
+bool32 __wrap_PolishedEffectChance(enum RandomTag tag, u32 chance)
 {
-    u32 result = __real_RandomWeightedArray(tag, sum, n, weights);
-    if (sTrial && tag == RNG_SECONDARY_EFFECT && gBattlerAttacker == sActor)
+    bool32 result = __real_PolishedEffectChance(tag, chance);
+    if (sTrial && tag == RNG_SECONDARY_EFFECT && gBattlerAttacker == sActor && chance < 100)
         return sTrial->setup != SETUP_NO_PROC;
     return result;
 }

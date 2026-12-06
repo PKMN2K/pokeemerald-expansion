@@ -107,6 +107,15 @@ u32 PolishedRandomRange(u32 range)
     return roll % range;
 }
 
+__attribute__((weak, alias("PolishedEffectChanceDefault")))
+bool32 PolishedEffectChance(enum RandomTag tag, u32 chance);
+
+bool32 PolishedEffectChanceDefault(enum RandomTag tag, u32 chance)
+{
+    // _CheckEffectChance rolls even at 100% and after Serene Grace doubles it.
+    return PolishedRandomRange(100) < chance;
+}
+
 __attribute__((weak, alias("PolishedSleepTurnsDefault")))
 u32 PolishedSleepTurns(u32 minimum, u32 maximum);
 

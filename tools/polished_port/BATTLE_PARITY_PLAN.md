@@ -438,6 +438,16 @@ The [cartridge recordings](fixtures/battle_logic/confusion_duration.json) cover 
 
 Reproduce the reference with `record_trainer_entry_packs.py ROM SYMBOLS --confusion-duration`. The GBA replay uses `test_confusion_duration_emulator.py` with the Johto driver. No Guard and controlled secondary rolls isolate application and duration. Hit and secondary probabilities, exact damage, animation artwork and frame timing remain separate checks.
 
+### Secondary-effect rolls
+
+The default release runs [effectchance or selfeffectchance](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L2380-L2438) on 66 moves. The 61 target effects first check for a fainted target, a hit on a Substitute, Shield Dust and Covert Cloak. The five self effects skip those target checks. Sheer Force stops both commands before the roll. Serene Grace doubles the threshold. [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L251) rejects bytes 200 through 255 and reduces the accepted byte modulo 100. Even a 100% or 200% threshold consumes the roll.
+
+The cartridge also corrected the earlier sound-move interpretation. [TakeDamage](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L4695-L4757) checks the Substitute flag directly. Bug Buzz hits the substitute and skips its Special Defense roll even when the hit breaks it. Hyper Voice and Disarming Voice also hit the substitute. The [sound exception in CheckSubstituteOpp](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L6235-L6265) still applies to status commands. Native Expansion keeps its sound bypass.
+
+The [2,740 recorded turns](fixtures/battle_logic/secondary_chance.json) cover every byte at each base rate (10%, 20%, 30%, 50% and 100%). Another 1,452 turns check each move from both sides with ordinary and doubled thresholds, two rejected bytes, Sheer Force, Shield Dust, Covert Cloak, intact and breaking substitutes, and Safeguard. Eight turns cover the two other damaging sound moves. The target acts first. No Guard and low attacking stats isolate the chance decision from accuracy and knockouts. The GBA checks the production generator's state, accepted and rejected bytes, threshold, effect dispatch, target or substitute damage and PP. A successful roll can still be blocked later by the effect's own rules.
+
+Reproduce the cartridge comparison with `record_trainer_entry_packs.py ROM SYMBOLS --secondary-chance`. The Johto replay is `test_secondary_chance_emulator.py`. The comparison leaves exact damage, downstream effect choices such as Tri Attack's status, and battle-wide random order to their individual checks.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

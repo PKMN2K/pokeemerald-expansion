@@ -1683,6 +1683,13 @@ protected target. Swagger retains its Attack boost when Own Tempo blocks
 confusion silently. The comparison covers 2,828 trainer turns.
 [Move-inflicted confusion results](tools/polished_port/BATTLE_PARITY_PLAN.md#move-inflicted-confusion).
 
+The 66 moves that check for a secondary effect now use the release's
+percentage roll and skip it when the command is blocked. A guaranteed
+effect still consumes a roll. Bug Buzz, Hyper Voice and Disarming Voice
+damage a Substitute before the Pokémon behind it. The comparison covers
+2,740 trainer turns.
+[Secondary-effect results](tools/polished_port/BATTLE_PARITY_PLAN.md#secondary-effect-rolls).
+
 Focused battles cover both sides, subsequent Disable/Encore, failed calls,
 misses/protection, existing Disable, Choice locks, zero-PP called moves in every
 slot, self targets and restoration of ordinary history on the next move. The

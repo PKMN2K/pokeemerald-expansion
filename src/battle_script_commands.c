@@ -1908,6 +1908,27 @@ static void SetToxicChainPriority(void)
         gBattleStruct->toxicChainPriority = TRUE;
 }
 
+static bool32 ShouldApplyAdditionalEffect(const struct BattleCalcValues *cv, const struct AdditionalEffect *effect, u32 chance)
+{
+    enum RandomTag tag = RNG_SECONDARY_EFFECT + gBattleStruct->additionalEffectsCounter;
+    if (chance == 0)
+        return TRUE; // Primary effect.
+    if (!UsesPolishedActionRules(cv->move))
+        return RandomPercentage(tag, chance);
+
+    // BattleCommand_effectchance rejects the target before drawing a byte.
+    // selfeffectchance joins at the user ability check instead.
+    if (!effect->self
+     && (!IsBattlerAlive(cv->battlerDef)
+      || DoesSubstituteBlockMove(cv->battlerAtk, cv->battlerDef, cv->move)
+      || IsMoveEffectBlockedByTarget(cv->abilities[cv->battlerDef])))
+        return FALSE;
+    if (cv->abilities[cv->battlerAtk] == ABILITY_SHEER_FORCE)
+        return FALSE;
+
+    return PolishedEffectChance(tag, chance);
+}
+
 static void Cmd_setadditionaleffects(void)
 {
     CMD_ARGS();
@@ -1935,8 +1956,7 @@ static void Cmd_setadditionaleffects(void)
             {
                 percentChance = CalcSecondaryEffectChance(gBattlerAttacker, cv.abilities[cv.battlerAtk], additionalEffect);
 
-                // Activate effect if it's primary (chance == 0) or if RNGesus says so
-                if ((percentChance == 0) || RandomPercentage(RNG_SECONDARY_EFFECT + gBattleStruct->additionalEffectsCounter, percentChance))
+                if (ShouldApplyAdditionalEffect(&cv, additionalEffect, percentChance))
                 {
                     se.additionalEffect = additionalEffect;
                     se.moveEffect = additionalEffect->moveEffect;
@@ -8501,6 +8521,10 @@ bool32 IsSubstituteProtected(enum BattlerId battlerAtk, enum BattlerId battlerDe
         return TRUE;
     else if (IsBattleMoveStatus(move) && battlerAtk == battlerDef)
         return FALSE;
+    // TakeDamage tests the raw Substitute flag. The sound exception in
+    // CheckSubstituteOpp applies to status commands, not damaging hits.
+    else if (!IsBattleMoveStatus(move) && IsSoundMove(move) && UsesPolishedActionRules(move))
+        return TRUE;
     else if (MoveIgnoresSubstitute(move))
         return FALSE;
     else if (GetMoveEffect(move) == EFFECT_DEFOG && GetConfig(B_DEFOG_EFFECT_CLEARING) == GEN_4)

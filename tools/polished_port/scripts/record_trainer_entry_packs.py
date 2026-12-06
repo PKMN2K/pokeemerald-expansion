@@ -26,6 +26,7 @@ import attraction_paralysis
 import flinch_recharge_turns
 import rampage_turns
 import confusion_duration as inflicted_confusion
+import secondary_chance
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -36,7 +37,7 @@ import freeze_turns
 def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False,
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
-           late_checks=False, early_checks=False, rampage=False, confusion_duration=False):
+           late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -646,6 +647,110 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 menus[trainer, first] = menu
 
         return menus
+
+    def secondary_chance_record():
+        groups = list(secondary_chance.groups())
+        menus = action_menus('TACKLE', initial_status=0)
+
+        def selected(_):
+            order.append(read('hBattleTurn')[0])
+            if order[-1] != int(trial.trainer):
+                return
+            assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [trial.move.number], (key, order)
+            # The target has already used Splash. Use a type that every selected
+            # move can hit and keep the target alive through the next menu.
+            put(target + 'Type1', types['WATER'], types['WATER'])
+            if trial.setup in ('substitute', 'broken'):
+                put(other + 'SubStatus4', read(other + 'SubStatus4')[0] | 0x10)
+                put(other + 'SubstituteHP', 0, sub_hp)
+            if trial.setup == 'safeguard':
+                put(other + 'Guards', 5)
+
+        def begin(is_self):
+            def observe_command(_):
+                assert read('hBattleTurn') == [int(trial.trainer)] and is_self == trial.move.affects_user
+                assert read(side + 'MoveStructEffectChance') == [trial.move.chance], key
+                calls.append('start')
+            return observe_command
+
+        def draw(_):
+            if calls == ['start']:
+                assert emu.register_file.B == 100 and emu.register_file.C == 200 and len(rolls) < len(trial.rolls)
+                emu.register_file.A = trial.rolls[len(rolls)]
+                rolls.append(emu.register_file.A)
+
+        def compare(_):
+            assert calls == ['start'] and emu.register_file.A == rolls[-1] % 100
+            thresholds.append(emu.register_file.B)
+
+        def finish(_):
+            calls.append('end')
+            passed.append(read('wEffectFailed') == [0])
+
+        result = {}
+        with ExitStack() as hooks:
+            for label, callback in [('CheckTurn', selected), ('BattleCommand_effectchance', begin(False)),
+                                    ('BattleCommand_selfeffectchance', begin(True)), ('EffectChanceEnd', finish)]:
+                hooks.enter_context(observe(label, 0, callback))
+            for label, routine, opcode, callback in [
+                    ('BattleRandomRange.loop2', 'BattleRandom', 0xb9, draw),
+                    ('_CheckEffectChance.skip_serene_grace', 'BattleRandomRange', 0xb8, compare)]:
+                bank, addr = labels[label]
+                rng = labels[routine][1]
+                code = bytes(mem[bank, addr:addr + 16])
+                pattern = bytes([0xcd, rng & 255, rng >> 8, opcode])
+                assert code.count(pattern) == 1, label
+                hooks.enter_context(observe(label, code.index(pattern) + 3, callback))
+            for name, cases in groups:
+                rows = []
+                for key, trial in cases:
+                    snap = menus[trial.trainer, False]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side, other = ('wEnemy', 'wPlayer') if trial.trainer else ('wPlayer', 'wEnemy')
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    party = 'wOTPartyMon1' if trial.trainer else 'wPartyMon1'
+                    for prefix in (active, party):
+                        put(prefix + 'Moves', trial.move.number, 0, 0, 0)
+                        put(prefix + 'PP', 10, 0, 0, 0)
+                    # The trainer chose slot one before the player's Fight menu.
+                    # Keep that selection in sync before UpdateMoveData runs.
+                    if trial.trainer:
+                        put('wCurEnemyMove', trial.move.number)
+                    put(active + 'Attack', 0, 1)
+                    put(active + 'SpAtk', 0, 1)
+                    user_ability, target_ability = 'NO_GUARD', 'REGENERATOR'
+                    if trial.setup.startswith('grace_'):
+                        user_ability, target_ability = 'SERENE_GRACE', 'NO_GUARD'
+                    if trial.setup == 'sheer_force':
+                        user_ability, target_ability = 'SHEER_FORCE', 'NO_GUARD'
+                    if trial.setup == 'shield_dust':
+                        target_ability = 'SHIELD_DUST'
+                    put(side + 'Ability', abilities.index(user_ability))
+                    put(other + 'Ability', abilities.index(target_ability))
+                    put(target + 'Item', items['COVERT_CLOAK'] if trial.setup == 'covert_cloak' else 0)
+                    hp = read(target + 'HP', 2)
+                    sub_hp = 1 if trial.setup == 'broken' else 100
+                    calls, rolls, thresholds, passed, order = [], [], [], [], []
+                    stop('BattleTurn')
+                    assert order == [1 - int(trial.trainer), int(trial.trainer)], (name, key, order)
+                    assert calls == (['start', 'end'] if trial.move.chance else []), (key, calls)
+                    assert len(passed) == bool(trial.move.chance) and len(thresholds) == bool(rolls)
+                    assert any(read(target + 'HP', 2)) and read('wCurOTMon') == [0]
+                    hit = 'target' if read(target + 'HP', 2) < hp else 'sub'
+                    if hit == 'sub':
+                        # The release clears only the flag when a substitute breaks.
+                        intact = bool(read(other + 'SubStatus4')[0] & 0x10)
+                        assert ((trial.setup == 'broken' and not intact)
+                                or (trial.setup == 'substitute' and intact
+                                    and read(other + 'SubstituteHP', 2) < [0, sub_hp])), (name, key, intact)
+                    row = dict(rolls=rolls, threshold=thresholds[0] if thresholds else 0,
+                               passed=bool(passed and passed[0]), pp=read(active + 'PP')[0], hit=hit)
+                    assert row == secondary_chance.expected(trial), (name, key, trial, row, secondary_chance.expected(trial))
+                    rows.append((key, row))
+                result[name] = secondary_chance.pack(name, rows)
+                print(f'Recorded {len(rows)} secondary-effect turns for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def confusion_duration_record():
         groups = list(inflicted_confusion.groups())
@@ -1444,6 +1549,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if effect_rolls:
+            return secondary_chance_record()
         if confusion_duration:
             return confusion_duration_record()
         if rampage:
@@ -1590,6 +1697,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--secondary-chance', action='store_true', help='Record both secondary-effect commands.')
     modes.add_argument('--confusion-duration', action='store_true', help='Record move-inflicted confusion.')
     modes.add_argument('--rampage', action='store_true', help='Record rampage locks, interruptions and fatigue.')
     modes.add_argument('--freeze-turns', action='store_true', help='Record frozen moves, thaw rolls and status messages.')
@@ -1615,6 +1723,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.secondary_chance:
+        reference = secondary_chance.REFERENCE
     if args.confusion_duration:
         reference = inflicted_confusion.REFERENCE
     if args.rampage:
@@ -1635,7 +1745,8 @@ if __name__ == '__main__':
                       action_interrupts=args.action_interrupts, sleep_rolls=args.sleep_durations,
                       sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns,
                       confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis,
-                      early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration)
+                      early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration,
+                      effect_rolls=args.secondary_chance)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -1647,6 +1758,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.secondary_chance:
+        print('Verified cartridge secondary-effect rolls.')
     elif args.confusion_duration:
         print('Verified cartridge move-inflicted confusion.')
     elif args.rampage:

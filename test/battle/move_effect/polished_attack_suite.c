@@ -113,7 +113,7 @@ SINGLE_BATTLE_TEST("Polished attack suite Protect blocks every ordinary direct s
     }
 }
 
-SINGLE_BATTLE_TEST("Polished attack suite Substitute intercepts direct attacks except source sound moves")
+SINGLE_BATTLE_TEST("Polished attack suite Substitute intercepts direct attacks including source sound damage")
 {
     enum Move move = MOVE_NONE;
     bool32 sound = FALSE;
@@ -131,10 +131,10 @@ SINGLE_BATTLE_TEST("Polished attack suite Substitute intercepts direct attacks e
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, target);
         ANIMATION(ANIM_TYPE_MOVE, move, user);
-        if (sound) HP_BAR(target);
+        if (sound && !B_POLISHED_MOVE_BALANCE) HP_BAR(target);
         else SUB_HIT(target);
     } THEN {
-        if (sound) EXPECT_LT(target->hp, 750);
+        if (sound && !B_POLISHED_MOVE_BALANCE) EXPECT_LT(target->hp, 750);
         else EXPECT_EQ(target->hp, 750);
     }
 }

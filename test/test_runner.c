@@ -1092,6 +1092,17 @@ u32 PolishedRampageOrConfusionTurns(enum RandomTag tag)
     return PolishedRampageOrConfusionTurnsDefault(tag);
 }
 
+bool32 PolishedEffectChance(enum RandomTag tag, u32 chance)
+{
+    if (gTestRunnerState.test->runner->randomWeightedArray && chance < 100)
+    {
+        const u16 weights[] = {100 - chance, chance};
+        void *caller = __builtin_extract_return_addr(__builtin_return_address(0));
+        return gTestRunnerState.test->runner->randomWeightedArray(tag, 100, ARRAY_COUNT(weights), weights, caller);
+    }
+    return PolishedEffectChanceDefault(tag, chance);
+}
+
 u32 PolishedSleepTurns(u32 minimum, u32 maximum)
 {
     void *caller = __builtin_extract_return_addr(__builtin_return_address(0));

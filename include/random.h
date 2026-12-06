@@ -325,6 +325,8 @@ enum RandomTag
     })
 
 u32 RandomUniform(enum RandomTag, u32 lo, u32 hi);
+bool32 PolishedEffectChance(enum RandomTag tag, u32 chance);
+bool32 PolishedEffectChanceDefault(enum RandomTag tag, u32 chance);
 u32 PolishedRampageOrConfusionTurns(enum RandomTag tag);
 u32 PolishedRampageOrConfusionTurnsDefault(enum RandomTag tag);
 // Return TRUE when the BattleRandom byte is smaller than threshold.

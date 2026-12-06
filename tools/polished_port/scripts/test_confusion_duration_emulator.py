@@ -32,7 +32,7 @@ def link(directory, groups):
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
     code = code.replace('/* MESSAGE IDS */', ', '.join('STRINGID_' + name for name in MESSAGES.values()))
-    return compile_probe(ROOT, directory, code, wrap=('PolishedRampageOrConfusionTurns', 'RandomWeightedArray',
+    return compile_probe(ROOT, directory, code, wrap=('PolishedRampageOrConfusionTurns', 'PolishedEffectChance',
                          'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString',
                          'BtlController_EmitMoveAnimation', 'LaunchStatusAnimation', 'CreateAbilityPopUp'))
 

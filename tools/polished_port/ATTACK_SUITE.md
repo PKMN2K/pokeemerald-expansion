@@ -37,7 +37,7 @@ The new twelve-group matrix executes **1,680 cases per profile**:
 | All 255 moves, either side | 510 | First-turn dispatch and PP accounting; prerequisite-dependent moves may fail normally |
 | 124 direct attacks, either side | 248 | Actual target HP loss in an unblocked hit |
 | Same attacks into Protect | 248 | No target HP/status/stat changes |
-| Same attacks into Substitute | 248 | Substitute interception or the source sound-move bypass |
+| Same attacks into Substitute | 248 | All direct attacks hit the substitute under source rules. Expansion retains its native sound bypass. |
 | 21 explicit stat moves | 84 | Source deltas and saturation after one/seven uses, on both sides |
 | Recover, Roost, Fresh Snack | 6 | Odd maximum HP rounding |
 | Five recoil moves | 50 | Source fractions and exact integer division |
