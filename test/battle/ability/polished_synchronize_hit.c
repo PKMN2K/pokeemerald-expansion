@@ -1,5 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
+#include "test/tri_attack.h"
 
 // Independent source pool: Tri Attack has two reflectable outcomes.
 static const struct { enum Move move; u32 status; } sSyncHitCases[] = {
@@ -36,8 +37,7 @@ SINGLE_BATTLE_TEST("Polished Synchronize hit protects Substitute users for every
             for (u32 shield = 0; shield < 2; shield++)
                 PARAMETRIZE { move = sSyncHitCases[m].move; status = sSyncHitCases[m].status; user = side ? opponent : player; target = side ? player : opponent; sub = shield; }
     bool32 blocked = B_POLISHED_MOVE_BALANCE && sub;
-    // RNG_RANDOM_FROM_LIST selects an index, not a MoveEffect value.
-    u32 triStatus = status == STATUS1_BURN ? 0 : 1;
+    u32 triStatus = status == STATUS1_BURN ? TRI_BURN_INDEX : TRI_PARALYSIS_INDEX;
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) { Speed(100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(user == player ? ABILITY_NONE : ABILITY_SYNCHRONIZE); MovesWithPP({move, 2}, {MOVE_SUBSTITUTE, 2}, {MOVE_CELEBRATE, 10}); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(50); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(user == opponent ? ABILITY_NONE : ABILITY_SYNCHRONIZE); MovesWithPP({move, 2}, {MOVE_SUBSTITUTE, 2}, {MOVE_CELEBRATE, 10}); }
@@ -73,7 +73,7 @@ SINGLE_BATTLE_TEST("Polished Synchronize hit does not return Tri Attack freeze")
         OPPONENT(SPECIES_WOBBUFFET) { Speed(user == opponent ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(user == opponent ? ABILITY_NONE : ABILITY_SYNCHRONIZE); }
     } WHEN {
         if (sub) TURN { MOVE(user, MOVE_SUBSTITUTE); }
-        TURN { MOVE(user, MOVE_TRI_ATTACK, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, 2)); MOVE(target, MOVE_CELEBRATE); }
+        TURN { MOVE(user, MOVE_TRI_ATTACK, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, TRI_FREEZE_INDEX)); MOVE(target, MOVE_CELEBRATE); }
     } SCENE {
         FREEZE_OR_FROSTBURN_STATUS(target, TRUE);
         NOT ABILITY_POPUP(target, ABILITY_SYNCHRONIZE);

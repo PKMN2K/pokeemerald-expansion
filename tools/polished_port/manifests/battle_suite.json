@@ -40154,6 +40154,11 @@
       "path": "test/battle/move_effect_secondary/polished_proc_recharge.c"
     },
     {
+      "name": "Polished Tri Attack applies the selected status only after a successful chance check",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect_secondary/tri_attack.c"
+    },
+    {
       "name": "Polished accuracy preserves lowered evasion for Keen Eye Illuminate and Minds Eye",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/polished_accuracy_order.c"

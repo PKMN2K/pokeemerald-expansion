@@ -71,6 +71,7 @@ static inline u16 Random2(void)
 }
 
 u32 PolishedRandomRange(u32 range);
+u32 PolishedTriAttackIndex(void);
 u32 PolishedSleepTurns(u32 minimum, u32 maximum);
 u32 PolishedSleepTurnsDefault(u32 minimum, u32 maximum);
 void AdvanceRandom(void);

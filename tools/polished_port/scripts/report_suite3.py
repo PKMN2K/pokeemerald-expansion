@@ -384,11 +384,18 @@ def check_probe(path, rom_hash, pin):
         groups = list(secondary_chance.groups())
         expected = {name: secondary_chance.pack(name, [(key, secondary_chance.expected(t)) for key, t in rows])
                     for name, rows in groups}
-        if (sum(len(rows) for _, rows in groups) != 2740
+        tri = {name: rows for name, rows in groups if name.startswith('tri_')}
+        for trainer, side in enumerate(('player', 'trainer')):
+            for outcome, chance in (('pass', 19), ('fail', 20)):
+                rows = tri[f'tri_{side}_{outcome}']
+                if [t.status_rolls[0] for _, t in rows if t.move.name == 'TRI_ATTACK'
+                        and t.trainer == trainer and t.rolls == (chance,)] != list(range(256)):
+                    raise ValueError(f'incomplete Tri Attack status bytes for {side} {outcome}')
+        if (sum(len(rows) for _, rows in groups) != 3866 or len(tri['tri_controls']) != 102
                 or any([t.rolls[0] for _, t in rows if t.move.chance == rate] != list(range(256))
                        for rate, (_, rows) in zip(secondary_chance.RATES, groups[:5], strict=True))
                 or release['groups'] != expected or data.get('groups') != expected):
-            raise ValueError('incorrect secondary-effect byte coverage, guards, threshold or dispatch')
+            raise ValueError('incorrect secondary-effect byte coverage, guards, dispatch or Tri Attack status')
     if path.parent.name == 'confusion-duration':
         release = json.loads(confusion_duration.REFERENCE.read_text())
         if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST

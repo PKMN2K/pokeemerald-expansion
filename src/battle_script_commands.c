@@ -1956,10 +1956,19 @@ static void Cmd_setadditionaleffects(void)
             {
                 percentChance = CalcSecondaryEffectChance(gBattlerAttacker, cv.abilities[cv.battlerAtk], additionalEffect);
 
-                if (ShouldApplyAdditionalEffect(&cv, additionalEffect, percentChance))
+                bool32 apply = ShouldApplyAdditionalEffect(&cv, additionalEffect, percentChance);
+                se.moveEffect = additionalEffect->moveEffect;
+                if (cv.move == MOVE_TRI_ATTACK && se.moveEffect == MOVE_EFFECT_RANDOM_FROM_LIST && UsesPolishedActionRules(cv.move))
+                {
+                    // tristatuschance runs after effectchance even when wEffectFailed
+                    // is set. Its jump table calls BurnTarget without defrosting.
+                    static const enum MoveEffect effects[] = {MOVE_EFFECT_PARALYSIS, MOVE_EFFECT_FREEZE, MOVE_EFFECT_BURN};
+                    se.moveEffect = effects[PolishedTriAttackIndex()];
+                }
+
+                if (apply)
                 {
                     se.additionalEffect = additionalEffect;
-                    se.moveEffect = additionalEffect->moveEffect;
                     se.script = gBattlescriptCurrInstr;
                     se.effectBattler = additionalEffect->self ? cv.battlerAtk : cv.battlerDef;
                     se.primary = percentChance == 0;

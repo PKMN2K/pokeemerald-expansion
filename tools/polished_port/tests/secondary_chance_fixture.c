@@ -16,11 +16,13 @@
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
 enum { SETUP_NORMAL, SETUP_GRACE, SETUP_SHEER_FORCE, SETUP_SHIELD_DUST, SETUP_COVERT_CLOAK,
-       SETUP_SUBSTITUTE, SETUP_BROKEN, SETUP_SAFEGUARD };
+       SETUP_SUBSTITUTE, SETUP_BROKEN, SETUP_SAFEGUARD, SETUP_FROZEN, SETUP_SYNCHRONIZE,
+       SETUP_TYPE_IMMUNE, SETUP_ABILITY_IMMUNE, SETUP_GHOST, SETUP_PROTECT };
 struct EffectTrial
 {
     enum Move move;
     u8 setup, trainer, self, first, second;
+    u8 tri, statusFirst, statusSecond, immunityIndex;
 };
 static const struct EffectTrial sTrials[] = {/* TRIALS */};
 static const u16 sGroupEnds[] = {0, /* GROUP ENDS */};
@@ -31,38 +33,74 @@ static EWRAM_DATA bool8 sInitialized = FALSE;
 static EWRAM_DATA u16 sInitialHP = 0;
 EWRAM_DATA volatile u8 gEffectErrors = 0, gEffectDraws = 0, gEffectBytes[3] = {};
 EWRAM_DATA volatile u8 gEffectThreshold = 0, gEffectPassed = 0, gEffectDispatched = 0;
-EWRAM_DATA volatile u8 gEffectComplete = 0, gEffectPP = 0, gEffectHitSub = 0;
+EWRAM_DATA volatile u8 gEffectComplete = 0, gEffectPP = 0, gEffectHit = 0;
+
+EWRAM_DATA volatile u8 gStatusDraws = 0, gStatusBytes[3] = {}, gStatusIndex = 0;
+EWRAM_DATA volatile u32 gTargetStatus = 0, gUserStatus = 0;
+
+static rng_value_t ControlledSeed(u8 first, u8 second)
+{
+    // The second SFC32 result uses 9 * c. Its inverse modulo 256 is 57.
+    // The known seed supplies FF FF 02 for two consecutive rejections.
+    if (second == 255)
+        return LocalRandomSeed(29903771);
+    return (rng_value_t){.a = 0x7a000000 | ((u32)first << 16),
+                         .c = (u32)(u8)(57 * second) << 16, .ctr = 1};
+}
+
+static u8 RecordDraws(rng_value_t expected, rng_value_t ambient, volatile u8 *bytes)
+{
+    u8 count = 0;
+    while (count < 3 && memcmp(&expected, &gRngValue, sizeof(expected)))
+    {
+        bytes[count++] = LocalRandom(&expected) & 0xff;
+        LocalRandom(&ambient);
+    }
+    if (!count || memcmp(&expected, &gRngValue, sizeof(expected)))
+        gEffectErrors++;
+    gRngValue = ambient;
+    return count;
+}
 
 bool32 __real_PolishedEffectChance(enum RandomTag tag, u32 chance);
 bool32 __wrap_PolishedEffectChance(enum RandomTag tag, u32 chance)
 {
     if (!sTrial)
         return __real_PolishedEffectChance(tag, chance);
-    if (tag != RNG_SECONDARY_EFFECT || gBattlerAttacker != sActor || gEffectDraws || chance > 200)
+    if (tag != RNG_SECONDARY_EFFECT || gBattlerAttacker != sActor || gEffectDraws || gStatusDraws || chance > 200)
         gEffectErrors++;
     gEffectThreshold = chance;
     u16 ime = REG_IME;
     REG_IME = 0;
     rng_value_t ambient = gRngValue;
-    // The second SFC32 result uses 9 * c. Its inverse modulo 256 is 57.
-    // The known seed supplies FF FF 02 for two consecutive rejections.
-    rng_value_t expected = {.a = 0x7a000000 | ((u32)sTrial->first << 16),
-                            .c = (u32)(u8)(57 * sTrial->second) << 16, .ctr = 1};
-    if (sTrial->second == 255)
-        expected = LocalRandomSeed(29903771);
+    rng_value_t expected = ControlledSeed(sTrial->first, sTrial->second);
     gRngValue = expected;
     bool32 passed = __real_PolishedEffectChance(tag, chance);
-    while (gEffectDraws < ARRAY_COUNT(gEffectBytes) && memcmp(&expected, &gRngValue, sizeof(expected)))
-    {
-        gEffectBytes[gEffectDraws++] = LocalRandom(&expected) & 0xff;
-        LocalRandom(&ambient);
-    }
-    if (!gEffectDraws || memcmp(&expected, &gRngValue, sizeof(expected)))
-        gEffectErrors++;
-    gRngValue = ambient;
+    gEffectDraws = RecordDraws(expected, ambient, gEffectBytes);
     REG_IME = ime;
     gEffectPassed = passed;
     return passed;
+}
+
+u32 __real_PolishedTriAttackIndex(void);
+u32 __wrap_PolishedTriAttackIndex(void)
+{
+    if (!sTrial || !sTrial->tri)
+        return __real_PolishedTriAttackIndex();
+    if (gCurrentMove != MOVE_TRI_ATTACK || gBattlerAttacker != sActor || gStatusDraws || gEffectDispatched)
+        gEffectErrors++;
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    rng_value_t ambient = gRngValue;
+    rng_value_t expected = ControlledSeed(sTrial->statusFirst, sTrial->statusSecond);
+    gRngValue = expected;
+    u32 index = __real_PolishedTriAttackIndex();
+    gStatusDraws = RecordDraws(expected, ambient, gStatusBytes);
+    REG_IME = ime;
+    if (index >= 3)
+        gEffectErrors++;
+    gStatusIndex = index;
+    return index;
 }
 
 void __real_SetMoveEffect(struct BattleCalcValues *cv, struct SetEffect *se);
@@ -72,6 +110,12 @@ void __wrap_SetMoveEffect(struct BattleCalcValues *cv, struct SetEffect *se)
     {
         if (cv->move != sTrial->move || se->effectBattler != (sTrial->self ? sActor : GetOppositeBattler(sActor)))
             gEffectErrors++;
+        if (sTrial->tri)
+        {
+            static const enum MoveEffect statuses[] = {MOVE_EFFECT_PARALYSIS, MOVE_EFFECT_FREEZE, MOVE_EFFECT_BURN};
+            if (!gStatusDraws || gStatusIndex >= ARRAY_COUNT(statuses) || se->moveEffect != statuses[gStatusIndex])
+                gEffectErrors++;
+        }
         gEffectDispatched++;
     }
     __real_SetMoveEffect(cv, se);
@@ -91,7 +135,15 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
             enum BattlerId target = GetOppositeBattler(sActor);
             struct BattlePokemon *mon = &gBattleMons[target];
             sInitialHP = mon->hp;
-            mon->types[0] = mon->types[1] = TYPE_WATER;
+            static const enum Type immuneTypes[] = {TYPE_ELECTRIC, TYPE_ICE, TYPE_FIRE};
+            enum Type type = sTrial->setup == SETUP_GHOST ? TYPE_GHOST : TYPE_WATER;
+            if (sTrial->setup == SETUP_TYPE_IMMUNE)
+                type = immuneTypes[sTrial->immunityIndex];
+            mon->types[0] = mon->types[1] = type;
+            if (sTrial->setup == SETUP_PROTECT)
+                gProtectStructs[target].protected = PROTECT_NORMAL;
+            if (sTrial->setup == SETUP_FROZEN)
+                mon->status1 = STATUS1_FREEZE;
             if (sTrial->setup == SETUP_SUBSTITUTE || sTrial->setup == SETUP_BROKEN)
             {
                 mon->volatiles.substitute = TRUE;
@@ -119,8 +171,16 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             if (sSeen != 3 || !target->hp || gBattlerPartyIndexes[B_BATTLER_1] != 0 || gEffectPassed != gEffectDispatched)
                 gEffectErrors++;
             gEffectPP = user->pp[0];
-            gEffectHitSub = target->hp == sInitialHP;
-            if (gEffectHitSub
+            gEffectHit = target->hp == sInitialHP;
+            gUserStatus = user->status1;
+            gTargetStatus = target->status1;
+            if (sTrial->setup == SETUP_GHOST || sTrial->setup == SETUP_PROTECT)
+            {
+                if (target->hp != sInitialHP)
+                    gEffectErrors++;
+                gEffectHit = 2;
+            }
+            else if (gEffectHit
              && !(sTrial->setup == SETUP_BROKEN && !target->volatiles.substitute)
              && !(sTrial->setup == SETUP_SUBSTITUTE && target->volatiles.substitute && target->volatiles.substituteHP < 100))
                 gEffectErrors++;
@@ -137,6 +197,13 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             }
             if (sTrial->setup == SETUP_SHIELD_DUST)
                 target->ability = ABILITY_SHIELD_DUST;
+            if (sTrial->setup == SETUP_SYNCHRONIZE)
+                target->ability = ABILITY_SYNCHRONIZE;
+            if (sTrial->setup == SETUP_ABILITY_IMMUNE)
+            {
+                static const enum Ability abilities[] = {ABILITY_LIMBER, ABILITY_MAGMA_ARMOR, ABILITY_WATER_VEIL};
+                target->ability = abilities[sTrial->immunityIndex];
+            }
             target->item = sTrial->setup == SETUP_COVERT_CLOAK ? ITEM_COVERT_CLOAK : ITEM_NONE;
         }
     }
@@ -155,14 +222,13 @@ void CB2_MoveMachineAudit(void)
         NewGameInitData();
         sInitialized = TRUE;
     }
-    u16 keys = gMain.newKeys;
+    u32 n = SleepTestTrialIndex(gMain.newKeys);
     if (!sGroup)
     {
-        if (keys && keys < ARRAY_COUNT(sGroupEnds))
-            sGroup = keys;
+        if (n && n < ARRAY_COUNT(sGroupEnds))
+            sGroup = n;
         return;
     }
-    u32 n = SleepTestTrialIndex(keys);
     if (!n || sGroupEnds[sGroup - 1] + n > sGroupEnds[sGroup])
         return;
     sTrial = &sTrials[sGroupEnds[sGroup - 1] + n - 1];

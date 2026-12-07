@@ -1,5 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
+#include "test/tri_attack.h"
 
 // Authenticated effects.asm: these seven scripts execute burntarget, whose
 // existing-status branch is independent of the secondary-effect chance.
@@ -220,7 +221,7 @@ SINGLE_BATTLE_TEST("Polished incoming thaw Tri Attack burn branch never defrosts
         PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Speed(enemy ? 50 : 100); HP(4000); MaxHP(4000); if (enemy) Status1(STATUS1_FREEZE); }
         OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Speed(enemy ? 100 : 50); HP(4000); MaxHP(4000); if (!enemy) Status1(STATUS1_FREEZE); }
     } WHEN {
-        TURN { MOVE(user, MOVE_TRI_ATTACK, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, 0)); MOVE(target, MOVE_CELEBRATE, WITH_RNG(RNG_FROZEN, B_POLISHED_MOVE_BALANCE ? 255 : FALSE)); }
+        TURN { MOVE(user, MOVE_TRI_ATTACK, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, TRI_BURN_INDEX)); MOVE(target, MOVE_CELEBRATE, WITH_RNG(RNG_FROZEN, B_POLISHED_MOVE_BALANCE ? 255 : FALSE)); }
     } THEN { EXPECT_EQ(target->status1, !B_POLISHED_MOVE_BALANCE && old ? STATUS1_NONE : STATUS1_FREEZE); }
 }
 

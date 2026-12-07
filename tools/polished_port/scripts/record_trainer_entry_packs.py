@@ -657,9 +657,18 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             if order[-1] != int(trial.trainer):
                 return
             assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [trial.move.number], (key, order)
-            # The target has already used Splash. Use a type that every selected
-            # move can hit and keep the target alive through the next menu.
-            put(target + 'Type1', types['WATER'], types['WATER'])
+            # The target has used Splash. Start with Water unless this trial
+            # checks a type immunity before the status or damage step.
+            target_type = 'WATER'
+            if trial.setup == 'type_immune':
+                target_type = ('ELECTRIC', 'ICE', 'FIRE')[status_index]
+            if trial.setup == 'ghost':
+                target_type = 'GHOST'
+            put(target + 'Type1', types[target_type], types[target_type])
+            if trial.setup == 'protect':
+                put(other + 'SubStatus1', read(other + 'SubStatus1')[0] | 4)
+            if trial.setup == 'frozen':
+                put(target + 'Status', 0x20)
             if trial.setup in ('substitute', 'broken'):
                 put(other + 'SubStatus4', read(other + 'SubStatus4')[0] | 0x10)
                 put(other + 'SubstituteHP', 0, sub_hp)
@@ -673,11 +682,28 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 calls.append('start')
             return observe_command
 
+        def tri_start(_):
+            if trial.status_rolls:
+                assert calls == ['start', 'end'] and read('hBattleTurn') == [int(trial.trainer)]
+                calls.append('tri')
+
+        def tri_branch(status):
+            def branch(_):
+                if trial.status_rolls:
+                    assert calls == ['start', 'end', 'tri'] and status_rolls, (key, calls)
+                    calls.append('branch')
+                    choices.append(status)
+            return branch
+
         def draw(_):
             if calls == ['start']:
                 assert emu.register_file.B == 100 and emu.register_file.C == 200 and len(rolls) < len(trial.rolls)
                 emu.register_file.A = trial.rolls[len(rolls)]
                 rolls.append(emu.register_file.A)
+            elif calls == ['start', 'end', 'tri']:
+                assert emu.register_file.B == 3 and emu.register_file.C == 255
+                emu.register_file.A = trial.status_rolls[len(status_rolls)]
+                status_rolls.append(emu.register_file.A)
 
         def compare(_):
             assert calls == ['start'] and emu.register_file.A == rolls[-1] % 100
@@ -690,7 +716,11 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         result = {}
         with ExitStack() as hooks:
             for label, callback in [('CheckTurn', selected), ('BattleCommand_effectchance', begin(False)),
-                                    ('BattleCommand_selfeffectchance', begin(True)), ('EffectChanceEnd', finish)]:
+                                    ('BattleCommand_selfeffectchance', begin(True)), ('EffectChanceEnd', finish),
+                                    ('BattleCommand_tristatuschance', tri_start),
+                                    ('BattleCommand_paralyzetarget', tri_branch('paralysis')),
+                                    ('BattleCommand_freezetarget', tri_branch('freeze')),
+                                    ('BurnTarget', tri_branch('burn'))]:
                 hooks.enter_context(observe(label, 0, callback))
             for label, routine, opcode, callback in [
                     ('BattleRandomRange.loop2', 'BattleRandom', 0xb9, draw),
@@ -726,18 +756,31 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                         user_ability, target_ability = 'SHEER_FORCE', 'NO_GUARD'
                     if trial.setup == 'shield_dust':
                         target_ability = 'SHIELD_DUST'
+                    status_index = trial.status_rolls[-1] % 3 if trial.status_rolls else None
+                    if trial.setup == 'ability_immune':
+                        target_ability = ('LIMBER', 'MAGMA_ARMOR', 'WATER_VEIL')[status_index]
+                    if trial.setup == 'synchronize':
+                        target_ability = 'SYNCHRONIZE'
                     put(side + 'Ability', abilities.index(user_ability))
                     put(other + 'Ability', abilities.index(target_ability))
                     put(target + 'Item', items['COVERT_CLOAK'] if trial.setup == 'covert_cloak' else 0)
                     hp = read(target + 'HP', 2)
                     sub_hp = 1 if trial.setup == 'broken' else 100
                     calls, rolls, thresholds, passed, order = [], [], [], [], []
+                    status_rolls, choices = [], []
                     stop('BattleTurn')
                     assert order == [1 - int(trial.trainer), int(trial.trainer)], (name, key, order)
-                    assert calls == (['start', 'end'] if trial.move.chance else []), (key, calls)
-                    assert len(passed) == bool(trial.move.chance) and len(thresholds) == bool(rolls)
+                    missed = trial.setup in ('ghost', 'protect')
+                    commands = ['start', 'end'] if trial.move.chance and not missed else []
+                    if trial.status_rolls and not missed:
+                        commands.extend(('tri', 'branch'))
+                    assert calls == commands, (key, calls)
+                    assert len(passed) == bool(commands) and len(thresholds) == bool(rolls)
                     assert any(read(target + 'HP', 2)) and read('wCurOTMon') == [0]
                     hit = 'target' if read(target + 'HP', 2) < hp else 'sub'
+                    if missed:
+                        assert read(target + 'HP', 2) == hp
+                        hit = 'miss'
                     if hit == 'sub':
                         # The release clears only the flag when a substitute breaks.
                         intact = bool(read(other + 'SubStatus4')[0] & 0x10)
@@ -746,6 +789,10 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                                     and read(other + 'SubstituteHP', 2) < [0, sub_hp])), (name, key, intact)
                     row = dict(rolls=rolls, threshold=thresholds[0] if thresholds else 0,
                                passed=bool(passed and passed[0]), pp=read(active + 'PP')[0], hit=hit)
+                    if trial.status_rolls:
+                        statuses = {0: None, 0x10: 'burn', 0x20: 'freeze', 0x40: 'paralysis'}
+                        row.update(status_rolls=status_rolls, choice=choices[0] if choices else None,
+                                   target=statuses[read(target + 'Status')[0]], user=statuses[read(active + 'Status')[0]])
                     assert row == secondary_chance.expected(trial), (name, key, trial, row, secondary_chance.expected(trial))
                     rows.append((key, row))
                 result[name] = secondary_chance.pack(name, rows)

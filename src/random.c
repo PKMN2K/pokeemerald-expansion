@@ -116,6 +116,11 @@ bool32 PolishedEffectChanceDefault(enum RandomTag tag, u32 chance)
     return PolishedRandomRange(100) < chance;
 }
 
+__attribute__((weak)) u32 PolishedTriAttackIndex(void)
+{
+    return PolishedRandomRange(3);
+}
+
 __attribute__((weak, alias("PolishedSleepTurnsDefault")))
 u32 PolishedSleepTurns(u32 minimum, u32 maximum);
 

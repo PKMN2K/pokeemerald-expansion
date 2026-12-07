@@ -28,11 +28,14 @@ def link(directory, groups):
             elif t.setup.startswith('grace_'):
                 setup = 'GRACE'
             first, second = (t.rolls + (0, 0))[:2]
-            fields = ', '.join(map(str, (int(t.trainer), int(t.move.affects_user), first, second)))
+            status_first, status_second = (t.status_rolls + (0, 0))[:2]
+            fields = ', '.join(map(str, (int(t.trainer), int(t.move.affects_user), first, second,
+                                         int(bool(t.status_rolls)), status_first, status_second,
+                                         t.status_rolls[-1] % 3 if t.status_rolls else 0)))
             trials.append(f'{{{t.move.target}, SETUP_{setup}, {fields}}}')
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
-    return compile_probe(ROOT, directory, code, wrap=('PolishedEffectChance', 'SetMoveEffect',
+    return compile_probe(ROOT, directory, code, wrap=('PolishedEffectChance', 'PolishedTriAttackIndex', 'SetMoveEffect',
                          'DoAttackCanceler', 'BtlController_EmitChooseAction'))
 
 
@@ -45,7 +48,7 @@ def play_group(driver, elf, directory, group_index, group, output):
 
     try:
         game.frames(160)
-        game.press(group_index + 1)
+        press_trial(game, group_index + 1)
         game.snapshot('group')
         rows = []
         for n, (key, trial) in enumerate(trials, 1):
@@ -58,7 +61,16 @@ def play_group(driver, elf, directory, group_index, group, output):
             assert count <= 3, (name, key, count)
             rolls = list(game.read(game.sym['gEffectBytes'], count)) if count else []
             row = dict(rolls=rolls, threshold=number('gEffectThreshold'), passed=bool(number('gEffectPassed')),
-                       pp=number('gEffectPP'), hit='sub' if number('gEffectHitSub') else 'target')
+                       pp=number('gEffectPP'), hit=('target', 'sub', 'miss')[number('gEffectHit')])
+            if trial.status_rolls:
+                count = number('gStatusDraws')
+                assert count <= 3, (name, key, count)
+                status_rolls = list(game.read(game.sym['gStatusBytes'], count)) if count else []
+                statuses = {0: None, 0x10: 'burn', 0x20: 'freeze', 0x40: 'paralysis'}
+                row.update(status_rolls=status_rolls,
+                           choice=cases.TRI_STATUSES[number('gStatusIndex')] if count else None,
+                           target=statuses[game.u32(game.sym['gTargetStatus'])],
+                           user=statuses[game.u32(game.sym['gUserStatus'])])
             assert number('gEffectComplete') == 1 and not number('gEffectErrors'), (
                 name, key, trial, row, number('gEffectDispatched'), number('gEffectErrors'))
             assert row == cases.expected(trial), (name, key, trial, row, cases.expected(trial))

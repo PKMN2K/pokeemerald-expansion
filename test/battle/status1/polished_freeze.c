@@ -1,5 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
+#include "test/tri_attack.h"
 
 static const enum Move sFreezeMoves[] = {MOVE_ICE_PUNCH, MOVE_ICE_BEAM, MOVE_BLIZZARD, MOVE_TRI_ATTACK};
 
@@ -23,7 +24,7 @@ SINGLE_BATTLE_TEST("Polished freeze freshly applied status respects the next nat
         PLAYER(SPECIES_WOBBUFFET) { Speed(holder == player ? first ? 150 : 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(ABILITY_NONE); MovesWithPP({MOVE_TACKLE, 10}, {move, 10}); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? first ? 150 : 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(ABILITY_NONE); MovesWithPP({MOVE_TACKLE, 10}, {move, 10}); }
     } WHEN {
-        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, 2)); MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(thaw))); }
+        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, TRI_FREEZE_INDEX)); MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(thaw))); }
         if (first) TURN { MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(thaw))); }
     } SCENE {
         STATUS_ICON(holder, freeze: TRUE);
@@ -112,7 +113,7 @@ SINGLE_BATTLE_TEST("Polished freeze persists through switching without forcing a
         OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? 150 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(ABILITY_NONE); MovesWithPP({MOVE_TACKLE, 10}, {move, 10}); }
         OPPONENT(SPECIES_WYNAUT) { Speed(25); Ability(ABILITY_NONE); }
     } WHEN {
-        TURN { MOVE(holder, MOVE_TACKLE); MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, 2)); }
+        TURN { MOVE(holder, MOVE_TACKLE); MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, TRI_FREEZE_INDEX)); }
         TURN { SWITCH(holder, 1); }
         TURN { SWITCH(holder, 0); }
         TURN { MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(FALSE))); }
@@ -135,7 +136,7 @@ SINGLE_BATTLE_TEST("Polished freeze still permits Lum and Aspear Berry cures bef
         PLAYER(SPECIES_WOBBUFFET) { Speed(holder == player ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(ABILITY_NONE); MovesWithPP({MOVE_TACKLE, 10}, {move, 10}); Item(holder == player ? item : ITEM_NONE); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(ABILITY_NONE); MovesWithPP({MOVE_TACKLE, 10}, {move, 10}); Item(holder == opponent ? item : ITEM_NONE); }
     } WHEN {
-        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, 2)); MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(FALSE))); }
+        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, TRI_FREEZE_INDEX)); MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(FALSE))); }
     } SCENE {
         STATUS_ICON(holder, freeze: TRUE);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, holder);
@@ -159,8 +160,8 @@ SINGLE_BATTLE_TEST("Polished freeze a second application after berry consumption
         PLAYER(SPECIES_WOBBUFFET) { Speed(holder == player ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(ABILITY_NONE); MovesWithPP({MOVE_TACKLE, 10}, {move, 10}); Item(holder == player ? ITEM_LUM_BERRY : ITEM_NONE); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(holder == opponent ? 50 : 100); MaxHP(1000); HP(1000); Attack(10); SpAttack(10); Ability(ABILITY_NONE); MovesWithPP({MOVE_TACKLE, 10}, {move, 10}); Item(holder == opponent ? ITEM_LUM_BERRY : ITEM_NONE); }
     } WHEN {
-        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, 2)); MOVE(holder, MOVE_TACKLE); }
-        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, 2)); MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(FALSE))); }
+        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, TRI_FREEZE_INDEX)); MOVE(holder, MOVE_TACKLE); }
+        TURN { MOVE(freezer, move, hit: TRUE, secondaryEffect: TRUE, WITH_RNG(RNG_RANDOM_FROM_LIST, TRI_FREEZE_INDEX)); MOVE(holder, MOVE_TACKLE, WITH_RNG(RNG_FROZEN, NaturalThawRoll(FALSE))); }
     } THEN {
         EXPECT_EQ(holder->status1, B_POLISHED_MOVE_BALANCE ? STATUS1_FREEZE : STATUS1_NONE);
         EXPECT_EQ(holder->item, ITEM_NONE);

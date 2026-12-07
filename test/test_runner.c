@@ -1103,6 +1103,11 @@ bool32 PolishedEffectChance(enum RandomTag tag, u32 chance)
     return PolishedEffectChanceDefault(tag, chance);
 }
 
+u32 PolishedTriAttackIndex(void)
+{
+    return RandomUniform(RNG_RANDOM_FROM_LIST, 0, 2);
+}
+
 u32 PolishedSleepTurns(u32 minimum, u32 maximum)
 {
     void *caller = __builtin_extract_return_addr(__builtin_return_address(0));

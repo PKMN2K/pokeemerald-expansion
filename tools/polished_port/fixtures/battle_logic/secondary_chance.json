@@ -560,6 +560,601 @@
           "hit": "sub"
         }
       }
+    },
+    "tri_player_pass": {
+      "turns": 256,
+      "sha256": "7e5db2e5cc5305210bef13405745abbc5aad35239e2e44ddd9354c0376972f62",
+      "samples": {
+        "0": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            0
+          ],
+          "choice": "paralysis",
+          "target": "paralysis",
+          "user": null
+        },
+        "99": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            99
+          ],
+          "choice": "paralysis",
+          "target": "paralysis",
+          "user": null
+        },
+        "100": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            100
+          ],
+          "choice": "freeze",
+          "target": "freeze",
+          "user": null
+        },
+        "199": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            199
+          ],
+          "choice": "freeze",
+          "target": "freeze",
+          "user": null
+        },
+        "200": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            200
+          ],
+          "choice": "burn",
+          "target": "burn",
+          "user": null
+        },
+        "255": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 1],
+          "choice": "freeze",
+          "target": "freeze",
+          "user": null
+        }
+      }
+    },
+    "tri_player_fail": {
+      "turns": 256,
+      "sha256": "465cdbfa62e50c5407d2fe74733c3151ea58686b1aeb33a037fe484954f63840",
+      "samples": {
+        "0": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            0
+          ],
+          "choice": "paralysis",
+          "target": null,
+          "user": null
+        },
+        "99": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            99
+          ],
+          "choice": "paralysis",
+          "target": null,
+          "user": null
+        },
+        "100": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            100
+          ],
+          "choice": "freeze",
+          "target": null,
+          "user": null
+        },
+        "199": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            199
+          ],
+          "choice": "freeze",
+          "target": null,
+          "user": null
+        },
+        "200": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            200
+          ],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "255": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 1],
+          "choice": "freeze",
+          "target": null,
+          "user": null
+        }
+      }
+    },
+    "tri_trainer_pass": {
+      "turns": 256,
+      "sha256": "7e5db2e5cc5305210bef13405745abbc5aad35239e2e44ddd9354c0376972f62",
+      "samples": {
+        "0": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            0
+          ],
+          "choice": "paralysis",
+          "target": "paralysis",
+          "user": null
+        },
+        "99": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            99
+          ],
+          "choice": "paralysis",
+          "target": "paralysis",
+          "user": null
+        },
+        "100": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            100
+          ],
+          "choice": "freeze",
+          "target": "freeze",
+          "user": null
+        },
+        "199": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            199
+          ],
+          "choice": "freeze",
+          "target": "freeze",
+          "user": null
+        },
+        "200": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            200
+          ],
+          "choice": "burn",
+          "target": "burn",
+          "user": null
+        },
+        "255": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 1],
+          "choice": "freeze",
+          "target": "freeze",
+          "user": null
+        }
+      }
+    },
+    "tri_trainer_fail": {
+      "turns": 256,
+      "sha256": "465cdbfa62e50c5407d2fe74733c3151ea58686b1aeb33a037fe484954f63840",
+      "samples": {
+        "0": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            0
+          ],
+          "choice": "paralysis",
+          "target": null,
+          "user": null
+        },
+        "99": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            99
+          ],
+          "choice": "paralysis",
+          "target": null,
+          "user": null
+        },
+        "100": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            100
+          ],
+          "choice": "freeze",
+          "target": null,
+          "user": null
+        },
+        "199": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            199
+          ],
+          "choice": "freeze",
+          "target": null,
+          "user": null
+        },
+        "200": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            200
+          ],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "255": {
+          "rolls": [
+            20
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 1],
+          "choice": "freeze",
+          "target": null,
+          "user": null
+        }
+      }
+    },
+    "tri_controls": {
+      "turns": 102,
+      "sha256": "b4eb6b13508707a2e6a56fb18dc90a207bd5d2c184575eed2a212a71f0cc693e",
+      "samples": {
+        "below_player_burn": {
+          "rolls": [
+            19
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": "burn",
+          "user": null
+        },
+        "at_player_burn": {
+          "rolls": [
+            120
+          ],
+          "threshold": 20,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "grace_below_player_burn": {
+          "rolls": [
+            39
+          ],
+          "threshold": 40,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": "burn",
+          "user": null
+        },
+        "grace_at_player_burn": {
+          "rolls": [
+            140
+          ],
+          "threshold": 40,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "retry_twice_player_burn": {
+          "rolls": [
+            255,
+            255,
+            2
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [
+            255,
+            255,
+            2
+          ],
+          "choice": "burn",
+          "target": "burn",
+          "user": null
+        },
+        "sheer_force_player_burn": {
+          "rolls": [],
+          "threshold": 0,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "shield_dust_player_burn": {
+          "rolls": [],
+          "threshold": 0,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "covert_cloak_player_burn": {
+          "rolls": [],
+          "threshold": 0,
+          "passed": false,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "substitute_player_burn": {
+          "rolls": [],
+          "threshold": 0,
+          "passed": false,
+          "pp": 9,
+          "hit": "sub",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "broken_player_burn": {
+          "rolls": [],
+          "threshold": 0,
+          "passed": false,
+          "pp": 9,
+          "hit": "sub",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "safeguard_player_burn": {
+          "rolls": [
+            0
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "frozen_player_burn": {
+          "rolls": [
+            0
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": "freeze",
+          "user": null
+        },
+        "synchronize_player_burn": {
+          "rolls": [
+            0
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": "burn",
+          "user": "burn"
+        },
+        "type_immune_player_burn": {
+          "rolls": [
+            0
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "ability_immune_player_burn": {
+          "rolls": [
+            0
+          ],
+          "threshold": 20,
+          "passed": true,
+          "pp": 9,
+          "hit": "target",
+          "status_rolls": [255, 2],
+          "choice": "burn",
+          "target": null,
+          "user": null
+        },
+        "ghost_player_burn": {
+          "rolls": [],
+          "threshold": 0,
+          "passed": false,
+          "pp": 9,
+          "hit": "miss",
+          "status_rolls": [],
+          "choice": null,
+          "target": null,
+          "user": null
+        },
+        "protect_player_burn": {
+          "rolls": [],
+          "threshold": 0,
+          "passed": false,
+          "pp": 9,
+          "hit": "miss",
+          "status_rolls": [],
+          "choice": null,
+          "target": null,
+          "user": null
+        }
+      }
     }
   }
 }

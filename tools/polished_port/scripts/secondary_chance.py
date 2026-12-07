@@ -10,6 +10,8 @@ REFERENCE = source.ROOT / 'tools/polished_port/fixtures/battle_logic/secondary_c
 RATES = {10: 28, 20: 8, 30: 22, 50: 1, 100: 7}
 CONTROLS = ('below', 'at', 'grace_below', 'grace_at', 'retry_twice', 'sheer_force',
             'shield_dust', 'covert_cloak', 'substitute', 'broken', 'safeguard')
+TRI_STATUSES = ('paralysis', 'freeze', 'burn')
+TRI_CONTROLS = CONTROLS + ('frozen', 'synchronize', 'type_immune', 'ability_immune', 'ghost', 'protect')
 
 
 class Move(NamedTuple):
@@ -25,6 +27,7 @@ class Trial(NamedTuple):
     setup: str
     trainer: bool
     rolls: tuple
+    status_rolls: tuple = ()
 
     @property
     def threshold(self):
@@ -55,6 +58,36 @@ def catalog():
     return moves, sound_controls
 
 
+def tri_groups(move):
+    # Vary the status draw independently of the 20% roll on each side.
+    for trainer in (False, True):
+        side = 'trainer' if trainer else 'player'
+        for outcome, chance in (('pass', 19), ('fail', 20)):
+            yield f'tri_{side}_{outcome}', [
+                (str(b), Trial(move, 'byte', trainer, (chance,), (b,) if b < 255 else (255, 1)))
+                for b in range(256)]
+    rows = []
+    for setup in TRI_CONTROLS:
+        for trainer in (False, True):
+            for i, status in enumerate(TRI_STATUSES):
+                key = f"{setup}_{'trainer' if trainer else 'player'}_{status}"
+                # Exercise consecutive FF rejections for both commands on the burn retry.
+                status_rolls = (255, 255, 2) if setup == 'retry_twice' and i == 2 else (255, i)
+                rows.append((key, Trial(move, setup, trainer, chance_rolls(move, setup), status_rolls)))
+    yield 'tri_controls', rows
+
+
+def chance_rolls(move, setup):
+    threshold = move.chance * (2 if setup.startswith('grace_') else 1)
+    if setup == 'retry_twice':
+        return (255, 255, 2)
+    if setup.endswith('below'):
+        return (min(100, threshold) - 1,)
+    if setup.endswith('at'):
+        return (min(199, 100 + threshold),)
+    return (0,)
+
+
 def groups():
     moves, sound_controls = catalog()
     # Rotate the representative for each rate. A rejected byte is followed by
@@ -74,34 +107,37 @@ def groups():
             for setup in CONTROLS:
                 for trainer in (False, True):
                     key = f"{m.name}_{setup}_{'trainer' if trainer else 'player'}"
-                    threshold = m.chance * (2 if setup.startswith('grace_') else 1)
-                    if setup == 'retry_twice':
-                        rolls = (255, 255, 2)
-                    elif setup.endswith('below'):
-                        rolls = (min(100, threshold) - 1,)
-                    elif setup.endswith('at'):
-                        rolls = (min(199, 100 + threshold),)
-                    else:
-                        rolls = (0,)
-                    rows.append((key, Trial(m, setup, trainer, rolls)))
+                    rows.append((key, Trial(m, setup, trainer, chance_rolls(m, setup))))
         yield f'commands_{i}', rows
     # Bug Buzz is covered above. The other two damaging sound moves have no
     # effectchance command, so they must hit the substitute without a roll.
     yield 'sound', [(f"{m.name}_{setup}_{'trainer' if trainer else 'player'}", Trial(m, setup, trainer, ()))
                     for m in sound_controls for setup in ('substitute', 'broken') for trainer in (False, True)]
+    yield from tri_groups(next(m for m in moves if m.name == 'TRI_ATTACK'))
 
 
 def expected(t):
     # TakeDamage checks the actual substitute flag, even for Bug Buzz.
     sub = t.setup in ('substitute', 'broken')
-    blocked = t.setup == 'sheer_force' or (not t.move.affects_user
+    missed = t.setup in ('ghost', 'protect')
+    blocked = missed or t.setup == 'sheer_force' or (not t.move.affects_user
               and (sub or t.setup in ('shield_dust', 'covert_cloak')))
-    return dict(rolls=[] if blocked else list(t.rolls), threshold=0 if blocked else t.threshold,
-                passed=not blocked and t.rolls[-1] % 100 < t.threshold, pp=9, hit='sub' if sub else 'target')
+    row = dict(rolls=[] if blocked else list(t.rolls), threshold=0 if blocked else t.threshold,
+               passed=not blocked and t.rolls[-1] % 100 < t.threshold, pp=9,
+               hit='miss' if missed else 'sub' if sub else 'target')
+    if t.status_rolls:
+        choice = None if missed else TRI_STATUSES[t.status_rolls[-1] % 3]
+        status = 'freeze' if t.setup == 'frozen' else None
+        if row['passed'] and t.setup not in ('safeguard', 'frozen', 'type_immune', 'ability_immune'):
+            status = choice
+        reflected = status if t.setup == 'synchronize' and status != 'freeze' else None
+        row.update(status_rolls=[] if missed else list(t.status_rolls), choice=choice, target=status, user=reflected)
+    return row
 
 
 def pack(name, rows):
     return dict(turns=len(rows), sha256=digest(rows),
                 samples={key: row for key, row in rows if key in ('0', '99', '100', '199', '200', '255')
                          or key.startswith(('PSYBEAM_', 'ANCIENTPOWER_')) and key.endswith('_trainer')
+                         or name == 'tri_controls' and key.endswith('_player_burn')
                          or name == 'sound'})
