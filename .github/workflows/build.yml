@@ -350,6 +350,11 @@ jobs:
         timeout-minutes: 20
         run: python3 tools/polished_port/scripts/test_hit_abilities_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/hit-abilities
 
+      - name: Replay King's Rock, Razor Fang and Stench flinches
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 20
+        run: python3 tools/polished_port/scripts/test_post_hit_flinch_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/post-hit-flinch
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

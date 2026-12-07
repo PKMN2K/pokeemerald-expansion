@@ -47,10 +47,10 @@ SINGLE_BATTLE_TEST("Polished Pay Day checks the surviving Substitute and honors 
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, target);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_PAY_DAY, user);
-        if (infiltrator) HP_BAR(target);
+        if (infiltrator && !B_POLISHED_MOVE_BALANCE) HP_BAR(target);
         else SUB_HIT(target);
     } THEN {
-        EXPECT_EQ((u32)target->volatiles.substitute, !breaks || infiltrator);
+        EXPECT_EQ((u32)target->volatiles.substitute, !breaks || (infiltrator && !B_POLISHED_MOVE_BALANCE));
         EXPECT_EQ(gPaydayMoney, B_POLISHED_MOVE_BALANCE ? (breaks || infiltrator ? 250 : 0) : (!enemy ? 250 : 0));
     }
 }

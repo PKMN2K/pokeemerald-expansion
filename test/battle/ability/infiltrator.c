@@ -85,7 +85,8 @@ SINGLE_BATTLE_TEST("Infiltrator bypasses the opponent's Mist")
         TURN { MOVE(opponent, MOVE_MIST); MOVE(player, MOVE_SCREECH); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_MIST, opponent);
-        if (ability == ABILITY_INFILTRATOR)
+        // Polished Crystal checks Mist independently of Infiltrator.
+        if (ability == ABILITY_INFILTRATOR && !B_POLISHED_MOVE_BALANCE)
             ANIMATION(ANIM_TYPE_MOVE, MOVE_SCREECH, player);
         else
             NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_SCREECH, player);
@@ -185,7 +186,7 @@ SINGLE_BATTLE_TEST("Infiltrator bypasses the opponent's Substitute (Gen 6+)")
         TURN { MOVE(opponent, MOVE_SUBSTITUTE); MOVE(player, MOVE_SCRATCH); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, opponent);
-        if (ability == ABILITY_INFILTRATOR && config >= GEN_6) {
+        if (ability == ABILITY_INFILTRATOR && config >= GEN_6 && !B_POLISHED_MOVE_BALANCE) {
             NOT SUB_HIT(opponent);
         } else {
             SUB_HIT(opponent);
@@ -242,6 +243,9 @@ SINGLE_BATTLE_TEST("Infiltrator doesn't ignore a battler's Substitute when using
         TURN { MOVE(opponent, MOVE_SUBSTITUTE); MOVE(player, move); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, opponent);
-        NOT ANIMATION(ANIM_TYPE_MOVE, move, player);
+        if (B_POLISHED_MOVE_BALANCE && ability == ABILITY_INFILTRATOR && move == MOVE_TRANSFORM)
+            ANIMATION(ANIM_TYPE_MOVE, move, player);
+        else
+            NOT ANIMATION(ANIM_TYPE_MOVE, move, player);
     }
 }

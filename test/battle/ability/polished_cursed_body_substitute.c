@@ -170,12 +170,12 @@ SINGLE_BATTLE_TEST("Polished Cursed Body substitute bypass checks sound activati
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) {
             Ability(user == player ? (sound ? ABILITY_NONE : ABILITY_INFILTRATOR) : ABILITY_CURSED_BODY);
-            Level(50); SpAttack(20); SpDefense(100); MaxHP(200); HP(200);
+            Level(40); SpAttack(20); SpDefense(100); MaxHP(200); HP(200);
             if (user == player) MovesWithPP({move, 2});
         }
         OPPONENT(SPECIES_WOBBUFFET) {
             Ability(user == opponent ? (sound ? ABILITY_NONE : ABILITY_INFILTRATOR) : ABILITY_CURSED_BODY);
-            Level(50); SpAttack(20); SpDefense(100); MaxHP(200); HP(200);
+            Level(40); SpAttack(20); SpDefense(100); MaxHP(200); HP(200);
             if (user == opponent) MovesWithPP({move, 2});
         }
     } WHEN {
@@ -183,7 +183,7 @@ SINGLE_BATTLE_TEST("Polished Cursed Body substitute bypass checks sound activati
         TURN { MOVE(user, move, WITH_RNG(RNG_CURSED_BODY, trigger)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, move, user);
-        if (sound && B_POLISHED_MOVE_BALANCE) SUB_HIT(target);
+        if (B_POLISHED_MOVE_BALANCE) SUB_HIT(target);
         else HP_BAR(target);
         if (trigger) {
             NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SUBSTITUTE_FADE, target);
@@ -192,7 +192,7 @@ SINGLE_BATTLE_TEST("Polished Cursed Body substitute bypass checks sound activati
             NONE_OF { ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SUBSTITUTE_FADE, target); ABILITY_POPUP(target, ABILITY_CURSED_BODY); }
         }
     } THEN {
-        if (sound && B_POLISHED_MOVE_BALANCE) {
+        if (B_POLISHED_MOVE_BALANCE) {
             EXPECT_EQ(target->hp, 150);
             EXPECT_GT((u32)target->volatiles.substituteHP, 0);
             EXPECT_LT((u32)target->volatiles.substituteHP, 50);

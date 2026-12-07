@@ -8,6 +8,7 @@
 #include "battle_util.h"
 #include "battle_move_resolution.h"
 #include "battle_script_commands.h"
+#include "battle_set_effect.h"
 #include "battle_stat_change.h"
 #include "battle_scripts.h"
 #include "battle_z_move.h"
@@ -3550,6 +3551,16 @@ static enum CancelerResult CancelerEffectivenessSound(struct BattleCalcValues *c
     return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
 }
 
+static bool32 DoesSubstituteTakeDamage(const struct BattleCalcValues *cv, enum BattlerId target)
+{
+    // TakeDamage checks the Substitute itself. Infiltrator bypasses the
+    // separate CheckSubstituteOpp gate on effects, not damage to the doll.
+    if (cv->battlerAtk != target && cv->move != MOVE_FUTURE_SIGHT
+     && !IsBattleMoveStatus(cv->move) && UsesPolishedActionRules(cv->move))
+        return gBattleMons[target].volatiles.substitute;
+    return DoesSubstituteBlockMove(cv->battlerAtk, target, cv->move);
+}
+
 static enum CancelerResult CancelerHitAnimation(struct BattleCalcValues *cv)
 {
     for (enum BattlerId battlerDef = 0; battlerDef < gBattlersCount; battlerDef++)
@@ -3557,7 +3568,7 @@ static enum CancelerResult CancelerHitAnimation(struct BattleCalcValues *cv)
         if (ShouldSkipBattlerForDamage(cv->battlerAtk, battlerDef))
             continue;
 
-        if (!(DoesSubstituteBlockMove(cv->battlerAtk, battlerDef, gCurrentMove))
+        if (!DoesSubstituteTakeDamage(cv, battlerDef)
          || gBattleMons[battlerDef].volatiles.substituteHP == 0)
         {
             BtlController_EmitHitAnimation(battlerDef, B_COMM_TO_CONTROLLER);
@@ -3577,7 +3588,7 @@ static enum CancelerResult CancelerHealthBarUpdate(struct BattleCalcValues *cv)
 {
     for (enum BattlerId battlerDef = 0; battlerDef < gBattlersCount; battlerDef++)
     {
-        if (DoesSubstituteBlockMove(cv->battlerAtk, battlerDef, cv->move))
+        if (DoesSubstituteTakeDamage(cv, battlerDef))
         {
             PrepareStringBattle(STRINGID_SUBSTITUTEDAMAGED, battlerDef);
             continue;
@@ -3611,7 +3622,7 @@ static bool32 TryMoveDamageUpdate(struct BattleCalcValues *cv)
       || (cv->move == MOVE_BUG_BITE && PolishedCanEatTargetBerry(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerDef]))))
         gBattleStruct->polishedPendingItemLoss |= 1u << cv->battlerDef;
 
-    if (DoesSubstituteBlockMove(cv->battlerAtk, cv->battlerDef, cv->move) && gBattleMons[cv->battlerDef].volatiles.substituteHP)
+    if (DoesSubstituteTakeDamage(cv, cv->battlerDef) && gBattleMons[cv->battlerDef].volatiles.substituteHP)
     {
         if (gBattleMons[cv->battlerDef].volatiles.substituteHP >= gBattleStruct->moveDamage[cv->battlerDef])
         {
@@ -4472,6 +4483,16 @@ static enum MoveEndResult MoveEndItemEffectsAttacker1(struct BattleCalcValues *c
 {
     enum MoveEndResult result = MOVEEND_RESULT_CONTINUE;
     enum HoldEffect holdEffect = cv->holdEffects[cv->battlerAtk];
+
+    // Run once per hit, after the defender's item. Stench takes precedence
+    // over King's Rock and Razor Fang, including after Rocky Helmet recoil.
+    if ((holdEffect == HOLD_EFFECT_FLINCH || cv->abilities[cv->battlerAtk] == ABILITY_STENCH)
+     && UsesPolishedActionRules(cv->move))
+    {
+        TryPolishedPostHitFlinch(cv);
+        if (holdEffect == HOLD_EFFECT_FLINCH)
+            holdEffect = HOLD_EFFECT_NONE;
+    }
 
     if (ItemBattleEffects(cv->battlerAtk, cv->battlerDef, holdEffect, IsOnAttackerAfterHitActivation)
      || ItemBattleEffects(cv->battlerAtk, cv->battlerDef, holdEffect, IsOnStatusChangeActivation)

@@ -3275,19 +3275,20 @@ static enum Move GetCursedBodyDisabledMove(enum BattlerId battler)
     return MOVE_NONE;
 }
 
-static bool32 CanHitTriggerCursedBody(enum BattlerId attacker, enum BattlerId target, enum Move move)
+bool32 CanHitTriggerPostHitEffects(enum BattlerId attacker, enum BattlerId target, enum Move move)
 {
     if (IsBattlerTurnDamaged(target, EXCLUDING_SUBSTITUTES))
         return TRUE;
 
-    // TakeDamage sends sound damage to the Substitute, but posthiteffects
-    // calls CheckSubstituteOpp, which allows sound through even if it survived.
+    // TakeDamage hits the Substitute. CheckSubstituteOpp still lets sound
+    // and Infiltrator trigger posthiteffects while the doll survives.
     // Expansion delays clearing a broken Substitute until MoveEndSubstitute.
     return B_POLISHED_MOVE_BALANCE
         && GetActiveGimmick(attacker) == GIMMICK_NONE
         && gBattleMons[target].volatiles.substitute
         && (gBattleMons[target].volatiles.substituteHP == 0
-            || (UsesPolishedActionRules(move) && IsSoundMove(move) && !IsBattleMoveStatus(move)))
+            || (UsesPolishedActionRules(move) && !IsBattleMoveStatus(move)
+                && (IsSoundMove(move) || GetBattlerAbility(attacker) == ABILITY_INFILTRATOR)))
         && gBattleStruct->moveDamage[target] > 0
         && !IsBattlerUnaffectedByMove(target)
         && !gBattleStruct->unableToUseMove;
@@ -3303,7 +3304,8 @@ static bool32 CanHitTriggerStatAbility(enum BattlerId target, bool32 allowIntact
     // Expansion clears its Substitute flag later, so inspect its remaining HP.
     return UsesPolishedActionRules(gCurrentMove)
         && gBattleMons[target].volatiles.substitute
-        && (allowIntactSubstitute || gBattleMons[target].volatiles.substituteHP == 0)
+        && (allowIntactSubstitute || gBattleMons[target].volatiles.substituteHP == 0
+            || GetBattlerAbility(gBattlerAttacker) == ABILITY_INFILTRATOR)
         && gBattleStruct->moveDamage[target] > 0
         && !IsBattlerUnaffectedByMove(target)
         && !gBattleStruct->unableToUseMove;
@@ -3364,7 +3366,7 @@ bool32 CanHitTriggerContactStatus(enum BattlerId attacker, enum BattlerId target
     // Poison Touch separately checks whether this hit was absorbed by it.
     return UsesPolishedContactStatusRules(attacker, target, move)
         && gBattleMons[target].volatiles.substitute
-        && gBattleMons[target].volatiles.substituteHP == 0
+        && (gBattleMons[target].volatiles.substituteHP == 0 || GetBattlerAbility(attacker) == ABILITY_INFILTRATOR)
         && gBattleStruct->moveDamage[target] > 0
         && !IsBattlerUnaffectedByMove(target)
         && !gBattleStruct->unableToUseMove;
@@ -4371,7 +4373,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         {
             bool32 polished = UsesPolishedActionRules(move);
             enum Move disabledMove = GetCursedBodyDisabledMove(gBattlerAttacker);
-            if (CanHitTriggerCursedBody(gBattlerAttacker, gBattlerTarget, move)
+            if (CanHitTriggerPostHitEffects(gBattlerAttacker, gBattlerTarget, move)
              && GetMoveEffect(move) != EFFECT_FUTURE_SIGHT
              // CursedBodyAbility rolls before BattleCommand_disable checks PP and history.
              && (!polished || PolishedHitAbilityChance(RNG_CURSED_BODY))
@@ -4862,7 +4864,9 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             }
             break;
         case ABILITY_STENCH:
-            if (IsBattlerAlive(gBattlerTarget)
+            // In source singles Stench shares the held-item roll after Rocky Helmet.
+            if (!UsesPolishedActionRules(gCurrentMove)
+             && IsBattlerAlive(gBattlerTarget)
              && !gBattleStruct->unableToUseMove
              && RandomChance(RNG_STENCH, 1, 10)
              && IsBattlerTurnDamaged(gBattlerTarget, EXCLUDING_SUBSTITUTES)

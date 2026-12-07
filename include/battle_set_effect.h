@@ -17,6 +17,7 @@ struct SetEffect
     u16 flinchFromItemOrAbility:1;
 };
 
+void TryPolishedPostHitFlinch(const struct BattleCalcValues *cv);
 void SetMoveEffect(struct BattleCalcValues *cv, struct SetEffect *se);
 void SetMoveEffectHelper(enum BattlerId battlerAtk, enum BattlerId effectBattler, enum MoveEffect moveEffect, const u8 *battleScript, enum SetMoveEffectFlags effectFlags);
 u32 NumAffectedSpreadMoveTargets(void);

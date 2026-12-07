@@ -11,10 +11,10 @@
     "Active Inner Focus is rechecked when the target acts. Existing recharge clearing, before/after-action behavior and Steadfast rules apply to newly eligible procs.",
     "Moves already containing flinchtarget do not gain a second item/Stench roll. Intrinsic flinch and other secondary effects retain their separate Covert Cloak and Sheer Force checks."
   ],
-  "adapter": "Use the explicit proc-origin marker and existing ordinary-singles gate to bypass only Covert Cloak and Sheer Force rejection in SetMoveEffect. Preserve Shield Dust blocking and recording, fainted-target/Substitute gates, and all unmarked effect paths.",
+  "adapter": "TryPolishedPostHitFlinch runs after the target item on each mapped hit. Stench takes priority over either held item. A successful draw directly sets flinch and clears recharge. Intrinsic flinches and optional Fling use their own paths.",
+  "evidence": "tools/polished_port/fixtures/battle_logic/post_hit_flinch.json",
   "gaps": [
-    "This closes these two proc-blocker gaps, not full proc eligibility. Broken Substitute, attacker fainting to Rocky Helmet, multi-hit attacks, other item/ability combinations and optional content remain separate audits.",
-    "Chance calculations/RNG stream, general recharge application, complete action order, AI and original presentation are not certified by these checks.",
+    "The direct flinch comparison covers ordinary singles. Global RNG alignment, AI, full action ordering and original presentation remain separate audits.",
     "Native-profile battles, doubles and either active gimmick retain native behavior. Optional damage and recharge moves inherit the scoped proc adapter without certification of their own effects."
   ]
 }

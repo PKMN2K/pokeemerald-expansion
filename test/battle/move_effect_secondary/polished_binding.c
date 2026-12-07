@@ -50,7 +50,8 @@ SINGLE_BATTLE_TEST("Polished binding pauses an Infiltrator bind behind Substitut
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, target);
         HP_BAR(target, damage: 180);
         ANIMATION(ANIM_TYPE_MOVE, move, user);
-        HP_BAR(target);
+        if (B_POLISHED_MOVE_BALANCE) SUB_HIT(target);
+        else HP_BAR(target);
         if (!B_POLISHED_MOVE_BALANCE)
             for (u32 tick = 0; tick < 4; tick++) HP_BAR(target, damage: 90);
         NOT HP_BAR(target);
@@ -79,7 +80,8 @@ SINGLE_BATTLE_TEST("Polished binding resumes on the turn Substitute breaks")
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SUBSTITUTE, target);
         HP_BAR(target, damage: 60);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WRAP, user);
-        HP_BAR(target);
+        if (B_POLISHED_MOVE_BALANCE) SUB_HIT(target);
+        else HP_BAR(target);
         if (!B_POLISHED_MOVE_BALANCE) HP_BAR(target, damage: 30);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, target);
         if (!B_POLISHED_MOVE_BALANCE) HP_BAR(target, damage: 30);

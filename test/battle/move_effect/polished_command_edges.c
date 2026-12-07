@@ -227,7 +227,7 @@ SINGLE_BATTLE_TEST("Polished command Bug Bite consumes through an intact Substit
         TURN { MOVE(user, move); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, move, user);
-        if (infiltrator) HP_BAR(target);
+        if (infiltrator && (!B_POLISHED_MOVE_BALANCE || move == MOVE_PLUCK)) HP_BAR(target);
         else SUB_HIT(target);
     } THEN {
         EXPECT_EQ((u32)target->volatiles.substitute, TRUE);
@@ -263,7 +263,7 @@ SINGLE_BATTLE_TEST("Polished command Thief and Knock Off check the current Subst
         TURN { MOVE(target, MOVE_SUBSTITUTE); }
         TURN { MOVE(user, move); }
     } THEN {
-        EXPECT_EQ((u32)target->volatiles.substitute, !breaks || infiltrator);
+        EXPECT_EQ((u32)target->volatiles.substitute, !breaks || (infiltrator && !B_POLISHED_MOVE_BALANCE));
         EXPECT_EQ(target->item, removed ? ITEM_NONE : ITEM_POKE_BALL);
         EXPECT_EQ(user->item, removed && move == MOVE_THIEF ? ITEM_POKE_BALL : ITEM_NONE);
     }
@@ -277,6 +277,7 @@ SINGLE_BATTLE_TEST("Polished command Infiltrator Knock Off reserves the targets 
     struct BattlePokemon *user = enemy ? opponent : player;
     struct BattlePokemon *target = enemy ? player : opponent;
     s16 damage;
+    u16 subDamage;
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) {
             Ability(!enemy ? ABILITY_INFILTRATOR : ABILITY_NONE); Level(50); Attack(400); Defense(100); HP(1000); MaxHP(1000);
@@ -291,14 +292,19 @@ SINGLE_BATTLE_TEST("Polished command Infiltrator Knock Off reserves the targets 
         TURN { MOVE(user, MOVE_KNOCK_OFF); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_KNOCK_OFF, user);
-        HP_BAR(target, captureDamage: &damage);
-        if (B_POLISHED_MOVE_BALANCE) NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, target);
+        if (B_POLISHED_MOVE_BALANCE) {
+            SUB_HIT(target, captureDamage: &subDamage);
+            NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_BERRY, target);
+        } else {
+            HP_BAR(target, captureDamage: &damage);
+        }
     } THEN {
-        EXPECT_EQ((u32)target->volatiles.substitute, TRUE);
-        EXPECT_GT(damage, 250);
+        EXPECT_EQ((u32)target->volatiles.substitute, !B_POLISHED_MOVE_BALANCE);
+        if (B_POLISHED_MOVE_BALANCE) EXPECT_EQ(subDamage, 250);
+        else EXPECT_GT(damage, 250);
         EXPECT_EQ(target->item, ITEM_NONE);
         if (B_POLISHED_MOVE_BALANCE) {
-            EXPECT_EQ(target->hp, 750 - damage);
+            EXPECT_EQ(target->hp, 750);
             EXPECT_EQ(GetBattlerPartyState(enemy ? B_BATTLER_0 : B_BATTLER_1)->usedHeldItem, ITEM_NONE);
         }
     }

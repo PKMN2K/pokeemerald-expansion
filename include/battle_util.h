@@ -110,6 +110,7 @@ u32 GetPolishedTotalAccuracy(struct BattleCalcValues *cv, u32 weather);
 bool32 CanPolishedRunAwayEscape(enum BattlerId battler);
 bool32 CanAbilityAbsorbMove(struct DamageContext *ctx);
 bool32 TryFieldEffects(enum FieldEffectCases caseId);
+bool32 CanHitTriggerPostHitEffects(enum BattlerId attacker, enum BattlerId target, enum Move move);
 bool32 CanHitTriggerContactStatus(enum BattlerId attacker, enum BattlerId target, enum Move move);
 bool32 DoesContactStatusMoveMakeContact(enum BattlerId attacker, enum BattlerId target, enum Move move, bool32 defensive);
 bool32 UsesPolishedContactStatusRules(enum BattlerId attacker, enum BattlerId target, enum Move move);

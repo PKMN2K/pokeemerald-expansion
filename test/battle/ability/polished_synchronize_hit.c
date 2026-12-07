@@ -125,13 +125,13 @@ SINGLE_BATTLE_TEST("Polished Synchronize hit separates outgoing Substitute prote
         TURN { MOVE(user, MOVE_SUBSTITUTE); MOVE(target, MOVE_SUBSTITUTE); }
         TURN { MOVE(user, move, secondaryEffect: TRUE); }
     } SCENE {
-        if (infiltrator) ABILITY_POPUP(target, ABILITY_SYNCHRONIZE);
+        if (infiltrator && !B_POLISHED_MOVE_BALANCE) ABILITY_POPUP(target, ABILITY_SYNCHRONIZE);
         else NOT ABILITY_POPUP(target, ABILITY_SYNCHRONIZE);
     } THEN {
         EXPECT_EQ(user->status1, infiltrator && !B_POLISHED_MOVE_BALANCE ? SyncHitStatus(move) : STATUS1_NONE);
-        EXPECT_EQ(target->status1, infiltrator ? SyncHitStatus(move) : STATUS1_NONE);
+        EXPECT_EQ(target->status1, infiltrator && !B_POLISHED_MOVE_BALANCE ? SyncHitStatus(move) : STATUS1_NONE);
         EXPECT_EQ((u32)user->volatiles.substituteHP, 250);
-        if (infiltrator) EXPECT_EQ((u32)target->volatiles.substituteHP, 250);
+        if (infiltrator && !B_POLISHED_MOVE_BALANCE) EXPECT_EQ((u32)target->volatiles.substituteHP, 250);
         else EXPECT_LT((u32)target->volatiles.substituteHP, 250);
     }
 }

@@ -90,10 +90,10 @@ def build():
                    sound_moves_damaging_substitute_before_activation=sound_damage),
         adapter=('Validate the recorded move and its remaining PP before applying Disable. The post-action tick reduces the initial five ticks to four. '
                  'Metronome and Sleep Talk clear the source history at PP deduction and move end. '
-                 'Check for direct damage, a broken Substitute before delayed cleanup, or a damaging sound hit on an intact Substitute. '
+                 'Check for direct damage, a broken Substitute before delayed cleanup, or a damaging sound or Infiltrator hit on an intact Substitute. '
                  'Keep native and gimmick behavior unchanged.'),
         gaps=['Exact source RNG stream and call ordering are not ported; native hit/ability/item scheduling remains in use.',
-              'This check covers Cursed Body activation. Infiltrator damage routing remains a separate gap.',
+              'Infiltrator damage reaches the Substitute. CheckSubstituteOpp still permits Cursed Body activation.',
               'All multi-hit, recoil/self-faint, charging/recharge, disobedience, reflected moves, simultaneous cure ordering, other history consumers and original presentation remain separate audits.',
               'Expansion-only move callers, battle formats and gimmicks are not certified as source behavior; active gimmicks retain native Cursed Body selection and duration.'])
     return {source.ROOT/'tools/polished_port/manifests/cursed_body.json': json.dumps(report, indent=2)+'\n'}

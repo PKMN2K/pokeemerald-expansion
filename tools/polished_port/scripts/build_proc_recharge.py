@@ -42,10 +42,10 @@ def build():
             'Unlike move-effect flinchtarget, the direct helper has no sleep/freeze, Inner Focus or acted-turn gate. FlinchTarget sets flinch and clears recharge even if the target already acted.',
             'Pending actions use the existing active Inner Focus recheck, Steadfast and status ordering. Both sides keep the previously selected move when recharge is cleared before their action.',
             'When the target already acted, clearing newly set recharge permits a fresh choice next turn. The source removes flinch at end turn, so it must not leak into that action.'],
-        adapter='Tag only the two existing held-item/Stench effect producers with a transient origin flag. After inherited effect eligibility gates, successful tagged flinches clear pending recharge and set flinch without the move-effect status/turn-order gate. Keep optional Fling and intrinsic move effects on their own paths.',
+        adapter='TryPolishedPostHitFlinch runs after the target item on each mapped hit. Stench takes priority over either held item. A successful draw directly sets flinch and clears recharge. Intrinsic flinches and optional Fling use their own paths.',
+        evidence='tools/polished_port/fixtures/battle_logic/post_hit_flinch.json',
         gaps=[
-            'This adapts successful inherited procs, not full source proc eligibility. Broader gates involving Covert Cloak, broken Substitute, Sheer Force, attacker fainting to Rocky Helmet, multi-hit attacks and optional content remain separate audits.',
-            'Existing chance calculations, source RNG stream, general recharge application, complete cancellation order, AI and original presentation are not certified by this suite.',
+            'The direct flinch comparison covers ordinary singles. Global RNG alignment, AI, full action ordering and original presentation remain separate audits.',
             'Native-profile battles, doubles and either active gimmick retain native behavior. Optional recharge and damage moves inherit this state adapter without certification of their own effects.'])
     return {source.ROOT/'tools/polished_port/manifests/proc_recharge.json': json.dumps(report, indent=2)+'\n'}
 

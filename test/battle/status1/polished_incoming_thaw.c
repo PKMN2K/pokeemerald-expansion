@@ -130,12 +130,15 @@ SINGLE_BATTLE_TEST("Polished incoming thaw rejects intact and broken Substitute 
         TURN { MOVE(user, move, hit: TRUE, secondaryEffect: FALSE); MOVE(target, MOVE_CELEBRATE, WITH_RNG(RNG_FROZEN, B_POLISHED_MOVE_BALANCE ? 255 : FALSE)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, move, user);
-        if (bypass) STATUS_ICON(target, none: TRUE);
+        if (bypass && !B_POLISHED_MOVE_BALANCE) STATUS_ICON(target, none: TRUE);
         else NOT STATUS_ICON(target, none: TRUE);
     } THEN {
-        EXPECT_EQ(target->status1, bypass ? STATUS1_NONE : STATUS1_FREEZE);
-        EXPECT_EQ(!!target->volatiles.substitute, bypass || !breaks);
-        if (bypass) EXPECT_LT(target->hp, 4000);
+        EXPECT_EQ(target->status1, bypass && !B_POLISHED_MOVE_BALANCE ? STATUS1_NONE : STATUS1_FREEZE);
+        EXPECT_EQ(!!target->volatiles.substitute, (bypass && !B_POLISHED_MOVE_BALANCE) || !breaks);
+        if (bypass && !B_POLISHED_MOVE_BALANCE) EXPECT_LT(target->hp, 4000);
+        // A broken doll permits Fire Spin's end-turn binding damage. The
+        // initial hit still went into the doll, so the target stays frozen.
+        else if (B_POLISHED_MOVE_BALANCE && bypass && breaks && !burnCommand) EXPECT_EQ(target->hp, 3500);
         else EXPECT_EQ(target->hp, 4000);
     }
 }

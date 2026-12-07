@@ -362,10 +362,13 @@ SINGLE_BATTLE_TEST("Polished proc blockers retains the inherited intact and brok
     struct BattlePokemon *holder = player, *other = opponent;
     u32 mode = 0;
     bool32 broken = FALSE;
+    // Pound is an optional Expansion move and keeps the inherited gates.
+    enum Move move = MOVE_POUND;
     for (u32 b = 0; b < 2; b++)
         for (u32 m = 0; m < 3; m++)
             for (u32 side = 0; side < 2; side++)
-                PARAMETRIZE { holder = side ? opponent : player; other = side ? player : opponent; mode = m; broken = b; }
+                for (u32 mapped = 0; mapped < 2; mapped++)
+                    PARAMETRIZE { holder = side ? opponent : player; other = side ? player : opponent; mode = m; broken = b; move = mapped ? MOVE_SCRATCH : MOVE_POUND; }
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) {
             Speed(holder == player ? 50 : 200);
@@ -383,11 +386,12 @@ SINGLE_BATTLE_TEST("Polished proc blockers retains the inherited intact and brok
         }
     } WHEN {
         TURN { MOVE(other, MOVE_CELEBRATE); MOVE(holder, MOVE_SUBSTITUTE); }
-        TURN { MOVE(other, MOVE_SCRATCH, WITH_RNG(mode == 2 ? RNG_STENCH : RNG_HOLD_EFFECT_FLINCH, TRUE)); MOVE(holder, MOVE_TACKLE); }
+        TURN { MOVE(other, move, WITH_RNG(mode == 2 ? RNG_STENCH : RNG_HOLD_EFFECT_FLINCH, TRUE)); MOVE(holder, MOVE_TACKLE); }
     } THEN {
-        EXPECT_EQ(holder->pp[0], 4);
+        bool32 flinched = B_POLISHED_MOVE_BALANCE && broken && move == MOVE_SCRATCH;
+        EXPECT_EQ(holder->pp[0], flinched ? 5 : 4);
         EXPECT_EQ((u32)holder->volatiles.substitute, !broken);
-        EXPECT_EQ(holder->statStages[STAT_SPEED], DEFAULT_STAT_STAGE);
+        EXPECT_EQ(holder->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + flinched);
     }
 }
 

@@ -31,8 +31,8 @@ SINGLE_BATTLE_TEST("Polished status gates apply shared Infiltrator Substitute ru
             EXPECT_EQ(target->volatiles.wrapTurns != 0, bypass);
         if (kind >= 3)
         {
-            EXPECT_EQ(target->hp < 300, bypass);
-            EXPECT_EQ(target->volatiles.substituteHP < 100, !bypass);
+            EXPECT_EQ(target->hp, 300);
+            EXPECT_LT((u32)target->volatiles.substituteHP, 100);
         }
         else
             EXPECT_EQ(target->hp, 300);

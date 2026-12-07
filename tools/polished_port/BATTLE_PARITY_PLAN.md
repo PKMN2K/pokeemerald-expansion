@@ -462,6 +462,16 @@ The [release recording](fixtures/battle_logic/hit_abilities.json) covers 2,188 c
 
 Reproduce the recording with `record_trainer_entry_packs.py ROM SYMBOLS --hit-abilities`. The Johto probe `test_hit_abilities_emulator.py` supplies controlled input states to the production samplers and checks the resulting turns against the release. These checks cover the specified draws in ordinary singles. Whole-battle random stream alignment remains open.
 
+### Direct flinches from held items and Stench
+
+The [release post-hit command](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L3367-L3440) checks Stench before King's Rock and Razor Fang. An eligible hit gets one draw after the defender's item, even if Rocky Helmet knocked out the attacker. The chance is 10% or 20% with Serene Grace. BattleRandomRange(100) rejects bytes 200 through 255. A fainted target, effective Shield Dust or a move with its own flinchtarget command skips the draw. Success clears recharge immediately. The target checks Inner Focus and Steadfast when acting.
+
+The [damage routine](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L4695-L4758) sends an Infiltrator hit into Substitute. The [post-hit check](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L6235-L6266) still allows Infiltrator and sound moves through an intact doll. Ordinary hits qualify once the doll breaks. The separate effectchance command checks whether the hit struck the doll, so it still skips target secondary effects.
+
+The [1,522 cartridge checks](fixtures/battle_logic/post_hit_flinch.json) include five full first-byte sweeps, 178 controls and 64 multi-hit turns. Controls exercise both attacking sides, all thirteen intrinsic flinch moves, three damaging sound moves, Substitute, Shield Dust, Mold Breaker, Inner Focus, Covert Cloak, Sheer Force, Rocky Helmet and combined Stench and held items. Twelve knockout cases stop directly after the flinch check. Other cases run to the next action menu. All seven multi-hit moves test successes on the first and last strike, with Skill Link fixing the variable counts.
+
+Reproduce with `record_trainer_entry_packs.py ROM SYMBOLS --post-hit-flinch` and `test_post_hit_flinch_emulator.py` using the Johto driver. This comparison checks the direct flinch rolls and outcomes in ordinary singles. Whole-battle RNG alignment and random multi-hit count selection remain separate work.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

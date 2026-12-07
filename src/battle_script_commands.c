@@ -1920,7 +1920,8 @@ static bool32 ShouldApplyAdditionalEffect(const struct BattleCalcValues *cv, con
     // selfeffectchance joins at the user ability check instead.
     if (!effect->self
      && (!IsBattlerAlive(cv->battlerDef)
-      || DoesSubstituteBlockMove(cv->battlerAtk, cv->battlerDef, cv->move)
+      // CheckSubHit includes breaking hits, sound moves and Infiltrator.
+      || gBattleMons[cv->battlerDef].volatiles.substitute
       || IsMoveEffectBlockedByTarget(cv->abilities[cv->battlerDef])))
         return FALSE;
     if (cv->abilities[cv->battlerAtk] == ABILITY_SHEER_FORCE)

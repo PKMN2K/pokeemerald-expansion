@@ -30,6 +30,7 @@ import rampage_turns
 import confusion_duration
 import secondary_chance
 import hit_abilities
+import post_hit_flinch
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -81,7 +82,7 @@ DOMAIN_CHECKS = {
          'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json',
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
          'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json',
-         'secondary-chance/report.json', 'hit-abilities/report.json'],
+         'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -377,6 +378,23 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'post-hit-flinch':
+        release = json.loads(post_hit_flinch.REFERENCE.read_text())
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('incorrect source or production ROM for direct flinch rolls')
+        groups = dict(post_hit_flinch.groups())
+        expected = {name: post_hit_flinch.pack(name, [(key, post_hit_flinch.expected(t)) for key, t in trials])
+                    for name, trials in groups.items()}
+        for origin in post_hit_flinch.SWEEPS:
+            if [t.byte for _, t in groups[origin] if t.origin == origin] != list(range(256)):
+                raise ValueError(f'incomplete direct flinch sweep for {origin}')
+        if (len(groups) != 7 or len(groups['controls']) != 178 or len(groups['strikes']) != 64
+                or {t.move for _, t in groups['strikes']} != set(post_hit_flinch.MULTI)
+                or {t.move for _, t in groups['controls'] if t.setup == 'intrinsic'} != set(post_hit_flinch.INTRINSIC)
+                or {t.move for _, t in groups['controls'] if t.setup == 'sound'} != set(post_hit_flinch.SOUNDS)
+                or release['groups'] != expected or data.get('groups') != expected):
+            raise ValueError('incorrect direct flinch coverage, draw order, damage or action outcome')
     if path.parent.name == 'hit-abilities':
         release = json.loads(hit_abilities.REFERENCE.read_text())
         if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST

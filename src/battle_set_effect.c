@@ -92,6 +92,29 @@ static void HandleSetEffectConfusion(struct BattleCalcValues *cv, struct SetEffe
     }
 }
 
+void TryPolishedPostHitFlinch(const struct BattleCalcValues *cv)
+{
+    enum BattlerId target = cv->battlerDef;
+    enum Ability ability = cv->abilities[cv->battlerAtk];
+
+    // BattleCommand_posthiteffects.flinch_up skips the draw for Shield Dust
+    // and for all thirteen scripts with their own flinchtarget command.
+    if (!IsBattlerAlive(target)
+     || cv->abilities[target] == ABILITY_SHIELD_DUST
+     || sPolishedFlinchHitMoves[cv->move]
+     || !CanHitTriggerPostHitEffects(cv->battlerAtk, target, cv->move))
+        return;
+
+    enum RandomTag tag = ability == ABILITY_STENCH ? RNG_STENCH : RNG_HOLD_EFFECT_FLINCH;
+    if (PolishedEffectChance(tag, ability == ABILITY_SERENE_GRACE ? 20 : 10))
+    {
+        // FlinchTarget runs even if the target acted or the attacker fainted.
+        // CheckTurn handles Inner Focus, Steadfast, sleep and freeze later.
+        gBattleMons[target].volatiles.flinched = TRUE;
+        gBattleMons[target].volatiles.rechargeTimer = 0;
+    }
+}
+
 static bool32 UsesPolishedFlinchProcRules(struct BattleCalcValues *cv, struct SetEffect *se)
 {
     return B_POLISHED_MOVE_BALANCE
