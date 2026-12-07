@@ -355,6 +355,11 @@ jobs:
         timeout-minutes: 20
         run: python3 tools/polished_port/scripts/test_post_hit_flinch_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/post-hit-flinch
 
+      - name: Compare hit counts and Loaded Dice for all seven multi-hit attacks
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 25
+        run: python3 tools/polished_port/scripts/test_multihit_counts_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/multihit-counts
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

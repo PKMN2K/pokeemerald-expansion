@@ -43610,7 +43610,7 @@
     },
     {
       "manifest": "tools/polished_port/manifests/multihit.json",
-      "sha256": "988cc889644a652f4383046f633eac17d29732499026c129247fccc71432572b"
+      "sha256": "14a19e1a258ee009024e5851a95297d86426e06d52e489cf6c106cf6bc6426e4"
     },
     {
       "manifest": "tools/polished_port/manifests/trainer_attributes.json",

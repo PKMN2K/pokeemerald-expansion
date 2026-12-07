@@ -112,6 +112,15 @@ __attribute__((weak)) u32 PolishedEffectSporeByte(void)
     return Random() & 0xff;
 }
 
+__attribute__((weak)) u32 PolishedMultiHitSlot(bool32 loadedDice)
+{
+    // BattleCommand_startloop uses a raw low bit for Loaded Dice. Only
+    // the ordinary six-slot roll retries bytes 252 through 255.
+    if (loadedDice)
+        return Random() & 1;
+    return PolishedRandomRange(6);
+}
+
 __attribute__((weak)) bool32 PolishedHitAbilityChance(enum RandomTag tag)
 {
     // RunHitAbilities uses BattleRandomRange(10), rejecting 250 through 255.

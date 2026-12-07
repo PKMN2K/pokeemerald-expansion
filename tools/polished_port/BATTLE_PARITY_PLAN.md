@@ -470,7 +470,17 @@ The [damage routine](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379
 
 The [1,522 cartridge checks](fixtures/battle_logic/post_hit_flinch.json) include five full first-byte sweeps, 178 controls and 64 multi-hit turns. Controls exercise both attacking sides, all thirteen intrinsic flinch moves, three damaging sound moves, Substitute, Shield Dust, Mold Breaker, Inner Focus, Covert Cloak, Sheer Force, Rocky Helmet and combined Stench and held items. Twelve knockout cases stop directly after the flinch check. Other cases run to the next action menu. All seven multi-hit moves test successes on the first and last strike, with Skill Link fixing the variable counts.
 
-Reproduce with `record_trainer_entry_packs.py ROM SYMBOLS --post-hit-flinch` and `test_post_hit_flinch_emulator.py` using the Johto driver. This comparison checks the direct flinch rolls and outcomes in ordinary singles. Whole-battle RNG alignment and random multi-hit count selection remain separate work.
+Reproduce with `record_trainer_entry_packs.py ROM SYMBOLS --post-hit-flinch` and `test_post_hit_flinch_emulator.py` using the Johto driver. This comparison checks the direct flinch rolls and outcomes in ordinary singles. The next section covers how the game chooses the strike count.
+
+### Multi-hit selection and announced counts
+
+The [release move script](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L92-L117) starts the loop after finding a target and before checking whether the attack connects. Protect and type immunity still consume the count roll. Flinching before the attack consumes neither a roll nor PP.
+
+[BattleCommand_startloop](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L2955-L3007) selects two strikes for Double Kick and Bonemerang. Double Slap, Pin Missile, Rock Blast, Icicle Spear and Fury Strikes select five with Skill Link. Otherwise, Loaded Dice uses the low bit of one byte to choose four or five. Without either modifier, the release rejects bytes 252 through 255 and maps the accepted remainder modulo six to 2, 3, 4, 5, 2 or 3 hits. Unnerve leaves Loaded Dice active.
+
+The [2,706 recorded turns](fixtures/battle_logic/multihit_counts.json) cover every first byte for all five variable moves with and without Loaded Dice, plus 146 controls on both sides for all seven moves. The Johto probe compares the bytes consumed, initial count, strikes that reduced HP, number reported in the hit message and PP spent by both battlers. It checks that the loop ends before the next menu. These tests isolate hit-count selection in ordinary singles. Critical hits, damage variation on individual strikes and the full battle RNG stream remain separate work.
+
+Reproduce the recording with `record_trainer_entry_packs.py ROM SYMBOLS --multihit-counts` and replay it with `test_multihit_counts_emulator.py` using the Johto driver.
 
 ## Completed milestone and next suite
 

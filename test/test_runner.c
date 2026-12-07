@@ -1097,6 +1097,14 @@ u32 PolishedEffectSporeByte(void)
     return RandomUniform(RNG_EFFECT_SPORE, 0, 255);
 }
 
+u32 PolishedMultiHitSlot(bool32 loadedDice)
+{
+    // Existing Loaded Dice tests specify the hit count instead of a slot.
+    if (loadedDice)
+        return RandomUniform(RNG_LOADED_DICE, 4, 5) - 4;
+    return RandomUniform(RNG_HITS, 0, 5);
+}
+
 bool32 PolishedHitAbilityChance(enum RandomTag tag)
 {
     return RandomChance(tag, 3, 10);

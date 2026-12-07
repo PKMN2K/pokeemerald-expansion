@@ -12,7 +12,7 @@
 #include "main.h"
 #include "new_game.h"
 #include "pokemon.h"
-#include "random.h"
+#include "tools/polished_port/tests/controlled_rng.h"
 #include "save.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
@@ -37,16 +37,6 @@ EWRAM_DATA volatile u8 gFlinchEvents[5][6] = {};
 EWRAM_DATA volatile u8 gFlinchActorPP = 0, gFlinchTargetPP = 0, gFlinchHit = 0;
 EWRAM_DATA volatile u8 gFlinchSpeed = 0, gFlinchRecoil = 0, gFlinchPending = 0;
 
-static rng_value_t ControlledSeed(u8 first, u8 second)
-{
-    // The second SFC32 result uses 9 * c. Its inverse modulo 256 is 57.
-    // The known seed supplies FF FF 02 for two consecutive rejections.
-    if (second == 255)
-        return LocalRandomSeed(29903771);
-    return (rng_value_t){.a = 0x7a000000 | ((u32)first << 16),
-                         .c = (u32)(u8)(57 * second) << 16, .ctr = 1};
-}
-
 bool32 __real_PolishedEffectChance(enum RandomTag tag, u32 chance);
 bool32 __wrap_PolishedEffectChance(enum RandomTag tag, u32 chance)
 {
@@ -67,16 +57,7 @@ bool32 __wrap_PolishedEffectChance(enum RandomTag tag, u32 chance)
     volatile u8 *event = gFlinchEvents[gFlinchCount++];
     event[0] = chance;
     event[1] = __real_PolishedEffectChance(tag, chance);
-    u32 count = 0;
-    while (count < 3 && memcmp(&expected, &gRngValue, sizeof(expected)))
-    {
-        event[3 + count++] = LocalRandom(&expected) & 0xff;
-        LocalRandom(&ambient);
-    }
-    if (count == 0 || memcmp(&expected, &gRngValue, sizeof(expected)))
-        gFlinchErrors++;
-    event[2] = count;
-    gRngValue = ambient;
+    event[2] = RecordDraws(expected, ambient, &event[3], &gFlinchErrors);
     REG_IME = ime;
     return event[1];
 }

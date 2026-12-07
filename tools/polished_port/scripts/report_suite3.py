@@ -31,6 +31,7 @@ import confusion_duration
 import secondary_chance
 import hit_abilities
 import post_hit_flinch
+import multihit_counts
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -82,7 +83,7 @@ DOMAIN_CHECKS = {
          'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json',
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
          'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json',
-         'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json'],
+         'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json', 'multihit-counts/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -378,6 +379,26 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'multihit-counts':
+        release = json.loads(multihit_counts.REFERENCE.read_text())
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('incorrect source or production ROM for multi-hit counts')
+        groups = dict(multihit_counts.groups())
+        expected = {name: multihit_counts.pack(name, [(key, multihit_counts.expected(t)) for key, t in rows])
+                    for name, rows in groups.items()}
+        for move in multihit_counts.VARIABLE:
+            for mode in ('normal', 'dice'):
+                trials = groups[f'{move}_{mode}']
+                if [t.byte for _, t in trials if t.move == move and t.setup == mode] != list(range(256)):
+                    raise ValueError(f'incomplete multi-hit sweep for {move} with {mode}')
+        controls = {(t.move, t.trainer, t.setup) for _, t in groups['controls']}
+        if (len(groups) != 11 or len(multihit_counts.VARIABLE) != 5 or len(multihit_counts.MOVES) != 7
+                or len(controls) != 146 or len(groups['controls']) != 146
+                or any((move, side, setup) not in controls for move in multihit_counts.MOVES for side in (False, True)
+                       for setup in ('skill', 'stacked', 'protect', 'protect_dice', 'flinch', 'retry_twice'))
+                or release['groups'] != expected or data.get('groups') != expected):
+            raise ValueError('incorrect hit-count coverage, draws, HP changes, PP or displayed count')
     if path.parent.name == 'post-hit-flinch':
         release = json.loads(post_hit_flinch.REFERENCE.read_text())
         if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST

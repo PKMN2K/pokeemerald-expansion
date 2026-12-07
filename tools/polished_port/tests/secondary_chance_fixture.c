@@ -11,7 +11,7 @@
 #include "main.h"
 #include "new_game.h"
 #include "pokemon.h"
-#include "random.h"
+#include "tools/polished_port/tests/controlled_rng.h"
 #include "save.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
@@ -38,30 +38,6 @@ EWRAM_DATA volatile u8 gEffectComplete = 0, gEffectPP = 0, gEffectHit = 0;
 EWRAM_DATA volatile u8 gStatusDraws = 0, gStatusBytes[3] = {}, gStatusIndex = 0;
 EWRAM_DATA volatile u32 gTargetStatus = 0, gUserStatus = 0;
 
-static rng_value_t ControlledSeed(u8 first, u8 second)
-{
-    // The second SFC32 result uses 9 * c. Its inverse modulo 256 is 57.
-    // The known seed supplies FF FF 02 for two consecutive rejections.
-    if (second == 255)
-        return LocalRandomSeed(29903771);
-    return (rng_value_t){.a = 0x7a000000 | ((u32)first << 16),
-                         .c = (u32)(u8)(57 * second) << 16, .ctr = 1};
-}
-
-static u8 RecordDraws(rng_value_t expected, rng_value_t ambient, volatile u8 *bytes)
-{
-    u8 count = 0;
-    while (count < 3 && memcmp(&expected, &gRngValue, sizeof(expected)))
-    {
-        bytes[count++] = LocalRandom(&expected) & 0xff;
-        LocalRandom(&ambient);
-    }
-    if (!count || memcmp(&expected, &gRngValue, sizeof(expected)))
-        gEffectErrors++;
-    gRngValue = ambient;
-    return count;
-}
-
 bool32 __real_PolishedEffectChance(enum RandomTag tag, u32 chance);
 bool32 __wrap_PolishedEffectChance(enum RandomTag tag, u32 chance)
 {
@@ -76,7 +52,7 @@ bool32 __wrap_PolishedEffectChance(enum RandomTag tag, u32 chance)
     rng_value_t expected = ControlledSeed(sTrial->first, sTrial->second);
     gRngValue = expected;
     bool32 passed = __real_PolishedEffectChance(tag, chance);
-    gEffectDraws = RecordDraws(expected, ambient, gEffectBytes);
+    gEffectDraws = RecordDraws(expected, ambient, gEffectBytes, &gEffectErrors);
     REG_IME = ime;
     gEffectPassed = passed;
     return passed;
@@ -95,7 +71,7 @@ u32 __wrap_PolishedTriAttackIndex(void)
     rng_value_t expected = ControlledSeed(sTrial->statusFirst, sTrial->statusSecond);
     gRngValue = expected;
     u32 index = __real_PolishedTriAttackIndex();
-    gStatusDraws = RecordDraws(expected, ambient, gStatusBytes);
+    gStatusDraws = RecordDraws(expected, ambient, gStatusBytes, &gEffectErrors);
     REG_IME = ime;
     if (index >= 3)
         gEffectErrors++;

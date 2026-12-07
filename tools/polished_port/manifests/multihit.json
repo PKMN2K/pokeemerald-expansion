@@ -139,13 +139,14 @@
   },
   "rules": [
     "Double Kick and Bonemerang choose two hits before checking Skill Link or Loaded Dice.",
-    "The five variable attacks choose five with active Skill Link; otherwise Loaded Dice chooses four/five equally; otherwise six equal slots map to 2,3,4,5,2,3.",
+    "The five variable attacks choose five with active Skill Link. Loaded Dice otherwise chooses four or five from one low bit. Ordinary rolls reject bytes 252 through 255 and map six equal slots to 2,3,4,5,2,3.",
+    "After hastarget, startloop chooses the count before Protect or type immunity. Earlier flinch cancellation skips both the draw and PP.",
     "PP, action cancellation, accuracy and priority checks occur once. Each later hit returns to critical, recalculating damage and its random variation.",
     "Target fainting ends the loop; attacker fainting aborts the move. Intact/broken Substitute is processed separately on each hit.",
     "Effect Spore can inflict sleep between hits, but the loop does not recheck sleep. Remaining strikes complete and the next action observes sleep.",
     "Per-hit contact/held-item reactions can change HP and stats before the next strike. Parental Bond does not add another strike to an existing multi-hit loop."
   ],
-  "adapter": "Select all mapped variable attacks through the six source slots and permit the mapped loop to continue through newly inflicted sleep, in ordinary source singles without either active gimmick. Preserve original Fury Strikes distribution outside that scope.",
+  "adapter": "In ordinary source singles, choose the count before target checks, use the release byte rules and continue through newly inflicted sleep. The multihit_counts fixture checks 2,706 turns against the release, including the count message and PP.",
   "limits": [
     "Effect Spore selection/activation, sleep counters and scoped contact-status boundaries are covered separately in contact_status.json. These multi-hit tests force sleep to isolate loop continuation; complete contact eligibility/order remains open.",
     "Broken-Substitute ability/proc eligibility, Rocky Helmet faint-order/proc interactions, damage/critical formulas, per-hit RNG stream, deferred switching, AI estimates and original battle animation/message sequencing remain open.",

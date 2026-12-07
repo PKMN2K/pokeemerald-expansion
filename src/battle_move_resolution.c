@@ -2909,10 +2909,14 @@ static bool32 UsesPolishedMultiHitRules(struct BattleCalcValues *cv)
 
 static void SetRandomMultiHitCounter(struct BattleCalcValues *cv)
 {
-    if (cv->holdEffects[cv->battlerAtk] == HOLD_EFFECT_LOADED_DICE)
+    bool32 loadedDice = cv->holdEffects[cv->battlerAtk] == HOLD_EFFECT_LOADED_DICE;
+    if (UsesPolishedMultiHitRules(cv))
+    {
+        u32 slot = PolishedMultiHitSlot(loadedDice);
+        gMultiHitCounter = loadedDice ? 4 + slot : sPolishedMultiHitCounts[slot];
+    }
+    else if (loadedDice)
         gMultiHitCounter = RandomUniform(RNG_LOADED_DICE, 4, 5);
-    else if (UsesPolishedMultiHitRules(cv))
-        gMultiHitCounter = sPolishedMultiHitCounts[RandomUniform(RNG_HITS, 0, ARRAY_COUNT(sPolishedMultiHitCounts) - 1)];
     else if (gCurrentMove == MOVE_POLISHED_FURY_STRIKES)
         // Polished Crystal BattleCommand_startloop: six equiprobable slots,
         // (roll mod 4) + 2. This differs from both native generation presets.
@@ -3936,6 +3940,13 @@ enum CancelerResult DoAttackCanceler(void)
             default: break;
             }
         }
+        // MultiHit runs startloop after hastarget, before checkhit. Even
+        // Protect and type immunity consume the count roll. Later strikes
+        // resume at CANCELER_ACCURACY_CHECK and keep the original count.
+        if ((state == CANCELER_TARGET_FAILURE || state == CANCELER_MULTIHIT_MOVES)
+         && UsesPolishedMultiHitRules(&cv))
+            state = state == CANCELER_TARGET_FAILURE ? CANCELER_MULTIHIT_MOVES : CANCELER_TARGET_FAILURE;
+
         result = skip ? CANCELER_RESULT_SUCCESS : sMoveSuccessOrderCancelers[state](&cv);
         if (result == CANCELER_RESULT_FAILURE && UsesPolishedStatusActionRules(cv.battlerAtk)
          && (state == CANCELER_RECHARGE || state == CANCELER_ASLEEP_OR_FROZEN

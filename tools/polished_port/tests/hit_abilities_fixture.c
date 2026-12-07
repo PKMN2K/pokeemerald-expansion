@@ -11,7 +11,7 @@
 #include "main.h"
 #include "new_game.h"
 #include "pokemon.h"
-#include "random.h"
+#include "tools/polished_port/tests/controlled_rng.h"
 #include "save.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
@@ -36,16 +36,6 @@ EWRAM_DATA volatile u8 gHitErrors = 0, gHitCount = 0, gHitEvents[8][2] = {};
 EWRAM_DATA volatile u8 gHitComplete = 0, gHitPP = 0, gHitResult = 0;
 EWRAM_DATA volatile u8 gHitAttracted = 0, gHitDisabled = 0;
 EWRAM_DATA volatile u32 gHitUserStatus = 0, gHitTargetStatus = 0;
-
-static rng_value_t ControlledSeed(u8 first, u8 second)
-{
-    // The second SFC32 result uses 9 * c. Its inverse modulo 256 is 57.
-    // The known seed supplies FF FF 02 for two consecutive rejections.
-    if (second == 255)
-        return LocalRandomSeed(29903771);
-    return (rng_value_t){.a = 0x7a000000 | ((u32)first << 16),
-                         .c = (u32)(u8)(57 * second) << 16, .ctr = 1};
-}
 
 u32 __real_PolishedEffectSporeByte(void);
 bool32 __real_PolishedHitAbilityChance(enum RandomTag tag);
