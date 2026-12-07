@@ -3390,8 +3390,34 @@ bool32 DoesContactStatusMoveMakeContact(enum BattlerId attacker, enum BattlerId 
 static bool32 RollContactStatus(enum RandomTag tag, enum BattlerId attacker, enum BattlerId target, enum Move move)
 {
     if (UsesPolishedContactStatusRules(attacker, target, move))
-        return RandomChance(tag, 3, 10);
+    {
+        // RunContactAbilities gates the draw on contact, then rolls before
+        // checking status immunity or the genders of the two battlers.
+        return CanHitTriggerContactStatus(attacker, target, move)
+            && DoesContactStatusMoveMakeContact(attacker, target, move, TRUE)
+            && PolishedHitAbilityChance(tag);
+    }
     return GetConfig(B_ABILITY_TRIGGER_CHANCE) >= GEN_4 ? RandomPercentage(tag, 30) : RandomChance(tag, 1, 3);
+}
+
+static bool32 ShouldTriggerPoisonTouch(enum BattlerId attacker, enum BattlerId target, enum Move move)
+{
+    if (UsesPolishedContactStatusRules(attacker, target, move))
+    {
+        // PoisonTouchAbility skips even a breaking Substitute, but rolls
+        // before _AfflictStatusAbility checks immunity and a knockout.
+        return IsBattlerTurnDamaged(target, EXCLUDING_SUBSTITUTES)
+            && DoesContactStatusMoveMakeContact(attacker, target, move, FALSE)
+            && PolishedHitAbilityChance(RNG_POISON_TOUCH)
+            && CanBePoisoned(attacker, target, ABILITY_POISON_TOUCH, GetBattlerAbility(target))
+            && IsBattlerAlive(target);
+    }
+    return IsBattlerAlive(target)
+        && !IsMoveEffectBlockedByTarget(GetBattlerAbility(target))
+        && CanBePoisoned(attacker, target, ABILITY_POISON_TOUCH, GetBattlerAbility(target))
+        && DoesContactStatusMoveMakeContact(attacker, target, move, FALSE)
+        && IsBattlerTurnDamaged(target, EXCLUDING_SUBSTITUTES)
+        && RandomPercentage(RNG_POISON_TOUCH, 30);
 }
 
 u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum Ability ability, enum Move move, bool32 shouldAbilityTrigger)
@@ -4343,9 +4369,12 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             break;
         case ABILITY_CURSED_BODY:
         {
+            bool32 polished = UsesPolishedActionRules(move);
             enum Move disabledMove = GetCursedBodyDisabledMove(gBattlerAttacker);
             if (CanHitTriggerCursedBody(gBattlerAttacker, gBattlerTarget, move)
              && GetMoveEffect(move) != EFFECT_FUTURE_SIGHT
+             // CursedBodyAbility rolls before BattleCommand_disable checks PP and history.
+             && (!polished || PolishedHitAbilityChance(RNG_CURSED_BODY))
              && gBattleMons[gBattlerAttacker].volatiles.disabledMove == MOVE_NONE
              && IsBattlerAlive(gBattlerAttacker)
              && !gSpecialStatuses[gBattlerAttacker].attackerInParty
@@ -4353,7 +4382,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
              && gChosenMove != MOVE_STRUGGLE
              && GetActiveGimmick(gBattlerAttacker) != GIMMICK_DYNAMAX
              && (!B_POLISHED_MOVE_BALANCE || GetActiveGimmick(gBattlerAttacker) != GIMMICK_NONE || disabledMove != MOVE_NONE)
-             && RandomPercentage(RNG_CURSED_BODY, 30))
+             && (polished || RandomPercentage(RNG_CURSED_BODY, 30)))
             {
                 gBattleMons[gBattlerAttacker].volatiles.disabledMove = disabledMove;
                 gBattleMons[gBattlerAttacker].volatiles.disableTimer = B_POLISHED_MOVE_BALANCE && GetActiveGimmick(gBattlerAttacker) == GIMMICK_NONE
@@ -4559,8 +4588,8 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
                     poison = POLISHED_SPORE_POISON_CUTOFF;
                     paralysis = POLISHED_SPORE_PARALYSIS_CUTOFF;
                     sleep = 256;
-                    i = RandomUniform(RNG_EFFECT_SPORE, 0, 255);
-                    if (!RandomChance(RNG_POLISHED_CONTACT_STATUS, 3, 10))
+                    i = PolishedEffectSporeByte();
+                    if (!PolishedHitAbilityChance(RNG_POLISHED_CONTACT_STATUS))
                         break;
                 }
                 else
@@ -4645,12 +4674,15 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
             }
             break;
         case ABILITY_FLAME_BODY:
+        {
+            bool32 polished = UsesPolishedContactStatusRules(gBattlerAttacker, gBattlerTarget, move);
             if (IsBattlerAlive(gBattlerAttacker)
              && !gSpecialStatuses[gBattlerAttacker].attackerInParty
              && CanHitTriggerContactStatus(gBattlerAttacker, gBattlerTarget, move)
              && DoesContactStatusMoveMakeContact(gBattlerAttacker, gBattlerTarget, move, TRUE)
+             && (!polished || PolishedHitAbilityChance(RNG_FLAME_BODY))
              && CanBeBurned(gBattlerTarget, gBattlerAttacker, GetBattlerAbility(gBattlerAttacker))
-             && (RollContactStatus(RNG_FLAME_BODY, gBattlerAttacker, gBattlerTarget, move)))
+             && (polished || RollContactStatus(RNG_FLAME_BODY, gBattlerAttacker, gBattlerTarget, move)))
             {
                 gEffectBattler = gBattlerAttacker;
                 gBattleScripting.battler = gBattlerTarget;
@@ -4660,6 +4692,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
                 effect++;
             }
             break;
+        }
         case ABILITY_CUTE_CHARM:
             if (IsBattlerAlive(gBattlerAttacker)
              && !gSpecialStatuses[gBattlerAttacker].attackerInParty
@@ -4803,12 +4836,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         switch (gLastUsedAbility)
         {
         case ABILITY_POISON_TOUCH:
-            if (IsBattlerAlive(gBattlerTarget)
-             && (UsesPolishedContactStatusRules(gBattlerAttacker, gBattlerTarget, move) || !IsMoveEffectBlockedByTarget(GetBattlerAbility(gBattlerTarget)))
-             && CanBePoisoned(gBattlerAttacker, gBattlerTarget, gLastUsedAbility, GetBattlerAbility(gBattlerTarget))
-             && DoesContactStatusMoveMakeContact(gBattlerAttacker, gBattlerTarget, move, FALSE)
-             && IsBattlerTurnDamaged(gBattlerTarget, EXCLUDING_SUBSTITUTES) // Need to actually hit the target
-             && RandomPercentage(RNG_POISON_TOUCH, 30))
+            if (ShouldTriggerPoisonTouch(gBattlerAttacker, gBattlerTarget, move))
             {
                 gEffectBattler = gBattlerTarget;
                 gBattleScripting.battler = gBattlerAttacker;

@@ -107,6 +107,17 @@ u32 PolishedRandomRange(u32 range)
     return roll % range;
 }
 
+__attribute__((weak)) u32 PolishedEffectSporeByte(void)
+{
+    return Random() & 0xff;
+}
+
+__attribute__((weak)) bool32 PolishedHitAbilityChance(enum RandomTag tag)
+{
+    // RunHitAbilities uses BattleRandomRange(10), rejecting 250 through 255.
+    return PolishedRandomRange(10) < 3;
+}
+
 __attribute__((weak, alias("PolishedEffectChanceDefault")))
 bool32 PolishedEffectChance(enum RandomTag tag, u32 chance);
 

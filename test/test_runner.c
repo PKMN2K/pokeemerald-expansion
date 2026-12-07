@@ -1092,6 +1092,16 @@ u32 PolishedRampageOrConfusionTurns(enum RandomTag tag)
     return PolishedRampageOrConfusionTurnsDefault(tag);
 }
 
+u32 PolishedEffectSporeByte(void)
+{
+    return RandomUniform(RNG_EFFECT_SPORE, 0, 255);
+}
+
+bool32 PolishedHitAbilityChance(enum RandomTag tag)
+{
+    return RandomChance(tag, 3, 10);
+}
+
 bool32 PolishedEffectChance(enum RandomTag tag, u32 chance)
 {
     if (gTestRunnerState.test->runner->randomWeightedArray && chance < 100)

@@ -454,6 +454,14 @@ The next 1,126 turns cover both attacking sides. Four groups of 256 vary the fir
 
 Reproduce all 3,866 turns with `record_trainer_entry_packs.py ROM SYMBOLS --secondary-chance` and `test_secondary_chance_emulator.py` with the Johto driver. The probes control each command's input bytes independently. Exact damage, animation timing and battle-wide random order remain open.
 
+### Post-hit ability draws
+
+[RunHitAbilities](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/abilities.asm#L637-L854) runs Poison Touch before the defender's contact ability. Cursed Body also runs on noncontact hits. All seven chance checks call [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L255) with a range of ten. Bytes 250 through 255 are retried. Remainders zero through two pass. The roll precedes status immunity, Cute Charm's gender check and Disable's remaining PP check. Effect Spore first checks powder protections, then takes one unrestricted byte for poison (0–84), paralysis (85–168) or sleep (169–255).
+
+The [release recording](fixtures/battle_logic/hit_abilities.json) covers 2,188 complete turns and 14 knockout checks ending before replacement. Each of Poison Touch, Poison Point, Static, Flame Body, Effect Spore, Cute Charm and Cursed Body has a 256-byte sweep, with a separate sweep for Effect Spore's selection. The 140 controls test both attackers, consecutive rejections, noncontact moves, Protect, intact and breaking Substitutes, Protective Pads, immunities, depleted PP and simultaneous abilities. On a knockout, Poison Touch still rolls without poisoning the target. Cute Charm skips its roll. The comparison includes the ordered bytes consumed, both statuses, attraction, Disable, PP and where damage landed.
+
+Reproduce the recording with `record_trainer_entry_packs.py ROM SYMBOLS --hit-abilities`. The Johto probe `test_hit_abilities_emulator.py` supplies controlled input states to the production samplers and checks the resulting turns against the release. These checks cover the specified draws in ordinary singles. Whole-battle random stream alignment remains open.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

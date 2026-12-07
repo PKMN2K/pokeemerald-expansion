@@ -67,18 +67,18 @@ u32 __wrap_PolishedSleepTurns(u32 minimum, u32 maximum)
 }
 
 // Hold the contact status choice and activation fixed. Duration uses the real sampler.
-u32 __real_RandomUniform(enum RandomTag tag, u32 lo, u32 hi);
-u32 __wrap_RandomUniform(enum RandomTag tag, u32 lo, u32 hi)
+u32 __real_PolishedEffectSporeByte(void);
+u32 __wrap_PolishedEffectSporeByte(void)
 {
-    u32 roll = __real_RandomUniform(tag, lo, hi);
-    return sTrial && sTrial->move == MOVE_SCRATCH && tag == RNG_EFFECT_SPORE ? 255 : roll;
+    u32 roll = __real_PolishedEffectSporeByte();
+    return sTrial && sTrial->move == MOVE_SCRATCH ? 255 : roll;
 }
 
-u32 __real_RandomWeightedArray(enum RandomTag tag, u32 sum, u32 n, const u16 *weights);
-u32 __wrap_RandomWeightedArray(enum RandomTag tag, u32 sum, u32 n, const u16 *weights)
+bool32 __real_PolishedHitAbilityChance(enum RandomTag tag);
+bool32 __wrap_PolishedHitAbilityChance(enum RandomTag tag)
 {
-    u32 roll = __real_RandomWeightedArray(tag, sum, n, weights);
-    return sTrial && sTrial->move == MOVE_SCRATCH && tag == RNG_POLISHED_CONTACT_STATUS ? 1 : roll;
+    bool32 passed = __real_PolishedHitAbilityChance(tag);
+    return sTrial && sTrial->move == MOVE_SCRATCH && tag == RNG_POLISHED_CONTACT_STATUS ? TRUE : passed;
 }
 
 void __real_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u8 action, enum Item item);

@@ -27,6 +27,7 @@ import flinch_recharge_turns
 import rampage_turns
 import confusion_duration as inflicted_confusion
 import secondary_chance
+import hit_abilities
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -37,7 +38,7 @@ import freeze_turns
 def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late_swaps=False, called_swaps=False,
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
-           late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False):
+           late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -647,6 +648,109 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 menus[trainer, first] = menu
 
         return menus
+
+    def after_call(label, address, suffix):
+        bank, start = labels[label]
+        code = bytes(mem[bank, start:start + 116])
+        opcodes = bytes([0xcd, address & 255, address >> 8, *suffix])
+        return code.index(opcodes) + 3
+
+    def hit_ability_record():
+        menus = action_menus('SCRATCH', initial_status=0)
+        origin, ranged = labels['BattleRandom'][1], labels['BattleRandomRange'][1]
+        # BattleRandomRange has saved BC above the caller's return address.
+        callers = {labels[label][1] + after_call(label, ranged, [0xfe, 3])
+                   for label in ('_AfflictStatusAbility.enemy_ability', 'CuteCharmAbility', 'CursedBodyAbility')}
+        sleep = labels['_AfflictStatusAbility'][1] + after_call('_AfflictStatusAbility', ranged, [0x3c])
+
+        def roll(_):
+            sp = emu.register_file.SP
+            caller = int.from_bytes(bytes(mem[sp + 2:sp + 4]), 'little')
+            if caller == sleep:
+                assert emu.register_file.B == 3 and emu.register_file.C == 255
+                emu.register_file.A = 1
+                draws.append(['sleep', 1])
+            elif caller in callers:
+                assert emu.register_file.B == 10 and emu.register_file.C == 250
+                owner = 'wEnemy' if read('hBattleTurn')[0] else 'wPlayer'
+                ability = abilities[read(owner + 'Ability')[0]]
+                if ability == 'POISON_TOUCH' and trial.setup.startswith('both'):
+                    byte = 3 if trial.setup == 'both_fail_first' else 2
+                else:
+                    byte = trial.rolls[sum(name == ability for name, _ in draws)]
+                emu.register_file.A = byte
+                draws.append([ability, byte])
+
+        def choice(_):
+            emu.register_file.A = trial.spore
+            draws.append(['choice', trial.spore])
+
+        def selected(_):
+            order.append(read('hBattleTurn')[0])
+            if order[-1] != int(trial.trainer):
+                return
+            assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [moves[trial.move]]
+            if trial.setup == 'knockout':
+                put(target + 'HP', 0, 1)
+            recipient = target if trial.ability == 'POISON_TOUCH' else active
+            put(recipient + 'Type1', types[trial.immune_type], types[trial.immune_type])
+            if trial.setup == 'protect':
+                put(other + 'SubStatus1', read(other + 'SubStatus1')[0] | 4)
+            if trial.setup in ('substitute', 'broken'):
+                put(other + 'SubStatus4', read(other + 'SubStatus4')[0] | 0x10)
+                put(other + 'SubstituteHP', 0, 1 if trial.setup == 'broken' else 100)
+
+        result = {}
+        with ExitStack() as hooks:
+            hooks.enter_context(observe('BattleRandomRange.loop2', after_call('BattleRandomRange.loop2', origin, [0xb9]), roll))
+            hooks.enter_context(observe('EffectSporeAbility', after_call('EffectSporeAbility', origin, [0xfe, 85]), choice))
+            hooks.enter_context(observe('CheckTurn', 0, selected))
+            for name, cases in hit_abilities.groups():
+                rows = []
+                for key, trial in cases:
+                    snap = menus[trial.trainer, False]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side, other = ('wEnemy', 'wPlayer') if trial.trainer else ('wPlayer', 'wEnemy')
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    party, foe = ('wOTPartyMon1', 'wPartyMon1') if trial.trainer else ('wPartyMon1', 'wOTPartyMon1')
+                    for prefix in (active, party):
+                        put(prefix + 'Moves', moves[trial.move], 0, 0, 0)
+                        put(prefix + 'PP', 1 if trial.setup == 'last_pp' else 10, 0, 0, 0)
+                        put(prefix + 'Item', {'pads': items['PROTECT_PADS'], 'goggles': items['SAFE_GOGGLES']}.get(trial.setup, 0))
+                    for prefix in (target, foe):
+                        put(prefix + 'Item', 0)
+                        if trial.setup != 'same_gender':
+                            put(prefix + 'Gender', read(prefix + 'Gender')[0] | 0x80)
+                    if trial.trainer:
+                        put('wCurEnemyMove', moves[trial.move])
+                    put(active + 'Attack', 0, 1)
+                    put(active + 'SpAtk', 0, 1)
+                    put(side + 'Ability', abilities.index(trial.user))
+                    put(other + 'Ability', abilities.index(trial.target))
+                    hp = read(target + 'HP', 2)
+                    order, draws = [], []
+                    # A knockout can enter a replacement menu or end the battle.
+                    # Observe both abilities before the release processes that exit.
+                    stop('BattleCommand_posthiteffects.defrost_done' if trial.setup == 'knockout' else 'BattleTurn')
+                    assert order == [1 - int(trial.trainer), int(trial.trainer)] and read('wCurOTMon') == [0]
+                    hit = 'target' if read(target + 'HP', 2) < hp else 'miss'
+                    if trial.setup == 'knockout':
+                        assert not any(read(target + 'HP', 2))
+                        hit = 'knockout'
+                    if trial.setup in ('broken', 'substitute'):
+                        intact = bool(read(other + 'SubStatus4')[0] & 0x10)
+                        assert hit == 'miss' and intact == (trial.setup == 'substitute')
+                        assert not intact or read(other + 'SubstituteHP', 2) < [0, 100]
+                        hit = 'sub'
+                    row = dict(draws=draws, user=read(active + 'Status')[0], target=read(target + 'Status')[0],
+                               attracted=bool(read(side + 'SubStatus1')[0] & 0x80),
+                               disabled=bool(read(side + 'DisableCount')[0] & 15), pp=read(active + 'PP')[0], hit=hit)
+                    assert row == hit_abilities.expected(trial), (name, key, trial, row, hit_abilities.expected(trial))
+                    rows.append((key, row))
+                result[name] = hit_abilities.pack(name, rows)
+                print(f'Recorded {len(rows)} cartridge turns for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def secondary_chance_record():
         groups = list(secondary_chance.groups())
@@ -1357,11 +1461,6 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     def sleep_durations():
         origin = labels['BattleRandom'][1]
         ranged = labels['BattleRandomRange'][1]
-        def after_call(label, address, suffix):
-            bank, start = labels[label]
-            code = bytes(mem[bank, start:start + 116])
-            opcodes = bytes([0xcd, address & 255, address >> 8, *suffix])
-            return code.index(opcodes) + 3
 
         # At the range comparison, the stack contains saved BC followed by
         # the return address to the sleep command or the contact ability.
@@ -1596,6 +1695,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if hit_rolls:
+            return hit_ability_record()
         if effect_rolls:
             return secondary_chance_record()
         if confusion_duration:
@@ -1744,6 +1845,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--hit-abilities', action='store_true', help='Record post-hit ability draws and effects.')
     modes.add_argument('--secondary-chance', action='store_true', help='Record both secondary-effect commands.')
     modes.add_argument('--confusion-duration', action='store_true', help='Record move-inflicted confusion.')
     modes.add_argument('--rampage', action='store_true', help='Record rampage locks, interruptions and fatigue.')
@@ -1770,6 +1872,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.hit_abilities:
+        reference = hit_abilities.REFERENCE
     if args.secondary_chance:
         reference = secondary_chance.REFERENCE
     if args.confusion_duration:
@@ -1793,7 +1897,7 @@ if __name__ == '__main__':
                       sleep_presentation=args.sleep_presentation, frozen_turns=args.freeze_turns, confused_turns=args.confusion_turns,
                       confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis,
                       early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration,
-                      effect_rolls=args.secondary_chance)
+                      effect_rolls=args.secondary_chance, hit_rolls=args.hit_abilities)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -1805,6 +1909,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.hit_abilities:
+        print('Verified cartridge hit ability rolls.')
     elif args.secondary_chance:
         print('Verified cartridge secondary-effect rolls.')
     elif args.confusion_duration:

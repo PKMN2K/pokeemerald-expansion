@@ -29,6 +29,7 @@ import flinch_recharge_turns
 import rampage_turns
 import confusion_duration
 import secondary_chance
+import hit_abilities
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -80,7 +81,7 @@ DOMAIN_CHECKS = {
          'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json',
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
          'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json',
-         'secondary-chance/report.json'],
+         'secondary-chance/report.json', 'hit-abilities/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -376,6 +377,22 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'hit-abilities':
+        release = json.loads(hit_abilities.REFERENCE.read_text())
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('incorrect source or production ROM for post-hit abilities')
+        groups = dict(hit_abilities.groups())
+        expected = {name: hit_abilities.pack(name, [(key, hit_abilities.expected(t)) for key, t in rows])
+                    for name, rows in groups.items()}
+        if (any([t.first for _, t in groups[ability] if t.ability == ability] != list(range(256))
+                for ability in hit_abilities.ABILITIES)
+                or [t.spore for _, t in groups['spore_choice'] if t.ability == 'EFFECT_SPORE'] != list(range(256))
+                or len(groups['controls']) != 140 or len(groups) != 10
+                or {(t.ability, t.trainer) for _, t in groups['knockouts'] if t.setup == 'knockout'}
+                != {(a, side) for a in hit_abilities.ABILITIES for side in (False, True)}
+                or release['groups'] != expected or data.get('groups') != expected):
+            raise ValueError('incorrect post-hit ability draws, guards, order or resulting status')
     if path.parent.name == 'secondary-chance':
         release = json.loads(secondary_chance.REFERENCE.read_text())
         if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST

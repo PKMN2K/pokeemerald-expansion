@@ -29,7 +29,7 @@ def link(directory, groups):
             trials.append('{' + targets[t.move] + ', ' + ', '.join(map(str, fields)) + '}')
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
-    return compile_probe(ROOT, directory, code, wrap=('PolishedSleepTurns', 'RandomUniform', 'RandomWeightedArray',
+    return compile_probe(ROOT, directory, code, wrap=('PolishedSleepTurns', 'PolishedEffectSporeByte', 'PolishedHitAbilityChance',
                         'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitSetMonData'))
 
 
