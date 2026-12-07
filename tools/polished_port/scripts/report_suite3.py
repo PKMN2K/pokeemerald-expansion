@@ -32,6 +32,7 @@ import secondary_chance
 import hit_abilities
 import post_hit_flinch
 import multihit_counts
+import critical_rolls
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -83,7 +84,8 @@ DOMAIN_CHECKS = {
          'sleep-duration/report.json', 'sleep-presentation/report.json', 'freeze-turns/report.json',
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
          'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json',
-         'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json', 'multihit-counts/report.json'],
+         'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json', 'multihit-counts/report.json',
+         'critical-rolls/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -379,6 +381,31 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'critical-rolls':
+        release = json.loads(critical_rolls.REFERENCE.read_text())
+        if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST
+                or data.get('source_commit') != pin or data.get('production_rom_sha256') != rom_hash):
+            raise ValueError('incorrect source or production ROM for critical hits')
+        groups = dict(critical_rolls.groups())
+        for suffix in ('', '_affection'):
+            for stage in range(3):
+                trials = groups[f'stage_{stage}{suffix}']
+                if [t.byte for _, t in trials if t.affection == bool(suffix)] != list(range(256)):
+                    raise ValueError(f'incomplete critical-hit sweep for stage {stage}{suffix}')
+        for side in ('player', 'trainer'):
+            controls = [t for _, t in groups[side] if t.trainer == (side == 'trainer')]
+            strikes = [t for _, t in groups[side + '_strikes'] if t.trainer == (side == 'trainer')]
+            if (len(controls) != 37 or {t.move for t in controls if t.setup == 'normal'} != set(critical_rolls.HIGH)
+                    or len(strikes) != 14 or {t.move for t in strikes} != set(critical_rolls.MULTI)):
+                raise ValueError(f'incomplete critical-hit controls for {side}')
+        expected = {name: critical_rolls.pack(name, [(key, critical_rolls.expected(t)) for key, t in trials])
+                    for name, trials in groups.items()}
+        misses = {(t.trainer, t.setup) for _, t in groups['misses']}
+        if (len(groups) != 11 or len(groups['misses']) != 14
+                or misses != {(side, setup) for side in (False, True) for setup in
+                              ('accuracy', 'flying', 'underground', 'armor_tail', 'soundproof', 'protect', 'immune')}
+                or release['groups'] != expected or data.get('groups') != expected):
+            raise ValueError('incorrect critical rolls, per-strike flags, messages, evolution credit or PP')
     if path.parent.name == 'multihit-counts':
         release = json.loads(multihit_counts.REFERENCE.read_text())
         if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST

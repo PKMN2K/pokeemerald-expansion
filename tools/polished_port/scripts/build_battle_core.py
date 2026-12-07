@@ -66,6 +66,23 @@ def build():
     assert 'cp SLUSH_RUSH\nret z' in hail
     critical = effect.split('BattleCommand_critical:',1)[1].split('SetCrit:',1)[0]
     assert 'cp 3\n\tjr nc, .guranteed_crit' in critical and 'ld a, 24\n\tcall BattleRandomRange' in critical
+    # checkhit records the miss. checkpriority can end the script before
+    # critical. Reversal alone uses constantdamage after the critical check.
+    _, moves, scripts = archive.attacks.inventory()
+    crit_moves = [m for m in moves if 'critical' in scripts[m['source_effect']]['commands']]
+    assert len(crit_moves) == 169
+    assert {m['source_move'] for m in crit_moves} == {'REVERSAL'} | {
+        m['source_move'] for m in moves if 'damagecalc' in scripts[m['source_effect']]['commands']}
+    for move in crit_moves:
+        commands = scripts[move['source_effect']]['commands']
+        i = commands.index('critical')
+        assert commands[i-2:i] == ['checkhit', 'checkpriority']
+        if move['source_move'] == 'REVERSAL':
+            assert commands[i+1] == 'constantdamage'
+    sampler = f['home/random.asm'].split('BattleRandomRange::', 1)[1]
+    assert 'add b\n\tjr nc, .loop\n\tsub b\n\tld c, a' in sampler
+    assert 'call BattleRandom\n\tcp c\n\tjr nc, .loop2' in sampler
+    assert 'sub b\n\tjr nc, .loop3\n\tadd b' in sampler
     high = re.findall(r'\bdb ([A-Z][A-Z_]+)', f['data/moves/critical_hit_moves.asm'])
     assert len(high) == 9
     assert [int(n) for n in re.findall(r'\bdb (\d+)', f['data/battle/critical_hit_chances.asm'])] == [1,3,12,24]
@@ -84,11 +101,14 @@ def build():
                    confusion_stage_order='Attack then inverse Defense on the numerator, before Defense and 50 division; DamagePass4 adds two or clamps to 0xff00',
                    affection_default=False, quick_powder_checks_copied_species=True, speed_order=['fainted raw stat','stage','paralysis unless Quick Feet','ability','item','65535 cap'],
                    critical_high_moves=high, critical_numerators=[1,3,12,24], critical_denominator=24,
+                   critical_command_moves=len(crit_moves), critical_byte_limit=240,
+                   critical_sampling='Stages 0 to 2 retry bytes 240 through 255 and compare the remainder modulo 24 with the numerator, including a doubled 24. Stage 3 or higher skips the draw.',
+                   critical_evidence='critical_rolls.json compares 1,652 trainer turns with the pinned release. Both sides cover all nine high-critical moves, all seven multi-hit attacks, armor, Protect, immunity and Substitute.',
                    weather_abilities=['DRIZZLE','DROUGHT','SAND_STREAM','SNOW_WARNING'], snow_warning_weather='HAIL', slush_rush_hail_immunity=True),
-        source_paths=['engine/battle/core.asm','engine/battle/effect_commands.asm','engine/battle/abilities.asm','engine/battle/endturn.asm','engine/battle/move_effects/weather.asm','home/math.asm','home/battle.asm','engine/math/math.asm','ram/hram.asm','data/options/default_options.asm','data/moves/critical_hit_moves.asm','data/battle/critical_hit_chances.asm'],
+        source_paths=['engine/battle/core.asm','engine/battle/effect_commands.asm','engine/battle/abilities.asm','engine/battle/endturn.asm','engine/battle/move_effects/weather.asm','home/math.asm','home/random.asm','home/battle.asm','engine/math/math.asm','ram/hram.asm','data/options/default_options.asm','data/moves/critical_hit_moves.asm','data/battle/critical_hit_chances.asm'],
         limits=['This establishes the listed calculations and default rules, not whole damage/action/residual ordering.',
                 'Confusion berry consumption and global faint ordering remain open; optional Ice Face/Disguise keep native self-damage paths.',
-                'Optional affection setting/menu and its source thresholds, external Future Sight, optional critical-boost states and exact RNG stream remain open/native.',
+                'The critical-roll replay checks ordinary singles. The alternate affection message and animation, external Future Sight, optional native critical boosts and the full RNG stream remain outside this comparison.',
                 'AI choice parity, capture/rewards and remaining domains in battle_suite.json remain open.'])
     return {ROOT/'src/data/polished_critical_hits.h':'\n'.join(lines), ROOT/'test/battle/polished_confusion_vectors.h':'\n'.join(header), ROOT/'tools/polished_port/manifests/battle_core.json':json.dumps(report,indent=2)+'\n'}
 

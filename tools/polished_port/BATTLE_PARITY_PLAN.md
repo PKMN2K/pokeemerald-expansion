@@ -490,6 +490,16 @@ The [2,706 recorded turns](fixtures/battle_logic/multihit_counts.json) cover eve
 
 Reproduce the recording with `record_trainer_entry_packs.py ROM SYMBOLS --multihit-counts` and replay it with `test_multihit_counts_emulator.py` using the Johto driver.
 
+### Critical rolls on individual strikes
+
+[BattleCommand_critical](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1170-L1266) calls [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L255) with a range of 24. At stages zero, one and two, retry bytes 240 through 255 and compare the accepted remainder with 1, 3 or 12. Maximum affection doubles that numerator when enabled. A doubled 24 still uses the sampler. Stage three and higher succeed without drawing. Battle Armor and Shell Armor prevent the roll unless bypassed.
+
+In ordinary source singles, a miss, Protect or a type immunity can consume the roll without awarding a critical. An earlier interruption or a block at `checkpriority` skips it. The scripts for 169 source moves include the critical command. Reversal uses it before constant damage. Emerald's Battle Seminar no longer recalculates the player's moves after resisted attacks in these battles. That TV feature was taking additional rolls after the actual strike.
+
+The [1,652 release turns](fixtures/battle_logic/critical_rolls.json) include all 256 first bytes for stages zero through two with affection off and on. Both sides exercise all nine high-critical moves, all seven multi-hit moves with alternating results, repeated retries, held items, abilities, Substitute, Fly, Dig and failure cases. The Johto replay checks the threshold, draw sequence, flags per strike, message count, player evolution counter, damage destination and PP. It does not compare individual damage values, the alternate affection text and animation, or the full battle RNG stream.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --critical-rolls` and replay with `test_critical_rolls_emulator.py` using the Johto driver. Suite 3 requires a matching report for the current demo ROM.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

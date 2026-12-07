@@ -25,7 +25,7 @@ REPORTS = {
     'johto-sleep': ['short-sleep-talk', 'three-move-sleep-talk', 'four-move-sleep-talk',
                     'action-interrupts', 'sleep-duration', 'sleep-presentation'],
     'johto-actions': ['freeze-turns', 'attraction-paralysis', 'flinch-recharge', 'rampage'],
-    'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration'],
+    'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration', 'critical-rolls'],
     'johto-effects': ['secondary-chance', 'hit-abilities'],
     'johto-strikes': ['post-hit-flinch', 'multihit-counts'],
 }

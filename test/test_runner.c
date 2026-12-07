@@ -1097,6 +1097,12 @@ u32 PolishedEffectSporeByte(void)
     return RandomUniform(RNG_EFFECT_SPORE, 0, 255);
 }
 
+bool32 PolishedCriticalChance(u32 numerator)
+{
+    // Preserve MOVE(criticalHit: ...) and PASSES_RANDOMLY in scripted tests.
+    return numerator == 24 || RandomChance(RNG_CRITICAL_HIT, numerator, 24);
+}
+
 u32 PolishedMultiHitSlot(bool32 loadedDice)
 {
     // Existing Loaded Dice tests specify the hit count instead of a slot.

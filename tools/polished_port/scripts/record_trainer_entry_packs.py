@@ -30,6 +30,7 @@ import secondary_chance
 import hit_abilities
 import post_hit_flinch
 import multihit_counts
+import critical_rolls
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -41,7 +42,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
-           flinch_rolls=False, multihit=False):
+           flinch_rolls=False, multihit=False, critical_hits=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -657,6 +658,111 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         code = bytes(mem[bank, start:start + 116])
         opcodes = bytes([0xcd, address & 255, address >> 8, *suffix])
         return code.index(opcodes) + 3
+
+    def critical_record():
+        menus = action_menus('SCRATCH', initial_status=0)
+        origin, ranged = labels['BattleRandom'][1], labels['BattleRandomRange'][1]
+        command = 'BattleCommand_critical.no_affection_boost'
+        compare = after_call(command, ranged, [0xb8])  # cp b
+        caller = labels[command][1] + compare
+
+        accuracy = 'BattleCommand_checkhit.brightpowder_done'
+
+        def force_miss(_):
+            if trial.setup == 'accuracy' and read('hBattleTurn') == [int(trial.trainer)]:
+                assert emu.register_file.B == 80
+                emu.register_file.A = 99
+
+        def draw(_):
+            sp = emu.register_file.SP
+            if int.from_bytes(bytes(mem[sp + 2:sp + 4]), 'little') != caller:
+                return
+            assert emu.register_file.B == 24 and emu.register_file.C == 240
+            emu.register_file.A = trial.inputs[len(draws)][len(pending)]
+            pending.append(emu.register_file.A)
+
+        def compared(_):
+            assert pending and emu.register_file.A == pending[-1] % 24
+            draws.append([emu.register_file.B, pending.copy(), emu.register_file.A < emu.register_file.B])
+            pending.clear()
+
+        def selected(_):
+            order.append(read('hBattleTurn')[0])
+            if order[-1] != int(trial.trainer):
+                return
+            assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [move]
+            put(target + 'Type1', *([types['GHOST' if trial.setup == 'immune' else 'WATER']] * 2))
+            put(side + 'AccLevel', 7 if trial.setup == 'accuracy' else 13)
+            if trial.setup in ('flying', 'underground'):
+                bit = 0x40 if trial.setup == 'flying' else 0x20
+                put(other + 'SubStatus3', read(other + 'SubStatus3')[0] | bit)
+            if trial.focus:
+                put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 4)
+            if trial.setup == 'protect':
+                put(other + 'SubStatus1', read(other + 'SubStatus1')[0] | 4)
+            if trial.setup == 'flinch':
+                put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x20)
+            if trial.setup == 'substitute':
+                put(other + 'SubStatus4', read(other + 'SubStatus4')[0] | 0x10)
+                put(other + 'SubstituteHP', 0, 100)
+
+        def strike(_):
+            assert read('hBattleTurn') == [int(trial.trainer)]
+            critical.append(bool(read('wMoveHitState')[0] & 1))
+
+        def message(_):
+            if emu.register_file.HL in (labels['CriticalHitText'][1], labels['AffectionCriticalText'][1]):
+                messages.append(emu.register_file.HL)
+
+        result = {}
+        with ExitStack() as hooks:
+            hooks.enter_context(observe('BattleRandomRange.loop2', after_call('BattleRandomRange.loop2', origin, [0xb9]), draw))
+            hooks.enter_context(observe(command, compare, compared))
+            hooks.enter_context(observe(accuracy, after_call(accuracy, ranged, [0xb8]), force_miss))
+            hooks.enter_context(observe('CheckTurn', 0, selected))
+            hooks.enter_context(observe('BattleCommand_criticaltext', 0, strike))
+            hooks.enter_context(observe('StdBattleTextbox', 0, message))
+            for name, trials in critical_rolls.groups():
+                rows = []
+                for key, trial in trials:
+                    snap = menus[trial.trainer, True]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side, other = ('wEnemy', 'wPlayer') if trial.trainer else ('wPlayer', 'wEnemy')
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    party, foe = ('wOTPartyMon1', 'wPartyMon1') if trial.trainer else ('wPartyMon1', 'wOTPartyMon1')
+                    move = critical_rolls.MOVES[trial.move]['source_id']
+                    for prefix in (active, party):
+                        put(prefix + 'Moves', move, 0, 0, 0)
+                        put(prefix + 'PP', 10, 0, 0, 0)
+                        put(prefix + 'Item', items[trial.item])
+                    for prefix in (target, foe):
+                        put(prefix + 'Item', 0)
+                        put(prefix + 'PP', 10, 0, 0, 0)
+                    if trial.trainer:
+                        put('wCurEnemyMove', move)
+                    put('wInitialOptions', 0x82 | (0x20 if trial.affection else 0))
+                    put(party + 'Happiness', 254 if trial.setup == 'below' else 255)
+                    put(foe + 'Happiness', 0)
+                    put(active + 'Attack', 0, 1)
+                    put(active + 'SpAtk', 0, 1)
+                    put(side + 'Ability', abilities.index(trial.actor_ability))
+                    put(other + 'Ability', abilities.index(trial.target_ability))
+                    hp = read(target + 'HP', 2)
+                    order, draws, pending, critical, messages = [], [], [], [], []
+                    stop('BattleTurn')
+                    assert not pending and order == [int(trial.trainer), int(not trial.trainer)], (key, order, pending)
+                    hit = 'target' if read(target + 'HP', 2) < hp else 'miss'
+                    if trial.setup == 'substitute':
+                        assert hit == 'miss' and read(other + 'SubstituteHP', 2) < [0, 100]
+                        hit = 'sub'
+                    row = dict(draws=draws, critical=critical, messages=len(messages), counter=read('wCriticalCount')[0],
+                               hit=hit, actor_pp=read(active + 'PP')[0], target_pp=read(target + 'PP')[0])
+                    assert row == critical_rolls.expected(trial), (key, trial, row, critical_rolls.expected(trial))
+                    rows.append((key, row))
+                result[name] = critical_rolls.pack(name, rows)
+                print(f'Recorded {len(rows)} cartridge critical-hit turns for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def multihit_record():
         menus = action_menus('SCRATCH', initial_status=0)
@@ -1887,6 +1993,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if critical_hits:
+            return critical_record()
         if multihit:
             return multihit_record()
         if flinch_rolls:
@@ -2041,6 +2149,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--critical-rolls', action='store_true', help='Record per-strike critical checks and messages.')
     modes.add_argument('--multihit-counts', action='store_true', help='Record hit-count selection and completed strikes.')
     modes.add_argument('--post-hit-flinch', action='store_true', help='Record direct item and Stench flinch checks.')
     modes.add_argument('--hit-abilities', action='store_true', help='Record post-hit ability draws and effects.')
@@ -2070,6 +2179,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.critical_rolls:
+        reference = critical_rolls.REFERENCE
     if args.multihit_counts:
         reference = multihit_counts.REFERENCE
     if args.post_hit_flinch:
@@ -2100,7 +2211,7 @@ if __name__ == '__main__':
                       confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis,
                       early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration,
                       effect_rolls=args.secondary_chance, hit_rolls=args.hit_abilities, flinch_rolls=args.post_hit_flinch,
-                      multihit=args.multihit_counts)
+                      multihit=args.multihit_counts, critical_hits=args.critical_rolls)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2112,6 +2223,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.critical_rolls:
+        print('Verified cartridge critical-hit checks.')
     elif args.multihit_counts:
         print('Verified cartridge multi-hit counts.')
     elif args.post_hit_flinch:

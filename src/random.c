@@ -112,6 +112,13 @@ __attribute__((weak)) u32 PolishedEffectSporeByte(void)
     return Random() & 0xff;
 }
 
+__attribute__((weak)) bool32 PolishedCriticalChance(u32 numerator)
+{
+    // BattleCommand_critical retries bytes 240..255, even when affection
+    // doubled the stage-two numerator to 24 after the guaranteed-stage check.
+    return PolishedRandomRange(24) < numerator;
+}
+
 __attribute__((weak)) u32 PolishedMultiHitSlot(bool32 loadedDice)
 {
     // BattleCommand_startloop uses a raw low bit for Loaded Dice. Only

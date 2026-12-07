@@ -1,0 +1,777 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player": {
+      "turns": 37,
+      "sha256": "43366e3b76bba8a6d0a5a41f77568e0ee0baca47356893c142aed5bfa14eb3aa",
+      "samples": {
+        "armor_0": {
+          "draws": [],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "guaranteed_0": {
+          "draws": [],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "retry_twice_255": {
+          "draws": [
+            [
+              3,
+              [
+                255,
+                255,
+                2
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "protect_0": {
+          "draws": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "hit": "miss",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "player_strikes": {
+      "turns": 14,
+      "sha256": "2bf8f4e27a6be802d37a373325fe027e86a9fd30224ed3d58af72fe88cce012a",
+      "samples": {
+        "DOUBLE_KICK_0": {
+          "draws": [
+            [
+              1,
+              [240, 0],
+              true
+            ],
+            [
+              1,
+              [241, 1],
+              false
+            ]
+          ],
+          "critical": [
+            true,
+            false
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "FURY_STRIKES_1": {
+          "draws": [
+            [
+              1,
+              [241, 1],
+              false
+            ],
+            [
+              1,
+              [240, 0],
+              true
+            ],
+            [
+              1,
+              [241, 1],
+              false
+            ],
+            [
+              1,
+              [240, 0],
+              true
+            ],
+            [
+              1,
+              [241, 1],
+              false
+            ]
+          ],
+          "critical": [
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "messages": 2,
+          "counter": 2,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "trainer": {
+      "turns": 37,
+      "sha256": "4f249eabb87f2f0d5c2328f65cdfc027f7ca074608007ede89037b0145dd3b61",
+      "samples": {
+        "armor_0": {
+          "draws": [],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "guaranteed_0": {
+          "draws": [],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "retry_twice_255": {
+          "draws": [
+            [
+              3,
+              [
+                255,
+                255,
+                2
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "protect_0": {
+          "draws": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "hit": "miss",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "trainer_strikes": {
+      "turns": 14,
+      "sha256": "c04b71ca056d069ebd6fc9b1d12b2d15171ccbe11fdc4e8a2cafa645d447229b",
+      "samples": {
+        "DOUBLE_KICK_0": {
+          "draws": [
+            [
+              1,
+              [240, 0],
+              true
+            ],
+            [
+              1,
+              [241, 1],
+              false
+            ]
+          ],
+          "critical": [
+            true,
+            false
+          ],
+          "messages": 1,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "FURY_STRIKES_1": {
+          "draws": [
+            [
+              1,
+              [241, 1],
+              false
+            ],
+            [
+              1,
+              [240, 0],
+              true
+            ],
+            [
+              1,
+              [241, 1],
+              false
+            ],
+            [
+              1,
+              [240, 0],
+              true
+            ],
+            [
+              1,
+              [241, 1],
+              false
+            ]
+          ],
+          "critical": [
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "messages": 2,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "misses": {
+      "turns": 14,
+      "sha256": "6fc005e7065ca0bc660e9752424b70f883a0004acc1654caaf0b3b8fe675bf3f",
+      "samples": {
+        "0_accuracy": {
+          "draws": [
+            [
+              3,
+              [240, 0],
+              true
+            ]
+          ],
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "hit": "miss",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "1_soundproof": {
+          "draws": [],
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "hit": "miss",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "stage_0": {
+      "turns": 256,
+      "sha256": "83e450653516bef3a3f7897b14fa12fb66a8a617a8104693c558ea719ddadccc",
+      "samples": {
+        "0": {
+          "draws": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "239": {
+          "draws": [
+            [
+              1,
+              [
+                239
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "240": {
+          "draws": [
+            [
+              1,
+              [240, 0],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "255": {
+          "draws": [
+            [
+              1,
+              [255, 15],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "stage_1": {
+      "turns": 256,
+      "sha256": "9586cd28d869678b96b0cbd5193a6337656b3bd86c03eaeb04007af61bd9958b",
+      "samples": {
+        "0": {
+          "draws": [
+            [
+              3,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "239": {
+          "draws": [
+            [
+              3,
+              [
+                239
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "240": {
+          "draws": [
+            [
+              3,
+              [240, 0],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "255": {
+          "draws": [
+            [
+              3,
+              [255, 15],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "stage_2": {
+      "turns": 256,
+      "sha256": "8bfd9ccb409c6d249e9bf6e483d1f7a2f0f444a4744232f47fe329f5707a4f62",
+      "samples": {
+        "0": {
+          "draws": [
+            [
+              12,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "239": {
+          "draws": [
+            [
+              12,
+              [
+                239
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "240": {
+          "draws": [
+            [
+              12,
+              [240, 0],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "255": {
+          "draws": [
+            [
+              12,
+              [255, 15],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "stage_0_affection": {
+      "turns": 256,
+      "sha256": "6d7f14e90d6dc47992cf9163f8cbb50e6cff18326265654403af1afe238fd445",
+      "samples": {
+        "0": {
+          "draws": [
+            [
+              2,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "239": {
+          "draws": [
+            [
+              2,
+              [
+                239
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "240": {
+          "draws": [
+            [
+              2,
+              [240, 0],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "255": {
+          "draws": [
+            [
+              2,
+              [255, 15],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "stage_1_affection": {
+      "turns": 256,
+      "sha256": "facc2ef9d576a0bc899ee3edb78dfc4c5a51ec920a493d620e0e32b86a5c1f6e",
+      "samples": {
+        "0": {
+          "draws": [
+            [
+              6,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "239": {
+          "draws": [
+            [
+              6,
+              [
+                239
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "240": {
+          "draws": [
+            [
+              6,
+              [240, 0],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "255": {
+          "draws": [
+            [
+              6,
+              [255, 15],
+              false
+            ]
+          ],
+          "critical": [
+            false
+          ],
+          "messages": 0,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    },
+    "stage_2_affection": {
+      "turns": 256,
+      "sha256": "998995c1c307115b99dd502ac42957a370a22e59f2296efe463ea6d6f5e52122",
+      "samples": {
+        "0": {
+          "draws": [
+            [
+              24,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "239": {
+          "draws": [
+            [
+              24,
+              [
+                239
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 0,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "240": {
+          "draws": [
+            [
+              24,
+              [240, 0],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        },
+        "255": {
+          "draws": [
+            [
+              24,
+              [255, 15],
+              true
+            ]
+          ],
+          "critical": [
+            true
+          ],
+          "messages": 1,
+          "counter": 1,
+          "hit": "target",
+          "actor_pp": 9,
+          "target_pp": 9
+        }
+      }
+    }
+  }
+}

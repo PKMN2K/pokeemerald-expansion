@@ -8831,6 +8831,31 @@ s32 CalcCritChanceStageGen1(struct DamageContext *ctx)
     return critChance;
 }
 
+static bool32 RollPolishedCritical(struct DamageContext *ctx, u32 stage)
+{
+    if (stage >= 3)
+        return TRUE;
+    u32 numerator = sPolishedCriticalNumerators[stage];
+    if (GetPolishedAffectionLevel(ctx->battlerAtk) == 3)
+        numerator *= 2;
+    return PolishedCriticalChance(numerator);
+}
+
+void ConsumePolishedMissedCriticalRoll(struct DamageContext *ctx)
+{
+    // The release records a miss in checkhit but still executes critical
+    // before failuretext. Discard the result without setting hit flags,
+    // revealing armor, or awarding a critical toward evolution.
+    if (!UsesPolishedCriticalRules(ctx) || IsPolishedZeroPowerReturn(ctx)
+     || (ctx->move != MOVE_REVERSAL && !UsesPolishedDamageRules(ctx)))
+        return;
+
+    ctx->updateFlags = FALSE;
+    s32 stage = CalcCritChanceStageForRules(ctx, TRUE);
+    if (stage >= 0)
+        RollPolishedCritical(ctx, stage);
+}
+
 static bool32 IsCriticalHit(struct DamageContext *ctx)
 {
 
@@ -8859,12 +8884,7 @@ static bool32 IsCriticalHit(struct DamageContext *ctx)
     else if (critChance == CRITICAL_HIT_ALWAYS)
         isCrit = TRUE;
     else if (sourceRules)
-    {
-        u32 numerator = critChance >= 3 ? 24 : sPolishedCriticalNumerators[critChance];
-        if (GetPolishedAffectionLevel(ctx->battlerAtk) == 3)
-            numerator *= 2;
-        isCrit = numerator >= 24 || RandomChance(RNG_CRITICAL_HIT, numerator, 24);
-    }
+        isCrit = RollPolishedCritical(ctx, critChance);
     else if (GetConfig(B_CRIT_CHANCE) == GEN_1)
         isCrit = RandomChance(RNG_CRITICAL_HIT, critChance, 256);
     else if (GetConfig(B_CRIT_CHANCE) == GEN_2)

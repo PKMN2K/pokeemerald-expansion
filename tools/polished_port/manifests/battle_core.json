@@ -34,6 +34,10 @@
       24
     ],
     "critical_denominator": 24,
+    "critical_command_moves": 169,
+    "critical_byte_limit": 240,
+    "critical_sampling": "Stages 0 to 2 retry bytes 240 through 255 and compare the remainder modulo 24 with the numerator, including a doubled 24. Stage 3 or higher skips the draw.",
+    "critical_evidence": "critical_rolls.json compares 1,652 trainer turns with the pinned release. Both sides cover all nine high-critical moves, all seven multi-hit attacks, armor, Protect, immunity and Substitute.",
     "weather_abilities": [
       "DRIZZLE",
       "DROUGHT",
@@ -50,6 +54,7 @@
     "engine/battle/endturn.asm",
     "engine/battle/move_effects/weather.asm",
     "home/math.asm",
+    "home/random.asm",
     "home/battle.asm",
     "engine/math/math.asm",
     "ram/hram.asm",
@@ -60,7 +65,7 @@
   "limits": [
     "This establishes the listed calculations and default rules, not whole damage/action/residual ordering.",
     "Confusion berry consumption and global faint ordering remain open; optional Ice Face/Disguise keep native self-damage paths.",
-    "Optional affection setting/menu and its source thresholds, external Future Sight, optional critical-boost states and exact RNG stream remain open/native.",
+    "The critical-roll replay checks ordinary singles. The alternate affection message and animation, external Future Sight, optional native critical boosts and the full RNG stream remain outside this comparison.",
     "AI choice parity, capture/rewards and remaining domains in battle_suite.json remain open."
   ]
 }

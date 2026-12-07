@@ -4,6 +4,7 @@
 #include "battle_anim.h"
 #include "battle_stat_change.h"
 #include "battle_tv.h"
+#include "polished_lifecycle.h"
 #include "constants/battle_string_ids.h"
 #include "constants/battle_anim.h"
 #include "constants/moves.h"
@@ -1267,6 +1268,11 @@ static void TrySetBattleSeminarShow(void)
     s32 dmgByMove[MAX_MON_MOVES];
     u16 powerOverride;
     u16 currMoveSaved;
+
+    // Emerald's TV seminar replays damage for the player's entire moveset
+    // after a resisted hit. Those extra critical rolls have no source turn.
+    if (B_POLISHED_MOVE_BALANCE && UsesPolishedActionRules(gCurrentMove))
+        return;
 
     if (gBattleTypeFlags & (BATTLE_TYPE_DOUBLE | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK))
         return;
