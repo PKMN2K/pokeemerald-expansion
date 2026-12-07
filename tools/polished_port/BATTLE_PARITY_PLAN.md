@@ -158,6 +158,14 @@ reviewed parity status for each area. The `polished-suite-3` artifact identifies
 the individual checks and remaining obligations. Manual CI runs can also select
 **Require reviewed whole-battle parity** to enforce the existing strict gate.
 
+CI builds the native and Johto ROMs once. Eight parallel jobs verify the shared
+archive checksum before running mGBA. Tests that share campaign or save state
+stay together and run in order. The `build-emerald` job requires every job to
+pass and checks each report against its expected ROM before publishing the
+combined demo and evidence. Missing reports and duplicate paths fail the job.
+When adding an emulator check, register its output directory under the owning
+job in `.github/scripts/merge_johto.py`.
+
 1. Finish trainer/wild generation and all special context bindings; source AI
    scoring, knowledge, selection, item use, switching and tie decisions.
 2. Finish capture/escape/roamers and reward/persistence flows: party/box/Dex
