@@ -3275,18 +3275,19 @@ static enum Move GetCursedBodyDisabledMove(enum BattlerId battler)
     return MOVE_NONE;
 }
 
-static bool32 CanHitTriggerCursedBody(enum BattlerId attacker, enum BattlerId target)
+static bool32 CanHitTriggerCursedBody(enum BattlerId attacker, enum BattlerId target, enum Move move)
 {
     if (IsBattlerTurnDamaged(target, EXCLUDING_SUBSTITUTES))
         return TRUE;
 
-    // Source post-hit abilities check the current Substitute, whose flag is
-    // already cleared on a breaking hit. The target delays clearing its flag
-    // until MoveEndSubstitute, so recognize that hit by its exhausted HP.
+    // TakeDamage sends sound damage to the Substitute, but posthiteffects
+    // calls CheckSubstituteOpp, which allows sound through even if it survived.
+    // Expansion delays clearing a broken Substitute until MoveEndSubstitute.
     return B_POLISHED_MOVE_BALANCE
         && GetActiveGimmick(attacker) == GIMMICK_NONE
         && gBattleMons[target].volatiles.substitute
-        && gBattleMons[target].volatiles.substituteHP == 0
+        && (gBattleMons[target].volatiles.substituteHP == 0
+            || (UsesPolishedActionRules(move) && IsSoundMove(move) && !IsBattleMoveStatus(move)))
         && gBattleStruct->moveDamage[target] > 0
         && !IsBattlerUnaffectedByMove(target)
         && !gBattleStruct->unableToUseMove;
@@ -4343,7 +4344,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         case ABILITY_CURSED_BODY:
         {
             enum Move disabledMove = GetCursedBodyDisabledMove(gBattlerAttacker);
-            if (CanHitTriggerCursedBody(gBattlerAttacker, gBattlerTarget)
+            if (CanHitTriggerCursedBody(gBattlerAttacker, gBattlerTarget, move)
              && GetMoveEffect(move) != EFFECT_FUTURE_SIGHT
              && gBattleMons[gBattlerAttacker].volatiles.disabledMove == MOVE_NONE
              && IsBattlerAlive(gBattlerAttacker)

@@ -102,9 +102,9 @@ def settle(game, report):
             if name and observed is not None:
                 active = game.read(game.sym["gBattlerPartyIndexes"], 2)[0]
                 mon = party(game, details=True)[active]
-                # Li can send Bellsprout second. Keep Totodile healthy enough to take Vine Whip.
-                heal_at = mon["max_hp"] * 2 // 3 if name == "Li" else 20
-                if 0 < mon["hp"] < mon["max_hp"] and mon["hp"] <= heal_at and count(game, constants()["ITEM_POTION"]):
+                # Li's Vine Whip can take Totodile below two-thirds HP even
+                # from full health. Resume attacking once above Potion range.
+                if 0 < mon["hp"] < mon["max_hp"] and mon["hp"] <= 20 and count(game, constants()["ITEM_POTION"]):
                     from test_falkner_emulator import battle_item
                     battle_item(game, constants()["ITEM_POTION"], active)
                     continue

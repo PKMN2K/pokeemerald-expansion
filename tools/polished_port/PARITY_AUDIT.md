@@ -1701,9 +1701,17 @@ this source behavior.
 The source-profile adapter recognizes positive damage against an exhausted
 Substitute before the native delayed flag cleanup. It keeps the direct HP hit
 path, misses/failures, intact Substitute protection, existing recorded-move/PP
-gate and Mental Herb handling. Sound and Infiltrator bypasses retain their
-existing working path. Native profiles, active gimmicks, stable IDs, state/save
+gate and Mental Herb handling. Native profiles, active gimmicks, stable IDs, state/save
 layouts and engine capacities are unchanged.
+
+The v3.2.3 release distinguishes damage from post-hit eligibility. In trials
+from both sides, Hyper Voice, Bug Buzz and Disarming Voice damaged the intact
+Substitute. The holder kept its HP and still ran Cursed Body. Rolls of 0 and 3
+in its ten-way check respectively applied and rejected Disable. Ordinary Tackle
+did not run the check. The GBA tests exercise both outcomes for each sound move.
+Infiltrator Seismic Toss also damaged the Substitute in the release. The port
+still routes that hit to the holder, so the existing Infiltrator case remains
+a regression control pending a separate damage-routing correction.
 
 The existing generator now verifies the pinned apply-damage, flag-clear and
 post-hit chain. Two additional exact-blob fixtures supply Substitute creation

@@ -39,9 +39,11 @@ def build():
     normal = files['data/moves/effects.asm'].split('\nNormalHit:', 1)[1].split('\nSuckerPunch:', 1)[0]
     assert normal.index('\tapplydamage') < normal.index('\tposthiteffects')
     apply = commands.split('\nBattleCommand_applydamage:', 1)[1].split('\nBattleCommand_', 1)[0]
-    assert '\tcall TakeDamage' in apply
+    assert '\tld c, $0\n\tcall TakeDamage' in apply
     damage = commands.split('\nTakeDamage:', 1)[1].split('\nSelfInflictDamageToSubstitute:', 1)[0]
+    assert 'ld a, c\n\tand a\n\tjr nz, .mimic_sub_check' in damage
     assert 'bit SUBSTATUS_SUBSTITUTE, a\n\tjr nz, SelfInflictDamageToSubstitute' in damage
+    assert 'CheckSubstituteOpp' not in damage
     sub_damage = commands.split('\nSelfInflictDamageToSubstitute:', 1)[1].split('\nUpdateMoveData:', 1)[0]
     assert sub_damage.startswith('\n\tcall SetSubHit')
     assert 'sub [hl]\n\tjr z, .broke\n\tjr c, .broke\n\tld [de], a\n\tret' in sub_damage
@@ -50,12 +52,21 @@ def build():
     check_sub = commands.split('\nCheckSubstituteOpp:', 1)[1].split('\nCheckUserMove:', 1)[0]
     assert 'cp INFILTRATOR\n\tret z' in check_sub
     assert 'ld hl, SoundMoves\n\tcall IsInByteArray' in check_sub
+    assert 'jr nc, .no_sound_move\n\txor a\n\tret\n.no_sound_move' in check_sub
     assert 'ld a, BATTLE_VARS_SUBSTATUS4_OPP\n\tcall GetBattleVar\n\tbit SUBSTATUS_SUBSTITUTE, a' in check_sub
     assert 'CheckSubHit' not in post and 'CheckSubHit' not in check_sub
     substitute = files['engine/battle/move_effects/substitute.asm']
     assert '\tcall GetQuarterMaxHP' in substitute
     assert 'predef SubtractHPFromUser' in substitute and 'set SUBSTATUS_SUBSTITUTE, [hl]' in substitute
-    assert '\tdb HYPER_VOICE\n' in files['data/moves/sound_moves.asm']
+    sounds = set(re.findall(r'^\s*db (\w+)$', files['data/moves/sound_moves.asm'], re.M))
+    sound_damage = []
+    for line in source.default_lines(files['data/moves/moves.asm'].split('Moves::', 1)[1]):
+        if line.startswith('move '):
+            name, *_, category = (value.strip() for value in line[5:].split(','))
+            if name in sounds and category != 'STATUS':
+                sound_damage.append(name)
+    sound_damage.sort()
+    assert sound_damage == ['BUG_BUZZ', 'DISARM_VOICE', 'HYPER_VOICE']
     for name, label in (('metronome', 'metronome'), ('sleep_talk', 'sleeptalk')):
         caller = files[f'engine/battle/move_effects/{name}.asm']
         assert caller.startswith(f'BattleCommand_{label}:\n\tcall ClearLastMove\n')
@@ -74,11 +85,15 @@ def build():
                    requires_known_move_with_remaining_pp=True, sleep_talk_and_metronome_clear_history=True,
                    works_on_holder_knockout=True, suppressed_by_mold_breaker=False,
                    triggers_on_future_sight=False, mental_herb_cures_disable=True,
-                   substitute_break_allows_activation=True, intact_substitute_blocks_activation=True,
-                   infiltrator_and_sound_bypass_substitute=True),
-        adapter='Use the source-profile recorded move and validate its live known slot/PP before applying Disable. Import the existing source five-tick initialization; the post-action tick reduces it to four. Metronome joins Sleep Talk in clearing the source history record at PP deduction and move end. Recognize a damaging Substitute-breaking hit by its exhausted HP before the native delayed flag cleanup; retain direct HP hits and native/gimmick behavior.',
+                   substitute_break_allows_activation=True, intact_substitute_blocks_ordinary_hits=True,
+                   infiltrator_and_sound_bypass_post_hit_check=True,
+                   sound_moves_damaging_substitute_before_activation=sound_damage),
+        adapter=('Validate the recorded move and its remaining PP before applying Disable. The post-action tick reduces the initial five ticks to four. '
+                 'Metronome and Sleep Talk clear the source history at PP deduction and move end. '
+                 'Check for direct damage, a broken Substitute before delayed cleanup, or a damaging sound hit on an intact Substitute. '
+                 'Keep native and gimmick behavior unchanged.'),
         gaps=['Exact source RNG stream and call ordering are not ported; native hit/ability/item scheduling remains in use.',
-              'Other post-hit abilities still use native Substitute gates; this adapter only changes Cursed Body.',
+              'This check covers Cursed Body activation. Infiltrator damage routing remains a separate gap.',
               'All multi-hit, recoil/self-faint, charging/recharge, disobedience, reflected moves, simultaneous cure ordering, other history consumers and original presentation remain separate audits.',
               'Expansion-only move callers, battle formats and gimmicks are not certified as source behavior; active gimmicks retain native Cursed Body selection and duration.'])
     return {source.ROOT/'tools/polished_port/manifests/cursed_body.json': json.dumps(report, indent=2)+'\n'}

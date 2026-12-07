@@ -36539,7 +36539,7 @@
       "path": "test/battle/ability/polished_cursed_body_substitute.c"
     },
     {
-      "name": "Polished Cursed Body substitute bypass preserves direct HP hit activation",
+      "name": "Polished Cursed Body substitute bypass checks sound activation separately from HP damage",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/polished_cursed_body_substitute.c"
     },

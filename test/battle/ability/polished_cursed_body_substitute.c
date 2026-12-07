@@ -156,36 +156,54 @@ SINGLE_BATTLE_TEST("Polished Cursed Body substitute break rejects Sleep Talk and
     }
 }
 
-SINGLE_BATTLE_TEST("Polished Cursed Body substitute bypass preserves direct HP hit activation")
+SINGLE_BATTLE_TEST("Polished Cursed Body substitute bypass checks sound activation separately from HP damage")
 {
+    static const enum Move moves[] = {MOVE_SEISMIC_TOSS, MOVE_HYPER_VOICE, MOVE_BUG_BUZZ, MOVE_DISARMING_VOICE};
     struct BattlePokemon *user = player, *target = opponent;
-    bool32 sound = FALSE;
+    enum Move move = MOVE_NONE;
+    bool32 trigger = FALSE;
     for (u32 side = 0; side < 2; side++)
-        for (u32 n = 0; n < 2; n++)
-            PARAMETRIZE { user = side ? opponent : player; target = side ? player : opponent; sound = n; }
+        for (u32 i = 0; i < ARRAY_COUNT(moves); i++)
+            for (u32 proc = 0; proc < 2; proc++)
+                PARAMETRIZE { user = side ? opponent : player; target = side ? player : opponent; move = moves[i]; trigger = proc; }
+    bool32 sound = move != MOVE_SEISMIC_TOSS;
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) {
             Ability(user == player ? (sound ? ABILITY_NONE : ABILITY_INFILTRATOR) : ABILITY_CURSED_BODY);
-            Level(50); SpAttack(50); SpDefense(100); MaxHP(200); HP(200);
+            Level(50); SpAttack(20); SpDefense(100); MaxHP(200); HP(200);
+            if (user == player) MovesWithPP({move, 2});
         }
         OPPONENT(SPECIES_WOBBUFFET) {
             Ability(user == opponent ? (sound ? ABILITY_NONE : ABILITY_INFILTRATOR) : ABILITY_CURSED_BODY);
-            Level(50); SpAttack(50); SpDefense(100); MaxHP(200); HP(200);
+            Level(50); SpAttack(20); SpDefense(100); MaxHP(200); HP(200);
+            if (user == opponent) MovesWithPP({move, 2});
         }
     } WHEN {
         TURN { MOVE(target, MOVE_SUBSTITUTE); }
-        TURN { MOVE(user, sound ? MOVE_HYPER_VOICE : MOVE_SEISMIC_TOSS, WITH_RNG(RNG_CURSED_BODY, 1)); }
+        TURN { MOVE(user, move, WITH_RNG(RNG_CURSED_BODY, trigger)); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, sound ? MOVE_HYPER_VOICE : MOVE_SEISMIC_TOSS, user);
-        HP_BAR(target);
-        NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SUBSTITUTE_FADE, target);
-        ABILITY_POPUP(target, ABILITY_CURSED_BODY);
+        ANIMATION(ANIM_TYPE_MOVE, move, user);
+        if (sound && B_POLISHED_MOVE_BALANCE) SUB_HIT(target);
+        else HP_BAR(target);
+        if (trigger) {
+            NOT ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SUBSTITUTE_FADE, target);
+            ABILITY_POPUP(target, ABILITY_CURSED_BODY);
+        } else {
+            NONE_OF { ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SUBSTITUTE_FADE, target); ABILITY_POPUP(target, ABILITY_CURSED_BODY); }
+        }
     } THEN {
-        EXPECT_LT(target->hp, 150);
-        EXPECT_EQ((u32)target->volatiles.substituteHP, 50);
+        if (sound && B_POLISHED_MOVE_BALANCE) {
+            EXPECT_EQ(target->hp, 150);
+            EXPECT_GT((u32)target->volatiles.substituteHP, 0);
+            EXPECT_LT((u32)target->volatiles.substituteHP, 50);
+        } else {
+            EXPECT_LT(target->hp, 150);
+            EXPECT_EQ((u32)target->volatiles.substituteHP, 50);
+        }
         EXPECT_EQ((u32)target->volatiles.substitute, TRUE);
-        EXPECT_EQ((u32)user->volatiles.disabledMove, sound ? MOVE_HYPER_VOICE : MOVE_SEISMIC_TOSS);
-        EXPECT_EQ((u32)user->volatiles.disableTimer, 3);
+        EXPECT_EQ(user->pp[0], 1);
+        EXPECT_EQ((u32)user->volatiles.disabledMove, trigger ? move : MOVE_NONE);
+        EXPECT_EQ((u32)user->volatiles.disableTimer, trigger ? 3 : 0);
     }
 }
 

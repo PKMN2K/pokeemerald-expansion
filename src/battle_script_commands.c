@@ -8521,8 +8521,8 @@ bool32 IsSubstituteProtected(enum BattlerId battlerAtk, enum BattlerId battlerDe
         return TRUE;
     else if (IsBattleMoveStatus(move) && battlerAtk == battlerDef)
         return FALSE;
-    // TakeDamage tests the raw Substitute flag. The sound exception in
-    // CheckSubstituteOpp applies to status commands, not damaging hits.
+    // TakeDamage tests the raw Substitute flag. CheckSubstituteOpp's sound
+    // exception still applies to status commands and post-hit abilities.
     else if (!IsBattleMoveStatus(move) && IsSoundMove(move) && UsesPolishedActionRules(move))
         return TRUE;
     else if (MoveIgnoresSubstitute(move))
