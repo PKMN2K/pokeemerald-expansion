@@ -1868,6 +1868,30 @@ receives a Substitute through Baton Pass. Other immunity combinations,
 AI estimates, the shared battle random sequence and presentation timing
 remain open.
 
+## End-of-turn status cures and Harvest
+
+The [Suite 3 comparison](BATTLE_PARITY_PLAN.md#end-of-turn-status-cures-and-harvest)
+checks recovery in ordinary trainer singles. The affection cure now uses
+the source range of five and repeats on 255. Shed Skin takes a byte even
+after affection has cured the status. Harvest accepts the lower half of
+the byte range outside effective sun. The native percentage helper had
+the same overall rate but restored berries on the upper half.
+
+With the battle handlers from `c69384c1`, 22 of 30 focused comparisons
+differed. On both sides, a healthy Shed Skin user skipped the draw. With
+the stream 255, 255, 2 the old affection check cured poison immediately.
+The release retried twice, left poison in place and took 20 HP. At the
+Harvest boundary the release restored an Oran Berry on 127 and retained
+it in the used-item history on 128.
+
+The Johto replay matched the [release recording](fixtures/battle_logic/recovery_rolls.json)
+on all 1,604 turns across both sides, including 68 controls. It follows
+one controlled stream through affection and Shed Skin and checks party and
+battle state at the next menu. All 51 scripted end-of-turn, recovery and
+affection groups passed under both profiles. Native rules keep their prior
+triggers. Whole-battle random synchronization, other end-of-turn abilities
+such as Moody, and message and animation timing remain open.
+
 ## Source Belly Drum eligibility and HP cost
 
 The pinned Belly Drum command first requires current HP strictly greater than

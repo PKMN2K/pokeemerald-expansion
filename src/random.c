@@ -139,6 +139,12 @@ __attribute__((weak)) bool32 PolishedAffectionEvades(void)
     return PolishedRandomRange(10) == 0;
 }
 
+__attribute__((weak)) bool32 PolishedAffectionCures(void)
+{
+    // HandleAffectionSelfCure retries 255 before reducing modulo five.
+    return PolishedRandomRange(5) == 0;
+}
+
 __attribute__((weak)) bool32 PolishedAccuracyChance(u32 accuracy)
 {
     // checkhit skips the comparison only when the high bytes are nonzero.

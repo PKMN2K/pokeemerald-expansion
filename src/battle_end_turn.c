@@ -410,7 +410,7 @@ static bool32 HandleEndTurnAffection(enum BattlerId battler)
         // HandleAffectionSelfCure is ordered after weather and before Future
         // Sight, checks either party, and is independent of ability suppression.
         if (IsBattlerAlive(battler) && GetPolishedAffectionLevel(battler) >= 2
-         && RandomUniform(RNG_POLISHED_AFFECTION_CURE, 0, 4) == 0
+         && PolishedAffectionCures()
          && gBattleMons[battler].status1 != STATUS1_NONE)
         {
             gBattlerAttacker = battler;

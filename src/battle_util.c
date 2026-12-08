@@ -3428,6 +3428,29 @@ static bool32 ShouldTriggerPoisonTouch(enum BattlerId attacker, enum BattlerId t
         && RandomPercentage(RNG_POISON_TOUCH, 30);
 }
 
+static bool32 ShouldTriggerShedSkin(enum BattlerId battler)
+{
+    // ShedSkinAbility rolls before HealStatusAbility checks for a status.
+    // The source's 1 + (30 percent) is 1 + floor(255 * 30 / 100).
+    if (UsesPolishedBattleRules(battler, GetOppositeBattler(battler)))
+        return RandomByteBelow(RNG_SHED_SKIN, 77) && (gBattleMons[battler].status1 & STATUS1_ANY);
+
+    return (gBattleMons[battler].status1 & STATUS1_ANY)
+        && (GetConfig(B_ABILITY_TRIGGER_CHANCE) == GEN_4
+          ? RandomPercentage(RNG_SHED_SKIN, 30) : RandomChance(RNG_SHED_SKIN, 1, 3));
+}
+
+static bool32 ShouldTriggerHarvest(enum BattlerId battler)
+{
+    if (IsBattlerWeatherAffected(GetBattlerHoldEffect(battler), GetWeather(), B_WEATHER_SUN))
+        return TRUE;
+    // HarvestAbility doubles the raw byte and returns on carry, before
+    // checking either the held item or the consumed-item history.
+    if (UsesPolishedBattleRules(battler, GetOppositeBattler(battler)))
+        return RandomByteBelow(RNG_HARVEST, 128);
+    return RandomPercentage(RNG_HARVEST, 50);
+}
+
 u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum Ability ability, enum Move move, bool32 shouldAbilityTrigger)
 {
     u32 effect = 0;
@@ -4033,7 +4056,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
                 }
                 break;
             case ABILITY_HARVEST:
-                if ((IsBattlerWeatherAffected(GetBattlerHoldEffect(battler), GetWeather(), B_WEATHER_SUN) || RandomPercentage(RNG_HARVEST, 50))
+                if (ShouldTriggerHarvest(battler)
                  && gBattleMons[battler].item == ITEM_NONE
                  && GetItemPocket(GetBattlerPartyState(battler)->usedHeldItem) == POCKET_BERRIES)
                 {
@@ -4078,13 +4101,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
                 }
                 break;
             case ABILITY_SHED_SKIN:
-                if ((gBattleMons[battler].status1 & STATUS1_ANY)
-                 // ShedSkinAbility compares one byte against 1 + 30 percent,
-                 // where the pinned source's percent macro multiplies by 255.
-                 && (UsesPolishedBattleRules(battler, GetOppositeBattler(battler))
-                  ? RandomUniform(RNG_SHED_SKIN, 0, 255) < 77
-                  : GetConfig(B_ABILITY_TRIGGER_CHANCE) == GEN_4
-                    ? RandomPercentage(RNG_SHED_SKIN, 30) : RandomChance(RNG_SHED_SKIN, 1, 3)))
+                if (ShouldTriggerShedSkin(battler))
                 {
                 ABILITY_HEAL_MON_STATUS:
                     if (gBattleMons[battler].status1 & (STATUS1_POISON | STATUS1_TOXIC_POISON))

@@ -561,6 +561,16 @@ The [1,804 recorded turns](fixtures/battle_logic/binding_rolls.json) cover every
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --binding-rolls`. Replay with `test_critical_rolls_emulator.py --binding-rolls --driver DRIVER --output OUTPUT`. The Johto actions job supplies the report. Each duration sweep reuses one battle at the first menu and selects a fresh byte before player input.
 
+### End-of-turn status cures and Harvest
+
+[HandleAffectionSelfCure](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/endturn.asm#L371-L397) runs after weather and before Future Sight. With affection enabled and friendship at least 220, it rejects 255 and cures on a remainder of zero modulo five. [Shed Skin](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/abilities.asm#L1921-L1935) then accepts bytes 0 through 76. Both checks draw even if the user is healthy. In the recorded `combined_1` turn, affection cures poison on 190, Shed Skin still consumes 230, and the user keeps all 160 HP.
+
+[Harvest](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/abilities.asm#L1363-L1411) skips its draw in effective sun. Otherwise it accepts bytes 0 through 127 before checking whether the user already holds an item and whether its last consumed item was a berry. A successful recovery clears that party slot's history.
+
+The [release recording](fixtures/battle_logic/recovery_rolls.json) covers 1,604 trainer turns. Both sides exercise all 256 first bytes for each of the three checks. The 68 controls cover friendship thresholds, consecutive retries, cure order, healthy users, poison and burn damage, Hydration, sun, rain, Cloud Nine, Neutralizing Gas, occupied slots and missing or ineligible items. The replay checks the draws in order, status, HP, held and consumed items and both PP values. It also checks that party HP, status and held item match the active battler at the next menu.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --recovery-rolls`. Replay with `test_recovery_rolls_emulator.py --driver DRIVER --output OUTPUT`. The Johto effects job supplies the required Suite 3 report. Each turn shares a controlled stream across the recovery checks. Unrelated random calls and presentation timing remain open.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

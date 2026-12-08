@@ -13,6 +13,7 @@ import survival_rolls
 import damage_rolls
 import magnitude_rolls
 import binding_rolls
+import recovery_rolls
 import run_attack_suite as execution
 
 
@@ -69,6 +70,34 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_recovery_requires_both_sides_and_preserves_draw_order(self):
+        groups = json.loads(recovery_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(group['battles'] for group in groups.values()), 1604)
+        report = dict(source_commit=recovery_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        recovery_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            recovery_rolls.verify(report, 'b' * 64)
+        for prefix in ('player_', 'trainer_'):
+            shed = groups[prefix + 'shed_skin']['samples']
+            self.assertEqual([shed[key]['hp'] for key in ('76', '77')], [160, 140])
+            harvest = groups[prefix + 'harvest']['samples']
+            self.assertEqual([harvest[key]['held'] for key in ('127', '128')], ['ORAN_BERRY', 'NONE'])
+            controls = groups[prefix + 'controls']['samples']
+            self.assertEqual(controls['healthy_76']['checks'], [['shed_skin', [76]]])
+            self.assertEqual(controls['combined_1']['checks'], [['affection', [190]], ['shed_skin', [230]]])
+            self.assertEqual(controls['retry_twice']['checks'], [['affection', [255, 255, 2]]])
+            self.assertFalse(controls['sun_128']['checks'])
+            self.assertEqual(controls['cloud_128']['checks'], [['harvest', [128]]])
+            self.assertEqual(controls['occupied']['used'], 'ORAN_BERRY')
+            changed = copy.deepcopy(report)
+            changed['groups'][prefix + 'controls']['samples']['combined_1']['checks'].pop()
+            with self.assertRaises(ValueError):
+                recovery_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            del changed['groups'][prefix + 'affection']
+            with self.assertRaises(ValueError):
+                recovery_rolls.verify(changed, 'a' * 64)
 
     def test_binding_requires_both_sides_and_distinguishes_blocked_hits_from_paused_binds(self):
         groups = json.loads(binding_rolls.REFERENCE.read_text())['groups']

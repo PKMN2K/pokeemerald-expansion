@@ -1120,6 +1120,11 @@ bool32 PolishedAffectionEvades(void)
     return RandomUniform(RNG_POLISHED_AFFECTION_EVASION, 0, 9) == 0;
 }
 
+bool32 PolishedAffectionCures(void)
+{
+    return RandomUniform(RNG_POLISHED_AFFECTION_CURE, 0, 4) == 0;
+}
+
 bool32 PolishedAccuracyChance(u32 accuracy)
 {
     // Scripted battles specify hit outcomes. Production replays drive the byte sampler.

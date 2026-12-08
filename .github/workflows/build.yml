@@ -621,6 +621,11 @@ jobs:
         timeout-minutes: 20
         run: python3 tools/polished_port/scripts/test_hit_abilities_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/hit-abilities
 
+      - name: Compare affection cures, Shed Skin and Harvest on both sides
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_recovery_rolls_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/recovery-rolls
+
       - *johto-evidence
       - *johto-evidence-backoff
       - *johto-evidence-retry

@@ -1,0 +1,1007 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_controls": {
+      "battles": 34,
+      "sha256": "02f47fb07a74b3ccc39659735036f93bab2425d8d49b6e1757023587d0008c55",
+      "samples": {
+        "healthy_76": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "retry_twice": {
+          "checks": [
+            [
+              "affection",
+              [
+                255,
+                255,
+                2
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "combined_1": {
+          "checks": [
+            [
+              "affection",
+              [
+                190
+              ]
+            ],
+            [
+              "shed_skin",
+              [
+                230
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "combined_882": {
+          "checks": [
+            [
+              "affection",
+              [255, 249]
+            ],
+            [
+              "shed_skin",
+              [
+                136
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "sun_128": {
+          "checks": [],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "cloud_128": {
+          "checks": [
+            [
+              "harvest",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "gas_harvest": {
+          "checks": [],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "occupied": {
+          "checks": [
+            [
+              "harvest",
+              [
+                56
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "FOCUS_BAND",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "player_affection": {
+      "battles": 256,
+      "sha256": "cfb9eacc099795473c2020d4b68145ba80422df608f3549d00395b9fc78baaed",
+      "samples": {
+        "0": {
+          "checks": [
+            [
+              "affection",
+              [
+                0
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "1": {
+          "checks": [
+            [
+              "affection",
+              [
+                1
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "76": {
+          "checks": [
+            [
+              "affection",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "77": {
+          "checks": [
+            [
+              "affection",
+              [
+                77
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "127": {
+          "checks": [
+            [
+              "affection",
+              [
+                127
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "128": {
+          "checks": [
+            [
+              "affection",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "254": {
+          "checks": [
+            [
+              "affection",
+              [
+                254
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "255": {
+          "checks": [
+            [
+              "affection",
+              [255, 249]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "player_shed_skin": {
+      "battles": 256,
+      "sha256": "788627611c4fdd1fac0a7aea6271aef881f389ae64851ff94b28dc9c1e8a2b1b",
+      "samples": {
+        "0": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                0
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "1": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                1
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "76": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "77": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                77
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "127": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                127
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "128": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "254": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                254
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "255": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                255
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "player_harvest": {
+      "battles": 256,
+      "sha256": "b8416db1a9f1ed2f1b66accf45ea58f33c7fbbe4d8c2f8c3bbe1d23d05528239",
+      "samples": {
+        "0": {
+          "checks": [
+            [
+              "harvest",
+              [
+                0
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "1": {
+          "checks": [
+            [
+              "harvest",
+              [
+                1
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "76": {
+          "checks": [
+            [
+              "harvest",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "77": {
+          "checks": [
+            [
+              "harvest",
+              [
+                77
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "127": {
+          "checks": [
+            [
+              "harvest",
+              [
+                127
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "128": {
+          "checks": [
+            [
+              "harvest",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "254": {
+          "checks": [
+            [
+              "harvest",
+              [
+                254
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "255": {
+          "checks": [
+            [
+              "harvest",
+              [
+                255
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_controls": {
+      "battles": 34,
+      "sha256": "02f47fb07a74b3ccc39659735036f93bab2425d8d49b6e1757023587d0008c55",
+      "samples": {
+        "healthy_76": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "retry_twice": {
+          "checks": [
+            [
+              "affection",
+              [
+                255,
+                255,
+                2
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "combined_1": {
+          "checks": [
+            [
+              "affection",
+              [
+                190
+              ]
+            ],
+            [
+              "shed_skin",
+              [
+                230
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "combined_882": {
+          "checks": [
+            [
+              "affection",
+              [255, 249]
+            ],
+            [
+              "shed_skin",
+              [
+                136
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "sun_128": {
+          "checks": [],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "cloud_128": {
+          "checks": [
+            [
+              "harvest",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "gas_harvest": {
+          "checks": [],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "occupied": {
+          "checks": [
+            [
+              "harvest",
+              [
+                56
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "FOCUS_BAND",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_affection": {
+      "battles": 256,
+      "sha256": "cfb9eacc099795473c2020d4b68145ba80422df608f3549d00395b9fc78baaed",
+      "samples": {
+        "0": {
+          "checks": [
+            [
+              "affection",
+              [
+                0
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "1": {
+          "checks": [
+            [
+              "affection",
+              [
+                1
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "76": {
+          "checks": [
+            [
+              "affection",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "77": {
+          "checks": [
+            [
+              "affection",
+              [
+                77
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "127": {
+          "checks": [
+            [
+              "affection",
+              [
+                127
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "128": {
+          "checks": [
+            [
+              "affection",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "254": {
+          "checks": [
+            [
+              "affection",
+              [
+                254
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "255": {
+          "checks": [
+            [
+              "affection",
+              [255, 249]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_shed_skin": {
+      "battles": 256,
+      "sha256": "788627611c4fdd1fac0a7aea6271aef881f389ae64851ff94b28dc9c1e8a2b1b",
+      "samples": {
+        "0": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                0
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "1": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                1
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "76": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "77": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                77
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "127": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                127
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "128": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "254": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                254
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "255": {
+          "checks": [
+            [
+              "shed_skin",
+              [
+                255
+              ]
+            ]
+          ],
+          "status": "POISON",
+          "hp": 140,
+          "held": "NONE",
+          "used": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_harvest": {
+      "battles": 256,
+      "sha256": "b8416db1a9f1ed2f1b66accf45ea58f33c7fbbe4d8c2f8c3bbe1d23d05528239",
+      "samples": {
+        "0": {
+          "checks": [
+            [
+              "harvest",
+              [
+                0
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "1": {
+          "checks": [
+            [
+              "harvest",
+              [
+                1
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "76": {
+          "checks": [
+            [
+              "harvest",
+              [
+                76
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "77": {
+          "checks": [
+            [
+              "harvest",
+              [
+                77
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "127": {
+          "checks": [
+            [
+              "harvest",
+              [
+                127
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "ORAN_BERRY",
+          "used": "NONE",
+          "pp": [9, 9]
+        },
+        "128": {
+          "checks": [
+            [
+              "harvest",
+              [
+                128
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "254": {
+          "checks": [
+            [
+              "harvest",
+              [
+                254
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        },
+        "255": {
+          "checks": [
+            [
+              "harvest",
+              [
+                255
+              ]
+            ]
+          ],
+          "status": "NONE",
+          "hp": 160,
+          "held": "NONE",
+          "used": "ORAN_BERRY",
+          "pp": [9, 9]
+        }
+      }
+    }
+  }
+}

@@ -37,6 +37,7 @@ import critical_rolls
 import damage_rolls
 import magnitude_rolls
 import binding_rolls
+import recovery_rolls
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -49,7 +50,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
            flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
-           protection=False, survival=False, magnitude=False, binding=False):
+           protection=False, survival=False, magnitude=False, binding=False, recovery=False):
     damage_variation = damage_variation or magnitude or binding
     record_accuracy = hit_checks or magnitude or binding
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
@@ -767,6 +768,84 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     rows.append((key, row))
                 result[name] = survival_rolls.pack(rows)
                 print(f'Recorded {len(rows)} survival battles for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
+
+    def recovery_record():
+        menus = action_menus('SCRATCH', initial_status=0)
+        origin = labels['BattleRandom'][1]
+        affection = 'HandleAffectionSelfCure.do_it'
+        caller = labels[affection][1] + after_call(affection, labels['BattleRandomRange'][1], [0xa7])
+        names = {items[k]: k for k in recovery_rolls.ITEMS}
+        statuses = {v: k for k, v in recovery_rolls.STATUS.items()}
+
+        def affection_draw(_):
+            sp = emu.register_file.SP
+            if int.from_bytes(bytes(mem[sp + 2:sp + 4]), 'little') != caller:
+                return
+            assert read('hBattleTurn') == [int(trial.trainer)]
+            assert emu.register_file.B == 5 and emu.register_file.C == 255
+            if not checks:
+                checks.append(['affection', []])
+            else:
+                assert checks[-1][0] == 'affection' and checks[-1][1][-1] == 255
+            emu.register_file.A = next(stream) & 255
+            checks[-1][1].append(emu.register_file.A)
+
+        def raw_draw(check):
+            def draw(_):
+                assert read('hBattleTurn') == [int(trial.trainer)]
+                emu.register_file.A = next(stream) >> 8
+                checks.append([check, [emu.register_file.A]])
+            return draw
+
+        result = {}
+        with ExitStack() as hooks:
+            loop = 'BattleRandomRange.loop2'
+            hooks.enter_context(observe(loop, after_call(loop, origin, [0xb9]), affection_draw))
+            for label, suffix, check in (('ShedSkinAbility', [0xfe, 77], 'shed_skin'),
+                                         ('HarvestAbility', [0x87, 0xd8], 'harvest')):
+                hooks.enter_context(observe(label, after_call(label, origin, suffix), raw_draw(check)))
+            for name, trials in recovery_rolls.groups():
+                rows = []
+                for key, trial in trials:
+                    snap = menus[trial.trainer, True]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side, other = ('wEnemy', 'wPlayer') if trial.trainer else ('wPlayer', 'wEnemy')
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    party, foe = ('wOTPartyMon1', 'wPartyMon1') if trial.trainer else ('wPartyMon1', 'wOTPartyMon1')
+                    history = 'wOTPartyUsedItems' if trial.trainer else 'wPartyUsedItems'
+                    put('wOTPartyCount', 1)
+                    for prefix in (active, party, target, foe):
+                        actor = prefix in (active, party)
+                        put(prefix + 'Moves', moves['SPLASH'], 0, 0, 0)
+                        put(prefix + 'PP', 10, 0, 0, 0)
+                        put(prefix + 'Item', items[trial.held] if actor else 0)
+                        put(prefix + 'Status', recovery_rolls.STATUS[trial.status] if actor else 0)
+                        put(prefix + 'HP', 0, 160)
+                        put(prefix + 'MaxHP', 0, 160)
+                    put('wCurEnemyMove', moves['SPLASH'])
+                    put('wInitialOptions', 0x82 if trial.disabled else 0xa2)
+                    put(party + 'Happiness', trial.friendship)
+                    put(foe + 'Happiness', 0)
+                    put(side + 'Ability', abilities.index(trial.ability))
+                    put(other + 'Ability', abilities.index(trial.other))
+                    put('wBattleWeather', ('NONE', 'RAIN', 'SUN').index(trial.weather))
+                    put('wWeatherCount', 5)
+                    put(history, items[trial.used])
+                    stream, checks = recovery_rolls.draws(trial.seed), []
+                    stop('BattleTurn')
+                    for field, size in (('HP', 2), ('Item', 1), ('Status', 1)):
+                        assert read(party + field, size) == read(active + field, size), (name, key, field)
+                    row = dict(checks=checks, status=statuses[read(active + 'Status')[0]],
+                               hp=int.from_bytes(bytes(read(active + 'HP', 2)), 'big'),
+                               held=names[read(active + 'Item')[0]], used=names[read(history)[0]],
+                               pp=[read(active + 'PP')[0], read(target + 'PP')[0]])
+                    expected = recovery_rolls.expected(trial)
+                    assert row == expected, (name, key, row, expected)
+                    rows.append((key, row))
+                result[name] = recovery_rolls.pack(rows)
+                print(f'Recorded {len(rows)} recovery battles for {name}.', flush=True)
         return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def protect_record():
@@ -2327,6 +2406,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if recovery:
+            return recovery_record()
         if survival:
             return survival_record()
         if protection:
@@ -2487,6 +2568,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--recovery-rolls', action='store_true', help='Record affection, Shed Skin and Harvest checks.')
     modes.add_argument('--survival-rolls', action='store_true', help='Record per-strike survival checks and HP.')
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--binding-rolls', action='store_true', help='Record Wrap, Fire Spin and Whirlpool turns.')
@@ -2523,6 +2605,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.recovery_rolls:
+        reference = recovery_rolls.REFERENCE
     if args.survival_rolls:
         reference = survival_rolls.REFERENCE
     if args.protect_rolls:
@@ -2569,7 +2653,8 @@ if __name__ == '__main__':
                       effect_rolls=args.secondary_chance, hit_rolls=args.hit_abilities, flinch_rolls=args.post_hit_flinch,
                       multihit=args.multihit_counts, critical_hits=args.critical_rolls,
                       damage_variation=args.damage_rolls, magnitude=args.magnitude_rolls, binding=args.binding_rolls,
-                      hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls)
+                      hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls,
+                      recovery=args.recovery_rolls)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2581,6 +2666,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.recovery_rolls:
+        print('Verified cartridge status cures and Harvest.')
     elif args.survival_rolls:
         print('Verified cartridge survival checks.')
     elif args.protect_rolls:

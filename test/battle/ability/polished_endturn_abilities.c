@@ -25,8 +25,8 @@ SINGLE_BATTLE_TEST("Polished endturn Shed Skin uses its full byte distribution o
     for (u32 side = 0; side < 2; side++)
         for (u32 sleep = 0; sleep < 2; sleep++)
             PARAMETRIZE { holder = side ? opponent : player; status = sleep ? STATUS1_SLEEP_TURN(3) : STATUS1_POISON; }
-    // Endturn runs after the move-specific WITH_RNG scope. The runner's
-    // tagged distribution traverses every byte outcome at this boundary.
+    // Endturn runs after the move-specific WITH_RNG scope. The runner
+    // checks the weights here and the Johto replay sweeps every byte.
     PASSES_RANDOMLY(B_POLISHED_MOVE_BALANCE ? 77 : 1,
         B_POLISHED_MOVE_BALANCE ? 256 : 3, RNG_SHED_SKIN);
     GIVEN {
