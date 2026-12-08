@@ -160,9 +160,12 @@ the individual checks and remaining obligations. Manual CI runs can also select
 
 CI builds the native and Johto ROMs once. Eight parallel jobs verify the shared
 archive checksum before running mGBA. Tests that share campaign or save state
-stay together and run in order. The `build-emerald` job requires every job to
-pass and checks each report against its expected ROM before publishing the
-combined demo and evidence. Missing reports and duplicate paths fail the job.
+stay together and run in order. If an evidence upload fails, the runner waits
+45 seconds and retries once with the same files and artifact name. A second
+upload failure fails the job. Uploading diagnostics cannot clear a test failure.
+The `build-emerald` job requires every job to pass and checks each report against
+its expected ROM before publishing the combined demo and evidence. Missing
+reports and duplicate paths fail the job.
 When adding an emulator check, register its output directory under the owning
 job in `.github/scripts/merge_johto.py`.
 

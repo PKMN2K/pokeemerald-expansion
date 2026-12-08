@@ -362,16 +362,34 @@ jobs:
         timeout-minutes: 20
         run: python3 tools/polished_port/scripts/test_protect_rolls_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/protect-rolls
 
+      # In #1792 the artifact service timed out after all trainer probes passed.
+      # Retry the same files on this runner, even when preserving failed-test
+      # diagnostics. Only the first upload may fail without failing the job.
       - &johto-evidence
         name: Upload this job's emulator evidence
+        id: evidence
         if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 6
         uses: actions/upload-artifact@v4
-        with:
+        with: &johto-evidence-inputs
           name: evidence-${{ github.job }}
           path: /tmp/johto-validation
           if-no-files-found: error
           overwrite: true
           retention-days: 7
+
+      - &johto-evidence-backoff
+        name: Wait for the artifact service after a failed upload
+        if: ${{ !cancelled() && steps.evidence.outcome == 'failure' }}
+        run: sleep 45
+
+      - &johto-evidence-retry
+        name: Retry this job's emulator evidence upload
+        if: ${{ !cancelled() && steps.evidence.outcome == 'failure' }}
+        timeout-minutes: 6
+        uses: actions/upload-artifact@v4
+        with: *johto-evidence-inputs
 
   johto-trainers:
     needs: emerald-roms
@@ -429,6 +447,8 @@ jobs:
         run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --called-skill-swap-packs --driver /tmp/johto-demo-driver --output /tmp/johto-validation/trainer-called-skill-swap-packs
 
       - *johto-evidence
+      - *johto-evidence-backoff
+      - *johto-evidence-retry
 
   johto-pivots:
     needs: emerald-roms
@@ -451,6 +471,8 @@ jobs:
         run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --item-pivots --driver /tmp/johto-demo-driver --output /tmp/johto-validation/trainer-item-pivots
 
       - *johto-evidence
+      - *johto-evidence-backoff
+      - *johto-evidence-retry
 
   johto-sleep:
     needs: emerald-roms
@@ -498,6 +520,8 @@ jobs:
         run: python3 tools/polished_port/scripts/test_survival_rolls_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/survival-rolls
 
       - *johto-evidence
+      - *johto-evidence-backoff
+      - *johto-evidence-retry
 
   johto-actions:
     needs: emerald-roms
@@ -530,6 +554,8 @@ jobs:
         run: python3 tools/polished_port/scripts/test_rampage_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/rampage
 
       - *johto-evidence
+      - *johto-evidence-backoff
+      - *johto-evidence-retry
 
   johto-confusion:
     needs: emerald-roms
@@ -562,6 +588,8 @@ jobs:
         run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/critical-rolls
 
       - *johto-evidence
+      - *johto-evidence-backoff
+      - *johto-evidence-retry
 
   johto-effects:
     needs: emerald-roms
@@ -584,6 +612,8 @@ jobs:
         run: python3 tools/polished_port/scripts/test_hit_abilities_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/hit-abilities
 
       - *johto-evidence
+      - *johto-evidence-backoff
+      - *johto-evidence-retry
 
   johto-strikes:
     needs: emerald-roms
@@ -611,6 +641,8 @@ jobs:
         run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --damage-rolls --driver /tmp/johto-demo-driver --output /tmp/johto-validation/damage-rolls
 
       - *johto-evidence
+      - *johto-evidence-backoff
+      - *johto-evidence-retry
 
   # Keep the existing build-emerald check and the Suite 3 artifact layout.
   build-emerald:
