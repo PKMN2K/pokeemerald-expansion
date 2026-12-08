@@ -15,10 +15,10 @@ static inline rng_value_t ControlledSeed(u8 first, u8 second)
 
 // Compare the sampler with a shadow stream and advance the original RNG
 // by the same number of draws. Call with interrupts suspended.
-static inline u8 RecordDraws(rng_value_t expected, rng_value_t ambient, volatile u8 *bytes, volatile u8 *errors)
+static inline u8 RecordDrawsUpTo(rng_value_t expected, rng_value_t ambient, volatile u8 *bytes, u8 capacity, volatile u8 *errors)
 {
     u8 count = 0;
-    while (count < 3 && memcmp(&expected, &gRngValue, sizeof(expected)))
+    while (count < capacity && memcmp(&expected, &gRngValue, sizeof(expected)))
     {
         bytes[count++] = LocalRandom(&expected) & 0xff;
         LocalRandom(&ambient);
@@ -27,6 +27,11 @@ static inline u8 RecordDraws(rng_value_t expected, rng_value_t ambient, volatile
         (*errors)++;
     gRngValue = ambient;
     return count;
+}
+
+static inline u8 RecordDraws(rng_value_t expected, rng_value_t ambient, volatile u8 *bytes, volatile u8 *errors)
+{
+    return RecordDrawsUpTo(expected, ambient, bytes, 3, errors);
 }
 
 #endif

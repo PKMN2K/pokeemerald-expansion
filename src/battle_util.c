@@ -4144,8 +4144,8 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
                     u32 validToRaise = 0, validToLower = 0;
                     // Source GetCappedStats and SelectRandomStat always use
                     // Attack, Defense, Speed, Sp. Atk and Sp. Def.
-                    u32 statsNum = UsesPolishedBattleRules(battler, GetOppositeBattler(battler))
-                        || GetConfig(B_MOODY_ACC_EVASION) >= GEN_8 ? NUM_STATS : NUM_BATTLE_STATS;
+                    bool32 source = UsesPolishedBattleRules(battler, GetOppositeBattler(battler));
+                    u32 statsNum = source || GetConfig(B_MOODY_ACC_EVASION) >= GEN_8 ? NUM_STATS : NUM_BATTLE_STATS;
 
                     for (stat = STAT_ATK; stat < statsNum; stat++)
                     {
@@ -4157,14 +4157,15 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
 
                     if (validToRaise) // Find stat to raise
                     {
-                        stat = RandomUniformExcept(RNG_MOODY_INCREASE, STAT_ATK, statsNum - 1, MoodyCantRaiseStat);
+                        stat = source ? PolishedRandomStat(RNG_MOODY_INCREASE, validToRaise)
+                                      : RandomUniformExcept(RNG_MOODY_INCREASE, STAT_ATK, statsNum - 1, MoodyCantRaiseStat);
                         SetStatChange(battler, stat, 2);
                         validToLower &= ~(1u << stat); // Can't lower the same stat as raising.
                     }
                     if (validToLower) // Find stat to lower
                     {
-                        // MoodyCantLowerStat already checks that both stats are different
-                        stat = RandomUniformExcept(RNG_MOODY_DECREASE, STAT_ATK, statsNum - 1, MoodyCantLowerStat);
+                        stat = source ? PolishedRandomStat(RNG_MOODY_DECREASE, validToLower)
+                                      : RandomUniformExcept(RNG_MOODY_DECREASE, STAT_ATK, statsNum - 1, MoodyCantLowerStat);
                         SetStatChange(battler, stat, -1);
                     }
 

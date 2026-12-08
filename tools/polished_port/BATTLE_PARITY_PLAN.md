@@ -571,6 +571,16 @@ The [release recording](fixtures/battle_logic/recovery_rolls.json) covers 1,604 
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --recovery-rolls`. Replay with `test_recovery_rolls_emulator.py --driver DRIVER --output OUTPUT`. The Johto effects job supplies the required Suite 3 report. Each turn shares a controlled stream across the recovery checks. Unrelated random calls and presentation timing remain open.
 
+### Moody and Starf Berry
+
+[SelectRandomStat](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/abilities.asm#L1484-L1595) chooses among Attack, Defense, Speed, Special Attack and Special Defense. [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L251) rejects 255 and takes the remainder modulo five. An ineligible result costs another draw. An empty set skips the draw. Moody excludes the raised stat from the subsequent drop, even when that leaves no choice. Accuracy and evasion stay unchanged.
+
+[Starf Berry](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/core.asm#L3535-L3599) excludes stats at +6 before applying Contrary. A reversed change that hits the lower limit can leave the berry held. In the recorded `contrary_min` turn, [poison damage](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/core.asm#L1889-L1907) triggers a choice of Attack at −6. The [later item check](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/endturn.asm#L990-L1002) chooses Special Attack, lowers it by two and consumes the berry. In `combined_caps`, all five stats start at +6. Moody lowers Speed, making it the sole eligible stat when the berry is checked again.
+
+The [release recording](fixtures/battle_logic/stat_rolls.json) covers 2,240 trainer turns and 4,098 draws. Both sides exercise all 256 first bytes for Moody's raise, its drop after raising Attack, its drop when all stats are at +6, and Starf Berry. The 192 controls include every combination of capped stats, consecutive rejections, Gluttony, Unnerve, Neutralizing Gas, Contrary, White Herb and Mirror Herb. The comparison checks each eligible set, every byte in order, both battlers' stages, held items and PP, and the user's HP.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --stat-rolls`. Replay with `test_recovery_rolls_emulator.py --stat-rolls --driver DRIVER --output OUTPUT`. The Johto effects job supplies the required Suite 3 report. Stat choices share a controlled stream within each turn. Whole-battle random synchronization and presentation timing remain open.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

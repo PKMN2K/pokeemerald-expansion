@@ -1147,6 +1147,18 @@ u32 PolishedBindingTurns(void)
     return RandomUniform(RNG_WRAP, 4, 5);
 }
 
+u32 PolishedRandomStat(enum RandomTag tag, u32 eligible)
+{
+    // Scripted battles enumerate accepted choices. The production replay
+    // also checks every rejected byte and every ineligible candidate.
+    u8 stats[NUM_STATS - 1];
+    u32 count = 0;
+    for (u32 stat = STAT_ATK; stat < NUM_STATS; stat++)
+        if (eligible & (1u << stat))
+            stats[count++] = stat;
+    return stats[RandomUniform(tag, 0, count - 1)];
+}
+
 u32 PolishedDamagePercent(void)
 {
     // WITH_RNG(RNG_DAMAGE_MODIFIER, n) specifies a reduction from maximum

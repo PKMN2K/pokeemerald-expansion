@@ -14,6 +14,7 @@ import damage_rolls
 import magnitude_rolls
 import binding_rolls
 import recovery_rolls
+import stat_rolls
 import run_attack_suite as execution
 
 
@@ -70,6 +71,40 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_stat_selection_preserves_retries_masks_and_item_order_on_both_sides(self):
+        groups = json.loads(stat_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(g['battles'] for g in groups.values()), 2240)
+        self.assertEqual(sum(g['draws'] for g in groups.values()), 4098)
+        report = dict(source_commit=stat_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        stat_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            stat_rolls.verify(report, 'b' * 64)
+        for prefix in ('player_', 'trainer_'):
+            controls = groups[prefix + 'controls']['samples']
+            self.assertEqual(controls['double_retry']['picks'],
+                             [['raise', 31, [255, 255, 2], 'SPEED'], ['lower', 27, [183], 'SPATK']])
+            self.assertEqual(controls['exclude_0']['picks'], [['raise', 31, [0], 'ATK']])
+            self.assertEqual(groups[prefix + 'lower']['samples']['0']['picks'][1], ['lower', 30, [0, 141], 'DEF'])
+            self.assertEqual(controls['gas']['picks'], [])
+            self.assertEqual(controls['berry_caps_30']['foe'], [1, 0, 0, 0, 0, 0, 0])
+            self.assertEqual(controls['berry_caps_31']['picks'], [])
+            self.assertEqual(controls['berry_caps_31']['items'], ['STARF_BERRY', 'MIRROR_HERB'])
+            self.assertEqual(controls['combined']['stages'], [2, -1, 0, 2, 0, 2, 3])
+            self.assertEqual(controls['combined']['foe'], [2, 0, 0, 2, 0, 0, 0])
+            self.assertEqual(controls['combined_repeat']['foe'][0], 4)
+            self.assertEqual(controls['contrary_min']['picks'],
+                             [['berry', 31, [0], 'ATK'], ['berry', 31, [143], 'SPATK']])
+            self.assertEqual(controls['contrary_min']['items'][0], 'NONE')
+            self.assertEqual(controls['contrary_floor']['items'][0], 'STARF_BERRY')
+            changed = copy.deepcopy(report)
+            changed['groups'][prefix + 'controls']['samples']['double_retry']['picks'][0][2].pop(0)
+            with self.assertRaises(ValueError):
+                stat_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            del changed['groups'][prefix + 'berry']
+            with self.assertRaises(ValueError):
+                stat_rolls.verify(changed, 'a' * 64)
 
     def test_recovery_requires_both_sides_and_preserves_draw_order(self):
         groups = json.loads(recovery_rolls.REFERENCE.read_text())['groups']

@@ -170,6 +170,18 @@ __attribute__((weak)) u32 PolishedBindingTurns(void)
     return 4 + (Random() & 1);
 }
 
+__attribute__((weak)) u32 PolishedRandomStat(enum RandomTag tag, u32 eligible)
+{
+    // SelectRandomStat always samples the same five slots. BattleRandomRange
+    // retries 255, then the caller's mask can reject the resulting stat.
+    static const enum Stat stats[] = {STAT_ATK, STAT_DEF, STAT_SPEED, STAT_SPATK, STAT_SPDEF};
+    u32 stat;
+    do
+        stat = stats[PolishedRandomRange(ARRAY_COUNT(stats))];
+    while (!(eligible & (1u << stat)));
+    return stat;
+}
+
 __attribute__((weak)) u32 PolishedDamagePercent(void)
 {
     // BattleRandomRange adds 16 until the byte overflows, then subtracts

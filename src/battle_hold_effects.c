@@ -1101,37 +1101,38 @@ static enum ItemEffect CriticalHitRatioUp(enum BattlerId battler, enum Item item
     return effect;
 }
 
-static bool32 PolishedStarfCantSelectStat(u32 stat)
-{
-    // GetCappedStats builds a raw +6 mask before Contrary is considered.
-    return gBattleMons[gBattlerAttacker].statStages[stat] == MAX_STAT_STAGE;
-}
-
 static enum ItemEffect RandomStatRaiseBerry(enum BattlerId battler, enum Item itemId)
 {
     enum ItemEffect effect = ITEM_NO_EFFECT;
     enum Stat stat;
     enum Ability ability = GetBattlerAbility(battler);
     bool32 source = UsesPolishedLifecycle();
+    u32 eligible = 0;
 
+    // GetCappedStats builds a raw +6 mask before Contrary is considered.
     for (stat = STAT_ATK; stat < NUM_STATS; stat++)
     {
         if (source ? gBattleMons[battler].statStages[stat] < MAX_STAT_STAGE
                    : CompareStat(battler, stat, MAX_STAT_STAGE, CMP_LESS_THAN, ability))
-            break;
+            eligible |= 1u << stat;
     }
 
-    if (stat == NUM_STATS)
+    if (!eligible)
         return effect;
 
     if (HasEnoughHpToEatBerry(battler, ability, GetItemHoldEffectParam(itemId), itemId))
     {
-        u32 savedAttacker = gBattlerAttacker;
-        // MoodyCantRaiseStat requires that the battler is set to gBattlerAttacker
-        gBattlerAttacker = gBattleScripting.battler = battler;
-        stat = RandomUniformExcept(RNG_RANDOM_STAT_UP, STAT_ATK, NUM_STATS - 1,
-            source ? PolishedStarfCantSelectStat : MoodyCantRaiseStat);
-        gBattlerAttacker = savedAttacker;
+        gBattleScripting.battler = battler;
+        if (source)
+            stat = PolishedRandomStat(RNG_RANDOM_STAT_UP, eligible);
+        else
+        {
+            // MoodyCantRaiseStat reads the current attacker.
+            enum BattlerId savedAttacker = gBattlerAttacker;
+            gBattlerAttacker = battler;
+            stat = RandomUniformExcept(RNG_RANDOM_STAT_UP, STAT_ATK, NUM_STATS - 1, MoodyCantRaiseStat);
+            gBattlerAttacker = savedAttacker;
+        }
 
         // A source candidate at -6 still fails after Contrary reverses the
         // change. It does not retry a different stat or consume the berry.

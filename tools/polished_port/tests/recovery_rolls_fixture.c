@@ -23,6 +23,9 @@ struct RecoveryTrial
     u8 friendship;
     bool8 trainer, disabled;
     u8 sweep; // Zero for controls, otherwise a one-based index into sSeeds.
+    u8 hp;
+    enum Item otherItem;
+    s8 stages[NUM_BATTLE_STATS - 1], otherStage;
 };
 
 static const struct RecoveryTrial sTrials[] = {/* TRIALS */};
@@ -40,6 +43,41 @@ EWRAM_DATA volatile u8 gRecoveryWaiting = 0, gRecoveryComplete = 0, gRecoveryErr
 EWRAM_DATA volatile u8 gRecoveryCount = 0, gRecoveryChecks[2][5] = {};
 EWRAM_DATA volatile u8 gRecoveryHP = 0, gRecoveryPP[2] = {}, gRecoveryStatus = 0;
 EWRAM_DATA volatile u8 gRecoveryHeld = 0, gRecoveryUsed = 0;
+EWRAM_DATA volatile u8 gRecoveryOtherHeld = 0, gStatCount = 0;
+EWRAM_DATA volatile s8 gStatStages[2][NUM_BATTLE_STATS - 1] = {};
+// One selection records the source, eligibility mask, accepted slot, draw
+// count and all bytes consumed. A single available stat can take many retries.
+EWRAM_DATA volatile u8 gStatPicks[3][68] = {};
+
+u32 __real_PolishedRandomStat(enum RandomTag tag, u32 eligible);
+u32 __wrap_PolishedRandomStat(enum RandomTag tag, u32 eligible)
+{
+    if (!sPrepared || gStatCount >= ARRAY_COUNT(gStatPicks) || !eligible || (eligible & ~0x3eu))
+    {
+        gRecoveryErrors++;
+        return STAT_ATK;
+    }
+    volatile u8 *pick = gStatPicks[gStatCount++];
+    switch (tag)
+    {
+    case RNG_MOODY_INCREASE: pick[0] = 0; break;
+    case RNG_MOODY_DECREASE: pick[0] = 1; break;
+    case RNG_RANDOM_STAT_UP: pick[0] = 2; break;
+    default: gRecoveryErrors++; break;
+    }
+    // Source bit zero is Attack. The GBA enum reserves zero for HP.
+    pick[1] = eligible >> STAT_ATK;
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    rng_value_t ambient = gRngValue, before = sStream;
+    gRngValue = before;
+    u32 stat = __real_PolishedRandomStat(tag, eligible);
+    sStream = gRngValue;
+    pick[2] = stat - STAT_ATK;
+    pick[3] = RecordDrawsUpTo(before, ambient, &pick[4], ARRAY_COUNT(gStatPicks[0]) - 4, &gRecoveryErrors);
+    REG_IME = ime;
+    return stat;
+}
 
 bool32 __real_PolishedAffectionCures(void);
 bool32 __real_RandomByteBelow(enum RandomTag tag, u32 threshold);
@@ -122,10 +160,16 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             other->ability = sTrial->other;
             // These abilities are installed after the switch-in scripts.
             other->volatiles.neutralizingGas = sTrial->other == ABILITY_NEUTRALIZING_GAS;
+            for (u32 stat = STAT_ATK; stat < NUM_BATTLE_STATS; stat++)
+            {
+                actor->statStages[stat] = DEFAULT_STAT_STAGE + sTrial->stages[stat - STAT_ATK];
+                other->statStages[stat] = DEFAULT_STAT_STAGE + (stat < NUM_STATS ? sTrial->otherStage : 0);
+            }
             GetBattlerPartyState(sActor)->usedHeldItem = sTrial->used;
             gBattleWeather = sTrial->weather;
             gBattleStruct->weatherDuration = sTrial->weather ? 5 : 0;
-            if (actor->status1 != sTrial->status || actor->hp != 160 || actor->item != sTrial->held)
+            if (actor->status1 != sTrial->status || actor->hp != sTrial->hp || actor->item != sTrial->held
+             || other->item != sTrial->otherItem)
                 gRecoveryErrors++;
             if (sTrial->sweep)
             {
@@ -146,6 +190,14 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             gRecoveryHP = actor->hp;
             gRecoveryHeld = ItemIndex(actor->item);
             gRecoveryUsed = ItemIndex(GetBattlerPartyState(sActor)->usedHeldItem);
+            if (GetMonData(GetBattlerMon(GetOppositeBattler(sActor)), MON_DATA_HELD_ITEM) != other->item)
+                gRecoveryErrors++;
+            gRecoveryOtherHeld = ItemIndex(other->item);
+            for (u32 stat = STAT_ATK; stat < NUM_BATTLE_STATS; stat++)
+            {
+                gStatStages[0][stat - STAT_ATK] = actor->statStages[stat] - DEFAULT_STAT_STAGE;
+                gStatStages[1][stat - STAT_ATK] = other->statStages[stat] - DEFAULT_STAT_STAGE;
+            }
             gRecoveryPP[0] = actor->pp[0];
             gRecoveryPP[1] = other->pp[0];
             gRecoveryComplete++;
@@ -179,17 +231,21 @@ void CB2_MoveMachineAudit(void)
     sActor = sTrial->trainer ? B_BATTLER_1 : B_BATTLER_0;
     sStream = LocalRandomSeed(sTrial->seed);
     StartSleepTalkTestBattle(&(enum Move){MOVE_SPLASH}, 1, sTrial->trainer, TRUE);
+    // Use Sap Sipper so Stantler's switch-in Intimidate cannot consume White
+    // Herb before we install the release trial's stages at the action menu.
+    if (sTrial->held == ITEM_WHITE_HERB)
+        SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_ABILITY_NUM, &(u8){2});
     gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     for (u32 i = 0; i < 2; i++)
     {
         struct Pokemon *mon = &gParties[i ? B_TRAINER_OPPONENT_A : B_TRAINER_PLAYER][0];
         bool32 actor = i == sTrial->trainer;
         SetMonData(mon, MON_DATA_PP1, &(u8){10});
-        SetMonData(mon, MON_DATA_HP, &(u16){160});
+        SetMonData(mon, MON_DATA_HP, &(u16){actor ? sTrial->hp : 160});
         SetMonData(mon, MON_DATA_MAX_HP, &(u16){160});
         SetMonData(mon, MON_DATA_FRIENDSHIP, &(u8){actor ? sTrial->friendship : 0});
         SetMonData(mon, MON_DATA_STATUS, &(u32){actor ? sTrial->status : 0});
-        SetMonData(mon, MON_DATA_HELD_ITEM, &(enum Item){actor ? sTrial->held : ITEM_NONE});
+        SetMonData(mon, MON_DATA_HELD_ITEM, &(enum Item){actor ? sTrial->held : sTrial->otherItem});
     }
     if (sTrial->disabled)
         FlagClear(FLAG_POLISHED_AFFECTION);

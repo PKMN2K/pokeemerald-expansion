@@ -1889,8 +1889,31 @@ on all 1,604 turns across both sides, including 68 controls. It follows
 one controlled stream through affection and Shed Skin and checks party and
 battle state at the next menu. All 51 scripted end-of-turn, recovery and
 affection groups passed under both profiles. Native rules keep their prior
-triggers. Whole-battle random synchronization, other end-of-turn abilities
-such as Moody, and message and animation timing remain open.
+triggers. The next comparison covers Moody and Starf Berry.
+
+## Moody and Starf Berry stat selection
+
+The [Suite 3 comparison](BATTLE_PARITY_PLAN.md#moody-and-starf-berry)
+checks the five eligible stats in trainer singles. The port now uses the
+release's byte range and repeats the draw for an ineligible stat. The
+native rules retain Expansion's existing selection method.
+
+With the battle handlers from `461b8cda`, 28 of 32 focused comparisons
+differed, including 20 with different final stat stages. On both sides,
+the old implementation accepted the first 255 and raised Attack. The
+release rejected two consecutive 255s and raised Speed on 2. With just
+Attack available at +5, both versions raised it to +6 and Mirror Herb
+copied one stage. The old implementation took seven draws and the
+release took eight.
+
+The [release recording](fixtures/battle_logic/stat_rolls.json) covers
+2,240 turns across both sides. When poison triggers Starf Berry before
+Moody in `combined`, the berry raises Special Attack and Moody raises
+Attack. Moody rejects Attack for the drop and lowers Defense. Mirror
+Herb copies both boosts. In `contrary_min`, a failed berry attempt
+leaves the item available for the later healing check. The comparison
+isolates stat selection. Other random calls, message timing and
+animation timing remain open.
 
 ## Source Belly Drum eligibility and HP cost
 
