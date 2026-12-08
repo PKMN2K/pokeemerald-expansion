@@ -927,11 +927,7 @@ static bool32 HandleEndTurnWrap(enum BattlerId battler)
      && IsBattlerPresent(battler))
     {
         enum Move move = gBattleMons[battler].volatiles.wrappedMove;
-        bool32 polishedBinding = B_POLISHED_MOVE_BALANCE
-            && (move == MOVE_WRAP || move == MOVE_FIRE_SPIN || move == MOVE_WHIRLPOOL)
-            && !IsDoubleBattle()
-            && GetActiveGimmick(battler) == GIMMICK_NONE
-            && GetActiveGimmick(GetOppositeBattler(battler)) == GIMMICK_NONE;
+        bool32 polishedBinding = IsPolishedBindingMove(move, GetOppositeBattler(battler), battler);
 
         // The source returns before decrementing (including on the release turn).
         if (polishedBinding

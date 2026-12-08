@@ -10,6 +10,12 @@ import build_pokemon_learnsets as source
 def build():
     files = source.sources()
     commands = files['engine/battle/effect_commands.asm']
+    check_hit = commands.split('\nBattleCommand_checkhit:', 1)[1].split('\n.LockOn:', 1)[0]
+    gates = ['call .Protect', 'call .Substitute\n\tld a, ATKFAIL_GENERIC\n\tjmp nz, .Miss_skipset',
+             'call .NoGuardCheck', 'call .FlyDigMoves', 'call BattleRandomRange', '.Substitute:',
+             'call CheckSubstituteOpp\n\tjr z, .not_blocked', 'cp EFFECT_TRAP\n\tjr z, .blocked']
+    offsets = [check_hit.index(gate) for gate in gates]
+    assert offsets == sorted(offsets)
     trap = commands.split('\nBattleCommand_traptarget:', 1)[1].split('\nBattleCommand_recoil:', 1)[0]
     assert 'ld a, [hl]\n\tand a\n\tret nz\n\tcall CheckSubstituteOpp\n\tret nz' in trap
     assert 'ld a, HELD_PROLONG_WRAP\n\tcall GetItemBoostedDuration\n\tjr z, .got_count' in trap
@@ -55,7 +61,8 @@ def build():
     report = dict(source_repository='Rangi42/polishedcrystal', source_commit=source.PIN,
         source_variant='default (FAITHFUL undefined)', profile='B_POLISHED_MOVE_BALANCE',
         source_moves=moves, scope='Binding countdown and residual damage in ordinary singles without active gimmicks.',
-        rules=['Apply a random count of 4 or 5 with equal probability, or 7 with Grip Claw. Do not refresh an existing count.',
+        rules=['Substitute blocks the attack before No Guard and accuracy. Infiltrator lets the hit reach the doll.',
+               'A fresh bind lasts 4 plus the low bit of one random byte. Grip Claw sets 7 without a draw. Existing binds keep their count and move.',
                'Magic Guard, fainting and Substitute return before decrement or release.',
                'Creating Substitute clears an existing bind. Infiltrator can apply a new bind through an existing Substitute, which then pauses it.',
                'Decrement first. Zero releases the target without residual damage; otherwise damage is floor(max HP / 8), minimum 1.',
@@ -65,7 +72,7 @@ def build():
         ordinary_duration_vectors=[dict(initial_source_count=n, damaging_turns=n-1, release_turn=n,
                                         target_remaining_damage_ticks=n-1) for n in [4, 5, 7]],
         adapter='Store one fewer native damage tick at application; pause before native decrement/release; read live effective Binding Band for scoped residual damage. Preserve native storage and cleanup.',
-        gaps=['Initial hit/secondary-effect ordering and all immunity interactions, complete switching and Baton Pass cleanup, and source AI estimates remain separate audits.',
+        gaps=['Other immunity interactions, complete switching and Baton Pass cleanup, and source AI estimates remain separate audits.',
               'Native animations/messages remain presentation gaps, including source Fly/Dig residual-animation suppression.',
               'Optional item suppression, Gastro Acid, doubles, active gimmicks and other binding moves remain available; optional behavior is not certified as source content.',
               'An already-created counter keeps its stored value if an optional gimmick starts later; no retroactive duration conversion is introduced.'])

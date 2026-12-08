@@ -558,6 +558,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_rampage_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/rampage
 
+      - name: Compare Wrap, Fire Spin and Whirlpool through end-of-turn damage
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 20
+        run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --binding-rolls --driver /tmp/johto-demo-driver --output /tmp/johto-validation/binding-rolls
+
       - *johto-evidence
       - *johto-evidence-backoff
       - *johto-evidence-retry

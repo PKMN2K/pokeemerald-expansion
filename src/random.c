@@ -158,6 +158,12 @@ __attribute__((weak)) u32 PolishedMagnitudeByte(void)
     return Random() & 0xff;
 }
 
+__attribute__((weak)) u32 PolishedBindingTurns(void)
+{
+    // BattleCommand_traptarget counts the release turn in its duration.
+    return 4 + (Random() & 1);
+}
+
 __attribute__((weak)) u32 PolishedDamagePercent(void)
 {
     // BattleRandomRange adds 16 until the byte overflows, then subtracts

@@ -30,16 +30,27 @@ struct HitTrial
     u8 stage, targetFriendship, accuracy[2], affection[2];
 };
 
+struct BindingTrial
+{
+    enum Move priorMove;
+    enum Item targetItem;
+    u8 priorTurns, byte;
+    bool8 enabled, sweep;
+};
+
 struct CriticalTrial
 {
     enum Move move;
     enum Ability actorAbility, targetAbility;
     enum Item item;
     u8 first[5], second[5], friendship;
-    bool8 trainer, affection, focus, protect, immune, flinch, substitute, accuracy, flying, underground;
+    bool8 trainer, affection, focus, protect, immune, flinch;
+    u8 subHP;
+    bool8 accuracy, flying, underground;
     struct VariationTrial variation;
     struct HitTrial hit;
     u8 magnitude[2];
+    struct BindingTrial binding;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -63,6 +74,63 @@ EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
 EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
 
 EWRAM_DATA volatile u8 gCritStrengths = 0, gCritAnnouncements = 0, gCritMagnitude[2][5] = {};
+EWRAM_DATA volatile u8 gCritBindCount = 0, gCritBindDraw[2] = {}, gCritBindState[2][3] = {};
+EWRAM_DATA volatile bool8 gCritBindWaiting = FALSE;
+static EWRAM_DATA MainCallback sResume = NULL;
+static EWRAM_DATA u8 sBindingByte = 0;
+
+// All inputs in one duration sweep share the same battle up to the first menu.
+static void ChooseBindingByte(void)
+{
+    u32 n = SleepTestTrialIndex(gMain.newKeys);
+    if (n && n <= 256)
+    {
+        sBindingByte = n - 1;
+        gCritBindWaiting = FALSE;
+        gMain.callback1 = sResume;
+    }
+}
+
+u32 __real_PolishedBindingTurns(void);
+u32 __wrap_PolishedBindingTurns(void)
+{
+    if (!sTrial || !sSeen)
+        return __real_PolishedBindingTurns();
+    if (gCritBindCount++ || gBattlerAttacker != sActor || gCurrentMove != sTrial->move)
+        gCritErrors++;
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    rng_value_t ambient = gRngValue;
+    rng_value_t expected = ControlledSeed(sBindingByte, 0);
+    gRngValue = expected;
+    u32 turns = __real_PolishedBindingTurns();
+    u8 bytes[3];
+    if (RecordDraws(expected, ambient, bytes, &gCritErrors) != 1)
+        gCritErrors++;
+    REG_IME = ime;
+    gCritBindDraw[0] = gCritStrikes;
+    gCritBindDraw[1] = bytes[0];
+    return turns;
+}
+
+// At the defender's action and at the next menu, translate the GBA damage
+// ticks to the source counter, which includes the final release turn.
+static void RecordBinding(u32 index)
+{
+    struct BattlePokemon *mon = &gBattleMons[GetOppositeBattler(sActor)];
+    if (mon->volatiles.wrapped)
+    {
+        enum Move move = mon->volatiles.wrappedMove;
+        if (move == sTrial->move)
+            gCritBindState[index][0] = 1;
+        else if (move != MOVE_NONE && move == sTrial->binding.priorMove)
+            gCritBindState[index][0] = 2;
+        else
+            gCritErrors++;
+        gCritBindState[index][1] = mon->volatiles.wrapTurns + 1;
+    }
+    gCritBindState[index][2] = sTargetHP - mon->hp;
+}
 
 u32 __real_PolishedMagnitudeByte(void);
 u32 __wrap_PolishedMagnitudeByte(void)
@@ -286,12 +354,21 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
                 gProtectStructs[target].protected = PROTECT_NORMAL;
             if (sTrial->flinch)
                 gBattleMons[sActor].volatiles.flinched = TRUE;
-            if (sTrial->substitute)
+            if (sTrial->subHP)
             {
                 mon->volatiles.substitute = TRUE;
-                mon->volatiles.substituteHP = 100;
+                mon->volatiles.substituteHP = sTrial->subHP;
+            }
+            if (sTrial->binding.priorTurns)
+            {
+                mon->volatiles.wrapped = TRUE;
+                mon->volatiles.wrappedBy = sActor;
+                mon->volatiles.wrappedMove = sTrial->binding.priorMove;
+                mon->volatiles.wrapTurns = sTrial->binding.priorTurns - 1;
             }
         }
+        else if (sTrial->binding.enabled)
+            RecordBinding(0);
     }
     return __real_DoAttackCanceler();
 }
@@ -328,7 +405,14 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             actor->ability = sTrial->actorAbility;
             actor->item = sTrial->item;
             target->ability = sTrial->targetAbility;
-            target->item = ITEM_NONE;
+            target->item = sTrial->binding.targetItem;
+            sBindingByte = sTrial->binding.byte;
+            if (sTrial->binding.sweep)
+            {
+                sResume = gMain.callback1;
+                gMain.callback1 = ChooseBindingByte;
+                gCritBindWaiting = TRUE;
+            }
         }
         else
         {
@@ -338,7 +422,9 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             gCritConsumed = actor->item == ITEM_NONE;
             gCritSpeed = actor->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
             gCritTargetLoss = sTargetHP - target->hp;
-            gCritSubLoss = sTrial->substitute ? 100 - target->volatiles.substituteHP : 0;
+            gCritSubLoss = sTrial->subHP - (target->volatiles.substitute ? target->volatiles.substituteHP : 0);
+            if (sTrial->binding.enabled)
+                RecordBinding(1);
             gCritCounter = gPartyCriticalHits[0];
             gCritActorPP = actor->pp[0];
             gCritTargetPP = target->pp[0];

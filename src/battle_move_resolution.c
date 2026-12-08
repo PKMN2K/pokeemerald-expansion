@@ -2597,6 +2597,19 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             if (ShouldSkipFailureCheckOnBattler(cv->battlerAtk, cv->battlerDef))
                 continue;
 
+            // checkhit rejects EFFECT_TRAP behind Substitute before No Guard,
+            // Fly/Dig or accuracy. Protect takes precedence. The release still
+            // computes the discarded critical and damage rolls before failuretext.
+            if (B_POLISHED_MOVE_BALANCE && gBattleMons[cv->battlerDef].volatiles.substitute
+             && IsPolishedBindingMove(cv->move, cv->battlerAtk, cv->battlerDef)
+             && !IsBattlerProtected(cv)
+             && IsSubstituteProtected(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->move))
+            {
+                PolishedMissedDamageRolls(cv);
+                gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_SUBSTITUTE;
+                return PolishedAccuracyFailure(cv);
+            }
+
             // Source Roar checks No Guard before Fly/Dig, but Lock-On after it.
             // Keep this execution adapter separate from native AI estimates.
             bool32 sourceRoarMisses = B_POLISHED_MOVE_BALANCE && cv->move == MOVE_ROAR

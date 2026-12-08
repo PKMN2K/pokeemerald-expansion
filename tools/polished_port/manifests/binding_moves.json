@@ -10,7 +10,8 @@
   ],
   "scope": "Binding countdown and residual damage in ordinary singles without active gimmicks.",
   "rules": [
-    "Apply a random count of 4 or 5 with equal probability, or 7 with Grip Claw. Do not refresh an existing count.",
+    "Substitute blocks the attack before No Guard and accuracy. Infiltrator lets the hit reach the doll.",
+    "A fresh bind lasts 4 plus the low bit of one random byte. Grip Claw sets 7 without a draw. Existing binds keep their count and move.",
     "Magic Guard, fainting and Substitute return before decrement or release.",
     "Creating Substitute clears an existing bind. Infiltrator can apply a new bind through an existing Substitute, which then pauses it.",
     "Decrement first. Zero releases the target without residual damage; otherwise damage is floor(max HP / 8), minimum 1.",
@@ -40,7 +41,7 @@
   ],
   "adapter": "Store one fewer native damage tick at application; pause before native decrement/release; read live effective Binding Band for scoped residual damage. Preserve native storage and cleanup.",
   "gaps": [
-    "Initial hit/secondary-effect ordering and all immunity interactions, complete switching and Baton Pass cleanup, and source AI estimates remain separate audits.",
+    "Other immunity interactions, complete switching and Baton Pass cleanup, and source AI estimates remain separate audits.",
     "Native animations/messages remain presentation gaps, including source Fly/Dig residual-animation suppression.",
     "Optional item suppression, Gastro Acid, doubles, active gimmicks and other binding moves remain available; optional behavior is not certified as source content.",
     "An already-created counter keeps its stored value if an optional gimmick starts later; no retroactive duration conversion is introduced."

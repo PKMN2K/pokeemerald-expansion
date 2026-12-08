@@ -12,6 +12,7 @@ import protect_rolls
 import survival_rolls
 import damage_rolls
 import magnitude_rolls
+import binding_rolls
 import run_attack_suite as execution
 
 
@@ -68,6 +69,37 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_binding_requires_both_sides_and_distinguishes_blocked_hits_from_paused_binds(self):
+        groups = json.loads(binding_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(group['turns'] for group in groups.values()), 1804)
+        report = dict(source_commit=binding_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        binding_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            binding_rolls.verify(report, 'b' * 64)
+        for prefix in ('player_', 'trainer_'):
+            for move in binding_rolls.MOVES:
+                sweep = groups[prefix + move]
+                self.assertEqual(sweep['draws'], 256)
+                self.assertEqual([sweep['samples'][key]['before'][1] for key in ('0', '1', '254', '255')],
+                                 [4, 5, 4, 5])
+            controls = groups[prefix + 'controls']['samples']
+            self.assertEqual(controls['WRAP_grip_claw_0']['before'][1], 7)
+            self.assertFalse(controls['WRAP_grip_claw_0']['draws'])
+            self.assertEqual(controls['WRAP_bond_255']['draws'], [[2, 255]])
+            self.assertEqual(controls['WHIRLPOOL_fragile_0']['substitute'], 0)
+            self.assertFalse(controls['WRAP_guard_sub_255']['checks'])
+            self.assertEqual(controls['FIRE_SPIN_infiltrator_0']['after'], ['FIRE_SPIN', 4])
+            self.assertEqual(controls['WHIRLPOOL_infiltrator_break_255']['after'], ['WHIRLPOOL', 4])
+            self.assertEqual(controls['WHIRLPOOL_release_0']['after'], [None, 0])
+            changed = copy.deepcopy(report)
+            changed['groups'][prefix + 'controls']['samples']['WRAP_guard_sub_255']['substitute'] = 7
+            with self.assertRaises(ValueError):
+                binding_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            del changed['groups'][prefix + 'WHIRLPOOL']
+            with self.assertRaises(ValueError):
+                binding_rolls.verify(changed, 'a' * 64)
 
     def test_magnitude_requires_release_power_order_and_both_sides(self):
         groups = json.loads(magnitude_rolls.REFERENCE.read_text())['groups']

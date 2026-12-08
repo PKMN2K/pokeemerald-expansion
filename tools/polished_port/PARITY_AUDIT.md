@@ -1843,6 +1843,31 @@ The AI still estimates 70 base power. No save fields or move IDs change.
 The replay leaves the shared battle random stream and exact presentation
 timing open.
 
+## Binding attacks against Substitute
+
+The [Suite 3 comparison](BATTLE_PARITY_PLAN.md#binding-moves-and-substitute)
+extends the earlier binding countdown audit to the initial attack. In
+ordinary source singles, Substitute stops Wrap, Fire Spin and Whirlpool
+before No Guard or accuracy. The failure spends PP and consumes the eligible
+critical and damage rolls. An effective Infiltrator lets the attack damage
+the Substitute and apply the bind. The first residual tick depends on
+whether the Substitute survived.
+
+For a fresh bind without Grip Claw, the port now takes the low bit of one
+random byte and adds four. The GBA counter stores the remaining damage
+ticks, so the replay adds the release turn when comparing active binds.
+The [release recording](fixtures/battle_logic/binding_rolls.json) and
+Johto replay matched across 1,804 turns, including 1,668 duration draws.
+
+With the attack and binding handlers from `dbb5b0e2`, 18 of 24 focused
+comparisons differed on both sides. Each move broke a 1 HP Substitute,
+damaged a Substitute with No Guard and chose four turns for byte 1 where
+the release chose five. The revised scripted tests also check Substitute
+HP when Neutralizing Gas suppresses Infiltrator and when a frozen target
+receives a Substitute through Baton Pass. Other immunity combinations,
+AI estimates, the shared battle random sequence and presentation timing
+remain open.
+
 ## Source Belly Drum eligibility and HP cost
 
 The pinned Belly Drum command first requires current HP strictly greater than

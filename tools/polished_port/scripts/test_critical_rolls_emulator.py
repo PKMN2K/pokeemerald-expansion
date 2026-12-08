@@ -9,13 +9,14 @@ import struct
 import tempfile
 
 import accuracy_rolls
+import binding_rolls
 import critical_rolls
 import damage_rolls
 import magnitude_rolls
 from audit_moves_machines import compile_probe
 from build_pokemon_learnsets import PIN, ROOT
 from test_action_interrupts_emulator import press_trial
-from test_johto_demo_emulator import Game
+from test_johto_demo_emulator import A, Game
 from trainer_pivot_cases import wait_for_action_menu
 from trainer_transform_cases import select_next_move
 
@@ -24,19 +25,30 @@ def link(directory, groups, cases=critical_rolls):
     code = (ROOT / 'tools/polished_port/tests/critical_rolls_fixture.c').read_text()
     trials, ends = [], []
     for _, group in groups:
+        sweep = cases is binding_rolls and group[0][1].setup == 'sweep'
+        if sweep:
+            base = group[0][1]
+            assert all(t == base._replace(byte=t.byte) for _, t in group)
+            group = group[:1]
         assert len(group) < 512
         for _, t in group:
             move = critical_rolls.MOVES[t.move]['target_move']
             first = ', '.join(str(seq[0]) for seq in t.inputs)
             second = ', '.join(str(seq[1] if len(seq) > 1 else 0) for seq in t.inputs)
+            sub_hp = 100 if t.setup == 'substitute' else 0
+            binding = '{}'
+            if cases is binding_rolls:
+                sub_hp = t.sub_hp
+                prior = critical_rolls.MOVES[t.prior_move]['target_move'] if t.prior else 'MOVE_NONE'
+                binding = f'{{{prior}, ITEM_{t.target_item}, {t.prior}, {t.byte}, TRUE, {int(sweep)}}}'
             flags = (t.trainer, t.affection, t.focus, t.setup in ('protect', 'protect_immune'), t.setup == 'immune',
-                     t.setup == 'flinch', t.setup == 'substitute', t.setup == 'accuracy',
+                     t.setup == 'flinch', sub_hp, t.setup == 'accuracy',
                      t.setup == 'flying', t.setup == 'underground')
             friendship = {'below': 254, 'zero_power': 0}.get(t.setup, 255)
             hit = '{}'
             is_magnitude = isinstance(t, magnitude_rolls.Trial)
             magnitude = ', '.join(map(str, t.magnitudes)) if is_magnitude else '0'
-            if is_magnitude or isinstance(t, accuracy_rolls.Trial):
+            if cases in (accuracy_rolls, magnitude_rolls, binding_rolls):
                 friendship = 0
                 on_hit = ', '.join(map(str, t.sequence(100)[:2]))
                 evade = ', '.join(map(str, t.sequence(10)[:2])) if t.evade is not None else '0'
@@ -50,10 +62,12 @@ def link(directory, groups, cases=critical_rolls):
                 variation = f'{{{attack}, {defense}, TYPE_{user}, TYPE_{target}, {hp}, {cases.target_hp(t)}, {{{start}}}, {{{retry}}}}}'
             trials.append(f'{{{move}, ABILITY_{t.actor_ability}, ABILITY_{t.target_ability}, ITEM_{t.item}, '
                           f'{{{first}}}, {{{second}}}, {friendship}, '
-                          + ', '.join(str(int(flag)) for flag in flags) + ', ' + variation + ', ' + hit + ', {' + magnitude + '}}')
+                          + ', '.join(str(int(flag)) for flag in flags)
+                          + f', {variation}, {hit}, {{{magnitude}}}, {binding}}}')
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
-    return compile_probe(ROOT, directory, code, wrap=('PolishedMagnitudeByte', 'PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
+    return compile_probe(ROOT, directory, code, wrap=('PolishedBindingTurns', 'PolishedMagnitudeByte',
+                         'PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
                          'PolishedAffectionEvades', 'PolishedAccuracyChance',
                          'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString'))
 
@@ -68,11 +82,20 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
     try:
         game.frames(160)
         press_trial(game, group_index + 1)
+        sweep = cases is binding_rolls and trials[0][1].setup == 'sweep'
+        if sweep:
+            press_trial(game, 1)
+            for _ in range(600):
+                if number('BindWaiting'):
+                    break
+                game.press(A, 12)
+            else:
+                raise AssertionError((name, 'missing binding byte selection'))
         game.snapshot('group')
         rows = []
         for n, (key, trial) in enumerate(trials, 1):
             game.restore('group')
-            press_trial(game, n)
+            press_trial(game, trial.byte + 1 if sweep else n)
             wait_for_action_menu(game, (name, key, 'entry'))
             select_next_move(game, 0)
             wait_for_action_menu(game, (name, key, 'return'))
@@ -84,7 +107,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 threshold, passed, size = events[i:i + 3]
                 assert 1 <= size <= 3, (name, key, events)
                 draws.append([threshold, list(events[i + 3:i + 3 + size]), bool(passed)])
-            if cases in (accuracy_rolls, magnitude_rolls):
+            if cases in (accuracy_rolls, magnitude_rolls, binding_rolls):
                 checks = []
                 nchecks = number('HitChecks')
                 assert nchecks <= 2, (name, key, nchecks)
@@ -101,7 +124,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 assert row == cases.expected(trial), (name, key, trial, row, cases.expected(trial))
                 rows.append((key, row))
                 continue
-            if cases in (damage_rolls, magnitude_rolls):
+            if cases in (damage_rolls, magnitude_rolls, binding_rolls):
                 rolls = number('Rolls')
                 assert rolls <= 5, (name, key, rolls)
                 raw = game.read(game.sym['gCritVariation'], rolls * 9) if rolls else b''
@@ -119,6 +142,15 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                     assert n == number('Strengths') and n <= 2, (name, key, n)
                     raw = game.read(game.sym['gCritMagnitude'], n * 5) if n else b''
                     row.update(checks=checks, magnitude=[list(v) for v in struct.iter_unpack('<5B', raw)])
+                if cases is binding_rolls:
+                    n = number('BindCount')
+                    assert n <= 1, (name, key, n)
+                    draws = [list(game.read(game.sym['gCritBindDraw'], 2))] if n else []
+                    moves = (None, trial.move, trial.prior_move)
+                    before, count, direct, after, remaining, total = game.read(game.sym['gCritBindState'], 6)
+                    assert total == row['target'], (name, key, total, row)
+                    row.update(checks=checks, draws=draws, before=[moves[before], count, direct],
+                               after=[moves[after], remaining])
                 cases.check(trial, row)
                 rows.append((key, row))
                 continue
@@ -162,8 +194,10 @@ if __name__ == '__main__':
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Compare Magnitude power, messages and damage.')
+    modes.add_argument('--binding-rolls', action='store_true', help='Compare binding checks, duration and residual damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
     args = parser.parse_args()
-    cases = (magnitude_rolls if args.magnitude_rolls else accuracy_rolls if args.accuracy_rolls
-             else damage_rolls if args.damage_rolls else critical_rolls)
+    cases = next(module for enabled, module in (
+        (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
+        (args.accuracy_rolls, accuracy_rolls), (args.damage_rolls, damage_rolls), (True, critical_rolls)) if enabled)
     run(args.driver.resolve(), args.output.resolve(), cases)

@@ -551,6 +551,16 @@ The [1,152 recorded turns](fixtures/battle_logic/magnitude_rolls.json) cover eve
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --magnitude-rolls`. Replay with `test_critical_rolls_emulator.py --magnitude-rolls --driver DRIVER --output OUTPUT`. The Johto pivots job supplies the required report. The replay compares controlled draws, announcements, damage, critical credit, HP and PP. The full battle random sequence and exact text and animation timing remain open.
 
+### Binding moves and Substitute
+
+For Wrap, Fire Spin and Whirlpool, [checkhit](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1948-L1979) checks Protect, then [Substitute](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L2179-L2198), then No Guard, Fly/Dig and accuracy. Even a 1 HP Substitute stops the attack. The [move script](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L1127-L1148) still runs its critical and damage calculations before reporting failure. Infiltrator bypasses the initial block. [TakeDamage](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L4695-L4758) sends that hit to the Substitute.
+
+[TrapTarget](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L5840-L5894) chooses four turns for an even byte and five for an odd byte. Grip Claw sets seven without a draw. An existing bind keeps its original move and remaining count. [HandleWrap](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/endturn.asm#L667-L732) pauses behind a surviving Substitute or Magic Guard. If an Infiltrator attack breaks the Substitute, the first residual hit lands that turn. In the recorded Whirlpool example, the Substitute loses its last HP, the defender loses 30 of 247 HP, and the counter drops from five to four.
+
+The [1,804 recorded turns](fixtures/battle_logic/binding_rolls.json) cover every duration byte for each move on both sides and 268 controls. The replay checks accuracy, critical and damage draws, PP, direct and residual damage, Substitute HP, the trapping move and its counter before and after end-of-turn processing. Controls include the hit boundary, protection, flinching, Ghost immunity to Wrap, Infiltrator, No Guard, Parental Bond, Grip Claw, Binding Band, repeated applications and the release turn.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --binding-rolls`. Replay with `test_critical_rolls_emulator.py --binding-rolls --driver DRIVER --output OUTPUT`. The Johto actions job supplies the report. Each duration sweep reuses one battle at the first menu and selects a fresh byte before player input.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

@@ -116,6 +116,7 @@ SINGLE_BATTLE_TEST("Polished incoming thaw rejects intact and broken Substitute 
                 for (u32 phase = 0; phase < 2; phase++)
                     PARAMETRIZE { enemy = side; bypass = infiltrator; breaks = large; burnCommand = phase; }
     enum Move move = burnCommand ? MOVE_SCALD : MOVE_FIRE_SPIN;
+    bool32 blocked = B_POLISHED_MOVE_BALANCE && !burnCommand && !bypass;
     struct BattlePokemon *user = enemy ? opponent : player;
     struct BattlePokemon *target = enemy ? player : opponent;
     GIVEN {
@@ -129,12 +130,20 @@ SINGLE_BATTLE_TEST("Polished incoming thaw rejects intact and broken Substitute 
         TURN { MOVE(target, MOVE_BATON_PASS); SEND_OUT(target, 1); MOVE(user, MOVE_SPLASH); }
         TURN { MOVE(user, move, hit: TRUE, secondaryEffect: FALSE); MOVE(target, MOVE_CELEBRATE, WITH_RNG(RNG_FROZEN, B_POLISHED_MOVE_BALANCE ? 255 : FALSE)); }
     } SCENE {
-        ANIMATION(ANIM_TYPE_MOVE, move, user);
-        if (bypass && !B_POLISHED_MOVE_BALANCE) STATUS_ICON(target, none: TRUE);
-        else NOT STATUS_ICON(target, none: TRUE);
+        if (blocked) {
+            NONE_OF {
+                ANIMATION(ANIM_TYPE_MOVE, move, user);
+                STATUS_ICON(target, none: TRUE);
+            }
+        } else {
+            ANIMATION(ANIM_TYPE_MOVE, move, user);
+            if (bypass && !B_POLISHED_MOVE_BALANCE) STATUS_ICON(target, none: TRUE);
+            else NOT STATUS_ICON(target, none: TRUE);
+        }
     } THEN {
         EXPECT_EQ(target->status1, bypass && !B_POLISHED_MOVE_BALANCE ? STATUS1_NONE : STATUS1_FREEZE);
-        EXPECT_EQ(!!target->volatiles.substitute, (bypass && !B_POLISHED_MOVE_BALANCE) || !breaks);
+        EXPECT_EQ(!!target->volatiles.substitute, blocked || (bypass && !B_POLISHED_MOVE_BALANCE) || !breaks);
+        if (blocked) EXPECT_EQ((u32)target->volatiles.substituteHP, 100);
         if (bypass && !B_POLISHED_MOVE_BALANCE) EXPECT_LT(target->hp, 4000);
         // A broken doll permits Fire Spin's end-turn binding damage. The
         // initial hit still went into the doll, so the target stays frozen.

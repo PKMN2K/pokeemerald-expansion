@@ -1137,6 +1137,11 @@ u32 PolishedMagnitudeByte(void)
     return RandomUniform(RNG_MAGNITUDE, 0, 255);
 }
 
+u32 PolishedBindingTurns(void)
+{
+    return RandomUniform(RNG_WRAP, 4, 5);
+}
+
 u32 PolishedDamagePercent(void)
 {
     // WITH_RNG(RNG_DAMAGE_MODIFIER, n) specifies a reduction from maximum

@@ -2394,6 +2394,12 @@ bool32 UsesPolishedBattleRules(enum BattlerId battlerAtk, enum BattlerId battler
         && GetActiveGimmick(battlerDef) == GIMMICK_NONE;
 }
 
+bool32 IsPolishedBindingMove(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef)
+{
+    return (move == MOVE_WRAP || move == MOVE_FIRE_SPIN || move == MOVE_WHIRLPOOL)
+        && UsesPolishedBattleRules(battlerAtk, battlerDef);
+}
+
 bool32 IsPolishedBrickBreak(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef)
 {
     return move == MOVE_BRICK_BREAK && UsesPolishedBattleRules(battlerAtk, battlerDef);

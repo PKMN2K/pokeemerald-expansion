@@ -353,16 +353,28 @@ SINGLE_BATTLE_TEST("Polished binding does not apply through an existing Substitu
 {
     struct BattlePokemon *user = player, *target = opponent;
     enum Move move = MOVE_WRAP;
+    enum Ability ability = ABILITY_KEEN_EYE;
     for (u32 side = 0; side < 2; side++)
         for (u32 kind = 0; kind < ARRAY_COUNT(sSourceBindingMoves); kind++)
-            PARAMETRIZE { user = side ? opponent : player; target = side ? player : opponent; move = sSourceBindingMoves[kind]; }
+            for (u32 noGuard = 0; noGuard < 2; noGuard++)
+                PARAMETRIZE {
+                    user = side ? opponent : player;
+                    target = side ? player : opponent;
+                    move = sSourceBindingMoves[kind];
+                    ability = noGuard ? ABILITY_NO_GUARD : ABILITY_KEEN_EYE;
+                }
     GIVEN {
-        PLAYER(SPECIES_RATTATA) { Ability(ABILITY_KEEN_EYE); HP(720); MaxHP(720); Speed(target == player ? 100 : 50); }
-        OPPONENT(SPECIES_RATTATA) { Ability(ABILITY_KEEN_EYE); HP(720); MaxHP(720); Speed(target == opponent ? 100 : 50); }
+        PLAYER(SPECIES_RATTATA) { Ability(user == player ? ability : ABILITY_KEEN_EYE); HP(720); MaxHP(720); Speed(target == player ? 100 : 50); }
+        OPPONENT(SPECIES_RATTATA) { Ability(user == opponent ? ability : ABILITY_KEEN_EYE); HP(720); MaxHP(720); Speed(target == opponent ? 100 : 50); }
     } WHEN {
         TURN { MOVE(target, MOVE_SUBSTITUTE); MOVE(user, move, hit: TRUE); }
+    } SCENE {
+        if (B_POLISHED_MOVE_BALANCE) NOT SUB_HIT(target);
+        else SUB_HIT(target);
     } THEN {
         EXPECT_EQ((u32)target->volatiles.substitute, TRUE);
+        if (B_POLISHED_MOVE_BALANCE) EXPECT_EQ((u32)target->volatiles.substituteHP, 180);
+        else EXPECT_LT((u32)target->volatiles.substituteHP, 180);
         EXPECT_EQ((u32)target->volatiles.wrapped, FALSE);
     }
 }

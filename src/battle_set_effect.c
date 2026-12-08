@@ -344,15 +344,12 @@ static void HandleSetEffectWrap(struct BattleCalcValues *cv, struct SetEffect *s
     else
     {
         enum HoldEffect holdEffect = GetBattlerHoldEffect(cv->battlerAtk);
-        if (B_POLISHED_MOVE_BALANCE
-         && (cv->move == MOVE_WRAP || cv->move == MOVE_FIRE_SPIN || cv->move == MOVE_WHIRLPOOL)
-         && !IsDoubleBattle()
-         && GetActiveGimmick(cv->battlerAtk) == GIMMICK_NONE
-         && GetActiveGimmick(se->effectBattler) == GIMMICK_NONE)
+        if (IsPolishedBindingMove(cv->move, cv->battlerAtk, se->effectBattler))
         {
             // Source counts the release turn; native stores remaining damage ticks.
             // Keep that representation so existing cleanup and optional formats work.
-            gBattleMons[se->effectBattler].volatiles.wrapTurns = holdEffect == HOLD_EFFECT_GRIP_CLAW ? 6 : RandomUniform(RNG_WRAP, 4, 5) - 1;
+            u32 turns = holdEffect == HOLD_EFFECT_GRIP_CLAW ? 7 : PolishedBindingTurns();
+            gBattleMons[se->effectBattler].volatiles.wrapTurns = turns - 1;
             gBattleMons[se->effectBattler].volatiles.wrappedBindingBand = holdEffect == HOLD_EFFECT_BINDING_BAND;
         }
         else
