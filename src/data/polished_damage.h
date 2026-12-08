@@ -118,6 +118,7 @@ static const u8 sPolishedDamageMoves[MOVES_COUNT] = {
     [MOVE_ENERGY_BALL] = 1,
     [MOVE_AEROBLAST] = 1,
     [MOVE_SEED_BOMB] = 1,
+    [MOVE_REVERSAL] = 1,
     [MOVE_ASTONISH] = 1,
     [MOVE_ICE_SHARD] = 1,
     [MOVE_MACH_PUNCH] = 1,

@@ -33,6 +33,7 @@ import hit_abilities
 import post_hit_flinch
 import multihit_counts
 import critical_rolls
+import damage_rolls
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -85,7 +86,7 @@ DOMAIN_CHECKS = {
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
          'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json',
          'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json', 'multihit-counts/report.json',
-         'critical-rolls/report.json'],
+         'critical-rolls/report.json', 'damage-rolls/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -381,6 +382,8 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'damage-rolls':
+        damage_rolls.verify(data, rom_hash)
     if path.parent.name == 'critical-rolls':
         release = json.loads(critical_rolls.REFERENCE.read_text())
         if (release['source_commit'] != pin or release['rom_sha256'] != ROM_DIGEST or release['symbols_sha256'] != SYM_DIGEST

@@ -27,7 +27,7 @@ REPORTS = {
     'johto-actions': ['freeze-turns', 'attraction-paralysis', 'flinch-recharge', 'rampage'],
     'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration', 'critical-rolls'],
     'johto-effects': ['secondary-chance', 'hit-abilities'],
-    'johto-strikes': ['post-hit-flinch', 'multihit-counts'],
+    'johto-strikes': ['post-hit-flinch', 'multihit-counts', 'damage-rolls'],
 }
 FILENAMES = {
     '.': 'validation.json', 'new-bark': 'validation.json', 'moves-machines': 'moves-machines.json',

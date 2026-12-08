@@ -184,14 +184,20 @@ SINGLE_BATTLE_TEST("Polished core Leek follows source species and form eligibili
     SCENE { MESSAGE("A critical hit!"); }
 }
 
-SINGLE_BATTLE_TEST("Polished core zero-power Return cannot announce a critical hit")
+SINGLE_BATTLE_TEST("Polished core zero-power Return checks critical hits before the one HP floor")
 {
+    bool32 critical = FALSE;
+    PARAMETRIZE { critical = FALSE; }
+    PARAMETRIZE { critical = TRUE; }
     GIVEN {
         WITH_CONFIG(B_POLISHED_RETURN, TRUE);
         PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_SUPER_LUCK); Item(ITEM_SCOPE_LENS); Friendship(0); }
         OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); }
-    } WHEN { TURN { MOVE(player, MOVE_RETURN, WITH_RNG(RNG_CRITICAL_HIT, TRUE)); } }
-    SCENE { if (B_POLISHED_MOVE_BALANCE) NOT MESSAGE("A critical hit!"); else MESSAGE("A critical hit!"); }
+    } WHEN { TURN { MOVE(player, MOVE_RETURN, WITH_RNG(RNG_CRITICAL_HIT, critical)); } }
+    SCENE {
+        HP_BAR(opponent, damage: 1);
+        if (critical) MESSAGE("A critical hit!"); else NOT MESSAGE("A critical hit!");
+    }
 }
 
 SINGLE_BATTLE_TEST("Polished core Speed applies paralysis before weather abilities and held items")

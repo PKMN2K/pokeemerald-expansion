@@ -1103,6 +1103,13 @@ bool32 PolishedCriticalChance(u32 numerator)
     return numerator == 24 || RandomChance(RNG_CRITICAL_HIT, numerator, 24);
 }
 
+u32 PolishedDamagePercent(void)
+{
+    // WITH_RNG(RNG_DAMAGE_MODIFIER, n) specifies a reduction from maximum
+    // damage. The production replay supplies the original input bytes.
+    return 100 - RandomUniform(RNG_DAMAGE_MODIFIER, 0, 15);
+}
+
 u32 PolishedMultiHitSlot(bool32 loadedDice)
 {
     // Existing Loaded Dice tests specify the hit count instead of a slot.

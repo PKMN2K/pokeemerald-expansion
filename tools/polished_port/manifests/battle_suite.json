@@ -40789,7 +40789,7 @@
       "path": "test/battle/polished_battle_core.c"
     },
     {
-      "name": "Polished core zero-power Return cannot announce a critical hit",
+      "name": "Polished core zero-power Return checks critical hits before the one HP floor",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/polished_battle_core.c"
     },
@@ -43607,6 +43607,10 @@
     {
       "manifest": "tools/polished_port/manifests/contact_volatile.json",
       "sha256": "4d67a7221bd7cf7bbe761127d185ddc949542ed182d732c1d13f4330c315d78f"
+    },
+    {
+      "manifest": "tools/polished_port/manifests/damage_pipeline.json",
+      "sha256": "870611a8b458766cff1c038f9f564c330916b3f67f025995a7c1998e16114480"
     },
     {
       "manifest": "tools/polished_port/manifests/multihit.json",

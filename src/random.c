@@ -119,6 +119,17 @@ __attribute__((weak)) bool32 PolishedCriticalChance(u32 numerator)
     return PolishedRandomRange(24) < numerator;
 }
 
+__attribute__((weak)) u32 PolishedDamagePercent(void)
+{
+    // BattleRandomRange adds 16 until the byte overflows, then subtracts
+    // 16. Even for a power of two, its cutoff is 240, not 256.
+    u32 roll;
+    do
+        roll = Random() & 0xff;
+    while (roll >= 240);
+    return 85 + roll % 16;
+}
+
 __attribute__((weak)) u32 PolishedMultiHitSlot(bool32 loadedDice)
 {
     // BattleCommand_startloop uses a raw low bit for Loaded Dice. Only

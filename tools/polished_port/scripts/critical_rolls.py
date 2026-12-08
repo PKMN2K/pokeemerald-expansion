@@ -21,6 +21,7 @@ class Trial(NamedTuple):
     setup: str
     byte: int
     affection: bool = False
+    variation: int | None = None
 
     @property
     def focus(self):

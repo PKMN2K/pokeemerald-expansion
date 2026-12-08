@@ -120,6 +120,7 @@
     "MOVE_ENERGY_BALL",
     "MOVE_AEROBLAST",
     "MOVE_SEED_BOMB",
+    "MOVE_REVERSAL",
     "MOVE_ASTONISH",
     "MOVE_ICE_SHARD",
     "MOVE_MACH_PUNCH",
@@ -266,6 +267,18 @@
     "call GetOpponentItem",
     "call DamagePass3"
   ],
+  "damage_variation": {
+    "moves": 168,
+    "no_variation": [
+      "MOVE_REVERSAL"
+    ],
+    "minimum_damage": 2,
+    "byte_limit": 240,
+    "first_percent": 85,
+    "slots": 16,
+    "divisor": 100,
+    "release_replay": "fixtures/battle_logic/damage_rolls.json"
+  },
   "limits": [
     "Arithmetic coverage does not establish all move branches, damage event order, or exact RNG stream.",
     "Dynamic powers and Future Sight use the separately authenticated dynamic_damage contracts.",

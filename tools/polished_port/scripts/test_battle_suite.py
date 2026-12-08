@@ -7,6 +7,7 @@ import json
 import unittest
 
 import build_battle_suite as suite
+import damage_rolls
 import run_attack_suite as execution
 
 
@@ -63,6 +64,20 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_damage_rolls_require_the_release_turns_and_current_rom(self):
+        groups = json.loads(damage_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(group['turns'] for group in groups.values()), 2316)
+        report = dict(source_commit=damage_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        damage_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            damage_rolls.verify(report, 'b' * 64)
+        for group, field, value in (('player_SCRATCH_normal', 'turns', 255), ('trainer_strikes', 'sha256', '0' * 64),
+                                    ('player_controls', 'samples', {})):
+            changed = copy.deepcopy(report)
+            changed['groups'][group][field] = value
+            with self.subTest(group=group), self.assertRaises(ValueError):
+                damage_rolls.verify(changed, 'a' * 64)
 
     def test_passing_regressions_do_not_close_unverified_behavior(self):
         candidate = copy.deepcopy(self.report)

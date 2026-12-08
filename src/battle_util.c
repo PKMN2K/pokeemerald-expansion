@@ -6902,6 +6902,8 @@ static inline u32 CalcMoveBasePower(struct DamageContext *ctx)
         basePower = gBattleMons[battlerAtk].hp * basePower / gBattleMons[battlerAtk].maxHP;
         break;
     case EFFECT_FLAIL:
+        if (B_POLISHED_MOVE_BALANCE && ctx->polishedDamage && move == MOVE_REVERSAL)
+            return PolishedReversalPower(gBattleMons[battlerAtk].hp, gBattleMons[battlerAtk].maxHP);
         hpFraction = GetScaledHPFraction(gBattleMons[battlerAtk].hp, gBattleMons[battlerAtk].maxHP, 48);
         for (i = 0; i < sizeof(sFlailHpScaleToPowerTable); i += 2)
         {
@@ -8409,8 +8411,10 @@ static NOINLINE s32 DoPolishedMoveDamageCalcVars(struct DamageContext *ctx)
     s32 dmg = PolishedDamageBeforeRoll(ctx, CalcMoveBasePower(ctx));
     if (!ctx->randomFactor)
         return dmg;
-    if (dmg > 1)
-        dmg = dmg * (100 - RandomUniform(RNG_DAMAGE_MODIFIER, 0, 15)) / 100;
+    // Reversal's constantdamage calls damagecalc, then jumps straight
+    // from stab to moveanim without damagevariation.
+    if (ctx->move != MOVE_REVERSAL)
+        dmg = PolishedDamageVariation(dmg);
     return PolishedDamageAfterRoll(ctx, dmg);
 }
 
@@ -8841,19 +8845,28 @@ static bool32 RollPolishedCritical(struct DamageContext *ctx, u32 stage)
     return PolishedCriticalChance(numerator);
 }
 
-void ConsumePolishedMissedCriticalRoll(struct DamageContext *ctx)
+void ConsumePolishedMissedDamageRolls(struct DamageContext *ctx)
 {
-    // The release records a miss in checkhit but still executes critical
-    // before failuretext. Discard the result without setting hit flags,
-    // revealing armor, or awarding a critical toward evolution.
-    if (!UsesPolishedCriticalRules(ctx) || IsPolishedZeroPowerReturn(ctx)
-     || (ctx->move != MOVE_REVERSAL && !UsesPolishedDamageRules(ctx)))
+    // checkhit records a miss, but failuretext runs after critical, stab
+    // and damagevariation. Keep the rolls without announcing a hit, showing
+    // an ability, awarding evolution credit or changing the move's power.
+    if (!UsesPolishedCriticalRules(ctx) || !UsesPolishedDamageRules(ctx))
         return;
 
     ctx->updateFlags = FALSE;
+    ctx->runScript = FALSE;
     s32 stage = CalcCritChanceStageForRules(ctx, TRUE);
-    if (stage >= 0)
-        RollPolishedCritical(ctx, stage);
+    ctx->isCrit = stage >= 0 && RollPolishedCritical(ctx, stage);
+
+    // An immune target has zero damage even if Protect already stopped the hit.
+    ctx->typeEffectivenessModifier = CalcTypeEffectivenessMultiplier(ctx);
+    if (ctx->typeEffectivenessModifier == UQ_4_12(0.0) || ctx->move == MOVE_REVERSAL)
+        return;
+
+    u32 savedPower = gBattleMovePower;
+    ctx->polishedDamage = TRUE;
+    PolishedDamageVariation(PolishedDamageBeforeRoll(ctx, CalcMoveBasePower(ctx)));
+    gBattleMovePower = savedPower;
 }
 
 static bool32 IsCriticalHit(struct DamageContext *ctx)
@@ -8871,9 +8884,8 @@ static bool32 IsCriticalHit(struct DamageContext *ctx)
     s32 critChance = 0;
 
     bool32 sourceRules = UsesPolishedCriticalRules(ctx);
-    if (sourceRules && IsPolishedZeroPowerReturn(ctx))
-        return FALSE;
-
+    // Return's happinesspower runs after critical. Even a zero-power
+    // result keeps its critical roll and the subsequent one-HP floor.
     if (!sourceRules && GetConfig(B_CRIT_CHANCE) == GEN_1)
         critChance = CalcCritChanceStageGen1(ctx);
     else

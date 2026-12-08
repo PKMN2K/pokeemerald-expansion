@@ -2526,7 +2526,7 @@ static bool32 PolishedPriorityWouldBlock(struct BattleCalcValues *cv, s32 priori
     return cv->abilities[cv->battlerDef] == ABILITY_SOUNDPROOF && IsSoundMove(cv->move);
 }
 
-static void PolishedMissedCritical(struct BattleCalcValues *cv)
+static void PolishedMissedDamageRolls(struct BattleCalcValues *cv)
 {
     // checkpriority can end the script before critical, even after Protect.
     if (!B_POLISHED_MOVE_BALANCE || IsBattleMoveStatus(cv->move)
@@ -2535,7 +2535,7 @@ static void PolishedMissedCritical(struct BattleCalcValues *cv)
 
     struct DamageContext ctx = {0};
     SetDamageContextValues(&ctx, cv);
-    ConsumePolishedMissedCriticalRoll(&ctx);
+    ConsumePolishedMissedDamageRolls(&ctx);
 }
 
 static enum CancelerResult PolishedAccuracyFailure(struct BattleCalcValues *cv)
@@ -2600,7 +2600,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 && UsesPolishedRoarHitRules(cv);
             if (sourceRoarMisses || !CanBreakThroughSemiInvulnerablity(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->abilities[cv->battlerDef], cv->move))
             {
-                PolishedMissedCritical(cv);
+                PolishedMissedDamageRolls(cv);
                 if (POLISHED_JOHTO_DEMO)
                     gBattleStruct->polishedAiForcedMiss = gBattleMons[cv->battlerDef].volatiles.semiInvulnerable == STATE_ON_AIR
                                                        || gBattleMons[cv->battlerDef].volatiles.semiInvulnerable == STATE_UNDERGROUND;
@@ -2648,7 +2648,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
               && gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL
               && UsesPolishedRoarHitRules(cv)) || IsBattlerProtected(cv))
             {
-                PolishedMissedCritical(cv);
+                PolishedMissedDamageRolls(cv);
                 if (POLISHED_JOHTO_DEMO)
                     gBattleStruct->polishedAiForcedMiss = TRUE;
                 SetOrClearRageVolatile();
@@ -2855,7 +2855,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             }
             else if (ctx.typeEffectivenessModifier == UQ_4_12(0.0))
             {
-                PolishedMissedCritical(cv);
+                PolishedMissedDamageRolls(cv);
                 TryInitializeTrainerSlideMonUnaffected(cv->battlerDef, cv->battlerAtk);
                 gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
                 gBattleStruct->moveResultFlags[cv->battlerDef] = MOVE_RESULT_FAILED;
@@ -3153,7 +3153,7 @@ static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
 
         if (DoesMoveMissTarget(cv))
         {
-            PolishedMissedCritical(cv);
+            PolishedMissedDamageRolls(cv);
             gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_MISSED;
 
             if (cv->holdEffects[cv->battlerAtk] == HOLD_EFFECT_BLUNDER_POLICY

@@ -500,6 +500,16 @@ The [1,652 release turns](fixtures/battle_logic/critical_rolls.json) include all
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --critical-rolls` and replay with `test_critical_rolls_emulator.py` using the Johto driver. Suite 3 requires a matching report for the current demo ROM.
 
+### Damage variation and HP loss
+
+[The release damage command](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1894-L1946) leaves zero and one damage alone. Otherwise, [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L255) adds 16 until the byte wraps, then subtracts 16. That gives a cutoff of 240. The game discards bytes 240 through 255, adds 85 to the accepted byte's remainder modulo 16 and rounds the percentage calculation down. A new roll follows each strike's critical check. Protect and ordinary misses can discard both rolls. A type immunity sets damage to zero before variation.
+
+The script audit finds 168 moves with `damagevariation`. [Reversal](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L1480-L1496) calculates power from HP and allows critical damage, but skips both variation and `criticaltext`. It awards no critical-hit evolution credit. [Return](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L1698-L1717) checks for a critical hit before calculating power from happiness. A zero-power Return that connects can still announce a critical and earn credit while dealing one HP. This release observation supersedes the earlier zero-power Return expectation in the Suite 2 test catalog.
+
+The [2,316 release turns](fixtures/battle_logic/damage_rolls.json) cover 23 moves in trainer singles. Scratch and Dragon Pulse exercise every first byte with and without a critical hit on both sides. The other turns include all seven multi-hit attacks, all five fixed or level/HP-based attacks that use `constantdamage` without a critical check, every Reversal power boundary at 150 max HP, Substitute, missed attacks, and damage of 254, 256 and 258. The comparison checks the order of critical and variation draws, retries, integer damage before and after variation, damage applied per strike, HP and PP changes, messages and evolution credit. These controlled inputs leave the complete battle RNG stream, animation timing and other move-specific interactions open.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --damage-rolls`. Replay with `test_critical_rolls_emulator.py --damage-rolls` using the Johto driver. The strikes job supplies the required Suite 3 report. Scripted battle tests continue to specify a reduction from maximum damage with `RNG_DAMAGE_MODIFIER`. The production emulator probe drives the actual sampler with known bytes.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

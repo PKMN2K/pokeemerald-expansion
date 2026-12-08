@@ -467,6 +467,12 @@ u16 PolishedTrainerDamageBeforeRoll(struct DamageContext *ctx, bool32 ateBoost)
 }
 #endif
 
+u32 PolishedDamageVariation(u32 damage)
+{
+    // BattleCommand_damagevariation returns before sampling for 0 or 1.
+    return damage < 2 ? damage : damage * PolishedDamagePercent() / 100;
+}
+
 u32 PolishedDamageAfterRoll(struct DamageContext *ctx, u32 damage)
 {
     enum BattlerId d = ctx->battlerDef;

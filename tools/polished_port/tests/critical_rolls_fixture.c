@@ -17,6 +17,13 @@
 #include "tools/polished_port/tests/controlled_rng.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
+struct VariationTrial
+{
+    u8 attack, defense, userType, targetType, hp;
+    u16 targetHP;
+    u8 first[5], second[5];
+};
+
 struct CriticalTrial
 {
     enum Move move;
@@ -24,6 +31,7 @@ struct CriticalTrial
     enum Item item;
     u8 first[5], second[5], friendship;
     bool8 trainer, affection, focus, protect, immune, flinch, substitute, accuracy, flying, underground;
+    struct VariationTrial variation;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -37,6 +45,11 @@ EWRAM_DATA volatile u8 gCritErrors = 0, gCritComplete = 0;
 EWRAM_DATA volatile u8 gCritDraws = 0, gCritEvents[5][6] = {};
 EWRAM_DATA volatile u8 gCritStrikes = 0, gCritFlags[5] = {}, gCritMessages = 0;
 EWRAM_DATA volatile u8 gCritHit = 0, gCritCounter = 0, gCritActorPP = 0, gCritTargetPP = 0;
+
+EWRAM_DATA volatile u8 gCritRolls = 0, gCritVariation[5][9] = {};
+EWRAM_DATA volatile u16 gCritDamage[5] = {};
+EWRAM_DATA volatile u16 gCritTargetLoss = 0;
+EWRAM_DATA volatile u8 gCritSubLoss = 0;
 
 // Isolate the critical command following an ordinary Stone Edge miss.
 u32 __real_RandomWeightedArray(enum RandomTag tag, u32 sum, u32 n, const u16 *weights);
@@ -77,6 +90,46 @@ bool32 __wrap_PolishedCriticalChance(u32 numerator)
     return event[1];
 }
 
+// Capture the real sampler, its position relative to critical and the
+// values on each side of integer rounding, including discarded attacks.
+u32 __real_PolishedDamageVariation(u32 damage);
+u32 __wrap_PolishedDamageVariation(u32 damage)
+{
+    if (!sTrial || !sSeen || !sTrial->variation.attack)
+        return __real_PolishedDamageVariation(damage);
+    u32 n = gCritRolls;
+    if (n >= ARRAY_COUNT(gCritVariation) || gBattlerAttacker != sActor || gCurrentMove != sTrial->move)
+    {
+        gCritErrors++;
+        return __real_PolishedDamageVariation(damage);
+    }
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    rng_value_t ambient = gRngValue;
+    rng_value_t expected = ControlledSeed(sTrial->variation.first[n], sTrial->variation.second[n]);
+    gRngValue = expected;
+    u32 result = __real_PolishedDamageVariation(damage);
+    if (damage < 2)
+    {
+        if (result != damage || memcmp(&expected, &gRngValue, sizeof(expected)))
+            gCritErrors++;
+        gRngValue = ambient;
+    }
+    else
+    {
+        volatile u8 *event = gCritVariation[n];
+        event[0] = gCritDraws;
+        event[1] = damage;
+        event[2] = damage >> 8;
+        event[3] = result;
+        event[4] = result >> 8;
+        event[5] = RecordDraws(expected, ambient, &event[6], &gCritErrors);
+        gCritRolls++;
+    }
+    REG_IME = ime;
+    return result;
+}
+
 s32 __real_CalculateMoveDamage(struct DamageContext *ctx);
 s32 __wrap_CalculateMoveDamage(struct DamageContext *ctx)
 {
@@ -87,7 +140,10 @@ s32 __wrap_CalculateMoveDamage(struct DamageContext *ctx)
          || ctx->isCrit != gSpecialStatuses[ctx->battlerDef].criticalHit)
             gCritErrors++;
         else
+        {
+            gCritDamage[gCritStrikes] = damage;
             gCritFlags[gCritStrikes++] = ctx->isCrit;
+        }
     }
     return damage;
 }
@@ -105,8 +161,23 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
         {
             enum BattlerId target = GetOppositeBattler(sActor);
             struct BattlePokemon *mon = &gBattleMons[target];
+            const struct VariationTrial *v = &sTrial->variation;
+            if (v->attack)
+            {
+                struct BattlePokemon *user = &gBattleMons[sActor];
+                user->attack = user->spAttack = v->attack;
+                mon->defense = mon->spDefense = v->defense;
+                user->types[0] = user->types[1] = v->userType;
+                mon->types[0] = mon->types[1] = v->targetType;
+                user->hp = v->hp;
+                user->maxHP = 150;
+                mon->hp = mon->maxHP = v->targetHP;
+                user->statStages[STAT_ATK] = user->statStages[STAT_SPATK] = DEFAULT_STAT_STAGE;
+                mon->statStages[STAT_DEF] = mon->statStages[STAT_SPDEF] = DEFAULT_STAT_STAGE;
+            }
+            else
+                mon->types[0] = mon->types[1] = sTrial->immune ? TYPE_GHOST : TYPE_WATER;
             sTargetHP = mon->hp;
-            mon->types[0] = mon->types[1] = sTrial->immune ? TYPE_GHOST : TYPE_WATER;
             gBattleMons[sActor].statStages[STAT_ACC] = sTrial->accuracy ? DEFAULT_STAT_STAGE : MAX_STAT_STAGE;
             if (sTrial->flying)
                 mon->volatiles.semiInvulnerable = STATE_ON_AIR;
@@ -155,6 +226,8 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             if (sSeen != 3 || !target->hp || gBattlerPartyIndexes[B_BATTLER_1] != 0)
                 gCritErrors++;
             gCritHit = target->hp < sTargetHP ? 0 : target->volatiles.substitute && target->volatiles.substituteHP < 100 ? 1 : 2;
+            gCritTargetLoss = sTargetHP - target->hp;
+            gCritSubLoss = sTrial->substitute ? 100 - target->volatiles.substituteHP : 0;
             gCritCounter = gPartyCriticalHits[0];
             gCritActorPP = actor->pp[0];
             gCritTargetPP = target->pp[0];

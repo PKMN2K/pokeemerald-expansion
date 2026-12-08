@@ -1293,7 +1293,10 @@ static void Cmd_critmessage(void)
 
     if (gBattleControllerExecFlags == 0)
     {
-        if (gSpecialStatuses[gBattlerTarget].criticalHit && !IsBattlerUnaffectedByMove(gBattlerTarget))
+        // Reversal uses critical for damage but its release script omits
+        // criticaltext, which also owns the evolution counter.
+        if (gSpecialStatuses[gBattlerTarget].criticalHit && !IsBattlerUnaffectedByMove(gBattlerTarget)
+         && !(gCurrentMove == MOVE_REVERSAL && B_POLISHED_MOVE_BALANCE && UsesPolishedActionRules(gCurrentMove)))
         {
             // Source BattleCommand_criticaltext counts landed critical hits,
             // not prospective damage rolls against an immune target.

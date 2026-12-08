@@ -43,13 +43,34 @@ def build():
     assert 'cp HELD_METAL_POWDER' in effect and 'MON_SPECIES\n\tcall OpponentPartyAttr' in effect
     out = ['/* Generated from the pinned default Polished Crystal release. */',
            'static const u8 sPolishedDamageMoves[MOVES_COUNT] = {']
-    active, deferred = [], []
+    variation = effect.split('BattleCommand_damagevariation:', 1)[1].split('BattleCommand_checkhit:', 1)[0]
+    assert 'cp 2\n\tret c' in variation and 'ld a, 16\n\tcall BattleRandomRange\n\tadd 85' in variation
+    assert 'ld a, 100\n\tldh [hDivisor], a' in variation
+    sampler = files['home/random.asm'].split('BattleRandomRange::', 1)[1]
+    assert 'add b\n\tjr nc, .loop\n\tsub b\n\tld c, a' in sampler
+    assert 'call BattleRandom\n\tcp c\n\tjr nc, .loop2' in sampler
+    constant = effect.split('BattleCommand_constantdamage:', 1)[1].split('UserKnowsMove:', 1)[0]
+    assert 'cp EFFECT_REVERSAL\n\tjr z, .reversal' in constant
+    assert 'call BattleCommand_damagestats\n\tcall BattleCommand_damagecalc' in constant
+    active, deferred, varied = [], [], []
     for m in moves:
         c = scripts[m['source_effect']]['commands']
-        if 'damagecalc' in c:
+        assert ('damagecalc' in c) == ('damagevariation' in c)
+        if 'damagevariation' in c:
+            assert c.count('damagevariation') == 1
+            assert c.index('critical') < c.index('damagecalc') < c.index('stab') < c.index('damagevariation') < c.index('failuretext')
+            varied.append(m['target_move'])
+        if m['source_move'] == 'REVERSAL':
+            assert c[c.index('critical'):c.index('failuretext')] == ['critical', 'constantdamage', 'stab', 'moveanim']
+            assert 'criticaltext' not in c and 'damagevariation' not in c
+        if m['source_move'] == 'RETURN':
+            assert c.index('critical') < c.index('happinesspower') < c.index('damagecalc')
+            assert c.index('applydamage') < c.index('criticaltext')
+        if 'damagecalc' in c or m['source_move'] == 'REVERSAL':
             active.append(m['target_move'])
             out.append(f'    [{m["target_move"]}] = 1,')
     out += ['};', 'static const u8 sPolishedDamageFlags[MOVES_COUNT] = {']
+    assert len(varied) == 168 and set(active) - set(varied) == {'MOVE_REVERSAL'}
     flags = {}
     for filename, flag in [('punching_moves', 1), ('launcher_moves', 2), ('slicing_moves', 4)]:
         for name in re.findall(r'^\s*db ([A-Z][A-Z_]+)', files[f'data/moves/{filename}.asm'], re.M):
@@ -72,6 +93,9 @@ def build():
     manifest = dict(source_commit=archive.source.PIN, source_variant='default release; FAITHFUL undefined',
                     damage_pipeline_moves=active, deferred_damage_pipeline_moves=deferred,
                     source_move_flags=flags, damage_order=order,
+                    damage_variation=dict(moves=len(varied), no_variation=['MOVE_REVERSAL'], minimum_damage=2,
+                                          byte_limit=240, first_percent=85, slots=16, divisor=100,
+                                          release_replay='fixtures/battle_logic/damage_rolls.json'),
                     limits=['Arithmetic coverage does not establish all move branches, damage event order, or exact RNG stream.',
                             'Dynamic powers and Future Sight use the separately authenticated dynamic_damage contracts.',
                             'Optional moves, abilities, damage items, terrain, gimmicks and doubles keep native calculation.',
