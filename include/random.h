@@ -333,6 +333,7 @@ bool32 PolishedFocusBandActivates(void);
 bool32 PolishedAffectionEvades(void);
 bool32 PolishedAccuracyChance(u32 accuracy);
 bool32 PolishedCriticalChance(u32 numerator);
+u32 PolishedMagnitudeByte(void);
 u32 PolishedDamagePercent(void);
 u32 PolishedMultiHitSlot(bool32 loadedDice);
 bool32 PolishedHitAbilityChance(enum RandomTag tag);

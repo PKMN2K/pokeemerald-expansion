@@ -541,6 +541,16 @@ The [release recording](fixtures/battle_logic/survival_rolls.json) covers 2,686 
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --survival-rolls`. Replay with `test_survival_rolls_emulator.py` and the Johto driver. Each byte sweep reuses the initial battle state and accepts a different seed before player input. The probe carries one controlled stream through all survival checks on both strikes. Unrelated random calls and the timing of messages and animations remain separate work.
 
+### Magnitude strength and strike order
+
+The [release script](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L1743-L1765) checks the target, accuracy and critical chance before [announcing Magnitude](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/move_effects/magnitude.asm). The [power table](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/magnitude_power.asm) uses one byte. Its inclusive upper bounds are 13, 38, 89, 166, 217, 242 and 255 for Magnitudes 4 through 10. Their powers are 10, 30, 50, 70, 90, 110 and 150.
+
+A flinch prevents the announcement and costs no PP. A miss, protection or immunity still allows the announcement without awarding a critical hit. An underground target takes double damage after variation. [Parental Bond](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L3388-L3412) repeats the critical check and strength selection for the second strike. Each strike rolls damage variation when its damage reaches at least 2. The pair spends one PP and shares one accuracy check.
+
+The [1,152 recorded turns](fixtures/battle_logic/magnitude_rolls.json) cover every strength byte for normal and critical hits on both sides, plus 128 controls. These include accuracy boundaries and retries, flinching, Protect, Fly, Dig, immunities, Mold Breaker, Battle Armor, No Guard, type effectiveness, Substitute and Parental Bond. In `player_controls/bond_0`, the first strike announces Magnitude 4 and takes 4 HP. The second announces Magnitude 10, scores a critical hit and takes 20 HP.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --magnitude-rolls`. Replay with `test_critical_rolls_emulator.py --magnitude-rolls --driver DRIVER --output OUTPUT`. The Johto pivots job supplies the required report. The replay compares controlled draws, announcements, damage, critical credit, HP and PP. The full battle random sequence and exact text and animation timing remain open.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

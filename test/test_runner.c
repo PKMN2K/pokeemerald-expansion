@@ -1132,6 +1132,11 @@ bool32 PolishedCriticalChance(u32 numerator)
     return numerator == 24 || RandomChance(RNG_CRITICAL_HIT, numerator, 24);
 }
 
+u32 PolishedMagnitudeByte(void)
+{
+    return RandomUniform(RNG_MAGNITUDE, 0, 255);
+}
+
 u32 PolishedDamagePercent(void)
 {
     // WITH_RNG(RNG_DAMAGE_MODIFIER, n) specifies a reduction from maximum

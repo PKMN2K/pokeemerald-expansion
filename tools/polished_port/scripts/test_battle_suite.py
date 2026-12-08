@@ -11,6 +11,7 @@ import accuracy_rolls
 import protect_rolls
 import survival_rolls
 import damage_rolls
+import magnitude_rolls
 import run_attack_suite as execution
 
 
@@ -67,6 +68,32 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_magnitude_requires_release_power_order_and_both_sides(self):
+        groups = json.loads(magnitude_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(g['turns'] for g in groups.values()), 1152)
+        self.assertEqual(sum(g['announcements'] for g in groups.values()), 1152)
+        report = dict(source_commit=magnitude_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        magnitude_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            magnitude_rolls.verify(report, 'b' * 64)
+        for prefix in ('player_', 'trainer_'):
+            normal = groups[prefix + 'normal']['samples']
+            self.assertEqual([normal[key]['magnitude'][0][3:] for key in ('13', '14', '242', '243')],
+                             [[10, 4], [30, 5], [110, 9], [150, 10]])
+            controls = groups[prefix + 'controls']['samples']
+            self.assertEqual(controls['bond_0']['magnitude'], [[1, 1, 0, 10, 4], [1, 2, 255, 150, 10]])
+            self.assertFalse(controls['flinch_255']['magnitude'])
+            self.assertFalse(controls['miss_90']['damage'])
+            self.assertEqual(controls['miss_90']['magnitude'], [[1, 1, 90, 70, 7]])
+            changed = copy.deepcopy(report)
+            changed['groups'][prefix + 'controls']['samples']['bond_0']['magnitude'].pop()
+            with self.assertRaises(ValueError):
+                magnitude_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            del changed['groups'][prefix + 'critical']
+            with self.assertRaises(ValueError):
+                magnitude_rolls.verify(changed, 'a' * 64)
 
     def test_survival_checks_require_both_sides_all_bytes_and_the_current_rom(self):
         groups = json.loads(survival_rolls.REFERENCE.read_text())['groups']

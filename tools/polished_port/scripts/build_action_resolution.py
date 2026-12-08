@@ -1299,6 +1299,32 @@ def validate_incoming_thaw_posthit_source(files, moves, effects):
     assert 'BattleCommand_burntarget' not in tri_attack
 
 
+MAGNITUDE_PATH = 'data/moves/magnitude_power.asm'
+MAGNITUDE_BLOB = 'c56531edcf9da4334d415e3342976eaa02214f9b'
+
+
+def magnitude_table():
+    raw = (ROOT/'tools/polished_port/fixtures/battle_logic/magnitude_power.asm').read_bytes()
+    assert source.git_hash('blob', raw) == MAGNITUDE_BLOB, 'Expected v3.2.3 MagnitudePower'
+    rows = [tuple(map(int, line[3:].split(','))) for line in source.source.default_lines(raw.decode())
+            if line.startswith('db ')]
+    assert [level for _, _, level in rows] == list(range(4, 11))
+    assert rows[-1][0] == 255 and all(a[0] < b[0] for a, b in zip(rows, rows[1:]))
+    return rows
+
+
+def validate_magnitude_source(files, effects):
+    ordered('\n'.join(effects['EFFECT_MAGNITUDE']['commands']),
+            ['hastarget', 'checkhit', 'checkpriority', 'critical', 'damagestats', 'getmagnitude',
+             'damagecalc', 'stab', 'damagevariation', 'doubleundergrounddamage', 'moveanim',
+             'failuretext', 'applydamage', 'criticaltext', 'postfainteffects', 'posthiteffects'])
+    command = files['engine/battle/move_effects/magnitude.asm']['text']
+    ordered(command, ['call BattleRandom\n\tld b, a', 'ld hl, MagnitudePower', '.loop\n',
+                      'ld a, [hli]', 'cp b\n\tjr nc, .ok', 'inc hl\n\tinc hl', 'jr .loop',
+                      '.ok\n', 'ld d, [hl]', 'inc hl', 'ld a, [hl]', 'ld [wTypeMatchup], a',
+                      'ld hl, MagnitudeText', 'call StdBattleTextbox', f'INCLUDE "{MAGNITUDE_PATH}"'])
+
+
 def build():
     files = source.authenticated_sources()
     validate_source(files)
@@ -1314,6 +1340,7 @@ def build():
     validate_ability_survival_source(files)
     validate_status_pp_cleanup_source(files)
     move_files, moves, effects = attacks.inventory()
+    validate_magnitude_source(files, effects)
     validate_closure_followup_source(files, effects)
     validate_identity_cancellation_source(files)
     validate_medicine_crash_source(files)
@@ -1368,6 +1395,7 @@ def build():
     paths += ['data/battle/critical_hit_chances.asm', 'engine/battle/move_effects/perish_song.asm', 'engine/battle/move_effects/tri_attack.asm', 'engine/battle/ai/items.asm']
     paths += ['engine/battle/move_effects/leech_seed.asm', 'engine/battle/move_effects/pain_split.asm', 'engine/battle/move_effects/sucker_punch.asm']
     paths += ['engine/battle/move_effects/false_swipe.asm', 'engine/battle/move_effects/future_sight.asm']
+    paths.append('engine/battle/move_effects/magnitude.asm')
     report = dict(source_commit=source.source.PIN, source_variant='default; FAITHFUL undefined', suite=2,
         complete_behavior_parity=False,
         source_anchors={p: files[p]['sha'] if p in files else source.git_hash('blob', move_files[p].encode()) for p in paths},
@@ -1375,6 +1403,7 @@ def build():
             postfaint_effect_families=relevant,
             limitation='Command sequences authenticate coverage obligations; they do not certify untested conditional branches.'),
         contracts=[
+            'Magnitude reads one unrestricted byte after critical and announces the first level whose inclusive cutoff covers it. Misses and immunity still announce the level. Parental Bond rolls and announces a new strength on the second strike without another accuracy check.',
             'Weakness Policy belongs to supereffectivetext: 162 mapped moves reach it before post-faint/hit effects, seven ordinary multi-hit moves after hit effects, and 86 source moves have no such command. Future Sight setup exits before the checkpoint but its delayed impact reaches it. A living holder can activate after zero-damage False Swipe; ordinary damage admission is not a source condition. Positive increments are pending before later hit-ability Mirror Herb checks; an early capped attempt cannot be retried after a secondary stat change. Late hit effects terminate the move when the user faints, but early Explosion still reaches Policy with a fainted user.',
             'Leech Seed, Attract, Foresight, Supersonic, Confuse Ray, Sweet Kiss and Trick print ordinary late failure text directly, without the Blunder Policy helper. Their earlier checkpriority failure can still route an existing miss through that helper.',
             'Sing runs checkpowder before checkpriority: its Soundproof nullification overwrites an ordinary accuracy miss. Growl, Screech and Supersonic reach checkpriority directly, which preserves an earlier miss. Toxic and Thunder Wave establish type immunity before reflection without overwriting an existing miss; reflected ResetTurn retains that failure.',
@@ -1480,7 +1509,7 @@ def build():
         production_regression_files=['tools/polished_port/tests/shift_switch_fixture.c',
             'tools/polished_port/scripts/test_shift_switch_emulator.py',
             'tools/polished_port/scripts/test_battle_evolution_emulator.py'],
-        additional_regression_files=['test/battle/hold_effect/polished_weakness_policy.c', 'test/battle/move_effect/polished_stat_command_order.c', 'test/battle/ability/polished_magic_bounce_accuracy.c', 'test/battle/status1/polished_incoming_thaw.c', 'test/battle/move_effect/polished_post_hit.c', 'test/battle/polished_affection.c', 'test/battle/polished_category_option.c', 'test/battle/polished_self_hit_items.c', 'test/battle/polished_item_branch_closure.c', 'test/battle/item_effect/polished_medicine_closure.c', 'test/battle/ability/polished_entry_closure.c', 'test/battle/move_effect/polished_command_identity.c', 'test/battle/move_effect/polished_command_closure.c', 'test/battle/ability/cud_chew.c', 'test/battle/polished_damage_closure.c', 'test/battle/ability/polished_cud_chew.c', 'test/battle/ability/polished_hit_stat_abilities.c', 'test/battle/ability/polished_departure_abilities.c', 'test/battle/move_effect/polished_command_edges.c', 'test/battle/hold_effect/polished_leppa.c', 'test/battle/status1/polished_status_gates.c', 'test/battle/polished_cleanup_closure.c', 'test/battle/move_effect/polished_pay_day.c', 'test/battle/polished_action_boundaries.c', 'test/battle/polished_move_history.c', 'test/battle/polished_switch_closure.c', 'test/battle/ability/polished_endturn_abilities.c', 'test/battle/ability/polished_absorption.c', 'test/battle/hold_effect/polished_survival_items.c', 'test/battle/move_effect/polished_protect_chain.c', 'test/battle/polished_obedience.c', 'test/battle/ability/polished_entry_information.c', 'test/battle/item_effect/polished_x_items.c', 'test/battle/polished_persistence.c', 'test/battle/polished_choice.c', 'test/battle/polished_deferred_switch.c', 'test/battle/polished_entry_items.c', 'test/battle/polished_stat_items.c', 'test/battle/polished_mirror_ledger.c', 'test/battle/polished_berserk_gene.c', 'test/battle/move_effect/polished_sketch.c', 'test/battle/move_effect/polished_suite2_copy.c', 'test/battle/move_effect/polished_suite2_conversion.c', 'test/battle/move_effect/polished_suite2_items.c', 'test/battle/polished_suite2_boss.c', 'test/battle/polished_suite2_switching.c'],
+        additional_regression_files=['test/battle/move_effect/polished_magnitude.c', 'test/battle/hold_effect/polished_weakness_policy.c', 'test/battle/move_effect/polished_stat_command_order.c', 'test/battle/ability/polished_magic_bounce_accuracy.c', 'test/battle/status1/polished_incoming_thaw.c', 'test/battle/move_effect/polished_post_hit.c', 'test/battle/polished_affection.c', 'test/battle/polished_category_option.c', 'test/battle/polished_self_hit_items.c', 'test/battle/polished_item_branch_closure.c', 'test/battle/item_effect/polished_medicine_closure.c', 'test/battle/ability/polished_entry_closure.c', 'test/battle/move_effect/polished_command_identity.c', 'test/battle/move_effect/polished_command_closure.c', 'test/battle/ability/cud_chew.c', 'test/battle/polished_damage_closure.c', 'test/battle/ability/polished_cud_chew.c', 'test/battle/ability/polished_hit_stat_abilities.c', 'test/battle/ability/polished_departure_abilities.c', 'test/battle/move_effect/polished_command_edges.c', 'test/battle/hold_effect/polished_leppa.c', 'test/battle/status1/polished_status_gates.c', 'test/battle/polished_cleanup_closure.c', 'test/battle/move_effect/polished_pay_day.c', 'test/battle/polished_action_boundaries.c', 'test/battle/polished_move_history.c', 'test/battle/polished_switch_closure.c', 'test/battle/ability/polished_endturn_abilities.c', 'test/battle/ability/polished_absorption.c', 'test/battle/hold_effect/polished_survival_items.c', 'test/battle/move_effect/polished_protect_chain.c', 'test/battle/polished_obedience.c', 'test/battle/ability/polished_entry_information.c', 'test/battle/item_effect/polished_x_items.c', 'test/battle/polished_persistence.c', 'test/battle/polished_choice.c', 'test/battle/polished_deferred_switch.c', 'test/battle/polished_entry_items.c', 'test/battle/polished_stat_items.c', 'test/battle/polished_mirror_ledger.c', 'test/battle/polished_berserk_gene.c', 'test/battle/move_effect/polished_sketch.c', 'test/battle/move_effect/polished_suite2_copy.c', 'test/battle/move_effect/polished_suite2_conversion.c', 'test/battle/move_effect/polished_suite2_items.c', 'test/battle/polished_suite2_boss.c', 'test/battle/polished_suite2_switching.c'],
         implementation_review='tools/polished_port/SUITE2_CLOSURE_REVIEW.md',
         validation_record='tools/polished_port/SUITE2_VALIDATION.json',
         implementation_status='Suite 2 reconciled and locally validated with the explicit reachable Light Metal nontermination deviation',
@@ -1500,7 +1529,13 @@ def build():
         'static const u8 sPolishedWeaknessPolicyPhases[MOVES_COUNT] = {']
     entry += [f'    [{move}] = {phase},' for move, phase in policy_phases.items() if phase]
     entry += ['};', '']
+    report['source_anchors'][MAGNITUDE_PATH] = MAGNITUDE_BLOB
+    magnitude = ['// Generated by build_action_resolution.py from Polished Crystal v3.2.3 MagnitudePower.',
+                 'static const struct { u8 last, power, level; } sPolishedMagnitude[] =', '{']
+    magnitude.extend(f'    {{{last}, {power}, {level}}},' for last, power, level in magnitude_table())
+    magnitude.extend(['};', ''])
     return {MANIFEST: json.dumps(report, indent=2)+'\n',
+            ROOT/'src/data/polished_magnitude.h': '\n'.join(magnitude),
             ROOT/'src/data/polished_entry_abilities.h': '\n'.join(entry)}
 
 

@@ -8837,12 +8837,34 @@ s32 CalcCritChanceStageGen1(struct DamageContext *ctx)
 
 static bool32 RollPolishedCritical(struct DamageContext *ctx, u32 stage)
 {
+    if (ctx->move == MOVE_MAGNITUDE && gBattleStruct->polishedMagnitudePending)
+    {
+        gBattleStruct->polishedMagnitudePending = FALSE;
+        return gBattleStruct->polishedMagnitudeCritical;
+    }
     if (stage >= 3)
         return TRUE;
     u32 numerator = sPolishedCriticalNumerators[stage];
     if (GetPolishedAffectionLevel(ctx->battlerAtk) == 3)
         numerator *= 2;
     return PolishedCriticalChance(numerator);
+}
+
+// Magnitude announces its strength between critical and damagecalc. Save the
+// roll across the message, leaving credit and hit flags to the ordinary hit path.
+void PreparePolishedMagnitudeCritical(struct DamageContext *ctx)
+{
+    gBattleStruct->polishedMagnitudePending = FALSE;
+    if (!UsesPolishedCriticalRules(ctx))
+        return;
+
+    ctx->updateFlags = FALSE;
+    s32 stage = CalcCritChanceStageForRules(ctx, TRUE);
+    if (stage >= 0)
+    {
+        gBattleStruct->polishedMagnitudeCritical = RollPolishedCritical(ctx, stage);
+        gBattleStruct->polishedMagnitudePending = TRUE;
+    }
 }
 
 void ConsumePolishedMissedDamageRolls(struct DamageContext *ctx)

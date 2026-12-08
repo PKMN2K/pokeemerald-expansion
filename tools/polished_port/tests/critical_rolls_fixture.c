@@ -39,6 +39,7 @@ struct CriticalTrial
     bool8 trainer, affection, focus, protect, immune, flinch, substitute, accuracy, flying, underground;
     struct VariationTrial variation;
     struct HitTrial hit;
+    u8 magnitude[2];
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -60,6 +61,38 @@ EWRAM_DATA volatile u8 gCritSubLoss = 0;
 
 EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
 EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
+
+EWRAM_DATA volatile u8 gCritStrengths = 0, gCritAnnouncements = 0, gCritMagnitude[2][5] = {};
+
+u32 __real_PolishedMagnitudeByte(void);
+u32 __wrap_PolishedMagnitudeByte(void)
+{
+    if (!sTrial || !sSeen)
+        return __real_PolishedMagnitudeByte();
+
+    u32 n = gCritStrengths;
+    if (gCurrentMove != MOVE_MAGNITUDE || gBattlerAttacker != sActor
+     || n >= ARRAY_COUNT(gCritMagnitude) || n != gCritAnnouncements || n != gCritStrikes)
+    {
+        gCritErrors++;
+        return __real_PolishedMagnitudeByte();
+    }
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    rng_value_t ambient = gRngValue;
+    rng_value_t expected = ControlledSeed(sTrial->magnitude[n], 0);
+    gRngValue = expected;
+    u32 roll = __real_PolishedMagnitudeByte();
+    u8 bytes[3];
+    if (RecordDraws(expected, ambient, bytes, &gCritErrors) != 1 || roll != bytes[0])
+        gCritErrors++;
+    REG_IME = ime;
+    gCritMagnitude[n][0] = gCritHitChecks;
+    gCritMagnitude[n][1] = gCritDraws;
+    gCritMagnitude[n][2] = roll;
+    gCritStrengths++;
+    return roll;
+}
 
 bool32 __real_PolishedAffectionEvades(void);
 bool32 __real_PolishedAccuracyChance(u32 accuracy);
@@ -154,6 +187,8 @@ u32 __wrap_PolishedDamageVariation(u32 damage)
 {
     if (!sTrial || !sSeen || !sTrial->variation.attack)
         return __real_PolishedDamageVariation(damage);
+    if (sTrial->move == MOVE_MAGNITUDE && gCritAnnouncements != gCritStrikes + 1)
+        gCritErrors++;
     u32 n = gCritRolls;
     if (n >= ARRAY_COUNT(gCritVariation) || gBattlerAttacker != sActor || gCurrentMove != sTrial->move)
     {
@@ -264,6 +299,18 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
 void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId);
 void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId)
 {
+    if (sTrial && stringId == STRINGID_MAGNITUDESTRENGTH)
+    {
+        u32 n = gCritAnnouncements;
+        if (n >= ARRAY_COUNT(gCritMagnitude) || n >= gCritStrengths || n != gCritStrikes)
+            gCritErrors++;
+        else
+        {
+            gCritMagnitude[n][3] = gBattleStruct->magnitudeBasePower;
+            gCritMagnitude[n][4] = gBattleTextBuff1[4];
+            gCritAnnouncements++;
+        }
+    }
     if (sTrial && stringId == STRINGID_CRITICALHIT)
         gCritMessages++;
     __real_BtlController_EmitPrintString(battler, buffer, stringId);

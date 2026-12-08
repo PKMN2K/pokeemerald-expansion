@@ -37,6 +37,7 @@ import protect_rolls
 import survival_rolls
 import critical_rolls
 import damage_rolls
+import magnitude_rolls
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage
@@ -90,7 +91,7 @@ DOMAIN_CHECKS = {
          'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json',
          'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json', 'multihit-counts/report.json',
          'accuracy-rolls/report.json', 'protect-rolls/report.json', 'survival-rolls/report.json',
-         'critical-rolls/report.json', 'damage-rolls/report.json'],
+         'critical-rolls/report.json', 'damage-rolls/report.json', 'magnitude-rolls/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -386,6 +387,8 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'magnitude-rolls':
+        magnitude_rolls.verify(data, rom_hash)
     if path.parent.name == 'survival-rolls':
         survival_rolls.verify(data, rom_hash)
     if path.parent.name == 'protect-rolls':

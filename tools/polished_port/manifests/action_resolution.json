@@ -61,7 +61,9 @@
     "engine/battle/move_effects/pain_split.asm": "b9a55347643f33d5ad46e23f74f9bc4d6bba5ca9",
     "engine/battle/move_effects/sucker_punch.asm": "3a510d186effc694d4b49b10869519cccc63e248",
     "engine/battle/move_effects/false_swipe.asm": "32f00c117de6c3c28cb7f0f4afaca2ba05960ce3",
-    "engine/battle/move_effects/future_sight.asm": "b0867a54dd735342aec919cd7c5bd80662b56011"
+    "engine/battle/move_effects/future_sight.asm": "b0867a54dd735342aec919cd7c5bd80662b56011",
+    "engine/battle/move_effects/magnitude.asm": "a4e0b7cb4f863f8cf1f178aa254d9161a0290a71",
+    "data/moves/magnitude_power.asm": "c56531edcf9da4334d415e3342976eaa02214f9b"
   },
   "inventory": {
     "moves": 255,
@@ -267,6 +269,7 @@
     "limitation": "Command sequences authenticate coverage obligations; they do not certify untested conditional branches."
   },
   "contracts": [
+    "Magnitude reads one unrestricted byte after critical and announces the first level whose inclusive cutoff covers it. Misses and immunity still announce the level. Parental Bond rolls and announces a new strength on the second strike without another accuracy check.",
     "Weakness Policy belongs to supereffectivetext: 162 mapped moves reach it before post-faint/hit effects, seven ordinary multi-hit moves after hit effects, and 86 source moves have no such command. Future Sight setup exits before the checkpoint but its delayed impact reaches it. A living holder can activate after zero-damage False Swipe; ordinary damage admission is not a source condition. Positive increments are pending before later hit-ability Mirror Herb checks; an early capped attempt cannot be retried after a secondary stat change. Late hit effects terminate the move when the user faints, but early Explosion still reaches Policy with a fainted user.",
     "Leech Seed, Attract, Foresight, Supersonic, Confuse Ray, Sweet Kiss and Trick print ordinary late failure text directly, without the Blunder Policy helper. Their earlier checkpriority failure can still route an existing miss through that helper.",
     "Sing runs checkpowder before checkpriority: its Soundproof nullification overwrites an ordinary accuracy miss. Growl, Screech and Supersonic reach checkpriority directly, which preserves an earlier miss. Toxic and Thunder Wave establish type immunity before reflection without overwriting an existing miss; reflected ResetTurn retains that failure.",
@@ -388,6 +391,7 @@
     "tools/polished_port/scripts/test_battle_evolution_emulator.py"
   ],
   "additional_regression_files": [
+    "test/battle/move_effect/polished_magnitude.c",
     "test/battle/hold_effect/polished_weakness_policy.c",
     "test/battle/move_effect/polished_stat_command_order.c",
     "test/battle/ability/polished_magic_bounce_accuracy.c",

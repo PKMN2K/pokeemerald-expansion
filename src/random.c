@@ -153,6 +153,11 @@ __attribute__((weak)) bool32 PolishedCriticalChance(u32 numerator)
     return PolishedRandomRange(24) < numerator;
 }
 
+__attribute__((weak)) u32 PolishedMagnitudeByte(void)
+{
+    return Random() & 0xff;
+}
+
 __attribute__((weak)) u32 PolishedDamagePercent(void)
 {
     // BattleRandomRange adds 16 until the byte overflows, then subtracts

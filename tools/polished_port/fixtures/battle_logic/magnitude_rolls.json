@@ -1,0 +1,1717 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_controls": {
+      "turns": 64,
+      "announcements": 64,
+      "sha256": "85fdf4d41a39d36e8b3d8812fd856c5966afc93cd81d1bd3fa2a6a82108d3c60",
+      "samples": {
+        "flinch_255": {
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "variation": [],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [10, 9],
+          "checks": [],
+          "magnitude": []
+        },
+        "protect_0": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              5,
+              [
+                0
+              ],
+              4
+            ]
+          ],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [],
+          "magnitude": [
+            [
+              0,
+              1,
+              0,
+              10,
+              4
+            ]
+          ]
+        },
+        "underground_89": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              29,
+              [
+                9
+              ],
+              27
+            ]
+          ],
+          "damage": [
+            54
+          ],
+          "target": 54,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              89,
+              50,
+              6
+            ]
+          ]
+        },
+        "levitate_255": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              255,
+              150,
+              10
+            ]
+          ]
+        },
+        "miss_90": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              27,
+              [
+                10
+              ],
+              25
+            ]
+          ],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              90,
+              70,
+              7
+            ]
+          ]
+        },
+        "armor_89": {
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              0,
+              20,
+              [
+                9
+              ],
+              18
+            ]
+          ],
+          "damage": [
+            18
+          ],
+          "target": 18,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              0,
+              89,
+              50,
+              6
+            ]
+          ]
+        },
+        "substitute_255": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              83,
+              [
+                15
+              ],
+              83
+            ]
+          ],
+          "damage": [
+            83
+          ],
+          "target": 0,
+          "substitute": 83,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              255,
+              150,
+              10
+            ]
+          ]
+        },
+        "retry_90": {
+          "critical": [
+            [
+              1,
+              [
+                255,
+                255,
+                2
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              27,
+              [
+                255,
+                255,
+                2
+              ],
+              23
+            ]
+          ],
+          "damage": [
+            23
+          ],
+          "target": 23,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                255,
+                255,
+                2
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              90,
+              70,
+              7
+            ]
+          ]
+        },
+        "bond_0": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              5,
+              [
+                0
+              ],
+              4
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "damage": [4, 20],
+          "target": 24,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              0,
+              10,
+              4
+            ],
+            [
+              1,
+              2,
+              255,
+              150,
+              10
+            ]
+          ]
+        },
+        "bond_255": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              83,
+              [
+                15
+              ],
+              83
+            ]
+          ],
+          "damage": [83, 1],
+          "target": 84,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              255,
+              150,
+              10
+            ],
+            [
+              1,
+              2,
+              0,
+              10,
+              4
+            ]
+          ]
+        }
+      }
+    },
+    "player_normal": {
+      "turns": 256,
+      "announcements": 256,
+      "sha256": "673cc0c5be9df4c06b4a9edfb736aa80f8f9a601a683ee601bc73a8fa2bc490e",
+      "samples": {
+        "13": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              5,
+              [
+                15
+              ],
+              5
+            ]
+          ],
+          "damage": [
+            5
+          ],
+          "target": 5,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              13,
+              10,
+              4
+            ]
+          ]
+        },
+        "14": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "damage": [
+            12
+          ],
+          "target": 12,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              14,
+              30,
+              5
+            ]
+          ]
+        },
+        "242": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              41,
+              [
+                15
+              ],
+              41
+            ]
+          ],
+          "damage": [
+            41
+          ],
+          "target": 41,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              242,
+              110,
+              9
+            ]
+          ]
+        },
+        "243": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              56,
+              [
+                15
+              ],
+              56
+            ]
+          ],
+          "damage": [
+            56
+          ],
+          "target": 56,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              243,
+              150,
+              10
+            ]
+          ]
+        }
+      }
+    },
+    "player_critical": {
+      "turns": 256,
+      "announcements": 256,
+      "sha256": "c4f4522b64b88ab5a5136424f9ed8029bd30cbb0180039d62634c9d6fe60d25e",
+      "samples": {
+        "13": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "damage": [
+            7
+          ],
+          "target": 7,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              13,
+              10,
+              4
+            ]
+          ]
+        },
+        "14": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "damage": [
+            18
+          ],
+          "target": 18,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              14,
+              30,
+              5
+            ]
+          ]
+        },
+        "242": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              61,
+              [
+                15
+              ],
+              61
+            ]
+          ],
+          "damage": [
+            61
+          ],
+          "target": 61,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              242,
+              110,
+              9
+            ]
+          ]
+        },
+        "243": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 1,
+          "variation": [
+            [
+              1,
+              83,
+              [
+                15
+              ],
+              83
+            ]
+          ],
+          "damage": [
+            83
+          ],
+          "target": 83,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              243,
+              150,
+              10
+            ]
+          ]
+        }
+      }
+    },
+    "trainer_controls": {
+      "turns": 64,
+      "announcements": 64,
+      "sha256": "dd82c875f139be78ea141991d0dc0273aa3b6b594e631f968e1007b98c9a363c",
+      "samples": {
+        "flinch_255": {
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "variation": [],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [10, 9],
+          "checks": [],
+          "magnitude": []
+        },
+        "protect_0": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              5,
+              [
+                0
+              ],
+              4
+            ]
+          ],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [],
+          "magnitude": [
+            [
+              0,
+              1,
+              0,
+              10,
+              4
+            ]
+          ]
+        },
+        "underground_89": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              29,
+              [
+                9
+              ],
+              27
+            ]
+          ],
+          "damage": [
+            54
+          ],
+          "target": 54,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              89,
+              50,
+              6
+            ]
+          ]
+        },
+        "levitate_255": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              255,
+              150,
+              10
+            ]
+          ]
+        },
+        "miss_90": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              27,
+              [
+                10
+              ],
+              25
+            ]
+          ],
+          "damage": [],
+          "target": 0,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              90,
+              70,
+              7
+            ]
+          ]
+        },
+        "armor_89": {
+          "critical": [],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              0,
+              20,
+              [
+                9
+              ],
+              18
+            ]
+          ],
+          "damage": [
+            18
+          ],
+          "target": 18,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              0,
+              89,
+              50,
+              6
+            ]
+          ]
+        },
+        "substitute_255": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              83,
+              [
+                15
+              ],
+              83
+            ]
+          ],
+          "damage": [
+            83
+          ],
+          "target": 0,
+          "substitute": 83,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              255,
+              150,
+              10
+            ]
+          ]
+        },
+        "retry_90": {
+          "critical": [
+            [
+              1,
+              [
+                255,
+                255,
+                2
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              27,
+              [
+                255,
+                255,
+                2
+              ],
+              23
+            ]
+          ],
+          "damage": [
+            23
+          ],
+          "target": 23,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                255,
+                255,
+                2
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              90,
+              70,
+              7
+            ]
+          ]
+        },
+        "bond_0": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              5,
+              [
+                0
+              ],
+              4
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "damage": [4, 20],
+          "target": 24,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              0,
+              10,
+              4
+            ],
+            [
+              1,
+              2,
+              255,
+              150,
+              10
+            ]
+          ]
+        },
+        "bond_255": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              83,
+              [
+                15
+              ],
+              83
+            ]
+          ],
+          "damage": [83, 1],
+          "target": 84,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              255,
+              150,
+              10
+            ],
+            [
+              1,
+              2,
+              0,
+              10,
+              4
+            ]
+          ]
+        }
+      }
+    },
+    "trainer_normal": {
+      "turns": 256,
+      "announcements": 256,
+      "sha256": "673cc0c5be9df4c06b4a9edfb736aa80f8f9a601a683ee601bc73a8fa2bc490e",
+      "samples": {
+        "13": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              5,
+              [
+                15
+              ],
+              5
+            ]
+          ],
+          "damage": [
+            5
+          ],
+          "target": 5,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              13,
+              10,
+              4
+            ]
+          ]
+        },
+        "14": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "damage": [
+            12
+          ],
+          "target": 12,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              14,
+              30,
+              5
+            ]
+          ]
+        },
+        "242": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              41,
+              [
+                15
+              ],
+              41
+            ]
+          ],
+          "damage": [
+            41
+          ],
+          "target": 41,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              242,
+              110,
+              9
+            ]
+          ]
+        },
+        "243": {
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "messages": 0,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              56,
+              [
+                15
+              ],
+              56
+            ]
+          ],
+          "damage": [
+            56
+          ],
+          "target": 56,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              243,
+              150,
+              10
+            ]
+          ]
+        }
+      }
+    },
+    "trainer_critical": {
+      "turns": 256,
+      "announcements": 256,
+      "sha256": "e78643c4ce1e7dba89010354b64a03e3a52dbfa754bc5a3ea99a13e41d915baa",
+      "samples": {
+        "13": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "damage": [
+            7
+          ],
+          "target": 7,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              13,
+              10,
+              4
+            ]
+          ]
+        },
+        "14": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "damage": [
+            18
+          ],
+          "target": 18,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              14,
+              30,
+              5
+            ]
+          ]
+        },
+        "242": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              61,
+              [
+                15
+              ],
+              61
+            ]
+          ],
+          "damage": [
+            61
+          ],
+          "target": 61,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              242,
+              110,
+              9
+            ]
+          ]
+        },
+        "243": {
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "messages": 1,
+          "counter": 0,
+          "variation": [
+            [
+              1,
+              83,
+              [
+                15
+              ],
+              83
+            ]
+          ],
+          "damage": [
+            83
+          ],
+          "target": 83,
+          "substitute": 0,
+          "pp": [9, 9],
+          "checks": [
+            [
+              100,
+              100,
+              [
+                99
+              ],
+              true
+            ]
+          ],
+          "magnitude": [
+            [
+              1,
+              1,
+              243,
+              150,
+              10
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

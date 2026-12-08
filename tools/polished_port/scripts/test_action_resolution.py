@@ -983,7 +983,25 @@ class ActionResolutionTest(unittest.TestCase):
             action.validate_source(files)
 
     def test_authenticated_source_and_complete_inventory(self):
-        self.assertEqual(set(action.build()), {action.MANIFEST, action.ROOT/'src/data/polished_entry_abilities.h'})
+        self.assertEqual(set(action.build()), {action.MANIFEST, action.ROOT/'src/data/polished_entry_abilities.h',
+                                               action.ROOT/'src/data/polished_magnitude.h'})
+
+    def test_magnitude_requires_inclusive_byte_and_critical_before_strength(self):
+        files = action.source.authenticated_sources()
+        _, _, effects = action.attacks.inventory()
+        command = files['engine/battle/move_effects/magnitude.asm']
+        original = command['text']
+        for before, after in [('jr nc, .ok', 'jr c, .ok'), ('call BattleRandom', 'call BattleRandomRange'),
+                              ('ld d, [hl]', 'ld e, [hl]'), ('ld hl, MagnitudeText', 'nop')]:
+            with self.subTest(before=before), self.assertRaises(AssertionError):
+                command['text'] = original.replace(before, after)
+                action.validate_magnitude_source(files, effects)
+        command['text'] = original
+        commands = effects['EFFECT_MAGNITUDE']['commands']
+        a, b = commands.index('critical'), commands.index('getmagnitude')
+        commands[a], commands[b] = commands[b], commands[a]
+        with self.assertRaises(AssertionError):
+            action.validate_magnitude_source(files, effects)
 
     def test_reversed_faint_ability_order_is_rejected(self):
         files = copy.deepcopy(action.source.authenticated_sources())

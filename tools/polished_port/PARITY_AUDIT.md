@@ -1821,6 +1821,28 @@ passed 30 multi-hit groups and six AI timing checks. Doubles, active gimmicks
 and optional moves keep their native rules. No save layout or identifiers
 change. The full battle random sequence and presentation remain open.
 
+## Magnitude strength and Parental Bond
+
+Source singles now use the seven inclusive byte ranges in the pinned
+[MagnitudePower table](fixtures/battle_logic/magnitude_power.asm).
+The recorder also checks the 21 table bytes in the release ROM. The port
+holds the critical result across the strength announcement and applies
+credit only on a landed strike. Parental Bond picks a fresh strength for
+the second strike while preserving the first accuracy result and PP cost.
+
+The [Suite 3 replay](BATTLE_PARITY_PLAN.md#magnitude-strength-and-strike-order)
+matched all [1,152 recorded turns](fixtures/battle_logic/magnitude_rolls.json)
+on the Johto ROM. Against the battle code from `fa68d68d`, three of the
+four new scripted groups failed. A roll of 13 produced Magnitude 5 where
+the source announces 4, including against Protect. Parental Bond also
+omitted the second announcement. All four groups pass under both profiles
+with the correction, including the optional doubles control.
+
+Native Emerald, doubles and active gimmicks retain their existing rules.
+The AI still estimates 70 base power. No save fields or move IDs change.
+The replay leaves the shared battle random stream and exact presentation
+timing open.
+
 ## Source Belly Drum eligibility and HP cost
 
 The pinned Belly Drum command first requires current HP strictly greater than

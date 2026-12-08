@@ -470,6 +470,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --item-pivots --driver /tmp/johto-demo-driver --output /tmp/johto-validation/trainer-item-pivots
 
+      - name: Compare Magnitude rolls, announcements and damage on both sides
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --magnitude-rolls --driver /tmp/johto-demo-driver --output /tmp/johto-validation/magnitude-rolls
+
       - *johto-evidence
       - *johto-evidence-backoff
       - *johto-evidence-retry

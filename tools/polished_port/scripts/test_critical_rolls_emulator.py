@@ -11,6 +11,7 @@ import tempfile
 import accuracy_rolls
 import critical_rolls
 import damage_rolls
+import magnitude_rolls
 from audit_moves_machines import compile_probe
 from build_pokemon_learnsets import PIN, ROOT
 from test_action_interrupts_emulator import press_trial
@@ -19,7 +20,7 @@ from trainer_pivot_cases import wait_for_action_menu
 from trainer_transform_cases import select_next_move
 
 
-def link(directory, groups):
+def link(directory, groups, cases=critical_rolls):
     code = (ROOT / 'tools/polished_port/tests/critical_rolls_fixture.c').read_text()
     trials, ends = [], []
     for _, group in groups:
@@ -33,24 +34,26 @@ def link(directory, groups):
                      t.setup == 'flying', t.setup == 'underground')
             friendship = {'below': 254, 'zero_power': 0}.get(t.setup, 255)
             hit = '{}'
-            if isinstance(t, accuracy_rolls.Trial):
+            is_magnitude = isinstance(t, magnitude_rolls.Trial)
+            magnitude = ', '.join(map(str, t.magnitudes)) if is_magnitude else '0'
+            if is_magnitude or isinstance(t, accuracy_rolls.Trial):
                 friendship = 0
                 on_hit = ', '.join(map(str, t.sequence(100)[:2]))
                 evade = ', '.join(map(str, t.sequence(10)[:2])) if t.evade is not None else '0'
                 hit = f'{{TRUE, {6 + t.stage}, {t.target_friendship}, {{{on_hit}}}, {{{evade}}}}}'
             variation = '{}'
             if t.variation is not None:
-                attack, defense, user, target, hp = damage_rolls.parameters(t)
-                inputs = damage_rolls.inputs(t)
+                attack, defense, user, target, hp = cases.parameters(t)
+                inputs = cases.inputs(t)
                 start = ', '.join(str(seq[0]) for seq in inputs)
                 retry = ', '.join(str(seq[1] if len(seq) > 1 else 0) for seq in inputs)
-                variation = f'{{{attack}, {defense}, TYPE_{user}, TYPE_{target}, {hp}, {damage_rolls.target_hp(t)}, {{{start}}}, {{{retry}}}}}'
+                variation = f'{{{attack}, {defense}, TYPE_{user}, TYPE_{target}, {hp}, {cases.target_hp(t)}, {{{start}}}, {{{retry}}}}}'
             trials.append(f'{{{move}, ABILITY_{t.actor_ability}, ABILITY_{t.target_ability}, ITEM_{t.item}, '
                           f'{{{first}}}, {{{second}}}, {friendship}, '
-                          + ', '.join(str(int(flag)) for flag in flags) + ', ' + variation + ', ' + hit + '}')
+                          + ', '.join(str(int(flag)) for flag in flags) + ', ' + variation + ', ' + hit + ', {' + magnitude + '}}')
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
-    return compile_probe(ROOT, directory, code, wrap=('PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
+    return compile_probe(ROOT, directory, code, wrap=('PolishedMagnitudeByte', 'PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
                          'PolishedAffectionEvades', 'PolishedAccuracyChance',
                          'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString'))
 
@@ -81,7 +84,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 threshold, passed, size = events[i:i + 3]
                 assert 1 <= size <= 3, (name, key, events)
                 draws.append([threshold, list(events[i + 3:i + 3 + size]), bool(passed)])
-            if cases is accuracy_rolls:
+            if cases in (accuracy_rolls, magnitude_rolls):
                 checks = []
                 nchecks = number('HitChecks')
                 assert nchecks <= 2, (name, key, nchecks)
@@ -89,6 +92,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 for size, threshold, passed, length, seq in struct.iter_unpack('<BBBB3s', raw):
                     assert 1 <= length <= 3, (name, key, length)
                     checks.append([size, threshold, list(seq[:length]), bool(passed)])
+            if cases is accuracy_rolls:
                 row = dict(checks=checks, critical=count, strikes=strikes, hurt=number('Hit') == 0,
                            pp=[number('ActorPP'), number('TargetPP')])
                 if trial.item == 'BLUNDER_POLICY':
@@ -97,7 +101,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 assert row == cases.expected(trial), (name, key, trial, row, cases.expected(trial))
                 rows.append((key, row))
                 continue
-            if cases is damage_rolls:
+            if cases in (damage_rolls, magnitude_rolls):
                 rolls = number('Rolls')
                 assert rolls <= 5, (name, key, rolls)
                 raw = game.read(game.sym['gCritVariation'], rolls * 9) if rolls else b''
@@ -110,7 +114,12 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                            counter=number('Counter'), target=int.from_bytes(game.read(game.sym['gCritTargetLoss'], 2), 'little'), substitute=number('SubLoss'),
                            pp=[number('ActorPP'), number('TargetPP')])
                 assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
-                damage_rolls.check(trial, row)
+                if cases is magnitude_rolls:
+                    n = number('Announcements')
+                    assert n == number('Strengths') and n <= 2, (name, key, n)
+                    raw = game.read(game.sym['gCritMagnitude'], n * 5) if n else b''
+                    row.update(checks=checks, magnitude=[list(v) for v in struct.iter_unpack('<5B', raw)])
+                cases.check(trial, row)
                 rows.append((key, row))
                 continue
             flags = list(map(bool, game.read(game.sym['gCritFlags'], strikes))) if strikes else []
@@ -130,7 +139,7 @@ def run(driver, output, cases=critical_rolls):
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='critical-rolls-') as tmp:
         directory = Path(tmp)
-        elf = link(directory, groups)
+        elf = link(directory, groups, cases)
         with ThreadPoolExecutor(max_workers=len(groups)) as pool:
             jobs = {}
             for i, group in enumerate(groups):
@@ -152,7 +161,9 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
+    modes.add_argument('--magnitude-rolls', action='store_true', help='Compare Magnitude power, messages and damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
     args = parser.parse_args()
-    cases = accuracy_rolls if args.accuracy_rolls else damage_rolls if args.damage_rolls else critical_rolls
+    cases = (magnitude_rolls if args.magnitude_rolls else accuracy_rolls if args.accuracy_rolls
+             else damage_rolls if args.damage_rolls else critical_rolls)
     run(args.driver.resolve(), args.output.resolve(), cases)

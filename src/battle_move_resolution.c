@@ -27,6 +27,7 @@
 #include "data/polished_magic_bounce.h"
 #include "data/polished_self_thaw.h"
 #include "data/polished_multihit.h"
+#include "data/polished_magnitude.h"
 
 static EWRAM_DATA enum PolishedSwitchKind sPolishedSwitch = POLISHED_SWITCH_NONE;
 static EWRAM_DATA enum BattlerId sPolishedSwitchBattler = 0;
@@ -62,6 +63,7 @@ static bool32 TryMagicBounce(struct BattleCalcValues *cv);
 static bool32 TryMagicCoat(struct BattleCalcValues *cv);
 static bool32 TryActivatePowderStatus(enum Move move);
 static void CalculateMagnitudeDamage(void);
+static enum CancelerResult AnnouncePolishedMagnitude(struct BattleCalcValues *cv, bool32 secondHit);
 static void UpdateStallMons(struct BattleCalcValues *cv);
 static enum CancelerResult CancelerFlinch(struct BattleCalcValues *cv);
 static bool32 UsesPolishedPreEffectAccuracy(struct BattleCalcValues *cv);
@@ -92,6 +94,7 @@ static enum CancelerResult CancelerClearFlags(struct BattleCalcValues *cv)
     if (POLISHED_JOHTO_DEMO)
         gBattleStruct->polishedAiForcedMiss = FALSE;
     gBattleStruct->polishedPendingItemLoss = 0;
+    gBattleStruct->polishedMagnitudePending = FALSE;
     gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_UNCHECKED;
     gBattleStruct->polishedDisobedientBattlers &= ~(1u << cv->battlerAtk);
     if (UsesPolishedActionRules(cv->move))
@@ -2215,6 +2218,8 @@ static enum CancelerResult CancelerMoveSpecificMessage(struct BattleCalcValues *
     switch (cv->moveEffect)
     {
     case EFFECT_MAGNITUDE:
+        if (cv->move == MOVE_MAGNITUDE && UsesPolishedActionRules(cv->move))
+            break; // The release waits for hastarget, checkhit and critical.
         CalculateMagnitudeDamage();
         BattleScriptCall(BattleScript_MagnitudeMessage);
         return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
@@ -2296,6 +2301,8 @@ static enum CancelerResult CancelerNoTarget(struct BattleCalcValues *cv)
     }
 
     gBattleStruct->eventState.moveEndBlock = 0;
+    if (cv->move == MOVE_MAGNITUDE && UsesPolishedActionRules(cv->move))
+        return AnnouncePolishedMagnitude(cv, FALSE);
     return CANCELER_RESULT_SUCCESS;
 }
 
@@ -3121,6 +3128,11 @@ static bool32 ShouldSkipFRLGAccuracyCheck(void)
 
 static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
 {
+    // Parental Bond repeats getmagnitude but skips the second checkhit.
+    if (cv->move == MOVE_MAGNITUDE && gSpecialStatuses[cv->battlerAtk].parentalBondState == PARENTAL_BOND_2ND_HIT
+     && UsesPolishedActionRules(cv->move))
+        return AnnouncePolishedMagnitude(cv, TRUE);
+
     if (IsStatChangeMove(cv->move))
     {
         gBattleStruct->eventState.atkCanceler = CANCELER_END;
@@ -7530,6 +7542,33 @@ static bool32 TryActivatePowderStatus(enum Move move)
     if (GetBattleMoveType(move) == TYPE_FIRE)
         return TRUE;
     return FALSE;
+}
+
+static enum CancelerResult AnnouncePolishedMagnitude(struct BattleCalcValues *cv, bool32 secondHit)
+{
+    if (!secondHit)
+    {
+        // checkhit saves a miss for failuretext. The strength message still
+        // runs before protection, a missed attack or immunity is reported.
+        bool32 missed = IsBattlerProtected(cv)
+            || !CanBreakThroughSemiInvulnerablity(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk],
+                                                 cv->abilities[cv->battlerDef], cv->move)
+            || DoesMoveMissTarget(cv);
+        gBattleStruct->polishedAccuracyState = missed ? POLISHED_ACCURACY_MISSED : POLISHED_ACCURACY_HIT;
+    }
+
+    struct DamageContext ctx = {0};
+    SetDamageContextValues(&ctx, cv);
+    PreparePolishedMagnitudeCritical(&ctx);
+    // Each row includes its upper bound. The last row covers byte 255.
+    u8 roll = PolishedMagnitudeByte();
+    u32 index = 0;
+    while (roll > sPolishedMagnitude[index].last)
+        index++;
+    gBattleStruct->magnitudeBasePower = sPolishedMagnitude[index].power;
+    PREPARE_BYTE_NUMBER_BUFFER(gBattleTextBuff1, 2, sPolishedMagnitude[index].level)
+    BattleScriptCall(BattleScript_MagnitudeMessage);
+    return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
 }
 
 static void CalculateMagnitudeDamage(void)

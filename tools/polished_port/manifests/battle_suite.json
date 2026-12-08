@@ -38479,6 +38479,26 @@
       "path": "test/battle/move_effect/polished_hidden_power.c"
     },
     {
+      "name": "Polished Magnitude uses inclusive byte thresholds on both sides",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_magnitude.c"
+    },
+    {
+      "name": "Polished Magnitude announces its strength before Protect and discards the blocked critical",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_magnitude.c"
+    },
+    {
+      "name": "Polished Magnitude rerolls and announces the second Parental Bond strike",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_magnitude.c"
+    },
+    {
+      "name": "Polished Magnitude retains native spread rolls in optional doubles",
+      "kind": "DOUBLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_magnitude.c"
+    },
+    {
       "name": "Polished Mean Look bypasses Substitute and Protect and consumes PP",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/move_effect/polished_mean_look.c"
@@ -43592,7 +43612,7 @@
     },
     {
       "manifest": "tools/polished_port/manifests/action_resolution.json",
-      "sha256": "14f96ccef1cc6e3033f0296d3be17c2fe2b054ff7ed4c899771f212eac41c35e"
+      "sha256": "527abe1e83319ebcf890a78a9a570cc29e8ba303a7cddbf6720d3498e6681877"
     },
     {
       "manifest": "tools/polished_port/manifests/attack_suite.json",
