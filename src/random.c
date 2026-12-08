@@ -112,6 +112,18 @@ __attribute__((weak)) u32 PolishedEffectSporeByte(void)
     return Random() & 0xff;
 }
 
+__attribute__((weak)) bool32 PolishedAffectionEvades(void)
+{
+    return PolishedRandomRange(10) == 0;
+}
+
+__attribute__((weak)) bool32 PolishedAccuracyChance(u32 accuracy)
+{
+    // checkhit skips the comparison only when the high bytes are nonzero.
+    // Even an accuracy of 100..255 consumes a roll, retrying bytes 200..255.
+    return accuracy >= 256 || PolishedRandomRange(100) < accuracy;
+}
+
 __attribute__((weak)) bool32 PolishedCriticalChance(u32 numerator)
 {
     // BattleCommand_critical retries bytes 240..255, even when affection

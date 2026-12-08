@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare per-strike critical checks, messages and evolution credit with the release."""
+"""Compare Johto accuracy, critical and damage checks with the release."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -8,6 +8,7 @@ from pathlib import Path
 import struct
 import tempfile
 
+import accuracy_rolls
 import critical_rolls
 import damage_rolls
 from audit_moves_machines import compile_probe
@@ -31,6 +32,12 @@ def link(directory, groups):
                      t.setup == 'flinch', t.setup == 'substitute', t.setup == 'accuracy',
                      t.setup == 'flying', t.setup == 'underground')
             friendship = {'below': 254, 'zero_power': 0}.get(t.setup, 255)
+            hit = '{}'
+            if isinstance(t, accuracy_rolls.Trial):
+                friendship = 0
+                on_hit = ', '.join(map(str, t.sequence(100)[:2]))
+                evade = ', '.join(map(str, t.sequence(10)[:2])) if t.evade is not None else '0'
+                hit = f'{{TRUE, {6 + t.stage}, {t.target_friendship}, {{{on_hit}}}, {{{evade}}}}}'
             variation = '{}'
             if t.variation is not None:
                 attack, defense, user, target, hp = damage_rolls.parameters(t)
@@ -40,10 +47,11 @@ def link(directory, groups):
                 variation = f'{{{attack}, {defense}, TYPE_{user}, TYPE_{target}, {hp}, {damage_rolls.target_hp(t)}, {{{start}}}, {{{retry}}}}}'
             trials.append(f'{{{move}, ABILITY_{t.actor_ability}, ABILITY_{t.target_ability}, ITEM_{t.item}, '
                           f'{{{first}}}, {{{second}}}, {friendship}, '
-                          + ', '.join(str(int(flag)) for flag in flags) + ', ' + variation + '}')
+                          + ', '.join(str(int(flag)) for flag in flags) + ', ' + variation + ', ' + hit + '}')
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
-    return compile_probe(ROOT, directory, code, wrap=('PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage', 'RandomWeightedArray',
+    return compile_probe(ROOT, directory, code, wrap=('PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
+                         'PolishedAffectionEvades', 'PolishedAccuracyChance',
                          'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString'))
 
 
@@ -73,6 +81,22 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 threshold, passed, size = events[i:i + 3]
                 assert 1 <= size <= 3, (name, key, events)
                 draws.append([threshold, list(events[i + 3:i + 3 + size]), bool(passed)])
+            if cases is accuracy_rolls:
+                checks = []
+                nchecks = number('HitChecks')
+                assert nchecks <= 2, (name, key, nchecks)
+                raw = game.read(game.sym['gCritHitEvents'], 7 * nchecks) if nchecks else b''
+                for size, threshold, passed, length, seq in struct.iter_unpack('<BBBB3s', raw):
+                    assert 1 <= length <= 3, (name, key, length)
+                    checks.append([size, threshold, list(seq[:length]), bool(passed)])
+                row = dict(checks=checks, critical=count, strikes=strikes, hurt=number('Hit') == 0,
+                           pp=[number('ActorPP'), number('TargetPP')])
+                if trial.item == 'BLUNDER_POLICY':
+                    row.update(consumed=bool(number('Consumed')), speed=number('Speed'))
+                assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
+                assert row == cases.expected(trial), (name, key, trial, row, cases.expected(trial))
+                rows.append((key, row))
+                continue
             if cases is damage_rolls:
                 rolls = number('Rolls')
                 assert rolls <= 5, (name, key, rolls)
@@ -126,6 +150,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--driver', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
+    modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
     args = parser.parse_args()
-    run(args.driver.resolve(), args.output.resolve(), damage_rolls if args.damage_rolls else critical_rolls)
+    cases = accuracy_rolls if args.accuracy_rolls else damage_rolls if args.damage_rolls else critical_rolls
+    run(args.driver.resolve(), args.output.resolve(), cases)

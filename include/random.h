@@ -327,6 +327,8 @@ enum RandomTag
 
 u32 RandomUniform(enum RandomTag, u32 lo, u32 hi);
 u32 PolishedEffectSporeByte(void);
+bool32 PolishedAffectionEvades(void);
+bool32 PolishedAccuracyChance(u32 accuracy);
 bool32 PolishedCriticalChance(u32 numerator);
 u32 PolishedDamagePercent(void);
 u32 PolishedMultiHitSlot(bool32 loadedDice);

@@ -2855,6 +2855,16 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             }
             else if (ctx.typeEffectivenessModifier == UQ_4_12(0.0))
             {
+                // checkhit precedes stab and resettypematchup. An earlier miss
+                // keeps its message and Blunder Policy, even on an immune target.
+                // Let the normal miss handler use this result without rerolling.
+                if (B_POLISHED_MOVE_BALANCE && !IsBattleMoveStatus(cv->move)
+                 && UsesPolishedActionRules(cv->move) && DoesMoveMissTarget(cv))
+                {
+                    gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_MISSED;
+                    gBattleStruct->moveResultFlags[cv->battlerDef] &= ~MOVE_RESULT_DOESNT_AFFECT_FOE;
+                    continue;
+                }
                 PolishedMissedDamageRolls(cv);
                 TryInitializeTrainerSlideMonUnaffected(cv->battlerDef, cv->battlerAtk);
                 gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;

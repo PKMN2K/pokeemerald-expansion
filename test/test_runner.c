@@ -1097,6 +1097,17 @@ u32 PolishedEffectSporeByte(void)
     return RandomUniform(RNG_EFFECT_SPORE, 0, 255);
 }
 
+bool32 PolishedAffectionEvades(void)
+{
+    return RandomUniform(RNG_POLISHED_AFFECTION_EVASION, 0, 9) == 0;
+}
+
+bool32 PolishedAccuracyChance(u32 accuracy)
+{
+    // Scripted battles specify hit outcomes. Production replays drive the byte sampler.
+    return RandomPercentage(RNG_ACCURACY, accuracy);
+}
+
 bool32 PolishedCriticalChance(u32 numerator)
 {
     // Preserve MOVE(criticalHit: ...) and PASSES_RANDOMLY in scripted tests.

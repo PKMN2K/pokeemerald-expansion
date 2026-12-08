@@ -21,6 +21,9 @@ def build():
     commands = files['engine/battle/effect_commands.asm']
     hit = commands.split('BattleCommand_checkhit:', 1)[1].split('BattleCommand_checkpriority:', 1)[0]
     assert hit.index('call .NoGuardCheck') < hit.index('call .FlyDigMoves') < hit.index('call .LockOn') < hit.index('call .WeatherAccCheck')
+    assert hit.index('call CheckOpponentAffection') < hit.index('ld a, 10\n\tcall BattleRandomRange') < hit.index('call DoStatChangeMod')
+    assert 'or b\n\tret nz' in hit and 'ld a, 100\n\tcall BattleRandomRange\n\tcp b\n\tret c' in hit
+    assert 'call BattleRandom\n\tcp c\n\tjr nc, .loop2' in files['home/random.asm'].split('BattleRandomRange::', 1)[1]
     assert hit.index('farcall ApplyAccuracyAbilities') < hit.index('; Check user items') < hit.index('; Check opponent items')
     assert 'call CheckOpponentWentFirst\n\tjr z, .done_user_items' in hit
     assert 'cp 7\n\tjr c, .check_opponent_unaware' in hit
@@ -69,7 +72,10 @@ def build():
     vectors += ['};', '']
     manifest = dict(source_commit=archive.source.PIN, source_variant='default release, FAITHFUL undefined',
         moves=records, stage_vectors=count, sunny_thunder_hurricane_raw_accuracy=sunny_accuracy,
-        rules=['Exact combined stages: clamp accuracy minus evasion to -6..6, then multiply by the 3-based rational with flooring.',
+        release_replay='fixtures/battle_logic/accuracy_rolls.json',
+        rules=['Maximum affection checks evasion before ordinary accuracy. Retry bytes 250 through 255 for evasion and 200 through 255 for accuracy.',
+               'Checked values from 100 through 255 still draw. A nonzero high byte skips the ordinary draw. A miss precedes type immunity.',
+               'Exact combined stages: clamp accuracy minus evasion to -6..6, then multiply by the 3-based rational with flooring.',
                'Keen Eye, Illuminate, Minds Eye and identification ignore only positive evasion; Unaware ignores all opposing stages.',
                'Wonder Skin sets checked status accuracy to 50. User ability, target ability, user item and target item apply in that order.',
                'Thunder/Hurricane weather and guaranteed rain hits use target Utility Umbrella. The pinned sun byte is 128, not 50.',
@@ -79,7 +85,7 @@ def build():
                'Quick Draw/Claw and Custap are considered only when selected action priorities match; Quick Draw overrides Lagging Tail and Unnerve blocks Custap.'],
         source_paths=['engine/battle/effect_commands.asm','engine/battle/abilities.asm','engine/battle/core.asm','engine/battle/move_effects/thunder.asm','home/battle.asm','home/random.asm','data/moves/priorities.asm','data/moves/moves.asm','data/items/attributes.asm','macros/data.asm'],
         limits=['Scoped execution evidence, not complete action, accuracy, status or move-effect parity.',
-                'Exact RNG stream/call count, Lock-On lifetime/consumption, external Future Sight, optional affection, obedience and complete cancellation order remain open.',
+                'The full RNG stream, remaining Lock-On, Future Sight and affection interactions, and complete cancellation order remain open.',
                 'Native AI accuracy estimates remain separate. Unmapped moves retain prior accuracy/priority rules; shared quick-item rules apply throughout ordinary source singles. Doubles and active gimmicks retain native behavior.',
                 'Global damage/residual/faint order, capture/rewards, facility/link and all other whole-battle domain obligations remain open.'])
     return {ROOT/'src/data/polished_accuracy.h': '\n'.join(accuracy),

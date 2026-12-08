@@ -30,6 +30,7 @@ import secondary_chance
 import hit_abilities
 import post_hit_flinch
 import multihit_counts
+import accuracy_rolls
 import critical_rolls
 import damage_rolls
 import sleep_duration_cases as durations
@@ -43,7 +44,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
-           flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False):
+           flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -661,7 +662,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         return code.index(opcodes) + 3
 
     def strike_record():
-        cases = damage_rolls if damage_variation else critical_rolls
+        cases = accuracy_rolls if hit_checks else damage_rolls if damage_variation else critical_rolls
+        items['BLUNDER_POLICY'] = items['BLUNDRPOLICY']
         menus = action_menus('SCRATCH', initial_status=0)
         origin, ranged = labels['BattleRandom'][1], labels['BattleRandomRange'][1]
         command = 'BattleCommand_critical.no_affection_boost'
@@ -669,6 +671,11 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         caller = labels[command][1] + compare
 
         accuracy = 'BattleCommand_checkhit.brightpowder_done'
+        accuracy_offset = after_call(accuracy, ranged, [0xb8])
+        accuracy_caller = labels[accuracy][1] + accuracy_offset
+        affection = 'BattleCommand_checkhit'
+        affection_offset = after_call(affection, ranged, [0xa7])  # and a
+        affection_caller = labels[affection][1] + affection_offset
         damage_command = 'BattleCommand_damagevariation.go'
         damage_caller = labels[damage_command][1] + after_call(damage_command, ranged, [0xc6, 85])
 
@@ -684,6 +691,14 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             assert read('hBattleTurn') == [int(trial.trainer)]
             damage.append(word('wCurDamage'))
 
+        def hit_result(size):
+            # Record the compare operand and the reduced value actually returned
+            # by BattleRandomRange. Both checks must precede the critical roll.
+            assert hit_pending and not draws and emu.register_file.A == hit_pending[-1] % size
+            threshold = 1 if size == 10 else emu.register_file.B
+            checks.append([size, threshold, hit_pending.copy(), emu.register_file.A < threshold])
+            hit_pending.clear()
+
         def force_miss(_):
             if trial.setup == 'accuracy' and read('hBattleTurn') == [int(trial.trainer)]:
                 assert emu.register_file.B == 80
@@ -692,6 +707,13 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         def draw(_):
             sp = emu.register_file.SP
             parent = int.from_bytes(bytes(mem[sp + 2:sp + 4]), 'little')
+            if hit_checks and parent in (accuracy_caller, affection_caller):
+                assert read('hBattleTurn') == [int(trial.trainer)]
+                size = 10 if parent == affection_caller else 100
+                assert emu.register_file.B == size and emu.register_file.C == (250 if size == 10 else 200)
+                emu.register_file.A = trial.sequence(size)[len(hit_pending)]
+                hit_pending.append(emu.register_file.A)
+                return
             if damage_variation and parent == damage_caller:
                 assert emu.register_file.B == 16 and emu.register_file.C == 240
                 if not damage_pending:
@@ -733,7 +755,11 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 put(target + 'MaxHP', target_hp >> 8, target_hp & 255)
             else:
                 put(target + 'Type1', *([types['GHOST' if trial.setup == 'immune' else 'WATER']] * 2))
-            put(side + 'AccLevel', 7 if trial.setup == 'accuracy' else 13)
+            if hit_checks:
+                put(side + 'AccLevel', 7 + trial.stage)
+                put(other + 'EvaLevel', 7)
+            else:
+                put(side + 'AccLevel', 7 if trial.setup == 'accuracy' else 13)
             if trial.setup in ('flying', 'underground'):
                 bit = 0x40 if trial.setup == 'flying' else 0x20
                 put(other + 'SubStatus3', read(other + 'SubStatus3')[0] | bit)
@@ -759,7 +785,12 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         with ExitStack() as hooks:
             hooks.enter_context(observe('BattleRandomRange.loop2', after_call('BattleRandomRange.loop2', origin, [0xb9]), draw))
             hooks.enter_context(observe(command, compare, compared))
-            hooks.enter_context(observe(accuracy, after_call(accuracy, ranged, [0xb8]), force_miss))
+            if hit_checks:
+                hooks.enter_context(observe(accuracy, accuracy_offset, lambda _: hit_result(100)))
+                hooks.enter_context(observe(affection, affection_offset, lambda _: hit_result(10)))
+                hooks.enter_context(observe('BattleCommand_applydamage', 0, applied))
+            else:
+                hooks.enter_context(observe(accuracy, accuracy_offset, force_miss))
             hooks.enter_context(observe('CheckTurn', 0, selected))
             hooks.enter_context(observe('BattleCommand_criticaltext', 0, strike))
             hooks.enter_context(observe('StdBattleTextbox', 0, message))
@@ -789,8 +820,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     if trial.trainer:
                         put('wCurEnemyMove', move)
                     put('wInitialOptions', 0x82 | (0x20 if trial.affection else 0))
-                    put(party + 'Happiness', {'below': 254, 'zero_power': 0}.get(trial.setup, 255))
-                    put(foe + 'Happiness', 0)
+                    put(party + 'Happiness', 0 if hit_checks else {'below': 254, 'zero_power': 0}.get(trial.setup, 255))
+                    put(foe + 'Happiness', trial.target_friendship if hit_checks else 0)
                     put(active + 'Attack', 0, 1)
                     put(active + 'SpAtk', 0, 1)
                     put(side + 'Ability', abilities.index(trial.actor_ability))
@@ -798,8 +829,18 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     hp = read(target + 'HP', 2)
                     order, draws, pending, critical, messages = [], [], [], [], []
                     damage, variation, damage_pending, original = [], [], [], []
+                    checks, hit_pending = [], []
                     stop('BattleTurn')
                     assert not pending and order == [int(trial.trainer), int(not trial.trainer)], (key, order, pending)
+                    if hit_checks:
+                        assert not hit_pending
+                        row = dict(checks=checks, critical=len(draws), strikes=len(damage), hurt=read(target + 'HP', 2) < hp,
+                                   pp=[read(active + 'PP')[0], read(target + 'PP')[0]])
+                        if trial.item == 'BLUNDER_POLICY':
+                            row.update(consumed=read(active + 'Item') == [0], speed=read(side + 'SpeLevel')[0] - 7)
+                        assert row == cases.expected(trial), (key, trial, row, cases.expected(trial))
+                        rows.append((key, row))
+                        continue
                     if damage_variation:
                         assert not damage_pending
                         sub = 100 - word(other + 'SubstituteHP') if trial.setup == 'substitute' else 0
@@ -2051,7 +2092,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
-        if critical_hits or damage_variation:
+        if critical_hits or damage_variation or hit_checks:
             return strike_record()
         if multihit:
             return multihit_record()
@@ -2207,6 +2248,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
     modes.add_argument('--damage-rolls', action='store_true', help='Record per-strike damage rolls and HP writes.')
     modes.add_argument('--critical-rolls', action='store_true', help='Record per-strike critical checks and messages.')
     modes.add_argument('--multihit-counts', action='store_true', help='Record hit-count selection and completed strikes.')
@@ -2238,6 +2280,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.accuracy_rolls:
+        reference = accuracy_rolls.REFERENCE
     if args.damage_rolls:
         reference = damage_rolls.REFERENCE
     if args.critical_rolls:
@@ -2272,7 +2316,8 @@ if __name__ == '__main__':
                       confusion_damage=args.confusion_damage, late_checks=args.attraction_paralysis,
                       early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration,
                       effect_rolls=args.secondary_chance, hit_rolls=args.hit_abilities, flinch_rolls=args.post_hit_flinch,
-                      multihit=args.multihit_counts, critical_hits=args.critical_rolls, damage_variation=args.damage_rolls)
+                      multihit=args.multihit_counts, critical_hits=args.critical_rolls, damage_variation=args.damage_rolls,
+                      hit_checks=args.accuracy_rolls)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2284,6 +2329,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.accuracy_rolls:
+        print('Verified cartridge accuracy rolls and affection evasion.')
     elif args.damage_rolls:
         print('Verified cartridge damage variation and HP writes.')
     elif args.critical_rolls:

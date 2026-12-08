@@ -1535,7 +1535,10 @@
   ],
   "stage_vectors": 2028,
   "sunny_thunder_hurricane_raw_accuracy": 128,
+  "release_replay": "fixtures/battle_logic/accuracy_rolls.json",
   "rules": [
+    "Maximum affection checks evasion before ordinary accuracy. Retry bytes 250 through 255 for evasion and 200 through 255 for accuracy.",
+    "Checked values from 100 through 255 still draw. A nonzero high byte skips the ordinary draw. A miss precedes type immunity.",
     "Exact combined stages: clamp accuracy minus evasion to -6..6, then multiply by the 3-based rational with flooring.",
     "Keen Eye, Illuminate, Minds Eye and identification ignore only positive evasion; Unaware ignores all opposing stages.",
     "Wonder Skin sets checked status accuracy to 50. User ability, target ability, user item and target item apply in that order.",
@@ -1559,7 +1562,7 @@
   ],
   "limits": [
     "Scoped execution evidence, not complete action, accuracy, status or move-effect parity.",
-    "Exact RNG stream/call count, Lock-On lifetime/consumption, external Future Sight, optional affection, obedience and complete cancellation order remain open.",
+    "The full RNG stream, remaining Lock-On, Future Sight and affection interactions, and complete cancellation order remain open.",
     "Native AI accuracy estimates remain separate. Unmapped moves retain prior accuracy/priority rules; shared quick-item rules apply throughout ordinary source singles. Doubles and active gimmicks retain native behavior.",
     "Global damage/residual/faint order, capture/rewards, facility/link and all other whole-battle domain obligations remain open."
   ]

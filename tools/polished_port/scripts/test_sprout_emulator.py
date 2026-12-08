@@ -54,6 +54,15 @@ def expected_party(name):
     return result
 
 
+def can_finish_bellsprout(game, mon):
+    # After Growth, Vine Whip can outdamage a Potion. Let the faster
+    # Totodile use Bite when Li's Bellsprout is in the red.
+    index = int.from_bytes(game.read(game.sym["gBattlerPartyIndexes"] + 2, 2), "little")
+    enemy = party(game, enemy=True, details=True)[index]
+    return (enemy["species"] == constants()["SPECIES_BELLSPROUT"] and enemy["hp"] * 5 <= enemy["max_hp"]
+            and any(move == constants()["MOVE_BITE"] and pp for move, pp in zip(mon["moves"], mon["pp"])))
+
+
 def settle(game, report):
     observed, portrait_seen, name = None, False, None
     attempted, last_slot, unavailable = None, None, set()
@@ -102,9 +111,8 @@ def settle(game, report):
             if name and observed is not None:
                 active = game.read(game.sym["gBattlerPartyIndexes"], 2)[0]
                 mon = party(game, details=True)[active]
-                # Li's Vine Whip can take Totodile below two-thirds HP even
-                # from full health. Resume attacking once above Potion range.
-                if 0 < mon["hp"] < mon["max_hp"] and mon["hp"] <= 20 and count(game, constants()["ITEM_POTION"]):
+                if (0 < mon["hp"] < mon["max_hp"] and mon["hp"] <= 20 and count(game, constants()["ITEM_POTION"])
+                        and not (name == "Li" and can_finish_bellsprout(game, mon))):
                     from test_falkner_emulator import battle_item
                     battle_item(game, constants()["ITEM_POTION"], active)
                     continue

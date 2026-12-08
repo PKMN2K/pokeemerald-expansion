@@ -7,6 +7,7 @@ import json
 import unittest
 
 import build_battle_suite as suite
+import accuracy_rolls
 import damage_rolls
 import run_attack_suite as execution
 
@@ -64,6 +65,20 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_accuracy_requires_release_bytes_both_sides_and_current_rom(self):
+        groups = json.loads(accuracy_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(group['turns'] for group in groups.values()), 2508)
+        report = dict(source_commit=accuracy_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        accuracy_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            accuracy_rolls.verify(report, 'b' * 64)
+        for group, field, value in (('player_SCRATCH', 'turns', 255), ('trainer_boundaries', 'sha256', '0' * 64),
+                                    ('trainer_affection', 'samples', {}), ('player_controls', 'turns', 53)):
+            changed = copy.deepcopy(report)
+            changed['groups'][group][field] = value
+            with self.subTest(group=group), self.assertRaises(ValueError):
+                accuracy_rolls.verify(changed, 'a' * 64)
 
     def test_damage_rolls_require_the_release_turns_and_current_rom(self):
         groups = json.loads(damage_rolls.REFERENCE.read_text())['groups']

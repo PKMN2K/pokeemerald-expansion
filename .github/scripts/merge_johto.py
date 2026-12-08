@@ -18,7 +18,7 @@ REPORTS = {
         'typeless-moves-display metronome-pool flash tm70 source-tms'
     ).split(),
     'johto-trainers': (
-        'suite3-contexts trainer-entry-packs trainer-hazard-packs trainer-trace-packs trainer-skill-swap-packs '
+        'suite3-contexts accuracy-rolls trainer-entry-packs trainer-hazard-packs trainer-trace-packs trainer-skill-swap-packs '
         'trainer-delayed-trace trainer-late-skill-swap-packs trainer-called-skill-swap-packs'
     ).split(),
     'johto-pivots': ['trainer-hit-pivots', 'trainer-item-pivots'],

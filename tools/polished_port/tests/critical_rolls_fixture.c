@@ -24,6 +24,12 @@ struct VariationTrial
     u8 first[5], second[5];
 };
 
+struct HitTrial
+{
+    bool8 enabled;
+    u8 stage, targetFriendship, accuracy[2], affection[2];
+};
+
 struct CriticalTrial
 {
     enum Move move;
@@ -32,6 +38,7 @@ struct CriticalTrial
     u8 first[5], second[5], friendship;
     bool8 trainer, affection, focus, protect, immune, flinch, substitute, accuracy, flying, underground;
     struct VariationTrial variation;
+    struct HitTrial hit;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -51,17 +58,67 @@ EWRAM_DATA volatile u16 gCritDamage[5] = {};
 EWRAM_DATA volatile u16 gCritTargetLoss = 0;
 EWRAM_DATA volatile u8 gCritSubLoss = 0;
 
-// Isolate the critical command following an ordinary Stone Edge miss.
-u32 __real_RandomWeightedArray(enum RandomTag tag, u32 sum, u32 n, const u16 *weights);
-u32 __wrap_RandomWeightedArray(enum RandomTag tag, u32 sum, u32 n, const u16 *weights)
+EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
+EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
+
+bool32 __real_PolishedAffectionEvades(void);
+bool32 __real_PolishedAccuracyChance(u32 accuracy);
+
+static bool32 RecordHitCheck(bool32 affection, u32 threshold)
 {
-    if (sTrial && sTrial->accuracy && sSeen && gBattlerAttacker == sActor && tag == RNG_ACCURACY)
+    const u8 *seq = affection ? sTrial->hit.affection : sTrial->hit.accuracy;
+    if (gCritHitChecks >= ARRAY_COUNT(gCritHitEvents) || gCritDraws || gCritStrikes
+     || gCurrentMove != sTrial->move)
     {
-        if (sum != 100 || n != 2 || weights[1] != 80)
-            gCritErrors++;
+        gCritErrors++;
         return FALSE;
     }
-    return __real_RandomWeightedArray(tag, sum, n, weights);
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    rng_value_t ambient = gRngValue;
+    rng_value_t expected = ControlledSeed(seq[0], seq[1]);
+    gRngValue = expected;
+    bool32 result = affection ? __real_PolishedAffectionEvades() : __real_PolishedAccuracyChance(threshold);
+    if (threshold >= 256)
+    {
+        if (!result || memcmp(&expected, &gRngValue, sizeof(expected)))
+            gCritErrors++;
+        gRngValue = ambient;
+    }
+    else
+    {
+        volatile u8 *event = gCritHitEvents[gCritHitChecks++];
+        event[0] = affection ? 10 : 100;
+        event[1] = threshold;
+        event[2] = result;
+        event[3] = RecordDraws(expected, ambient, &event[4], &gCritErrors);
+    }
+    REG_IME = ime;
+    return result;
+}
+
+bool32 __wrap_PolishedAffectionEvades(void)
+{
+    if (sTrial && sTrial->hit.enabled && sSeen && gBattlerAttacker == sActor)
+        return RecordHitCheck(TRUE, 1);
+    return __real_PolishedAffectionEvades();
+}
+
+bool32 __wrap_PolishedAccuracyChance(u32 accuracy)
+{
+    if (sTrial && sSeen && gBattlerAttacker == sActor)
+    {
+        if (sTrial->hit.enabled)
+            return RecordHitCheck(FALSE, accuracy);
+        // Isolate the critical and damage commands following a Stone Edge miss.
+        if (sTrial->accuracy)
+        {
+            if (accuracy != 80)
+                gCritErrors++;
+            return FALSE;
+        }
+    }
+    return __real_PolishedAccuracyChance(accuracy);
 }
 
 // Supply the input bytes, then observe how far the production sampler advanced.
@@ -179,6 +236,11 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
                 mon->types[0] = mon->types[1] = sTrial->immune ? TYPE_GHOST : TYPE_WATER;
             sTargetHP = mon->hp;
             gBattleMons[sActor].statStages[STAT_ACC] = sTrial->accuracy ? DEFAULT_STAT_STAGE : MAX_STAT_STAGE;
+            if (sTrial->hit.enabled)
+            {
+                gBattleMons[sActor].statStages[STAT_ACC] = sTrial->hit.stage;
+                mon->statStages[STAT_EVASION] = DEFAULT_STAT_STAGE;
+            }
             if (sTrial->flying)
                 mon->volatiles.semiInvulnerable = STATE_ON_AIR;
             if (sTrial->underground)
@@ -226,6 +288,8 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             if (sSeen != 3 || !target->hp || gBattlerPartyIndexes[B_BATTLER_1] != 0)
                 gCritErrors++;
             gCritHit = target->hp < sTargetHP ? 0 : target->volatiles.substitute && target->volatiles.substituteHP < 100 ? 1 : 2;
+            gCritConsumed = actor->item == ITEM_NONE;
+            gCritSpeed = actor->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
             gCritTargetLoss = sTargetHP - target->hp;
             gCritSubLoss = sTrial->substitute ? 100 - target->volatiles.substituteHP : 0;
             gCritCounter = gPartyCriticalHits[0];
@@ -268,7 +332,7 @@ void CB2_MoveMachineAudit(void)
     SetMonData(actor, MON_DATA_ATK, &(u16){1});
     SetMonData(actor, MON_DATA_SPATK, &(u16){1});
     SetMonData(actor, MON_DATA_FRIENDSHIP, &sTrial->friendship);
-    SetMonData(target, MON_DATA_FRIENDSHIP, &(u8){0});
+    SetMonData(target, MON_DATA_FRIENDSHIP, &sTrial->hit.targetFriendship);
     SetMonData(target, MON_DATA_PP1, &(u8){10});
     if (sTrial->affection)
         FlagSet(FLAG_POLISHED_AFFECTION);

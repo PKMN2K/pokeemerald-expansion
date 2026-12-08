@@ -510,6 +510,16 @@ The [2,316 release turns](fixtures/battle_logic/damage_rolls.json) cover 23 move
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --damage-rolls`. Replay with `test_critical_rolls_emulator.py --damage-rolls` using the Johto driver. The strikes job supplies the required Suite 3 report. Scripted battle tests continue to specify a reduction from maximum damage with `RNG_DAMAGE_MODIFIER`. The production emulator probe drives the actual sampler with known bytes.
 
+### Accuracy and affection evasion
+
+The [release hit check](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1948-L2145) checks maximum affection after guaranteed-hit exceptions. It draws a number from 0 through 9 and skips the ordinary check on zero. [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L255) retries bytes 250 through 255 here and 200 through 255 for ordinary accuracy. A checked accuracy of 100 through 255 still consumes the ordinary draw. A value of 256 or more skips that draw.
+
+The GBA port now preserves those draws and the first failure against a type-immune target. The release's [type matchup](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1472-L1491) preserves a previous miss. A miss or affection dodge triggers Blunder Policy in the tested turns. A hit stopped only by type immunity leaves the item held. The normal miss handler uses the stored result once.
+
+The [2,508 recorded turns](fixtures/battle_logic/accuracy_rolls.json) cover 46 moves in trainer singles. Each side sweeps all 256 first bytes for Scratch, Stone Edge, Dragon Pulse at −1 accuracy and affection evasion. Both sides check the hit and miss boundaries for all 32 default-release NormalHit moves, all seven multi-hit attacks and five fixed or HP-based attacks. Controls cover modifiers, guaranteed hits, Protect, Fly, Dig, flinching, repeated rejection and the item and Speed outcomes against Ghost types. The replay compares the input bytes, thresholds, check order, critical draw count, landed strikes, HP loss occurrence and PP. Further work includes the shared RNG stream, other ability and status interactions, and the exact messages and timing.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --accuracy-rolls` and replay with `test_critical_rolls_emulator.py --accuracy-rolls` using the Johto driver. The trainer job supplies the report for Suite 3. The production replay feeds controlled bytes into the real sampler. Scripted battle tests retain their existing hit and evasion controls.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

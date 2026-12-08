@@ -383,6 +383,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_suite3_contexts_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/suite3-contexts
 
+      - name: Compare accuracy rolls and affection evasion in trainer battles
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 20
+        run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --accuracy-rolls --driver /tmp/johto-demo-driver --output /tmp/johto-validation/accuracy-rolls
+
       - name: Verify trainer Eject Pack choices after Intimidate on entry
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 10
