@@ -646,6 +646,10 @@ class ActionResolutionTest(unittest.TestCase):
             ('engine/battle/abilities.asm', 'WeakArmorAbility:', 'ld b, $10 | SPEED'),
             ('engine/battle/effect_commands.asm', 'BattleCommand_applydamage:', 'cp HELD_FOCUS_BAND'),
             ('engine/battle/effect_commands.asm', 'BattleCommand_applydamage:', 'call GetOpponentAbilityAfterMoldBreaker'),
+            ('engine/battle/effect_commands.asm', 'BattleCommand_applydamage:', 'ld a, 20'),
+            ('engine/battle/effect_commands.asm', 'BattleCommand_applydamage:', 'jr c, .okay'),
+            ('engine/battle/effect_commands.asm', 'BattleCommand_applydamage:', 'call TakeDamage'),
+            ('engine/battle/effect_commands.asm', '\nTakeDamage:', 'jr nz, SelfInflictDamageToSubstitute'),
             ('data/items/attributes.asm', '', 'HELD_FOCUS_BAND, 30'),
         ]
         for path, label, token in cases:

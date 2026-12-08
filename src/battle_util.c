@@ -8915,73 +8915,73 @@ static bool32 IsCriticalHit(struct DamageContext *ctx)
 
 static s32 GetPolishedSurvivalDamage(struct DamageContext *ctx, s32 damage)
 {
-    bool32 endured = FALSE;
-    u32 affection = GetPolishedAffectionLevel(ctx->battlerDef);
+    enum BattlerId target = ctx->battlerDef;
+    u32 affection = GetPolishedAffectionLevel(target);
+    u32 holdEffect = ctx->holdEffects[target];
+    s32 hp = gBattleMons[target].hp;
+    u32 result = 0;
 
-    // Source False Swipe clamps before applydamage, so no survival effect
-    // announces or consumes an item for that already nonlethal damage.
-    if (GetMoveEffect(ctx->move) == EFFECT_FALSE_SWIPE)
+    // False Swipe runs its own clamp before applydamage. It still passes
+    // through the survival rolls, but can never trigger an announcement.
+    if (GetMoveEffect(ctx->move) == EFFECT_FALSE_SWIPE && damage >= hp)
     {
-        gProtectStructs[ctx->battlerDef].assuranceDoubled = TRUE;
-        return gBattleMons[ctx->battlerDef].hp - 1;
+        gProtectStructs[target].assuranceDoubled = TRUE;
+        damage = hp - 1;
     }
 
-    if (gBattleMons[ctx->battlerDef].volatiles.endured)
+    // The release chooses a possible survival effect before comparing damage
+    // to HP. Endure skips both rolls. A failed Band cannot fall back to Sturdy.
+    if (gBattleMons[target].volatiles.endured)
+        result = MOVE_RESULT_FOE_ENDURED;
+    else if (affection && PolishedAffectionEndures(affection))
+        result = MOVE_RESULT_FOE_ENDURED_AFFECTION;
+    else if (holdEffect == HOLD_EFFECT_FOCUS_BAND)
     {
-        endured = TRUE;
-        gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_FOE_ENDURED;
+        if (PolishedFocusBandActivates())
+            result = MOVE_RESULT_FOE_HUNG_ON;
     }
-    else if (affection && RandomUniform(RNG_POLISHED_AFFECTION_ENDURE, 0, 19) < affection + 1)
+    else if (IsBattlerAtMaxHp(target))
     {
-        // Source applydamage checks affection before held items and Sturdy;
-        // a failed affection roll continues to those ordinary survival checks.
-        endured = TRUE;
-        gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_FOE_ENDURED_AFFECTION;
+        if (holdEffect == HOLD_EFFECT_FOCUS_SASH)
+            result = MOVE_RESULT_FOE_HUNG_ON;
+        else if (ctx->abilities[target] == ABILITY_STURDY)
+            result = MOVE_RESULT_STURDIED;
     }
-    else if (ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_FOCUS_BAND
-          || ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_FOCUS_SASH)
+
+    if (!result || damage < hp)
+        return damage;
+
+    if (result == MOVE_RESULT_FOE_HUNG_ON)
     {
-        // Focus Band's source item parameter is the raw byte cutoff 30.
-        // An ineligible Sash or failed Band roll never falls back to Sturdy.
-        if (ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_FOCUS_BAND
-            ? RandomUniform(RNG_POLISHED_FOCUS_BAND, 0, 255) < 30
-            : IsBattlerAtMaxHp(ctx->battlerDef))
-        {
-            endured = TRUE;
-            RecordItemEffectBattle(ctx->battlerDef, ctx->holdEffects[ctx->battlerDef]);
-            gLastUsedItem = gBattleMons[ctx->battlerDef].item;
-            gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_FOE_HUNG_ON;
-        }
+        RecordItemEffectBattle(target, holdEffect);
+        gLastUsedItem = gBattleMons[target].item;
     }
-    else if (ctx->abilities[ctx->battlerDef] == ABILITY_STURDY && IsBattlerAtMaxHp(ctx->battlerDef))
+    else if (result == MOVE_RESULT_STURDIED)
     {
-        endured = TRUE;
-        RecordAbilityBattle(ctx->battlerDef, ABILITY_STURDY);
+        RecordAbilityBattle(target, ABILITY_STURDY);
         gLastUsedAbility = ABILITY_STURDY;
-        gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_STURDIED;
     }
-
-    if (endured)
-    {
-        gProtectStructs[ctx->battlerDef].assuranceDoubled = TRUE;
-        return gBattleMons[ctx->battlerDef].hp - 1;
-    }
-    return damage;
+    gBattleStruct->moveResultFlags[target] |= result;
+    gProtectStructs[target].assuranceDoubled = TRUE;
+    return hp - 1;
 }
 
 s32 GetAdjustedDamage(struct DamageContext *ctx, s32 damage)
 {
-    if (DoesSubstituteBlockMove(ctx->battlerAtk, ctx->battlerDef, ctx->move)
+    bool32 polished = ctx->move < MOVES_COUNT && sPolishedEntryMoves[ctx->move]
+        && UsesPolishedBattleRules(ctx->battlerAtk, ctx->battlerDef);
+
+    // In the source, TakeDamage routes the already adjusted hit to Substitute.
+    if ((!polished && DoesSubstituteBlockMove(ctx->battlerAtk, ctx->battlerDef, ctx->move))
      || DoesDisguiseBlockMove(ctx->battlerDef, ctx->move)
      || DoesIceFaceBlockMove(ctx->battlerDef, ctx->move))
-        return damage; // No damage will be dealt
+        return damage;
+
+    if (polished && damage > 0)
+        return GetPolishedSurvivalDamage(ctx, damage);
 
     if (gBattleMons[ctx->battlerDef].hp > damage)
         return damage;
-
-    if (ctx->move < MOVES_COUNT && sPolishedEntryMoves[ctx->move]
-     && UsesPolishedBattleRules(ctx->battlerAtk, ctx->battlerDef))
-        return GetPolishedSurvivalDamage(ctx, damage);
 
     bool32 enduredHit = FALSE;
     u32 rand = Random() % 100;

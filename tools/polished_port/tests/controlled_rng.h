@@ -3,7 +3,7 @@
 
 #include "random.h"
 
-static rng_value_t ControlledSeed(u8 first, u8 second)
+static inline rng_value_t ControlledSeed(u8 first, u8 second)
 {
     // The second SFC32 result uses 9 * c. Its inverse modulo 256 is 57.
     // The known seed supplies FF FF 02 for two consecutive rejections.

@@ -9,6 +9,7 @@ import unittest
 import build_battle_suite as suite
 import accuracy_rolls
 import protect_rolls
+import survival_rolls
 import damage_rolls
 import run_attack_suite as execution
 
@@ -66,6 +67,33 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_survival_checks_require_both_sides_all_bytes_and_the_current_rom(self):
+        groups = json.loads(survival_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(g['battles'] for g in groups.values()), 2686)
+        self.assertEqual(sum(g['strikes'] for g in groups.values()), 2692)
+        self.assertEqual(sum(g['knockouts'] for g in groups.values()), 476)
+        report = dict(source_commit=survival_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        survival_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            survival_rolls.verify(report, 'b' * 64)
+        for prefix in ('player_', 'trainer_'):
+            controls = groups[prefix + 'controls']['samples']
+            self.assertEqual(controls['two_retries_band']['strikes'], [[[253, 250, 218], 19, 'FOCUS_BAND']])
+            self.assertEqual(controls['double_45']['strikes'], [[[7], 29, 'FOCUS_BAND'], [[20], None, 'AFFECTION']])
+            self.assertEqual(controls['sub_45']['sub'], 2)
+            self.assertEqual(controls['sub_sash']['item'], 'NONE')
+            self.assertEqual(controls['false_swipe_45']['strikes'], [[[7], 29, None]])
+            band = groups[prefix + 'band']['samples']
+            self.assertEqual([band[key]['hp'] for key in ('29', '30')], [1, 0])
+            changed = copy.deepcopy(report)
+            del changed['groups'][prefix + '220']
+            with self.assertRaises(ValueError):
+                survival_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            changed['groups'][prefix + 'nonlethal']['samples']['255']['strikes'][0][0].pop()
+            with self.assertRaises(ValueError):
+                survival_rolls.verify(changed, 'a' * 64)
 
     def test_protect_requires_chains_rejections_and_the_current_rom(self):
         groups = json.loads(protect_rolls.REFERENCE.read_text())['groups']

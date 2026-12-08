@@ -34,6 +34,7 @@ import post_hit_flinch
 import multihit_counts
 import accuracy_rolls
 import protect_rolls
+import survival_rolls
 import critical_rolls
 import damage_rolls
 import sleep_duration_cases as durations
@@ -88,7 +89,8 @@ DOMAIN_CHECKS = {
          'confusion-turns/report.json', 'confusion-damage/report.json', 'attraction-paralysis/report.json',
          'flinch-recharge/report.json', 'rampage/report.json', 'confusion-duration/report.json',
          'secondary-chance/report.json', 'hit-abilities/report.json', 'post-hit-flinch/report.json', 'multihit-counts/report.json',
-         'accuracy-rolls/report.json', 'protect-rolls/report.json', 'critical-rolls/report.json', 'damage-rolls/report.json'],
+         'accuracy-rolls/report.json', 'protect-rolls/report.json', 'survival-rolls/report.json',
+         'critical-rolls/report.json', 'damage-rolls/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -384,6 +386,8 @@ def check_probe(path, rom_hash, pin):
                        for _, rows in groups[:3] for field in ('length', 'fatigue'))
                 or release['groups'] != expected or data.get('groups') != expected):
             raise ValueError('incorrect rampage byte coverage, move lock, PP or fatigue')
+    if path.parent.name == 'survival-rolls':
+        survival_rolls.verify(data, rom_hash)
     if path.parent.name == 'protect-rolls':
         protect_rolls.verify(data, rom_hash)
     if path.parent.name == 'accuracy-rolls':

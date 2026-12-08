@@ -207,3 +207,41 @@ SINGLE_BATTLE_TEST("Polished survival Focus Band rolls again after surviving the
         EXPECT_EQ(opponent->item, B_POLISHED_MOVE_BALANCE || laterRoll < 30 ? ITEM_FOCUS_BAND : ITEM_NONE);
     }
 }
+
+SINGLE_BATTLE_TEST("Polished survival checks the holder's HP before damaging Substitute")
+{
+    u32 roll = 29;
+    PARAMETRIZE { roll = 29; }
+    PARAMETRIZE { roll = 30; }
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Level(50); Speed(100); }
+        OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); HP(49); MaxHP(100); Speed(50); Item(ITEM_FOCUS_BAND); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SUBSTITUTE); }
+        TURN { MOVE(player, MOVE_SEISMIC_TOSS, WITH_RNG(RNG_POLISHED_FOCUS_BAND, roll)); }
+    } THEN {
+        // At 24 HP a successful Band caps damage at 23, leaving 2 HP on the doll.
+        EXPECT_EQ(opponent->hp, 24);
+        EXPECT_EQ((u32)opponent->volatiles.substituteHP, B_POLISHED_MOVE_BALANCE && roll == 29 ? 2 : 0);
+        EXPECT_EQ(opponent->item, ITEM_FOCUS_BAND);
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished survival checks affection against the holder before damaging Substitute")
+{
+    u32 roll = 2;
+    PARAMETRIZE { roll = 2; }
+    PARAMETRIZE { roll = 3; }
+    GIVEN {
+        FLAG_SET(FLAG_POLISHED_AFFECTION);
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Level(50); Speed(100); }
+        OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Friendship(220); HP(49); MaxHP(100); Speed(50); Item(ITEM_FOCUS_SASH); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SUBSTITUTE); }
+        TURN { MOVE(player, MOVE_SEISMIC_TOSS, WITH_RNG(RNG_POLISHED_AFFECTION_ENDURE, roll)); }
+    } THEN {
+        EXPECT_EQ(opponent->hp, 24);
+        EXPECT_EQ((u32)opponent->volatiles.substituteHP, B_POLISHED_MOVE_BALANCE && roll == 2 ? 2 : 0);
+        EXPECT_EQ(opponent->item, ITEM_FOCUS_SASH);
+    }
+}

@@ -528,6 +528,16 @@ The [release recording](fixtures/battle_logic/protect_rolls.json) covers 2,208 t
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --protect-rolls`. Replay with `test_protect_rolls_emulator.py` and the Johto driver. The GBA probe seeds the production generator once per attempt, then measures the bytes consumed across the whole loop. It checks the action order, protection flags, counter, PP and remaining HP. The campaign job supplies the report to Suite 3. The shared random stream across the rest of the battle and original presentation remain open.
 
+### Survival rolls and Substitute damage
+
+[BattleCommand_applydamage](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L2657-L2751) chooses a possible survival effect before comparing the incoming damage with the defender's HP. Endure skips both random checks. With affection enabled, [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L251) retries bytes 240 through 255. The accepted remainder modulo 20 must be at most the affection level. If affection fails, Focus Band takes the next unrestricted byte and succeeds below 30. A failed Band prevents Sturdy from activating. Focus Sash requires full HP and takes precedence over Sturdy.
+
+Nonlethal damage still takes the eligible rolls. [False Swipe](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L1498-L1519) limits damage before those checks. Only damage that would knock out the defender triggers a survival effect. [TakeDamage](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L4695-L4758) then routes the adjusted hit to Substitute. In one recorded example, the defender had 24 HP and a 25 HP Substitute. Focus Band limited Seismic Toss to 23 damage, leaving the defender at 24 HP and the doll at 2 HP.
+
+The [release recording](fixtures/battle_logic/survival_rolls.json) covers 2,686 trainer battles and 2,692 strikes. Each side exercises every first byte for all three affection levels, Focus Band and a nonlethal hit with both checks available. The 126 controls include repeated rejections, friendship boundaries, Mold Breaker, Endure, protection, immunity, flinching, four fixed-damage attacks, False Swipe, Substitute and Double Kick. The replay measures the bytes each check consumed, the effect that actually limited damage, remaining HP and Substitute HP, held item and both PP values. It samples the 476 knockouts before replacement and finishes the other turns at the next menu.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --survival-rolls`. Replay with `test_survival_rolls_emulator.py` and the Johto driver. Each byte sweep reuses the initial battle state and accepts a different seed before player input. The probe carries one controlled stream through all survival checks on both strikes. Unrelated random calls and the timing of messages and animations remain separate work.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

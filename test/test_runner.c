@@ -1105,6 +1105,16 @@ bool32 PolishedProtectChance(u32 priorSuccesses)
     return priorSuccesses == 0 || RandomChance(RNG_PROTECT_FAIL, 1, denominators[priorSuccesses]);
 }
 
+bool32 PolishedAffectionEndures(u32 level)
+{
+    return RandomUniform(RNG_POLISHED_AFFECTION_ENDURE, 0, 19) < level + 1;
+}
+
+bool32 PolishedFocusBandActivates(void)
+{
+    return RandomUniform(RNG_POLISHED_FOCUS_BAND, 0, 255) < 30;
+}
+
 bool32 PolishedAffectionEvades(void)
 {
     return RandomUniform(RNG_POLISHED_AFFECTION_EVASION, 0, 9) == 0;

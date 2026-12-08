@@ -1797,6 +1797,30 @@ Continue. The authentic source opening remains separate from this demo gate.
 Johto ROM SHA-256:
 `432b133d2a8fbbf7525e9cf68688739ce0f51ca2d471a75f973ad20fa3e1ac2c`.
 
+## Survival checks before damage reaches Substitute
+
+The previous GBA path skipped rolls for nonlethal hits, False Swipe and
+most hits against Substitute. The pinned release checks Endure, affection
+and survival items before comparing the damage to the holder's HP.
+`GetPolishedSurvivalDamage` now follows that order for source moves in
+ordinary singles. It limits damage before the Substitute absorbs it.
+Affection retries bytes 240 through 255. Focus Band uses one raw byte,
+including after a failed affection check. A successful roll on an already
+nonlethal hit leaves damage, the held item and the result flags unchanged.
+
+The [Suite 3 replay](BATTLE_PARITY_PLAN.md#survival-rolls-and-substitute-damage)
+compares both attacking sides with the default release, including cases
+where a 25 HP Substitute survives Seismic Toss with 2 HP. Two scripted
+regressions also use Substitute in battle and check the remaining HP under
+both profiles. With the previous damage code from `4fd7ddbf`, both tests
+reported 0 HP where the source left 2 HP. Both tests pass with the correction.
+
+The local Johto replay matched all 2,686 recorded battles. All 14 survival
+and 18 affection groups passed under both profiles. The source build also
+passed 30 multi-hit groups and six AI timing checks. Doubles, active gimmicks
+and optional moves keep their native rules. No save layout or identifiers
+change. The full battle random sequence and presentation remain open.
+
 ## Source Belly Drum eligibility and HP cost
 
 The pinned Belly Drum command first requires current HP strictly greater than

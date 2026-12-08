@@ -23,7 +23,7 @@ REPORTS = {
     ).split(),
     'johto-pivots': ['trainer-hit-pivots', 'trainer-item-pivots'],
     'johto-sleep': ['short-sleep-talk', 'three-move-sleep-talk', 'four-move-sleep-talk',
-                    'action-interrupts', 'sleep-duration', 'sleep-presentation'],
+                    'action-interrupts', 'sleep-duration', 'sleep-presentation', 'survival-rolls'],
     'johto-actions': ['freeze-turns', 'attraction-paralysis', 'flinch-recharge', 'rampage'],
     'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration', 'critical-rolls'],
     'johto-effects': ['secondary-chance', 'hit-abilities'],

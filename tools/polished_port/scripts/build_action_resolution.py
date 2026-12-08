@@ -461,12 +461,18 @@ def validate_ability_survival_source(files):
     ordered(weak, ['and a ; cp PHYSICAL', 'ret nz', 'ld b, DEFENSE',
         'farcall LowerStat', 'ld b, $10 | SPEED', 'farcall RaiseStat'])
     survival = block(commands, 'BattleCommand_applydamage:', 'GetFailureResultText:')
-    ordered(survival, ['bit SUBSTATUS_ENDURE', '.cont\n', 'call GetOpponentItem',
+    ordered(survival, ['bit SUBSTATUS_ENDURE', 'jr z, .not_enduring', 'jr .enduring',
+        '.not_enduring\n', 'call CheckOpponentAffection', 'jr z, .cont', 'inc a', 'ld b, a',
+        'ld a, 20', 'call BattleRandomRange', 'cp b', 'jr c, .enduring', '.cont\n', 'call GetOpponentItem',
         'cp HELD_FOCUS_BAND', 'jr z, .focus_band', 'cp HELD_FOCUS_SASH',
         'jr z, .sturdy', 'call GetOpponentAbilityAfterMoldBreaker', 'cp STURDY',
         '.sturdy\n', 'farcall CheckOpponentFullHP', 'jr nz, .no_endure',
         '.focus_band\n', 'call BattleRandom', 'cp c', 'jr nc, .no_endure',
-        '.enduring\n', 'call BattleCommand_falseswipe'])
+        '.enduring\n', 'call BattleCommand_falseswipe', 'jr c, .okay', '.no_endure\n',
+        'ld b, $0', '.okay\n', 'call TakeDamage', 'pop bc', 'ld a, b', 'and a', 'ret z'])
+    taken = block(commands, '\nTakeDamage:', '\nSelfInflictDamageToSubstitute:')
+    ordered(taken, ['call ResetSubHit', 'ld hl, wCurDamage', 'jr z, .did_no_damage',
+        'bit SUBSTATUS_SUBSTITUTE, a', 'jr nz, SelfInflictDamageToSubstitute', 'farcall DealDamageToOpponent'])
     attributes = files['data/items/attributes.asm']['text']
     assert 'item_attribute 4000, HELD_FOCUS_BAND, 30, ITEM, ITEMMENU_NOUSE, ITEMMENU_NOUSE' in attributes
 
@@ -1409,7 +1415,7 @@ def build():
             'Roost changes the active source types before healing, with pure Flying becoming Normal; full-HP rejection does not change types. Transform copies those current temporary types and keeps its copy after the original Roost expires.',
             'Shed Skin cures on 77 of 256 byte outcomes; Ice Body healing is allowed while flying or underground and checks holder Utility Umbrella. Moody selects only the five ordinary stats independently of native generation presets.',
             'Source status moves bypass Volt Absorb, Motor Drive, Water Absorb, Dry Skin and Sap Sipper; Lightning Rod and Flash Fire retain their source exceptions. Ordinary type immunity precedes nullification abilities. Bulletproof is not in the source Mold Breaker suppression list; Neutralizing Gas still suppresses it. Weak Armor raises Speed by two stages independently of native presets.',
-            'Source lethal damage checks Endure, enabled affection, Focus Band/Sash, then Sturdy. Focus Band succeeds below raw byte 30; failure cannot fall back to Sturdy. Focus Sash consumes before Sturdy and requires full HP. False Swipe clamps damage before survival checks; native optional moves and formats retain their own ordering.',
+            'Source applydamage checks Endure, enabled affection, Focus Band/Sash, then Sturdy before testing damage against the holder’s HP. Affection retries bytes 240 through 255. Focus Band succeeds below raw byte 30 and prevents fallback to Sturdy. False Swipe clamps first and still takes the rolls. Only a lethal amount activates survival, before TakeDamage routes the hit to Substitute. Focus Sash requires full HP and takes precedence over Sturdy. Optional moves and formats retain native ordering.',
             'Wild Red Card selects a living reserve on the attacking player side and retains the item when none exists. Pending outgoing actions are discarded. Roar alone uses the exact forced-target flag combination that applies Mold Breaker to entry hazards and suppresses Toxic Spikes Synchronize; item-forced entry uses the ordinary hazard path.',
             'FaintUserPokemon clears status, both binding counters and attraction, but retains Mean Look until replacement. Pursuit KO prevents departure abilities such as Regenerator; living departures still activate them.',
             'Rest rejects full HP, existing sleep, effective Insomnia/Vital Spirit and user Leaf Guard in sun after the opponent Utility Umbrella. This source Rest check ignores the user Umbrella and native generation presets. Successful Rest overwrites status with a three-tick sleep, heals fully, then checks status berries and ability cures.',

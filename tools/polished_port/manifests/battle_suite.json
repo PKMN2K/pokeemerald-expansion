@@ -37764,6 +37764,16 @@
       "path": "test/battle/hold_effect/polished_survival_items.c"
     },
     {
+      "name": "Polished survival checks the holder's HP before damaging Substitute",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/hold_effect/polished_survival_items.c"
+    },
+    {
+      "name": "Polished survival checks affection against the holder before damaging Substitute",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/hold_effect/polished_survival_items.c"
+    },
+    {
       "name": "Polished Weakness Policy precedes ordinary hit abilities and their Mirror Herb checkpoint",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/hold_effect/polished_weakness_policy.c"
@@ -43582,7 +43592,7 @@
     },
     {
       "manifest": "tools/polished_port/manifests/action_resolution.json",
-      "sha256": "e684376c793ff6d34cc721abb6e5323111c1fcd67db0165784fe988ccc3e9c66"
+      "sha256": "14f96ccef1cc6e3033f0296d3be17c2fe2b054ff7ed4c899771f212eac41c35e"
     },
     {
       "manifest": "tools/polished_port/manifests/attack_suite.json",

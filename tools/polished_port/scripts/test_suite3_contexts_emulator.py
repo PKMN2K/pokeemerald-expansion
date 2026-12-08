@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check wild construction, postbattle rewards, real win, capture, escape, loss and Flash reload."""
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -34,6 +35,16 @@ def draws(seed):
         counter += 1
         if index >= 16:
             yield result >> 16
+
+
+@lru_cache
+def first_bytes():
+    seeds = {}
+    for seed in range(10000):
+        seeds.setdefault(next(draws(seed)) & 255, seed)
+        if len(seeds) == 256:
+            return tuple(seeds[i] for i in range(256))
+    raise ValueError('Missing SFC32 first byte')
 
 
 def gender_cases():

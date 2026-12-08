@@ -32,6 +32,7 @@ import post_hit_flinch
 import multihit_counts
 import accuracy_rolls
 import protect_rolls
+import survival_rolls
 import critical_rolls
 import damage_rolls
 import sleep_duration_cases as durations
@@ -45,7 +46,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
-           flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False, protection=False):
+           flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
+           protection=False, survival=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -661,6 +663,107 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         code = bytes(mem[bank, start:start + 116])
         opcodes = bytes([0xcd, address & 255, address >> 8, *suffix])
         return code.index(opcodes) + 3
+
+    def survival_record():
+        menus = action_menus('SEISMIC_TOSS', initial_status=0)
+        command = 'BattleCommand_applydamage'
+        affection = command + '.not_enduring'
+        parent = labels[affection][1] + after_call(affection, labels['BattleRandomRange'][1], [0xb8])
+        origin = labels['BattleRandom'][1]
+
+        def draw(_):
+            sp = emu.register_file.SP
+            if int.from_bytes(bytes(mem[sp + 2:sp + 4]), 'little') == parent:
+                assert emu.register_file.B == 20 and emu.register_file.C == 240 and not band
+                emu.register_file.A = next(stream) & 255
+                retries.append(emu.register_file.A)
+
+        def band_draw(_):
+            assert emu.register_file.C == 30 and not band
+            emu.register_file.A = next(stream) & 255
+            band.append(emu.register_file.A)
+
+        def capped(_):
+            assert read('hBattleTurn') == [int(trial.trainer)]
+            strikes.append([retries.copy(), band[0] if band else None, survival_rolls.EFFECTS[emu.register_file.B]])
+            retries.clear()
+            band.clear()
+
+        def selected(_):
+            order.append(read('hBattleTurn')[0])
+            if order[-1] != int(trial.trainer):
+                return
+            assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [moves[trial.move]]
+            put(target + 'Type1', *([types['GHOST' if trial.setup == 'immune' else 'WATER']] * 2))
+            put(side + 'AccLevel', 13)
+            put(active + 'Attack', 0, 200)
+            put(target + 'Defense', 0, 10)
+            if trial.setup == 'protect':
+                put(other + 'SubStatus1', read(other + 'SubStatus1')[0] | 4)
+            if trial.setup == 'flinch':
+                put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x20)
+            if trial.sub:
+                put(other + 'SubStatus4', read(other + 'SubStatus4')[0] | 0x10)
+                put(other + 'SubstituteHP', 0, trial.sub)
+
+        def word(label):
+            return int.from_bytes(bytes(read(label, 2)), 'big')
+
+        result = {}
+        with ExitStack() as hooks:
+            hooks.enter_context(observe('BattleRandomRange.loop2', after_call('BattleRandomRange.loop2', origin, [0xb9]), draw))
+            hooks.enter_context(observe(command + '.focus_band', after_call(command + '.focus_band', origin, [0xb9]), band_draw))
+            hooks.enter_context(observe(command + '.okay', 0, capped))
+            hooks.enter_context(observe('CheckTurn', 0, selected))
+            for name, trials in survival_rolls.groups():
+                rows = []
+                for key, trial in trials:
+                    snap = menus[trial.trainer, True]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side, other = ('wEnemy', 'wPlayer') if trial.trainer else ('wPlayer', 'wEnemy')
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    party, foe = ('wOTPartyMon1', 'wPartyMon1') if trial.trainer else ('wPartyMon1', 'wOTPartyMon1')
+                    reply = moves['ENDURE' if trial.setup == 'endure' else 'SPLASH']
+                    put('wOTPartyCount', 1)
+                    for prefix in (active, party, target, foe):
+                        actor = prefix in (active, party)
+                        put(prefix + 'Moves', moves[trial.move] if actor else reply, 0, 0, 0)
+                        put(prefix + 'PP', 10, 0, 0, 0)
+                        put(prefix + 'Item', 0 if actor else items[trial.item])
+                        if not actor:
+                            put(prefix + 'HP', 0, trial.hp)
+                            put(prefix + 'MaxHP', 0, trial.max_hp)
+                    put('wCurEnemyMove', moves[trial.move] if trial.trainer else reply)
+                    put('wInitialOptions', 0x82 if trial.setup == 'disabled' else 0xa2)
+                    put(party + 'Happiness', 0)
+                    put(foe + 'Happiness', trial.friendship)
+                    put(side + 'Ability', abilities.index(trial.actor_ability))
+                    put(other + 'Ability', abilities.index(trial.target_ability))
+                    order, strikes, retries, band = [], [], [], []
+                    stream = survival_rolls.draws(trial.seed)
+                    expected = survival_rolls.expected(trial)
+                    if expected['hp'] == 0:
+                        # Stop before a knockout replaces the target or ends the battle.
+                        for i in range(len(expected['strikes'])):
+                            if i:
+                                emu.tick(1, False)
+                            stop('BattleCommand_postfainteffects')
+                    else:
+                        stop('BattleTurn')
+                    first = int(trial.trainer) ^ (trial.setup == 'endure')
+                    assert order == ([first, 1-first] if expected['hp'] else [first]), (name, key, order)
+                    assert not retries and not band
+                    held = read(target + 'Item')[0]
+                    assert held in (0, items[trial.item])
+                    sub = word(other + 'SubstituteHP') if read(other + 'SubStatus4')[0] & 0x10 else 0
+                    row = dict(strikes=strikes, hp=word(target + 'HP'), sub=sub, item=trial.item if held else 'NONE',
+                               pp=[read(active + 'PP')[0], read(target + 'PP')[0]])
+                    assert row == expected, (name, key, row, expected)
+                    rows.append((key, row))
+                result[name] = survival_rolls.pack(rows)
+                print(f'Recorded {len(rows)} survival battles for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def protect_record():
         menus = action_menus('SCRATCH', initial_status=0)
@@ -2164,6 +2267,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if survival:
+            return survival_record()
         if protection:
             return protect_record()
         if critical_hits or damage_variation or hit_checks:
@@ -2322,6 +2427,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--survival-rolls', action='store_true', help='Record per-strike survival checks and HP.')
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
     modes.add_argument('--damage-rolls', action='store_true', help='Record per-strike damage rolls and HP writes.')
@@ -2355,6 +2461,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.survival_rolls:
+        reference = survival_rolls.REFERENCE
     if args.protect_rolls:
         reference = protect_rolls.REFERENCE
     if args.accuracy_rolls:
@@ -2394,7 +2502,7 @@ if __name__ == '__main__':
                       early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration,
                       effect_rolls=args.secondary_chance, hit_rolls=args.hit_abilities, flinch_rolls=args.post_hit_flinch,
                       multihit=args.multihit_counts, critical_hits=args.critical_rolls, damage_variation=args.damage_rolls,
-                      hit_checks=args.accuracy_rolls, protection=args.protect_rolls)
+                      hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2406,6 +2514,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.survival_rolls:
+        print('Verified cartridge survival checks.')
     elif args.protect_rolls:
         print('Verified the cartridge Protect and Endure chains.')
     elif args.accuracy_rolls:

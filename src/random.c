@@ -122,6 +122,18 @@ __attribute__((weak)) bool32 PolishedProtectChance(u32 priorSuccesses)
     return TRUE;
 }
 
+__attribute__((weak)) bool32 PolishedAffectionEndures(u32 level)
+{
+    // BattleCommand_applydamage rejects 240..255 before reducing modulo 20.
+    return PolishedRandomRange(20) < level + 1;
+}
+
+__attribute__((weak)) bool32 PolishedFocusBandActivates(void)
+{
+    // Focus Band compares one unrestricted byte with its item parameter.
+    return (Random() & 0xff) < 30;
+}
+
 __attribute__((weak)) bool32 PolishedAffectionEvades(void)
 {
     return PolishedRandomRange(10) == 0;

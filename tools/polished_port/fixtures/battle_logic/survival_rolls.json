@@ -1,0 +1,1115 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_controls": {
+      "battles": 63,
+      "strikes": 66,
+      "knockouts": 12,
+      "sha256": "01749546e36ef9b5b6e85018d0a2ef41c270a41a20928d6545c5fe80973c63b2",
+      "samples": {
+        "band_30": {
+          "strikes": [
+            [
+              [
+                11
+              ],
+              30,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        },
+        "two_retries_band": {
+          "strikes": [
+            [
+              [
+                253,
+                250,
+                218
+              ],
+              19,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "endure": {
+          "strikes": [
+            [
+              [],
+              null,
+              "ENDURE"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "nonlethal_FOCUS_BAND": {
+          "strikes": [
+            [
+              [],
+              7,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "false_swipe_45": {
+          "strikes": [
+            [
+              [
+                7
+              ],
+              29,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "sub_45": {
+          "strikes": [
+            [
+              [
+                7
+              ],
+              29,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 24,
+          "sub": 2,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "double_45": {
+          "strikes": [
+            [
+              [
+                7
+              ],
+              29,
+              "FOCUS_BAND"
+            ],
+            [
+              [
+                20
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "sub_sash": {
+          "strikes": [
+            [
+              [],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 20,
+          "sub": 6,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "double_sash": {
+          "strikes": [
+            [
+              [],
+              null,
+              "FOCUS_SASH"
+            ],
+            [
+              [],
+              null,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 10]
+        }
+      }
+    },
+    "player_180": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "d0e17296c73216dcb68bbb26d5c8c12cb5897977d0ceac6808bca743adf04d6b",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "player_220": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "b54f6490353de51261ad4d848a7722685ef6ce43957b5a2c9e4e357e27a519ee",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "player_255": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "7f4c8d64070841a44e97d0ba4aeaf6e8e352289cf20cbddd8b260d0e041fa3bc",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "player_band": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 226,
+      "sha256": "24805063e73dcefccfcfb42ab2237311082cb347280c75661f18c0f5be83daf0",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [],
+              0,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [],
+              29,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [],
+              30,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        },
+        "240": {
+          "strikes": [
+            [
+              [],
+              240,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        },
+        "255": {
+          "strikes": [
+            [
+              [],
+              255,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        }
+      }
+    },
+    "player_nonlethal": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "4c5e5e6f72d6cf5c911eb815b26cd64e2f18a8b183653159f89ca480ea153a52",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              70,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              217,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              113,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_controls": {
+      "battles": 63,
+      "strikes": 66,
+      "knockouts": 12,
+      "sha256": "01749546e36ef9b5b6e85018d0a2ef41c270a41a20928d6545c5fe80973c63b2",
+      "samples": {
+        "band_30": {
+          "strikes": [
+            [
+              [
+                11
+              ],
+              30,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        },
+        "two_retries_band": {
+          "strikes": [
+            [
+              [
+                253,
+                250,
+                218
+              ],
+              19,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "endure": {
+          "strikes": [
+            [
+              [],
+              null,
+              "ENDURE"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "nonlethal_FOCUS_BAND": {
+          "strikes": [
+            [
+              [],
+              7,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "false_swipe_45": {
+          "strikes": [
+            [
+              [
+                7
+              ],
+              29,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "sub_45": {
+          "strikes": [
+            [
+              [
+                7
+              ],
+              29,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 24,
+          "sub": 2,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "double_45": {
+          "strikes": [
+            [
+              [
+                7
+              ],
+              29,
+              "FOCUS_BAND"
+            ],
+            [
+              [
+                20
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "sub_sash": {
+          "strikes": [
+            [
+              [],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 20,
+          "sub": 6,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "double_sash": {
+          "strikes": [
+            [
+              [],
+              null,
+              "FOCUS_SASH"
+            ],
+            [
+              [],
+              null,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 10]
+        }
+      }
+    },
+    "trainer_180": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "d0e17296c73216dcb68bbb26d5c8c12cb5897977d0ceac6808bca743adf04d6b",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_220": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "b54f6490353de51261ad4d848a7722685ef6ce43957b5a2c9e4e357e27a519ee",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_255": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "7f4c8d64070841a44e97d0ba4aeaf6e8e352289cf20cbddd8b260d0e041fa3bc",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              "AFFECTION"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_SASH",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              null,
+              "FOCUS_SASH"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "NONE",
+          "pp": [9, 9]
+        }
+      }
+    },
+    "trainer_band": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 226,
+      "sha256": "24805063e73dcefccfcfb42ab2237311082cb347280c75661f18c0f5be83daf0",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [],
+              0,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [],
+              29,
+              "FOCUS_BAND"
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [],
+              30,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        },
+        "240": {
+          "strikes": [
+            [
+              [],
+              240,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        },
+        "255": {
+          "strikes": [
+            [
+              [],
+              255,
+              null
+            ]
+          ],
+          "hp": 0,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 10]
+        }
+      }
+    },
+    "trainer_nonlethal": {
+      "battles": 256,
+      "strikes": 256,
+      "knockouts": 0,
+      "sha256": "4c5e5e6f72d6cf5c911eb815b26cd64e2f18a8b183653159f89ca480ea153a52",
+      "samples": {
+        "0": {
+          "strikes": [
+            [
+              [
+                0
+              ],
+              null,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "29": {
+          "strikes": [
+            [
+              [
+                29
+              ],
+              70,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "30": {
+          "strikes": [
+            [
+              [
+                30
+              ],
+              217,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "240": {
+          "strikes": [
+            [
+              [240, 62],
+              null,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        },
+        "255": {
+          "strikes": [
+            [
+              [
+                255,
+                249,
+                76
+              ],
+              113,
+              null
+            ]
+          ],
+          "hp": 1,
+          "sub": 0,
+          "item": "FOCUS_BAND",
+          "pp": [9, 9]
+        }
+      }
+    }
+  }
+}

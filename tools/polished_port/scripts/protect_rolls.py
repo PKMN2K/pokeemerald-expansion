@@ -1,12 +1,11 @@
 """Protect and Endure trials with a contiguous input stream per attempt."""
-from functools import lru_cache
 import json
 from typing import NamedTuple
 
 from action_interrupt_cases import digest
 from build_pokemon_learnsets import PIN, ROOT
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
-from test_suite3_contexts_emulator import draws
+from test_suite3_contexts_emulator import draws, first_bytes
 
 REFERENCE = ROOT / 'tools/polished_port/fixtures/battle_logic/protect_rolls.json'
 # These seeds give zero through six successful ternary rolls before the first failure.
@@ -36,16 +35,6 @@ class Trial(NamedTuple):
     def seeds(self):
         # Seven successes saturate the counter. Fail on the sixth draw, then recover.
         return [self.seed] * 7 + [SEEDS[5], self.seed] if self.setup == 'chain' else [self.seed]
-
-
-@lru_cache
-def first_bytes():
-    seeds = {}
-    for seed in range(10000):
-        seeds.setdefault(next(draws(seed)) & 255, seed)
-        if len(seeds) == 256:
-            return tuple(seeds[i] for i in range(256))
-    raise ValueError('Unreachable first byte in Protect replay')
 
 
 def groups():
