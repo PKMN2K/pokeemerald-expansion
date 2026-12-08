@@ -1757,27 +1757,26 @@ success denominators are 1, 3, 9, 27, 81, 243 and 729. The stored count saturate
 at six, so later attempts stay at 1-in-729. Expansion previously capped the
 odds at 1-in-27 and continued increasing the stored count.
 
-The source profile now uses the imported denominators and saturates the
-existing counter for ordinary Protect/Endure. One tagged weighted roll preserves
-the aggregate probability; it does not reproduce the source RNG stream or its
-sequence of ternary draws. Native profiles, optional protection moves and
-active gimmicks retain their existing paths. No identifiers, save/state layouts
-or engine capacities change.
+The source profile now makes the individual rolls in order and stops at
+the first failure. Each roll retries byte 255. The first attempt consumes
+no protection draw. The [trainer replay](fixtures/battle_logic/protect_rolls.json)
+checks both moves for the player and the opposing trainer, including a
+nine-turn sequence that reaches the cap, fails and starts again. Scripted
+probability tests still use the aggregate denominators. Native profiles,
+optional protection moves and active gimmicks retain their existing paths.
+No identifiers, save layouts or engine capacities change.
 
-`build_protect_chain.py` verifies exact pinned Protect/Endure fixtures, the
-shared loop, cap, failure reset, selected-other-move reset, switch reset and
-opponent-first gate. CI and the production audit enforce its generated header
-and manifest. Nine battle groups cover 62 cases per profile: both sides and
-moves, first-use protection/survival and PP, every probability stage, alternating
-Protect/Endure, count saturation, failure, ordinary moves, switching/reentry,
-acting after the opponent and optional Detect's retained native odds. The
+`build_protect_chain.py` verifies the pinned commands, range, shared loop,
+cap, failure reset, selected-other-move reset, switch reset and opponent-first
+gate. CI checks its generated header and manifest. The original battle groups
+cover first-use protection and survival, PP, every probability stage, alternating
+Protect and Endure, count saturation, failure, ordinary moves, switching,
+acting second and the retained native odds for optional Detect. The
 saturation group reproduced the old runtime's source mismatch before the fix.
 
-This closes the ordinary direct-use probability/counter scope. Interrupted or
-called actions, disobedience, item/switch action ordering, global priority and
-AI, all protection interactions, exact RNG and source presentation remain
-separate audits. Optional Expansion formats and gimmicks are not certified as
-source behavior.
+The replay also checks flinching and an incoming Seismic Toss. Wider work on
+called moves, other interruptions, global priority, AI, the complete random
+stream and original presentation remains open. See the [Suite 3 evidence](BATTLE_PARITY_PLAN.md#protect-and-endure).
 
 Validation with Arm GNU GCC 13.2.1: both production ROMs build. All nine
 focused groups (62 cases per profile), all 119 earlier source move groups and

@@ -9,6 +9,7 @@
 #include "task.h"
 #include "union_room_chat.h"
 #include "constants/characters.h"
+#include "constants/polished_protect_chain.h"
 #include "test_runner.h"
 #include "test/test.h"
 #include "test/battle.h"
@@ -1095,6 +1096,13 @@ u32 PolishedRampageOrConfusionTurns(enum RandomTag tag)
 u32 PolishedEffectSporeByte(void)
 {
     return RandomUniform(RNG_EFFECT_SPORE, 0, 255);
+}
+
+bool32 PolishedProtectChance(u32 priorSuccesses)
+{
+    // Scripted tests specify a single outcome for the entire chain.
+    static const u16 denominators[] = POLISHED_PROTECT_DENOMINATORS;
+    return priorSuccesses == 0 || RandomChance(RNG_PROTECT_FAIL, 1, denominators[priorSuccesses]);
 }
 
 bool32 PolishedAffectionEvades(void)

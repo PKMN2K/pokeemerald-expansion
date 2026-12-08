@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 
+from build_battle_suite import authenticated_sources
 import build_pokemon_learnsets as source
 
 
@@ -21,6 +22,8 @@ def build():
     cap, base = int(cap[1]) - 1, int(roll[1])
     assert (cap, base) == (6, 3)
     assert '.no_overflow\n\tld c, a\n.loop\n\tdec c\n\tret z' in chance
+    sampler = authenticated_sources()['home/random.asm']['text'].split('BattleRandomRange::', 1)[1]
+    assert 'call BattleRandom\n\tcp c\n\tjr nc, .loop2' in sampler
     assert '.failed\n\txor a\n\tld [de], a' in chance
     core = files['engine/battle/core.asm']
     for side in ('Player', 'Enemy'):
@@ -36,6 +39,7 @@ def build():
     header = f'/* Generated from Polished Crystal {source.PIN} by build_protect_chain.py. */\n'
     header += '#ifndef GUARD_POLISHED_PROTECT_CHAIN_H\n#define GUARD_POLISHED_PROTECT_CHAIN_H\n\n'
     header += f'#define POLISHED_PROTECT_MAX_USES {cap}\n'
+    header += f'#define POLISHED_PROTECT_ROLL_RANGE {base}\n'
     header += '#define POLISHED_PROTECT_DENOMINATORS {' + ', '.join(map(str, denominators)) + '}\n\n#endif\n'
     report = dict(source_repository='Rangi42/polishedcrystal', source_commit=source.PIN,
         source_variant='default (FAITHFUL undefined)', profile='B_POLISHED_MOVE_BALANCE',
@@ -44,8 +48,9 @@ def build():
         success_denominators_by_prior_successes=denominators,
         rules=dict(shared_counter=True, reset_on_failed_attempt=True, reset_on_other_selected_move=True,
                    reset_on_switch=True, fail_if_opponent_went_first=True),
-        adapter='Use a tagged weighted chance with numerator one and the imported denominator, and saturate the existing counter at six for source Protect/Endure. Native profiles, other protection moves and active gimmicks retain their existing paths; no new state fields.',
-        gaps=['Exact source RNG stream and the sequence of up to six ternary draws are not reproduced; the weighted roll preserves the total probability.',
+        release_replay='fixtures/battle_logic/protect_rolls.json',
+        adapter='Roll once per prior success up to six. Retry byte 255 within a roll and stop on the first nonzero remainder modulo three. Scripted tests retain the aggregate probability. Native profiles, other protection moves and active gimmicks retain their existing paths.',
+        gaps=['Alignment of the shared random stream across the entire battle remains open.',
               'Interrupted actions, called-move sequencing, disobedience, item/switch action ordering, global priority/AI, every protection interaction and original presentation remain separate audits.',
               'Expansion-only protection moves, formats and gimmicks are retained without certifying them as source behavior.'])
     return {source.ROOT/'include/constants/polished_protect_chain.h': header,

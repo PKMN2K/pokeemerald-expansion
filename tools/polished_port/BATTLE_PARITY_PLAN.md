@@ -520,6 +520,14 @@ The [2,508 recorded turns](fixtures/battle_logic/accuracy_rolls.json) cover 46 m
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --accuracy-rolls` and replay with `test_critical_rolls_emulator.py --accuracy-rolls` using the Johto driver. The trainer job supplies the report for Suite 3. The production replay feeds controlled bytes into the real sampler. Scripted battle tests retain their existing hit and evasion controls.
 
+### Protect and Endure
+
+Both moves call [ProtectChance](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/move_effects/protect.asm#L14-L46). A first use takes no random draw. Each prior success adds a roll, up to six. [BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L251) retries 255. A remainder of zero modulo three continues the chain. Any other remainder stops the attempt immediately and clears the counter. Acting second also clears it without a roll. A flinch preserves the counter and PP.
+
+The [release recording](fixtures/battle_logic/protect_rolls.json) covers 2,208 trainer battles and 2,240 turns. Each move on each side exercises all 256 first bytes after one and six prior successes. Controls cover every failure position, retries at every position, consecutive rejections, selecting Splash, flinching and moving after the opponent. Seismic Toss checks whether Protect prevents damage and Endure leaves the user at 1 HP. Four nine-turn battles each reach six successes, stay at six, fail on the last roll and restart with a guaranteed success.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --protect-rolls`. Replay with `test_protect_rolls_emulator.py` and the Johto driver. The GBA probe seeds the production generator once per attempt, then measures the bytes consumed across the whole loop. It checks the action order, protection flags, counter, PP and remaining HP. The campaign job supplies the report to Suite 3. The shared random stream across the rest of the battle and original presentation remain open.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

@@ -8,6 +8,7 @@ import unittest
 
 import build_battle_suite as suite
 import accuracy_rolls
+import protect_rolls
 import damage_rolls
 import run_attack_suite as execution
 
@@ -65,6 +66,30 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_protect_requires_chains_rejections_and_the_current_rom(self):
+        groups = json.loads(protect_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(g['battles'] for g in groups.values()), 2208)
+        self.assertEqual(sum(g['turns'] for g in groups.values()), 2240)
+        report = dict(source_commit=protect_rolls.PIN, production_rom_sha256='a' * 64, groups=groups)
+        protect_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            protect_rolls.verify(report, 'b' * 64)
+        for move in ('PROTECT', 'ENDURE'):
+            label = 'trainer_' + move + '_controls'
+            samples = groups[label]['samples']
+            self.assertEqual(samples['stage_6_pass_6'][0]['draws'][-2:], [255, 36])
+            self.assertEqual(samples['stage_6_pass_5'][0]['draws'][-2:], [255, 115])
+            self.assertEqual(samples['retry_twice'][0]['draws'], [255, 255, 2])
+            self.assertEqual([r['counter'] for r in samples['chain']], [1, 2, 3, 4, 5, 6, 6, 0, 1])
+            changed = copy.deepcopy(report)
+            del changed['groups']['player_' + move + '_1']
+            with self.assertRaises(ValueError):
+                protect_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            changed['groups'][label]['samples']['chain'][7]['draws'].pop()
+            with self.assertRaises(ValueError):
+                protect_rolls.verify(changed, 'a' * 64)
 
     def test_accuracy_requires_release_bytes_both_sides_and_current_rom(self):
         groups = json.loads(accuracy_rolls.REFERENCE.read_text())['groups']

@@ -25,9 +25,10 @@
     "reset_on_switch": true,
     "fail_if_opponent_went_first": true
   },
-  "adapter": "Use a tagged weighted chance with numerator one and the imported denominator, and saturate the existing counter at six for source Protect/Endure. Native profiles, other protection moves and active gimmicks retain their existing paths; no new state fields.",
+  "release_replay": "fixtures/battle_logic/protect_rolls.json",
+  "adapter": "Roll once per prior success up to six. Retry byte 255 within a roll and stop on the first nonzero remainder modulo three. Scripted tests retain the aggregate probability. Native profiles, other protection moves and active gimmicks retain their existing paths.",
   "gaps": [
-    "Exact source RNG stream and the sequence of up to six ternary draws are not reproduced; the weighted roll preserves the total probability.",
+    "Alignment of the shared random stream across the entire battle remains open.",
     "Interrupted actions, called-move sequencing, disobedience, item/switch action ordering, global priority/AI, every protection interaction and original presentation remain separate audits.",
     "Expansion-only protection moves, formats and gimmicks are retained without certifying them as source behavior."
   ]

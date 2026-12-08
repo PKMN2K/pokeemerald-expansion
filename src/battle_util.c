@@ -12336,17 +12336,7 @@ bool32 CanUseMoveConsecutively(enum BattlerId battler)
     u32 moveUses = gBattleMons[battler].volatiles.consecutiveMoveUses;
     if (UsesPolishedBattleRules(battler, GetOppositeBattler(battler))
      && (gCurrentMove == MOVE_PROTECT || gCurrentMove == MOVE_ENDURE))
-    {
-        static const u16 denominators[] = POLISHED_PROTECT_DENOMINATORS;
-        u32 denominator = denominators[min(moveUses, POLISHED_PROTECT_MAX_USES)];
-
-        if (denominator == 1)
-            return TRUE;
-
-        // Preserve the total probability of the source's successive ternary
-        // rolls. Expansion keeps its own RNG stream and tagged test interface.
-        return RandomChance(RNG_PROTECT_FAIL, 1, denominator);
-    }
+        return PolishedProtectChance(min(moveUses, POLISHED_PROTECT_MAX_USES));
 
     if (moveUses >= ARRAY_COUNT(sProtectFailChances))
         moveUses = ARRAY_COUNT(sProtectFailChances) - 1;

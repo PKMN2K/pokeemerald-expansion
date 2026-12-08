@@ -357,6 +357,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_source_tms_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/source-tms
 
+      - name: Compare consecutive Protect and Endure rolls on both sides
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 20
+        run: python3 tools/polished_port/scripts/test_protect_rolls_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/protect-rolls
+
       - &johto-evidence
         name: Upload this job's emulator evidence
         if: ${{ !cancelled() }}

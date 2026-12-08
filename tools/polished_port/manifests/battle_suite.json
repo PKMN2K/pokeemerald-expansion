@@ -43617,6 +43617,10 @@
       "sha256": "14a19e1a258ee009024e5851a95297d86426e06d52e489cf6c106cf6bc6426e4"
     },
     {
+      "manifest": "tools/polished_port/manifests/protect_chain.json",
+      "sha256": "135d817f8e72a025cef43462ccc360c3cbc7951a0d68ae930f4a821a9700b969"
+    },
+    {
       "manifest": "tools/polished_port/manifests/trainer_attributes.json",
       "sha256": "e46c36a1a1e24eb2128cb35d713650690730d5a0b128634745eb026a4a329587"
     }

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "random.h"
+#include "constants/polished_protect_chain.h"
 #if MODERN
 #include <alloca.h>
 #endif
@@ -110,6 +111,15 @@ u32 PolishedRandomRange(u32 range)
 __attribute__((weak)) u32 PolishedEffectSporeByte(void)
 {
     return Random() & 0xff;
+}
+
+__attribute__((weak)) bool32 PolishedProtectChance(u32 priorSuccesses)
+{
+    // ProtectChance stops at the first nonzero roll. A first use takes no draw.
+    for (u32 i = 0; i < priorSuccesses; i++)
+        if (PolishedRandomRange(POLISHED_PROTECT_ROLL_RANGE) != 0)
+            return FALSE;
+    return TRUE;
 }
 
 __attribute__((weak)) bool32 PolishedAffectionEvades(void)

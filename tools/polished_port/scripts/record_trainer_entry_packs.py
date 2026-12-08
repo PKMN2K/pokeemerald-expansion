@@ -31,6 +31,7 @@ import hit_abilities
 import post_hit_flinch
 import multihit_counts
 import accuracy_rolls
+import protect_rolls
 import critical_rolls
 import damage_rolls
 import sleep_duration_cases as durations
@@ -44,7 +45,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            delayed_traces=False, short_talk=False, three_talk=False, four_talk=False, action_interrupts=False,
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
-           flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False):
+           flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False, protection=False):
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -660,6 +661,77 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         code = bytes(mem[bank, start:start + 116])
         opcodes = bytes([0xcd, address & 255, address >> 8, *suffix])
         return code.index(opcodes) + 3
+
+    def protect_record():
+        menus = action_menus('SCRATCH', initial_status=0)
+        loop = 'ProtectChance.loop'
+        caller = labels[loop][1] + after_call(loop, labels['BattleRandomRange'][1], [0xa7])
+        random_offset = after_call('BattleRandomRange.loop2', labels['BattleRandom'][1], [0xb9])
+
+        def draw(_):
+            sp = emu.register_file.SP
+            if int.from_bytes(bytes(mem[sp + 2:sp + 4]), 'little') != caller:
+                return
+            assert read('hBattleTurn') == [int(trial.trainer)]
+            assert emu.register_file.B == 3 and emu.register_file.C == 255
+            emu.register_file.A = next(stream) & 255
+            raw.append(emu.register_file.A)
+
+        def selected(_):
+            nonlocal effect
+            order.append(read('hBattleTurn')[0])
+            if order[-1] == int(trial.trainer):
+                assert read('wCurEnemyMove' if trial.trainer else 'wCurPlayerMove') == [actor_move]
+                if trial.setup == 'flinch':
+                    put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x20)
+            else:
+                # Read the two protection flags before the opponent attacks.
+                bits = read(side + 'SubStatus1')[0] & 0x24
+                effect = {0: None, 4: 'PROTECT', 32: 'ENDURE'}[bits]
+
+        result = {}
+        with observe('BattleRandomRange.loop2', random_offset, draw), observe('CheckTurn', 0, selected):
+            for name, trials in protect_rolls.groups():
+                rows = []
+                for key, trial in trials:
+                    first = trial.setup != 'last'
+                    snap = menus[trial.trainer, first]
+                    snap.seek(0)
+                    emu.load_state(snap)
+                    side = 'wEnemy' if trial.trainer else 'wPlayer'
+                    active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
+                    party, foe = ('wOTPartyMon1', 'wPartyMon1') if trial.trainer else ('wPartyMon1', 'wOTPartyMon1')
+                    actor_move, target_move = moves[trial.actor_move], moves[trial.opponent_move]
+                    put('wOTPartyCount', 1)
+                    for prefix in (active, party, target, foe):
+                        actor = prefix in (active, party)
+                        put(prefix + 'Moves', actor_move if actor else target_move, 0, 0, 0)
+                        put(prefix + 'PP', 10, 0, 0, 0)
+                        put(prefix + 'Item', 0)
+                        if actor:
+                            put(prefix + 'HP', 0, 20 if trial.setup == 'attack' else 150)
+                            put(prefix + 'MaxHP', 0, 150)
+                    put('wCurEnemyMove', actor_move if trial.trainer else target_move)
+                    put('wEnemyAbility', abilities.index('NO_GUARD'))
+                    put('wPlayerAbility', abilities.index('NO_GUARD'))
+                    put(side + 'ProtectCount', trial.prior)
+                    turns = []
+                    for i, seed in enumerate(trial.seeds):
+                        order, raw, effect = [], [], None
+                        stream = protect_rolls.draws(seed)
+                        if i:
+                            emu.tick(1, False)
+                        stop('BattleTurn')
+                        leader = int(trial.trainer == first)
+                        assert order == [leader, 1 - leader], (name, key, i, order)
+                        turns.append(dict(draws=raw, counter=read(side + 'ProtectCount')[0], effect=effect,
+                                          hp=int.from_bytes(bytes(read(active + 'HP', 2)), 'big'),
+                                          pp=[read(active + 'PP')[0], read(target + 'PP')[0]]))
+                    assert turns == protect_rolls.expected(trial), (name, key, turns, protect_rolls.expected(trial))
+                    rows.append((key, turns))
+                result[name] = protect_rolls.pack(rows)
+                print(f'Recorded {len(rows)} protection battles for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def strike_record():
         cases = accuracy_rolls if hit_checks else damage_rolls if damage_variation else critical_rolls
@@ -2092,6 +2164,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if protection:
+            return protect_record()
         if critical_hits or damage_variation or hit_checks:
             return strike_record()
         if multihit:
@@ -2248,6 +2322,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
     modes.add_argument('--damage-rolls', action='store_true', help='Record per-strike damage rolls and HP writes.')
     modes.add_argument('--critical-rolls', action='store_true', help='Record per-strike critical checks and messages.')
@@ -2280,6 +2355,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.protect_rolls:
+        reference = protect_rolls.REFERENCE
     if args.accuracy_rolls:
         reference = accuracy_rolls.REFERENCE
     if args.damage_rolls:
@@ -2317,7 +2394,7 @@ if __name__ == '__main__':
                       early_checks=args.flinch_recharge, rampage=args.rampage, confusion_duration=args.confusion_duration,
                       effect_rolls=args.secondary_chance, hit_rolls=args.hit_abilities, flinch_rolls=args.post_hit_flinch,
                       multihit=args.multihit_counts, critical_hits=args.critical_rolls, damage_variation=args.damage_rolls,
-                      hit_checks=args.accuracy_rolls)
+                      hit_checks=args.accuracy_rolls, protection=args.protect_rolls)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2329,6 +2406,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.protect_rolls:
+        print('Verified the cartridge Protect and Endure chains.')
     elif args.accuracy_rolls:
         print('Verified cartridge accuracy rolls and affection evasion.')
     elif args.damage_rolls:
