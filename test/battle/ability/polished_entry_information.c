@@ -28,11 +28,11 @@ SINGLE_BATTLE_TEST("Polished Forewarn compares Counter at 120 despite the source
 {
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_FOREWARN); }
-        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_COUNTER, MOVE_OVERHEAT, MOVE_SPLASH); }
+        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_COUNTER, MOVE_HYPER_BEAM, MOVE_SPLASH); }
     } WHEN { TURN { MOVE(opponent, MOVE_SPLASH); } }
     SCENE {
         ABILITY_POPUP(player, ABILITY_FOREWARN);
-        MESSAGE("Forewarn alerted Wobbuffet to the opposing Wobbuffet's Overheat!");
+        MESSAGE("Forewarn alerted Wobbuffet to the opposing Wobbuffet's Hyper Beam!");
     }
 }
 
@@ -50,11 +50,18 @@ SINGLE_BATTLE_TEST("Polished Forewarn does not activate against only status move
 
 SINGLE_BATTLE_TEST("Polished Forewarn chooses equal source powers uniformly")
 {
-    PASSES_RANDOMLY(1, 3, RNG_FOREWARN);
+    u32 count = 2;
+    PARAMETRIZE { count = 2; }
+    PARAMETRIZE { count = 3; }
+    PARAMETRIZE { count = 4; }
+    PASSES_RANDOMLY(1, count, RNG_FOREWARN);
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_FOREWARN); }
-        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_RETURN, MOVE_LOW_KICK, MOVE_NIGHT_SHADE, MOVE_SPLASH); }
-    } WHEN { TURN { MOVE(opponent, MOVE_SPLASH); } }
+        OPPONENT(SPECIES_WOBBUFFET) {
+            Moves(MOVE_RETURN, MOVE_LOW_KICK, count >= 3 ? MOVE_NIGHT_SHADE : MOVE_SPLASH,
+                  count == 4 ? MOVE_SEISMIC_TOSS : MOVE_NONE);
+        }
+    } WHEN { TURN { MOVE(opponent, MOVE_LOW_KICK); } }
     SCENE { MESSAGE("Forewarn alerted Wobbuffet to the opposing Wobbuffet's Return!"); }
 }
 

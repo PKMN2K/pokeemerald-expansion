@@ -15,6 +15,7 @@ import magnitude_rolls
 import binding_rolls
 import recovery_rolls
 import stat_rolls
+import forewarn_rolls
 import run_attack_suite as execution
 
 
@@ -71,6 +72,47 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_forewarn_requires_both_catalogs_and_each_tie_boundary(self):
+        groups = json.loads(forewarn_rolls.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(g['battles'] for g in groups.values()), 2118)
+        self.assertEqual(sum(g['draws'] for g in groups.values()), 3592)
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        forewarn_rolls.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            forewarn_rolls.verify(report, 'b' * 64)
+        with self.assertRaises(ValueError):
+            forewarn_rolls.verify(dict(report, source_commit='0' * 40), 'a' * 64)
+        for prefix in ('player_', 'trainer_'):
+            controls = groups[prefix + 'controls']['samples']
+            self.assertEqual(controls['VULPIX'], dict(draws=[128, 130, 75], revealed='SCRATCH'))
+            self.assertEqual(controls['retry_twice'], dict(draws=[255, 255, 2, 183, 21], revealed='GUST'))
+            self.assertEqual(controls['overtaken_1'], dict(draws=[1, 89], revealed='HYPER_BEAM'))
+            self.assertEqual(controls['reset_0'], dict(draws=[0, 143], revealed='ICE_PUNCH'))
+            self.assertEqual(controls['empty_slot'], dict(draws=[], revealed='GUST'))
+            self.assertEqual(controls['only_status'], dict(draws=[], revealed=None))
+            self.assertEqual(controls['depleted'], dict(draws=[], revealed='HYPER_BEAM'))
+            self.assertEqual(groups[prefix + 'catalog']['battles'], 255)
+            for n, limit in ((2, 254), (3, 255), (4, 252)):
+                samples = groups[prefix + f'tie_{n}']['samples']
+                self.assertEqual(len(samples[str(limit - 1)]['draws']), n - 1)
+                self.assertEqual(len(samples[str(limit)]['draws']), n)
+            changed = copy.deepcopy(report)
+            changed['groups'][prefix + 'controls']['samples']['retry_twice']['draws'].pop(0)
+            with self.assertRaises(ValueError):
+                forewarn_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            changed['groups'][prefix + 'controls']['samples']['VULPIX']['revealed'] = 'TACKLE'
+            with self.assertRaises(ValueError):
+                forewarn_rolls.verify(changed, 'a' * 64)
+            changed = copy.deepcopy(report)
+            del changed['groups'][prefix + 'catalog']
+            with self.assertRaises(ValueError):
+                forewarn_rolls.verify(changed, 'a' * 64)
+        changed = copy.deepcopy(report)
+        changed['groups']['player_tie_4'] = groups['trainer_tie_4']
+        with self.assertRaises(ValueError):
+            forewarn_rolls.verify(changed, 'a' * 64)
 
     def test_stat_selection_preserves_retries_masks_and_item_order_on_both_sides(self):
         groups = json.loads(stat_rolls.REFERENCE.read_text())['groups']

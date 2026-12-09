@@ -98,14 +98,25 @@ rng_value_t LocalRandomSeed(u32 seed)
     return result;
 }
 
-u32 PolishedRandomRange(u32 range)
+static u32 RandomByteModulo(u32 range, u32 limit)
 {
-    // Source byte rejection sampling for non-power-of-two ranges.
-    u32 roll, limit = 256 - (256 % range);
+    u32 roll;
     do
         roll = Random() & 0xff;
     while (roll >= limit);
     return roll % range;
+}
+
+u32 PolishedRandomRange(u32 range)
+{
+    return RandomByteModulo(range, 256 - (256 % range));
+}
+
+__attribute__((weak)) bool32 PolishedForewarnReplace(u32 count)
+{
+    // BattleRandomRange stops at the last multiple before 8-bit carry.
+    // Even ties of two and four reject bytes, starting at 254 and 252.
+    return RandomByteModulo(count, 255 - (255 % count)) == 0;
 }
 
 __attribute__((weak)) u32 PolishedEffectSporeByte(void)

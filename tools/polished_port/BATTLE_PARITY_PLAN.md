@@ -581,6 +581,16 @@ The [release recording](fixtures/battle_logic/stat_rolls.json) covers 2,240 trai
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --stat-rolls`. Replay with `test_recovery_rolls_emulator.py --stat-rolls --driver DRIVER --output OUTPUT`. The Johto effects job supplies the required Suite 3 report. Stat choices share a controlled stream within each turn. Whole-battle random synchronization and presentation timing remain open.
 
+### Forewarn on entry
+
+[ForewarnAbility](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/abilities.asm#L394-L479) reads the opposing moves in slot order until the first empty slot. It ignores PP and skips zero power. Counter and Mirror Coat count as 120. A stronger move becomes the new leader and restarts the tie count at one. An equally strong move replaces the leader on a remainder of zero. A later stronger move cannot undo the draws already spent.
+
+[BattleRandomRange](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/home/random.asm#L228-L251) uses the largest multiple of the range below 256 as its exclusive cutoff. Two candidates retry bytes 254 and 255. Three retry 255. Four retry 252 through 255. For Tackle, Scratch, Gust and Water Gun in that order, the recorded bytes 128, 130 and 75 select Scratch.
+
+The [release recording](fixtures/battle_logic/forewarn_rolls.json) covers 2,118 entries and 3,592 draws. Both sides exercise all 255 moves and every possible byte at each tie position. The 72 controls cover Vulpix, Ninetales, Drowzee and Hypno, consecutive retries, ties followed by stronger moves, duplicate attacks, depleted PP, empty slots and status-only opponents. The replay checks the move named in the message or the absence of a message, the entire draw sequence, unchanged moves and PP, and the empty player move history before the first action.
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --forewarn-rolls`. Replay with `test_forewarn_rolls_emulator.py --driver DRIVER --output OUTPUT`. The Johto pivots job supplies the Suite 3 report. The probe controls the stream during Forewarn. The surrounding battle stream and exact message timing remain open.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

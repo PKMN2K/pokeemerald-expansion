@@ -39,6 +39,7 @@ import magnitude_rolls
 import binding_rolls
 import recovery_rolls
 import stat_rolls
+import forewarn_rolls
 import sleep_duration_cases as durations
 import sleep_turn_presentation as sleep_turns
 import confusion_damage as damage_turns
@@ -51,7 +52,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
            flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
-           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False):
+           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False):
     damage_variation = damage_variation or magnitude or binding
     record_accuracy = hit_checks or magnitude or binding
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
@@ -791,6 +792,69 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         put(side + 'Ability', abilities.index(trial.ability))
         put(other + 'Ability', abilities.index(trial.other))
         return side, other, active, target, party, foe
+
+    def forewarn_record():
+        label = 'ForewarnAbility.randomize'
+        caller = labels[label][1] + after_call(label, labels['BattleRandomRange'][1], [0xa7])
+        names = {number: name for name, number in moves.items()}
+        # Save the real switch-in checkpoint once per species and side, before
+        # the ability reads its opponent's first move. Keep the original stack.
+        entries = {}
+        for trainer in (False, True):
+            for user in ('DROWZEE', 'HYPNO', 'VULPIX', 'NINETALES'):
+                reset_battle(False, False)
+                put('wPartyCount', 1)
+                put('wOTPartyCount', 1)
+                mon('wPartyMon1', 'PSYDUCK' if trainer else user, 150)
+                mon('wOTPartyMon1', user if trainer else 'PSYDUCK', 150)
+                assert species[user]['abilities'][1] == 'ABILITY_FOREWARN'
+                put(('wOTPartyMon1' if trainer else 'wPartyMon1') + 'Ability', 0x40)
+                begin_battle()
+                stop('ForewarnAbility')
+                assert read('hBattleTurn') == [int(trainer)]
+                snapshot = io.BytesIO()
+                emu.save_state(snapshot)
+                entries[trainer, user] = snapshot
+
+        def draw(_):
+            sp = emu.register_file.SP
+            if int.from_bytes(bytes(mem[sp + 2:sp + 4]), 'little') != caller:
+                return
+            assert read('hBattleTurn') == [int(trial.trainer)]
+            assert emu.register_file.C == forewarn_rolls.LIMITS[emu.register_file.B]
+            emu.register_file.A = next(stream) & 255
+            raw.append(emu.register_file.A)
+
+        def message(_):
+            if emu.register_file.HL == labels['ForewarnText'][1]:
+                assert read('hBattleTurn') == [int(trial.trainer)]
+                revealed.append(names[read('wNamedObjectIndex')[0]])
+
+        result = {}
+        loop = 'BattleRandomRange.loop2'
+        with observe(loop, after_call(loop, labels['BattleRandom'][1], [0xb9]), draw), observe('StdBattleTextbox', 0, message):
+            for name, trials in forewarn_rolls.groups():
+                rows = []
+                for key, trial in trials:
+                    state = entries[trial.trainer, trial.user]
+                    state.seek(0)
+                    emu.load_state(state)
+                    active, party = ('wBattleMon', 'wPartyMon1') if trial.trainer else ('wEnemyMon', 'wOTPartyMon1')
+                    slots = [moves[m] for m in trial.slots]
+                    for mon_name in (active, party):
+                        put(mon_name + 'Moves', *slots)
+                        put(mon_name + 'PP', *trial.pp)
+                    stream, raw, revealed = forewarn_rolls.draws(trial.seed), [], []
+                    stop('BattleTurn')
+                    assert len(revealed) <= 1 and read('wPlayerUsedMoves', 4) == [0] * 4
+                    assert read(active + 'Moves', 4) == slots and read(active + 'PP', 4) == trial.pp
+                    row = dict(draws=raw, revealed=revealed[0] if revealed else None)
+                    expected = forewarn_rolls.expected(trial)
+                    assert row == expected, (name, key, trial, row, expected)
+                    rows.append((key, row))
+                result[name] = forewarn_rolls.pack(trials, rows)
+                print(f'Recorded {len(rows)} Forewarn entries for {name}.', flush=True)
+        return dict(source_commit=PIN, rom_sha256=ROM_DIGEST, symbols_sha256=SYM_DIGEST, groups=result)
 
     def stat_record():
         menus = action_menus('SCRATCH', initial_status=0)
@@ -2475,6 +2539,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     try:
         emu.tick(220, False)  # Initialize LCD, interrupt handlers and joypad before entering battle.
         emu.save_state(boot)
+        if forewarn:
+            return forewarn_record()
         if stat_selection:
             return stat_record()
         if recovery:
@@ -2639,6 +2705,7 @@ if __name__ == '__main__':
     modes.add_argument('--confusion-turns', action='store_true', help='Record confusion countdowns, animation, self-hit draws and recovery.')
     modes.add_argument('--attraction-paralysis', action='store_true', help='Record attraction, Disable and paralysis in order.')
     modes.add_argument('--flinch-recharge', action='store_true', help='Record recharge, flinch, Inner Focus and Steadfast turns.')
+    modes.add_argument('--forewarn-rolls', action='store_true', help='Record Forewarn entry messages and tie draws.')
     modes.add_argument('--stat-rolls', action='store_true', help='Record Moody and Starf Berry stat selection.')
     modes.add_argument('--recovery-rolls', action='store_true', help='Record affection, Shed Skin and Harvest checks.')
     modes.add_argument('--survival-rolls', action='store_true', help='Record per-strike survival checks and HP.')
@@ -2677,6 +2744,8 @@ if __name__ == '__main__':
         reference = attraction_paralysis.REFERENCE
     if args.flinch_recharge:
         reference = flinch_recharge_turns.REFERENCE
+    if args.forewarn_rolls:
+        reference = forewarn_rolls.REFERENCE
     if args.stat_rolls:
         reference = stat_rolls.REFERENCE
     if args.recovery_rolls:
@@ -2728,7 +2797,7 @@ if __name__ == '__main__':
                       multihit=args.multihit_counts, critical_hits=args.critical_rolls,
                       damage_variation=args.damage_rolls, magnitude=args.magnitude_rolls, binding=args.binding_rolls,
                       hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls,
-                      recovery=args.recovery_rolls, stat_selection=args.stat_rolls)
+                      recovery=args.recovery_rolls, stat_selection=args.stat_rolls, forewarn=args.forewarn_rolls)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2740,6 +2809,8 @@ if __name__ == '__main__':
         print('Verified cartridge attraction, Disable and paralysis turns.')
     elif args.flinch_recharge:
         print('Verified cartridge flinch, recharge and ability turns.')
+    elif args.forewarn_rolls:
+        print('Verified cartridge Forewarn reveals and tie draws.')
     elif args.stat_rolls:
         print('Verified cartridge Moody and Starf Berry rolls.')
     elif args.recovery_rolls:

@@ -1,0 +1,521 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_controls": {
+      "battles": 36,
+      "draws": 81,
+      "inputs_sha256": "64b63b91a411390c13be424f5dca2a2b0ae720e9e3d72913b45ce28ec5439349",
+      "sha256": "e2be1f9e89df7af14d702c2dca1b62efe6f2682020798d77d71e49b7b499d0fe",
+      "samples": {
+        "VULPIX": {
+          "draws": [
+            128,
+            130,
+            75
+          ],
+          "revealed": "SCRATCH"
+        },
+        "retry_twice": {
+          "draws": [
+            255,
+            255,
+            2,
+            183,
+            21
+          ],
+          "revealed": "GUST"
+        },
+        "depleted": {
+          "draws": [],
+          "revealed": "HYPER_BEAM"
+        },
+        "empty_slot": {
+          "draws": [],
+          "revealed": "GUST"
+        },
+        "only_status": {
+          "draws": [],
+          "revealed": null
+        },
+        "reset_0": {
+          "draws": [0, 143],
+          "revealed": "ICE_PUNCH"
+        },
+        "overtaken_1": {
+          "draws": [1, 89],
+          "revealed": "HYPER_BEAM"
+        },
+        "interrupted_255": {
+          "draws": [
+            255,
+            249,
+            76
+          ],
+          "revealed": "ICE_PUNCH"
+        },
+        "status_between_1": {
+          "draws": [
+            1
+          ],
+          "revealed": "GUST"
+        },
+        "counter_254": {
+          "draws": [
+            254,
+            96,
+            108,
+            106
+          ],
+          "revealed": "SOLAR_BEAM"
+        }
+      }
+    },
+    "player_tie_2": {
+      "battles": 256,
+      "draws": 258,
+      "inputs_sha256": "4f2101c73adde700f1b5ff3e1de66672f51249f780af0b80963aceaec7fe90db",
+      "sha256": "239cde9e076bce8bd3538b7c043ac9b973ee7f3994c3630cd6f0f088e60322a5",
+      "samples": {
+        "0": {
+          "draws": [
+            0
+          ],
+          "revealed": "SCRATCH"
+        },
+        "1": {
+          "draws": [
+            1
+          ],
+          "revealed": "TACKLE"
+        },
+        "251": {
+          "draws": [
+            251
+          ],
+          "revealed": "TACKLE"
+        },
+        "252": {
+          "draws": [
+            252
+          ],
+          "revealed": "SCRATCH"
+        },
+        "253": {
+          "draws": [
+            253
+          ],
+          "revealed": "TACKLE"
+        },
+        "254": {
+          "draws": [254, 96],
+          "revealed": "SCRATCH"
+        },
+        "255": {
+          "draws": [255, 249],
+          "revealed": "TACKLE"
+        }
+      }
+    },
+    "player_tie_3": {
+      "battles": 256,
+      "draws": 513,
+      "inputs_sha256": "e0fec0531e2f3e93dd17abd19284076b1b789a205deb5a04476a7d27c2337531",
+      "sha256": "b9b316426a479d05e24d067270c021787adf1782bf5b02c8d4937f1de0fd212f",
+      "samples": {
+        "0": {
+          "draws": [71, 0],
+          "revealed": "GUST"
+        },
+        "1": {
+          "draws": [117, 1],
+          "revealed": "TACKLE"
+        },
+        "251": {
+          "draws": [178, 251],
+          "revealed": "SCRATCH"
+        },
+        "252": {
+          "draws": [38, 252],
+          "revealed": "GUST"
+        },
+        "253": {
+          "draws": [81, 253],
+          "revealed": "TACKLE"
+        },
+        "254": {
+          "draws": [7, 254],
+          "revealed": "TACKLE"
+        },
+        "255": {
+          "draws": [
+            40,
+            255,
+            11
+          ],
+          "revealed": "SCRATCH"
+        }
+      }
+    },
+    "player_tie_4": {
+      "battles": 256,
+      "draws": 772,
+      "inputs_sha256": "cef201b8e9b5a4a4851fbdcb75acf6199e1f25f5e5d285062b02120d78587669",
+      "sha256": "991fb84c6350c785f3f117e2a53c45824383da6a8b208d77374c2cfcdaddd5fa",
+      "samples": {
+        "0": {
+          "draws": [
+            149,
+            129,
+            0
+          ],
+          "revealed": "WATER_GUN"
+        },
+        "1": {
+          "draws": [
+            99,
+            99,
+            1
+          ],
+          "revealed": "GUST"
+        },
+        "251": {
+          "draws": [
+            214,
+            8,
+            251
+          ],
+          "revealed": "SCRATCH"
+        },
+        "252": {
+          "draws": [
+            194,
+            245,
+            252,
+            242
+          ],
+          "revealed": "SCRATCH"
+        },
+        "253": {
+          "draws": [
+            208,
+            67,
+            253,
+            186
+          ],
+          "revealed": "SCRATCH"
+        },
+        "254": {
+          "draws": [
+            198,
+            117,
+            254,
+            2
+          ],
+          "revealed": "GUST"
+        },
+        "255": {
+          "draws": [
+            198,
+            150,
+            255,
+            93
+          ],
+          "revealed": "GUST"
+        }
+      }
+    },
+    "player_catalog": {
+      "battles": 255,
+      "draws": 172,
+      "inputs_sha256": "b0d772ed2675039ef126856df26d78267a06c8bfaa863ab08b7b9730b9c18bea",
+      "sha256": "c4fcc1ead0286d00c62772021ee67cd70a0446ac0139b51246e733f30195eb71",
+      "samples": {
+        "COUNTER": {
+          "draws": [
+            67
+          ],
+          "revealed": "FLARE_BLITZ"
+        },
+        "SPLASH": {
+          "draws": [],
+          "revealed": null
+        },
+        "RETURN": {
+          "draws": [
+            215
+          ],
+          "revealed": "LOW_KICK"
+        },
+        "MIRROR_COAT": {
+          "draws": [
+            242
+          ],
+          "revealed": "MIRROR_COAT"
+        },
+        "STRUGGLE": {
+          "draws": [254, 96],
+          "revealed": "STRUGGLE"
+        }
+      }
+    },
+    "trainer_controls": {
+      "battles": 36,
+      "draws": 81,
+      "inputs_sha256": "8ffb31106a7c6dff0ceff01b8fcae682ed15a225a6a398e6bab9ca4db47eafdf",
+      "sha256": "e2be1f9e89df7af14d702c2dca1b62efe6f2682020798d77d71e49b7b499d0fe",
+      "samples": {
+        "VULPIX": {
+          "draws": [
+            128,
+            130,
+            75
+          ],
+          "revealed": "SCRATCH"
+        },
+        "retry_twice": {
+          "draws": [
+            255,
+            255,
+            2,
+            183,
+            21
+          ],
+          "revealed": "GUST"
+        },
+        "depleted": {
+          "draws": [],
+          "revealed": "HYPER_BEAM"
+        },
+        "empty_slot": {
+          "draws": [],
+          "revealed": "GUST"
+        },
+        "only_status": {
+          "draws": [],
+          "revealed": null
+        },
+        "reset_0": {
+          "draws": [0, 143],
+          "revealed": "ICE_PUNCH"
+        },
+        "overtaken_1": {
+          "draws": [1, 89],
+          "revealed": "HYPER_BEAM"
+        },
+        "interrupted_255": {
+          "draws": [
+            255,
+            249,
+            76
+          ],
+          "revealed": "ICE_PUNCH"
+        },
+        "status_between_1": {
+          "draws": [
+            1
+          ],
+          "revealed": "GUST"
+        },
+        "counter_254": {
+          "draws": [
+            254,
+            96,
+            108,
+            106
+          ],
+          "revealed": "SOLAR_BEAM"
+        }
+      }
+    },
+    "trainer_tie_2": {
+      "battles": 256,
+      "draws": 258,
+      "inputs_sha256": "80dcad213f6a419f4d47157297705cb6cd2830d7fe66ac2484f97c92f6fc8615",
+      "sha256": "239cde9e076bce8bd3538b7c043ac9b973ee7f3994c3630cd6f0f088e60322a5",
+      "samples": {
+        "0": {
+          "draws": [
+            0
+          ],
+          "revealed": "SCRATCH"
+        },
+        "1": {
+          "draws": [
+            1
+          ],
+          "revealed": "TACKLE"
+        },
+        "251": {
+          "draws": [
+            251
+          ],
+          "revealed": "TACKLE"
+        },
+        "252": {
+          "draws": [
+            252
+          ],
+          "revealed": "SCRATCH"
+        },
+        "253": {
+          "draws": [
+            253
+          ],
+          "revealed": "TACKLE"
+        },
+        "254": {
+          "draws": [254, 96],
+          "revealed": "SCRATCH"
+        },
+        "255": {
+          "draws": [255, 249],
+          "revealed": "TACKLE"
+        }
+      }
+    },
+    "trainer_tie_3": {
+      "battles": 256,
+      "draws": 513,
+      "inputs_sha256": "8662df75a92e29570fb45460f377652588aee831e692d247319f9e8e1cc9819d",
+      "sha256": "b9b316426a479d05e24d067270c021787adf1782bf5b02c8d4937f1de0fd212f",
+      "samples": {
+        "0": {
+          "draws": [71, 0],
+          "revealed": "GUST"
+        },
+        "1": {
+          "draws": [117, 1],
+          "revealed": "TACKLE"
+        },
+        "251": {
+          "draws": [178, 251],
+          "revealed": "SCRATCH"
+        },
+        "252": {
+          "draws": [38, 252],
+          "revealed": "GUST"
+        },
+        "253": {
+          "draws": [81, 253],
+          "revealed": "TACKLE"
+        },
+        "254": {
+          "draws": [7, 254],
+          "revealed": "TACKLE"
+        },
+        "255": {
+          "draws": [
+            40,
+            255,
+            11
+          ],
+          "revealed": "SCRATCH"
+        }
+      }
+    },
+    "trainer_tie_4": {
+      "battles": 256,
+      "draws": 772,
+      "inputs_sha256": "be2526ee07488a341ef6fab108f255e4989b10ea8f149452adf7fe10e5474f67",
+      "sha256": "991fb84c6350c785f3f117e2a53c45824383da6a8b208d77374c2cfcdaddd5fa",
+      "samples": {
+        "0": {
+          "draws": [
+            149,
+            129,
+            0
+          ],
+          "revealed": "WATER_GUN"
+        },
+        "1": {
+          "draws": [
+            99,
+            99,
+            1
+          ],
+          "revealed": "GUST"
+        },
+        "251": {
+          "draws": [
+            214,
+            8,
+            251
+          ],
+          "revealed": "SCRATCH"
+        },
+        "252": {
+          "draws": [
+            194,
+            245,
+            252,
+            242
+          ],
+          "revealed": "SCRATCH"
+        },
+        "253": {
+          "draws": [
+            208,
+            67,
+            253,
+            186
+          ],
+          "revealed": "SCRATCH"
+        },
+        "254": {
+          "draws": [
+            198,
+            117,
+            254,
+            2
+          ],
+          "revealed": "GUST"
+        },
+        "255": {
+          "draws": [
+            198,
+            150,
+            255,
+            93
+          ],
+          "revealed": "GUST"
+        }
+      }
+    },
+    "trainer_catalog": {
+      "battles": 255,
+      "draws": 172,
+      "inputs_sha256": "2a9a1cd8356cc0eaa27e13e55531bc519acac7e1f49e1ec8e76d8c04596c9197",
+      "sha256": "c4fcc1ead0286d00c62772021ee67cd70a0446ac0139b51246e733f30195eb71",
+      "samples": {
+        "COUNTER": {
+          "draws": [
+            67
+          ],
+          "revealed": "FLARE_BLITZ"
+        },
+        "SPLASH": {
+          "draws": [],
+          "revealed": null
+        },
+        "RETURN": {
+          "draws": [
+            215
+          ],
+          "revealed": "LOW_KICK"
+        },
+        "MIRROR_COAT": {
+          "draws": [
+            242
+          ],
+          "revealed": "MIRROR_COAT"
+        },
+        "STRUGGLE": {
+          "draws": [254, 96],
+          "revealed": "STRUGGLE"
+        }
+      }
+    }
+  }
+}

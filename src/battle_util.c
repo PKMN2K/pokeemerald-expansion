@@ -2261,7 +2261,11 @@ static bool32 ForewarnChooseMove(enum BattlerId battler)
             for (j = 0; j < MAX_MON_MOVES; j++)
             {
                 if (gBattleMons[i].moves[j] == MOVE_NONE)
+                {
+                    if (source)
+                        break;
                     continue;
+                }
                 data[count].moveId = gBattleMons[i].moves[j];
                 data[count].battler = i;
                 if (source)
@@ -2314,10 +2318,14 @@ static bool32 ForewarnChooseMove(enum BattlerId battler)
         else if (data[i].power == bestPower)
         {
             tieCount++;
+            // ForewarnAbility rolls at each tie, even if a later move
+            // beats every candidate seen so far and resets the count.
+            if (source && PolishedForewarnReplace(tieCount))
+                bestId = i;
         }
     }
 
-    if (tieCount > 1)
+    if (!source && tieCount > 1)
     {
         u32 tieIndex = RandomUniform(RNG_FOREWARN, 0, tieCount - 1);
         for (i = 0, bestId = 0; i < count; i++)

@@ -1147,6 +1147,16 @@ u32 PolishedBindingTurns(void)
     return RandomUniform(RNG_WRAP, 4, 5);
 }
 
+bool32 PolishedForewarnReplace(u32 count)
+{
+    // PASSES_RANDOMLY uses one trial index for all calls with this tag.
+    // Enumerate the 2 x 3 x 4 possible sequences of accepted remainders.
+    u32 trial = RandomUniform(RNG_FOREWARN, 0, 2 * 3 * 4 - 1);
+    for (u32 i = 2; i < count; i++)
+        trial /= i;
+    return trial % count == 0;
+}
+
 u32 PolishedRandomStat(enum RandomTag tag, u32 eligible)
 {
     // Scripted battles enumerate accepted choices. The production replay

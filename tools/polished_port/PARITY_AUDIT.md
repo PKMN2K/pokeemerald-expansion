@@ -1915,6 +1915,27 @@ leaves the item available for the later healing check. The comparison
 isolates stat selection. Other random calls, message timing and
 animation timing remain open.
 
+## Forewarn move reveals and tie order
+
+In ordinary source singles, Forewarn now rolls as each equally strong move
+appears. It stops scanning at the first empty slot. The [Suite 3 replay](BATTLE_PARITY_PLAN.md#forewarn-on-entry)
+checks the production ability and the move named by its battle script.
+Native Emerald, doubles, active gimmicks and optional move sets keep their
+existing selection rules. No move IDs or save data change.
+
+With the handlers from `d228a49a`, 58 of the 72 controls differed from the
+release. The announced move differed in 40 cases. Vulpix took one draw
+and revealed Tackle where the release took three and revealed Scratch.
+In `overtaken_1`, both games revealed Hyper Beam. Only the release had
+already spent two draws comparing Gust, Tackle and Scratch.
+
+The [recording](fixtures/battle_logic/forewarn_rolls.json) covers all 255
+moves on both sides and includes the rejection boundaries for two, three
+and four tied moves. The scripted Counter comparison now uses Hyper Beam.
+The former opponent move, Overheat, selected the optional Expansion rules.
+This work covers the reveal and its draws at battle opening. Exact wording,
+animation timing and battle-wide random order remain open.
+
 ## Source Belly Drum eligibility and HP cost
 
 The pinned Belly Drum command first requires current HP strictly greater than

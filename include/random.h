@@ -336,6 +336,7 @@ bool32 PolishedAccuracyChance(u32 accuracy);
 bool32 PolishedCriticalChance(u32 numerator);
 u32 PolishedMagnitudeByte(void);
 u32 PolishedBindingTurns(void);
+bool32 PolishedForewarnReplace(u32 count);
 u32 PolishedRandomStat(enum RandomTag tag, u32 eligible);
 u32 PolishedDamagePercent(void);
 u32 PolishedMultiHitSlot(bool32 loadedDice);
