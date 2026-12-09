@@ -16,6 +16,7 @@ import binding_rolls
 import recovery_rolls
 import stat_rolls
 import forewarn_rolls
+import anticipation_entries
 import run_attack_suite as execution
 
 
@@ -72,6 +73,31 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_anticipation_requires_both_charts_sides_and_grounding_items(self):
+        groups = json.loads(anticipation_entries.REFERENCE.read_text())['groups']
+        self.assertEqual(sum(g['battles'] for g in groups.values()), 1416)
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        anticipation_entries.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            anticipation_entries.verify(report, 'b' * 64)
+        for side in ('player_', 'trainer_'):
+            for chart in ('ordinary_', 'inverse_'):
+                prefix = side + chart
+                self.assertEqual(groups[prefix + 'catalog']['battles'], 255)
+                missing = copy.deepcopy(report)
+                del missing['groups'][prefix + 'catalog']
+                with self.assertRaises(ValueError):
+                    anticipation_entries.verify(missing, 'a' * 64)
+            controls = groups[side + 'ordinary_controls']['shuddered']
+            self.assertIn('ZUBAT_IRON_BALL_EARTHQUAKE', controls)
+            self.assertNotIn('ZUBAT_NONE_EARTHQUAKE', controls)
+            self.assertNotIn('EEVEE_gap', controls)
+            self.assertIn('EEVEE_zero_pp', controls)
+            changed = copy.deepcopy(report)
+            changed['groups'][side + 'ordinary_controls']['shuddered'].remove('ZUBAT_IRON_BALL_EARTHQUAKE')
+            with self.assertRaises(ValueError):
+                anticipation_entries.verify(changed, 'a' * 64)
 
     def test_forewarn_requires_both_catalogs_and_each_tie_boundary(self):
         groups = json.loads(forewarn_rolls.REFERENCE.read_text())['groups']

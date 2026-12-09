@@ -2235,6 +2235,61 @@ bool32 TryChangeBattleTerrain(enum BattlerId battler, enum BattleTerrain terrain
     return FALSE;
 }
 
+static bool32 HasOnlyPolishedEntryMoves(enum BattlerId opponent)
+{
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        enum Move move = gBattleMons[opponent].moves[i];
+        if (move != MOVE_NONE && (move >= MOVES_COUNT || !sPolishedEntryMoves[move]))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+static bool32 AnticipationSeesThreat(enum BattlerId holder, enum BattlerId opponent)
+{
+    bool32 sourceRules = UsesPolishedBattleRules(holder, opponent);
+    bool32 source = sourceRules && HasOnlyPolishedEntryMoves(opponent);
+    struct DamageContext ctx = {
+        .battlerAtk = opponent,
+        .battlerDef = holder,
+        .isAnticipation = TRUE,
+    };
+    if (source)
+    {
+        // BattleCheckTypeMatchup checks the holder's item and the attacker's
+        // ability, including Iron Ball on a Flying type and Scrappy vs Ghost.
+        ctx.holdEffects[holder] = GetBattlerHoldEffect(holder);
+        ctx.abilities[opponent] = GetBattlerAbility(opponent);
+    }
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        enum Move move = gBattleMons[opponent].moves[i];
+        if (move == MOVE_NONE)
+        {
+            if (source)
+                break;
+            continue;
+        }
+        if (sourceRules && move < MOVES_COUNT
+         && sPolishedEntryMoves[move] && IsBattleMoveStatus(move))
+            continue;
+
+        enum BattleMoveEffects effect = GetMoveEffect(move);
+        if (source || (effect == EFFECT_HIDDEN_POWER && B_POLISHED_HIDDEN_POWER))
+            ctx.moveType = GetMoveType(move); // Read the listed type, even during another move.
+        else if (effect == EFFECT_HIDDEN_POWER && GetConfig(B_ANTICIPATION_HIDDEN_POWER) >= GEN_6)
+            ctx.moveType = GetDynamicMoveType(GetBattlerMon(opponent), move, opponent, ABILITY_NONE, HOLD_EFFECT_NONE, MON_IN_BATTLE);
+        else
+            ctx.moveType = GetBattleMoveType(move);
+
+        ctx.move = ctx.chosenMove = ctx.baseMove = move;
+        if (CalcTypeEffectivenessMultiplier(&ctx) >= UQ_4_12(2.0) || effect == EFFECT_OHKO)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 static bool32 ForewarnChooseMove(enum BattlerId battler)
 {
     struct Forewarn {
@@ -2243,14 +2298,8 @@ static bool32 ForewarnChooseMove(enum BattlerId battler)
         enum Move moveId;
     };
     u32 i, j, bestId, count;
-    bool32 source = UsesPolishedBattleRules(battler, GetOppositeBattler(battler));
-    if (source)
-        for (j = 0; j < MAX_MON_MOVES; j++)
-        {
-            enum Move move = gBattleMons[GetOppositeBattler(battler)].moves[j];
-            if (move != MOVE_NONE && (move >= MOVES_COUNT || !sPolishedEntryMoves[move]))
-                source = FALSE;
-        }
+    enum BattlerId opponent = GetOppositeBattler(battler);
+    bool32 source = UsesPolishedBattleRules(battler, opponent) && HasOnlyPolishedEntryMoves(opponent);
     struct Forewarn *data = Alloc(sizeof(struct Forewarn) * MAX_BATTLERS_COUNT * MAX_MON_MOVES);
 
     // Put all moves
@@ -3464,7 +3513,7 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
     u32 effect = 0;
     enum Type moveType = 0;
     u32 side = 0;
-    u32 i = 0, j = 0;
+    u32 i = 0;
     u32 partner = 0;
     enum Species speciesForm = SPECIES_NONE;
 
@@ -3637,43 +3686,9 @@ u32 AbilityBattleEffects(enum AbilityEffect caseID, enum BattlerId battler, enum
         case ABILITY_ANTICIPATION:
             if (shouldAbilityTrigger)
             {
-                struct DamageContext ctx = {0};
-                uq4_12_t modifier = UQ_4_12(1.0);
                 for (i = 0; i < MAX_BATTLERS_COUNT; i++)
-                {
-                    if (IsBattlerAlive(i) && !IsBattlerAlly(i, battler))
-                    {
-                        for (j = 0; j < MAX_MON_MOVES; j++)
-                        {
-                            move = gBattleMons[i].moves[j];
-                            if (UsesPolishedBattleRules(battler, i) && move < MOVES_COUNT
-                             && sPolishedEntryMoves[move] && IsBattleMoveStatus(move))
-                                continue;
-                            enum BattleMoveEffects moveEffect = GetMoveEffect(move);
-                            moveType = GetBattleMoveType(move);
-                            if (moveEffect == EFFECT_HIDDEN_POWER)
-                            {
-                                if (B_POLISHED_HIDDEN_POWER)
-                                    moveType = GetMoveType(move); // Source Anticipation always reads the listed type.
-                                else if (GetConfig(B_ANTICIPATION_HIDDEN_POWER) >= GEN_6)
-                                    moveType = GetDynamicMoveType(GetBattlerMon(i), move, i, ABILITY_NONE, HOLD_EFFECT_NONE, MON_IN_BATTLE);
-                            }
-
-                            ctx.battlerAtk = i;
-                            ctx.battlerDef = battler;
-                            ctx.move = ctx.chosenMove = ctx.baseMove = move;
-                            ctx.moveType = moveType;
-                            ctx.isAnticipation = TRUE;
-                            modifier = CalcTypeEffectivenessMultiplier(&ctx);
-
-                            if (modifier >= UQ_4_12(2.0) || moveEffect == EFFECT_OHKO)
-                            {
-                                effect++;
-                                break;
-                            }
-                        }
-                    }
-                }
+                    if (IsBattlerAlive(i) && !IsBattlerAlly(i, battler) && AnticipationSeesThreat(battler, i))
+                        effect++;
 
                 if (effect != 0)
                 {
@@ -9290,8 +9305,9 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
         modifier = UQ_4_12(1.0);
     }
 
-    // Iron Ball ignores type modifiers for flying-type mons if it is the only source of grounding
-    if (GetConfig(B_IRON_BALL) >= GEN_5
+    // An actual Gen 5+ hit becomes neutral when only Iron Ball grounds a Flying type.
+    // Source Anticipation still evaluates the holder's other type after grounding.
+    if (!ctx->isAnticipation && GetConfig(B_IRON_BALL) >= GEN_5
         && ctx->moveType == TYPE_GROUND
         && ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_IRON_BALL
         && IS_BATTLER_OF_TYPE(ctx->battlerDef, TYPE_FLYING)

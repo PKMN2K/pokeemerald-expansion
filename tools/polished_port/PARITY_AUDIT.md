@@ -1936,6 +1936,12 @@ The former opponent move, Overheat, selected the optional Expansion rules.
 This work covers the reveal and its draws at battle opening. Exact wording,
 animation timing and battle-wide random order remain open.
 
+## Anticipation warnings on entry
+
+The GBA now considers the holder’s item and the opponent’s ability when checking the listed types of source attacks. Iron Ball grounds a Flying holder and preserves its other type’s matchup. The scan stops at the first empty move slot and can warn about an earlier move with zero PP. [Source behavior and replay](BATTLE_PARITY_PLAN.md#anticipation-on-entry)
+
+Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
+
 ## Source Belly Drum eligibility and HP cost
 
 The pinned Belly Drum command first requires current HP strictly greater than

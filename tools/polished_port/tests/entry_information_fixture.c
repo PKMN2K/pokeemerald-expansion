@@ -16,46 +16,49 @@
 #include "tools/polished_port/tests/controlled_rng.h"
 #include "tools/polished_port/tests/sleep_talk_fixture.h"
 
-struct ForewarnTrial
+struct EntryTrial
 {
     u32 seed;
     enum Species user;
     enum Move moves[MAX_MON_MOVES];
-    bool8 trainer, depleted;
+    bool8 trainer, depleted, inverse;
+    u8 abilitySlot;
+    enum Item item;
 };
 
-static const struct ForewarnTrial sTrials[] = {/* TRIALS */};
+static const enum Ability sAbility = /* ABILITY */;
+static const struct EntryTrial sTrials[] = {/* TRIALS */};
 static const u16 sGroupEnds[] = {0, /* GROUP ENDS */};
-static EWRAM_DATA const struct ForewarnTrial *sTrial = NULL;
+static EWRAM_DATA const struct EntryTrial *sTrial = NULL;
 static EWRAM_DATA u8 sGroup = 0;
 static EWRAM_DATA bool8 sInitialized = FALSE, sActivated = FALSE;
 EWRAM_DATA volatile struct
 {
-    u8 entries, errors, slot, count, draws[8];
-} gForewarn = {};
+    u8 entries, errors, slot, count, draws[8], shuddered;
+} gEntryInfo = {};
 
 static u8 MovePP(u32 slot)
 {
     return sTrial->depleted || sTrial->moves[slot] == MOVE_NONE ? 0 : 10;
 }
 
-// Measure the entire production ability dispatch, including draws spent on
-// earlier ties that lose to a stronger attack. A unique maximum can use none.
+// Forewarn can draw before a stronger move overrides the tie. Anticipation
+// only reads the matchup. Measure the whole dispatch for either ability.
 u32 __real_AbilityBattleEffects(enum AbilityEffect effect, enum BattlerId battler, enum Ability ability, enum Move move, bool32 trigger);
 u32 __wrap_AbilityBattleEffects(enum AbilityEffect effect, enum BattlerId battler, enum Ability ability, enum Move move, bool32 trigger)
 {
-    if (effect != ABILITYEFFECT_ON_SWITCHIN || ability != ABILITY_FOREWARN || !trigger)
+    if (effect != ABILITYEFFECT_ON_SWITCHIN || ability != sAbility || !trigger)
         return __real_AbilityBattleEffects(effect, battler, ability, move, trigger);
 
-    if (gForewarn.entries++ || battler != (sTrial->trainer ? B_BATTLER_1 : B_BATTLER_0))
-        gForewarn.errors++;
+    if (gEntryInfo.entries++ || battler != (sTrial->trainer ? B_BATTLER_1 : B_BATTLER_0))
+        gEntryInfo.errors++;
     u16 ime = REG_IME;
     REG_IME = 0;
     rng_value_t ambient = gRngValue, start = LocalRandomSeed(sTrial->seed);
     gRngValue = start;
     u32 result = __real_AbilityBattleEffects(effect, battler, ability, move, trigger);
     if (memcmp(&start, &gRngValue, sizeof(start)))
-        gForewarn.count = RecordDrawsUpTo(start, ambient, gForewarn.draws, ARRAY_COUNT(gForewarn.draws), &gForewarn.errors);
+        gEntryInfo.count = RecordDrawsUpTo(start, ambient, gEntryInfo.draws, ARRAY_COUNT(gEntryInfo.draws), &gEntryInfo.errors);
     else
         gRngValue = ambient;
     REG_IME = ime;
@@ -66,18 +69,25 @@ u32 __wrap_AbilityBattleEffects(enum AbilityEffect effect, enum BattlerId battle
 void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID id);
 void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID id)
 {
+    if (id == STRINGID_ANTICIPATIONACTIVATES)
+    {
+        if (sAbility != ABILITY_ANTICIPATION || !sActivated || gEntryInfo.shuddered
+         || gBattleScripting.battler != (sTrial->trainer ? B_BATTLER_1 : B_BATTLER_0))
+            gEntryInfo.errors++;
+        gEntryInfo.shuddered++;
+    }
     if (id == STRINGID_FOREWARNACTIVATES)
     {
         enum BattlerId actor = sTrial->trainer ? B_BATTLER_1 : B_BATTLER_0;
         enum Move revealed = gBattleTextBuff1[2] | (gBattleTextBuff1[3] << 8);
-        if (!sActivated || gForewarn.slot || gBattleScripting.battler != actor || gEffectBattler != GetOppositeBattler(actor)
+        if (sAbility != ABILITY_FOREWARN || !sActivated || gEntryInfo.slot || gBattleScripting.battler != actor || gEffectBattler != GetOppositeBattler(actor)
          || gBattleTextBuff1[1] != B_BUFF_MOVE || revealed == MOVE_NONE)
-            gForewarn.errors++;
+            gEntryInfo.errors++;
         for (u32 i = 0; i < MAX_MON_MOVES; i++)
         {
             if (sTrial->moves[i] == revealed)
             {
-                gForewarn.slot = i + 1;
+                gEntryInfo.slot = i + 1;
                 break;
             }
         }
@@ -90,12 +100,14 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
 {
     if (battler == B_BATTLER_0)
     {
-        const struct BattlePokemon *target = &gBattleMons[sTrial->trainer ? B_BATTLER_0 : B_BATTLER_1];
-        if (sActivated != (gForewarn.slot != 0))
-            gForewarn.errors++;
+        enum BattlerId actor = sTrial->trainer ? B_BATTLER_1 : B_BATTLER_0;
+        const struct BattlePokemon *target = &gBattleMons[GetOppositeBattler(actor)];
+        if (sActivated != (gEntryInfo.slot != 0 || gEntryInfo.shuddered != 0)
+         || gBattleMons[actor].item != sTrial->item || GetMonData(GetBattlerMon(actor), MON_DATA_HELD_ITEM) != sTrial->item)
+            gEntryInfo.errors++;
         for (u32 i = 0; i < MAX_MON_MOVES; i++)
             if (target->moves[i] != sTrial->moves[i] || target->pp[i] != MovePP(i) || gPolishedPlayerUsedMoves[i] != MOVE_NONE)
-                gForewarn.errors++;
+                gEntryInfo.errors++;
     }
     __real_BtlController_EmitChooseAction(battler, buffer, action, item);
 }
@@ -125,7 +137,8 @@ void CB2_MoveMachineAudit(void)
     struct Pokemon *user = &gParties[sTrial->trainer ? B_TRAINER_OPPONENT_A : B_TRAINER_PLAYER][0];
     struct Pokemon *target = &gParties[sTrial->trainer ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A][0];
     SetSleepTalkTestMon(user, sTrial->user, 150, MOVE_SPLASH);
-    SetMonData(user, MON_DATA_ABILITY_NUM, &(u8){1});
+    SetMonData(user, MON_DATA_ABILITY_NUM, &sTrial->abilitySlot);
+    SetMonData(user, MON_DATA_HELD_ITEM, &sTrial->item);
     SetSleepTalkTestMon(target, SPECIES_PSYDUCK, 150, MOVE_SPLASH);
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
@@ -135,7 +148,7 @@ void CB2_MoveMachineAudit(void)
     gPartiesCount[B_TRAINER_PLAYER] = gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
     gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
     gSaveBlock2Ptr->optionsBattleSceneOff = TRUE;
-    TRAINER_BATTLE_PARAM.opponentA = TRAINER_POLISHED_JOEY;
+    TRAINER_BATTLE_PARAM.opponentA = sTrial->inverse ? TRAINER_PC_INVER_1 : TRAINER_POLISHED_JOEY;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     SetMainCallback2(CB2_InitBattle);
 }

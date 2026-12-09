@@ -85,3 +85,52 @@ SINGLE_BATTLE_TEST("Polished Anticipation ignores Thunder Wave despite its super
         else ABILITY_POPUP(player, ABILITY_ANTICIPATION);
     }
 }
+
+SINGLE_BATTLE_TEST("Polished Anticipation accounts for Iron Ball on a Flying holder")
+{
+    enum Item item;
+    PARAMETRIZE { item = ITEM_NONE; }
+    PARAMETRIZE { item = ITEM_IRON_BALL; }
+    GIVEN {
+        PLAYER(SPECIES_ZUBAT) { Ability(ABILITY_ANTICIPATION); Item(item); Moves(MOVE_SPLASH); }
+        OPPONENT(SPECIES_PSYDUCK) { Moves(MOVE_EARTHQUAKE, MOVE_SPLASH); }
+    } WHEN { TURN { MOVE(opponent, MOVE_SPLASH); } }
+    SCENE {
+        if (B_POLISHED_MOVE_BALANCE && item == ITEM_IRON_BALL) MESSAGE("Zubat shuddered!");
+        else NOT MESSAGE("Zubat shuddered!");
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Anticipation checks Air Balloon immediately after Skill Swap")
+{
+    enum Item item;
+    PARAMETRIZE { item = ITEM_NONE; }
+    PARAMETRIZE { item = ITEM_AIR_BALLOON; }
+    GIVEN {
+        PLAYER(SPECIES_JOLTEON) { Ability(ABILITY_VOLT_ABSORB); Item(item); Moves(MOVE_SKILL_SWAP); Speed(100); }
+        OPPONENT(SPECIES_EEVEE) { Ability(ABILITY_ANTICIPATION); Moves(MOVE_EARTHQUAKE, MOVE_SPLASH); Speed(50); }
+    } WHEN { TURN { MOVE(player, MOVE_SKILL_SWAP); MOVE(opponent, MOVE_SPLASH); } }
+    SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SKILL_SWAP, player);
+        if (B_POLISHED_MOVE_BALANCE && item == ITEM_AIR_BALLOON) NOT MESSAGE("Jolteon shuddered!");
+        else MESSAGE("Jolteon shuddered!");
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_SPLASH, opponent);
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Anticipation sees Fighting threats from Scrappy and Mind's Eye against Ghost")
+{
+    enum Species attacker;
+    enum Ability ability;
+    PARAMETRIZE { attacker = SPECIES_MILTANK; ability = ABILITY_THICK_FAT; }
+    PARAMETRIZE { attacker = SPECIES_MILTANK; ability = ABILITY_SCRAPPY; }
+    PARAMETRIZE { attacker = SPECIES_URSALUNA_BLOODMOON; ability = ABILITY_MINDS_EYE; }
+    GIVEN {
+        PLAYER(SPECIES_SPIRITOMB) { Ability(ABILITY_ANTICIPATION); Moves(MOVE_SPLASH); }
+        OPPONENT(attacker) { Ability(ability); Moves(MOVE_BRICK_BREAK, MOVE_SPLASH); }
+    } WHEN { TURN { MOVE(opponent, MOVE_SPLASH); } }
+    SCENE {
+        if (B_POLISHED_MOVE_BALANCE && ability != ABILITY_THICK_FAT) MESSAGE("Spiritomb shuddered!");
+        else NOT MESSAGE("Spiritomb shuddered!");
+    }
+}

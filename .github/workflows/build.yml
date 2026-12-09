@@ -365,6 +365,11 @@ jobs:
       # In #1792 the artifact service timed out after all trainer probes passed.
       # Retry the same files on this runner, even when preserving failed-test
       # diagnostics. Only the first upload may fail without failing the job.
+      - name: Compare Anticipation warnings in ordinary and inverse trainer battles
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_forewarn_rolls_emulator.py --anticipation --driver /tmp/johto-demo-driver --output /tmp/johto-validation/anticipation-entries
+
       - &johto-evidence
         name: Upload this job's emulator evidence
         id: evidence

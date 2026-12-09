@@ -36699,6 +36699,21 @@
       "path": "test/battle/ability/polished_entry_information.c"
     },
     {
+      "name": "Polished Anticipation accounts for Iron Ball on a Flying holder",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_entry_information.c"
+    },
+    {
+      "name": "Polished Anticipation checks Air Balloon immediately after Skill Swap",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_entry_information.c"
+    },
+    {
+      "name": "Polished Anticipation sees Fighting threats from Scrappy and Mind's Eye against Ghost",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_entry_information.c"
+    },
+    {
       "name": "Polished flinch focus rechecks active Inner Focus after all source flinch moves with Mold Breaker",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/polished_flinch_focus.c"

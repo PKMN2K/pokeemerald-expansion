@@ -15,7 +15,7 @@ REPORTS = {
         '. new-bark mon-pictures trainer-roster tower-parties factory-rentals factory-points battle-systems '
         'link-conversion battle-art conversion-selection shift-source shift-native capture-storage escape-storage '
         'friendship-storage rocks moves-machines fixed-damage-display retaliation-display self-move-accuracy-display '
-        'typeless-moves-display metronome-pool flash tm70 source-tms protect-rolls'
+        'typeless-moves-display metronome-pool flash tm70 source-tms protect-rolls anticipation-entries'
     ).split(),
     'johto-trainers': (
         'suite3-contexts accuracy-rolls trainer-entry-packs trainer-hazard-packs trainer-trace-packs trainer-skill-swap-packs '

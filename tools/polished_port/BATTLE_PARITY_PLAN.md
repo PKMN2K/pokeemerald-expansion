@@ -591,6 +591,16 @@ The [release recording](fixtures/battle_logic/forewarn_rolls.json) covers 2,118 
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --forewarn-rolls`. Replay with `test_forewarn_rolls_emulator.py --driver DRIVER --output OUTPUT`. The Johto pivots job supplies the Suite 3 report. The probe controls the stream during Forewarn. The surrounding battle stream and exact message timing remain open.
 
+### Anticipation on entry
+
+Anticipation scans the opposing move slots up to the first empty one. It skips status moves and reads each attack's listed type even when its PP is zero. Counter and Mirror Coat can cause a warning. Hidden Power's listed unknown type is neutral. The holder shudders once when an attack is at least twice as effective against its current typing. [Release ability](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/abilities.asm#L321-L392)
+
+A Zubat holding an Iron Ball shudders at Earthquake. The ball grounds it, and Ground is super effective against its Poison type. The same move gives no warning in an inverse battle, where the Poison and Flying matchups cancel. The source also checks Air Balloon, identification, Scrappy and Mind’s Eye when evaluating the opponent’s attack. [Grounding](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1611-L1718) · [Type chart and identification](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1720-L1835)
+
+The 1,416 cartridge openings include all 255 moves on each trainer side and type chart. The catalog rotates through Zubat, Golbat, Crobat, Eevee, Galarian Ponyta and Galarian Rapidash. The 396 additional cases include every damaging Ground move against each bat with an Iron Ball, an Air Balloon or an empty item slot. Other controls cover occupied slots after a gap, depleted PP and opposing sets with two threats. The GBA replay checks which battler displays the warning, its held item, the opponent’s moves and PP, and the trainer’s empty move history before the first action. [Recorded messages](fixtures/battle_logic/anticipation_entries.json)
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --anticipation`. Replay with `test_forewarn_rolls_emulator.py --anticipation --driver DRIVER --output OUTPUT`. The Johto campaign job supplies the report. The scripted battles also exercise an Air Balloon holder gaining Anticipation through Skill Swap and Fighting attacks from Scrappy and Mind’s Eye against Spiritomb.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from
