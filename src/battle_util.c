@@ -2451,6 +2451,12 @@ bool32 UsesPolishedBattleRules(enum BattlerId battlerAtk, enum BattlerId battler
         && GetActiveGimmick(battlerDef) == GIMMICK_NONE;
 }
 
+static bool32 UsesPolishedMoveRules(const struct DamageContext *ctx)
+{
+    return ctx->move < MOVES_COUNT && sPolishedEntryMoves[ctx->move]
+        && UsesPolishedBattleRules(ctx->battlerAtk, ctx->battlerDef);
+}
+
 bool32 IsPolishedBindingMove(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef)
 {
     return (move == MOVE_WRAP || move == MOVE_FIRE_SPIN || move == MOVE_WHIRLPOOL)
@@ -2567,8 +2573,7 @@ bool32 IsPowderMoveBlocked(struct DamageContext *ctx)
 bool32 CanAbilityAbsorbMove(struct DamageContext *ctx)
 {
     const u8 *battleScript = NULL;
-    bool32 source = ctx->runScript && ctx->move < MOVES_COUNT && sPolishedEntryMoves[ctx->move]
-        && UsesPolishedBattleRules(ctx->battlerAtk, ctx->battlerDef);
+    bool32 source = ctx->runScript && UsesPolishedMoveRules(ctx);
 
     if (source)
     {
@@ -9037,8 +9042,7 @@ static s32 GetPolishedSurvivalDamage(struct DamageContext *ctx, s32 damage)
 
 s32 GetAdjustedDamage(struct DamageContext *ctx, s32 damage)
 {
-    bool32 polished = ctx->move < MOVES_COUNT && sPolishedEntryMoves[ctx->move]
-        && UsesPolishedBattleRules(ctx->battlerAtk, ctx->battlerDef);
+    bool32 polished = UsesPolishedMoveRules(ctx);
 
     // In the source, TakeDamage routes the already adjusted hit to Substitute.
     if ((!polished && DoesSubstituteBlockMove(ctx->battlerAtk, ctx->battlerDef, ctx->move))
@@ -9305,14 +9309,13 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
         modifier = UQ_4_12(1.0);
     }
 
-    // An actual Gen 5+ hit becomes neutral when only Iron Ball grounds a Flying type.
-    // Source Anticipation still evaluates the holder's other type after grounding.
+    // Polished Crystal grounds the holder before applying each type matchup.
     if (!ctx->isAnticipation && GetConfig(B_IRON_BALL) >= GEN_5
         && ctx->moveType == TYPE_GROUND
         && ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_IRON_BALL
         && IS_BATTLER_OF_TYPE(ctx->battlerDef, TYPE_FLYING)
         && !IsBattlerGrounded(ctx->battlerDef, ctx->abilities[ctx->battlerDef], HOLD_EFFECT_NONE) // We want to ignore Iron Ball so skip item check
-        && !IsInverseBattleActive())
+        && !IsInverseBattleActive() && !UsesPolishedMoveRules(ctx))
     {
         modifier = UQ_4_12(1.0);
     }

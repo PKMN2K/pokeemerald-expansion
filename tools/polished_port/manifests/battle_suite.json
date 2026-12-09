@@ -37519,6 +37519,11 @@
       "path": "test/battle/ai/ai_thinking_time.c"
     },
     {
+      "name": "Polished Dig keeps the other type's matchup after an Iron Ball grounds the target",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/hold_effect/iron_ball.c"
+    },
+    {
       "name": "Polished Figy heals one third without confusion for every nature",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/hold_effect/polished_figy.c"

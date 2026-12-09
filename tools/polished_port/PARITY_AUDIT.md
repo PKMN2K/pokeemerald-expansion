@@ -1942,6 +1942,12 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Ground damage against Iron Ball holders
+
+The Johto build uses the source type chart when a Ground attack hits a Flying Pokémon holding an Iron Ball. At the recording’s level and stats, Earthquake took 76 HP from a Poison/Flying target and displayed the super-effective message. The same attack took 19 HP against Bug/Flying on the ordinary chart and 152 HP on the inverse chart. The previous GBA build (`95cd472c`) dealt 38 HP and displayed no effectiveness message against either type combination on the ordinary chart. [Source behavior and replay](BATTLE_PARITY_PLAN.md#ground-attacks-against-iron-ball-holders)
+
+The cartridge fixture covers all 17 Flying type combinations in the source species data, the seven damaging Ground moves, and Ground-type Hidden Power. It includes both hits of Bonemerang, the holder’s item after each turn and the message for resisted, neutral, super-effective and quadruple matchups. The separate two-turn Dig test exercises the normal charge and release against actual Zubat and Scyther. [Cartridge results](fixtures/battle_logic/ground_matchups.json)
+
 ## Source Belly Drum eligibility and HP cost
 
 The pinned Belly Drum command first requires current HP strictly greater than

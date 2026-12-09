@@ -1,0 +1,475 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_ordinary": {
+      "turns": 480,
+      "strikes": 216,
+      "inputs_sha256": "2d9791478b01bb91bcd29041356a8d8b6f54083a661832814ee6cfdfd3c496d8",
+      "sha256": "f28e86f9e1ab8a145239a657524e1e28c246f32ddec561bdd22f5b2a4142c7d4",
+      "samples": {
+        "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            19
+          ],
+          "hp_lost": 19,
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "FIRE_FLYING_DIG_NONE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "GRASS_FLYING_HIDDEN_POWER_IRON_BALL": {
+          "hits": [
+            13
+          ],
+          "hp_lost": 13,
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "POISON_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            76
+          ],
+          "hp_lost": 76,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "STEEL_FLYING_BONEMERANG_IRON_BALL": {
+          "hits": [40, 40],
+          "hp_lost": 80,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
+        },
+        "quarter_BULLDOZE": {
+          "hits": [
+            5
+          ],
+          "hp_lost": 5,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "quad_EARTH_POWER": {
+          "hits": [
+            136
+          ],
+          "hp_lost": 136,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "levitate_iron_MUD_SLAP": {
+          "hits": [
+            36
+          ],
+          "hp_lost": 36,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "mold_EARTHQUAKE": {
+          "hits": [
+            152
+          ],
+          "hp_lost": 152,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        }
+      }
+    },
+    "player_inverse": {
+      "turns": 480,
+      "strikes": 369,
+      "inputs_sha256": "b6e5d7330e4ee7a3995374ecbc387044aac846f74048dd502cd12a91f9db2808",
+      "sha256": "3b511cdf5b9d82d7e1f42e25b2b22113d7c0367d643c8879d98171a201b113e8",
+      "samples": {
+        "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            152
+          ],
+          "hp_lost": 152,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "FIRE_FLYING_DIG_NONE": {
+          "hits": [
+            34
+          ],
+          "hp_lost": 34,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "GRASS_FLYING_HIDDEN_POWER_IRON_BALL": {
+          "hits": [
+            108
+          ],
+          "hp_lost": 108,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "POISON_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            38
+          ],
+          "hp_lost": 38,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "STEEL_FLYING_BONEMERANG_IRON_BALL": {
+          "hits": [20, 20],
+          "hp_lost": 40,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
+        },
+        "quarter_BULLDOZE": {
+          "hits": [
+            92
+          ],
+          "hp_lost": 92,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "quad_EARTH_POWER": {
+          "hits": [
+            8
+          ],
+          "hp_lost": 8,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "levitate_iron_MUD_SLAP": {
+          "hits": [
+            2
+          ],
+          "hp_lost": 2,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "mold_EARTHQUAKE": {
+          "hits": [
+            9
+          ],
+          "hp_lost": 9,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        }
+      }
+    },
+    "trainer_ordinary": {
+      "turns": 480,
+      "strikes": 216,
+      "inputs_sha256": "9503ff9833a1da38e063f357595ec60bcc39c6feb842f2ce6670498b41196f66",
+      "sha256": "f28e86f9e1ab8a145239a657524e1e28c246f32ddec561bdd22f5b2a4142c7d4",
+      "samples": {
+        "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            19
+          ],
+          "hp_lost": 19,
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "FIRE_FLYING_DIG_NONE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "GRASS_FLYING_HIDDEN_POWER_IRON_BALL": {
+          "hits": [
+            13
+          ],
+          "hp_lost": 13,
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "POISON_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            76
+          ],
+          "hp_lost": 76,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "STEEL_FLYING_BONEMERANG_IRON_BALL": {
+          "hits": [40, 40],
+          "hp_lost": 80,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
+        },
+        "quarter_BULLDOZE": {
+          "hits": [
+            5
+          ],
+          "hp_lost": 5,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "quad_EARTH_POWER": {
+          "hits": [
+            136
+          ],
+          "hp_lost": 136,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "levitate_iron_MUD_SLAP": {
+          "hits": [
+            36
+          ],
+          "hp_lost": 36,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "mold_EARTHQUAKE": {
+          "hits": [
+            152
+          ],
+          "hp_lost": 152,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        }
+      }
+    },
+    "trainer_inverse": {
+      "turns": 480,
+      "strikes": 369,
+      "inputs_sha256": "0e97c0328c83a1202acaa32059b8ddbf1fa5d393b75e990c87a58a6cb6aa9046",
+      "sha256": "3b511cdf5b9d82d7e1f42e25b2b22113d7c0367d643c8879d98171a201b113e8",
+      "samples": {
+        "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            152
+          ],
+          "hp_lost": 152,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "FIRE_FLYING_DIG_NONE": {
+          "hits": [
+            34
+          ],
+          "hp_lost": 34,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "GRASS_FLYING_HIDDEN_POWER_IRON_BALL": {
+          "hits": [
+            108
+          ],
+          "hp_lost": 108,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "POISON_FLYING_EARTHQUAKE_IRON_BALL": {
+          "hits": [
+            38
+          ],
+          "hp_lost": 38,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "STEEL_FLYING_BONEMERANG_IRON_BALL": {
+          "hits": [20, 20],
+          "hp_lost": 40,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
+        },
+        "quarter_BULLDOZE": {
+          "hits": [
+            92
+          ],
+          "hp_lost": 92,
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "quad_EARTH_POWER": {
+          "hits": [
+            8
+          ],
+          "hp_lost": 8,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "levitate_iron_MUD_SLAP": {
+          "hits": [
+            2
+          ],
+          "hp_lost": 2,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "mold_EARTHQUAKE": {
+          "hits": [
+            9
+          ],
+          "hp_lost": 9,
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        }
+      }
+    }
+  }
+}

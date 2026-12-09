@@ -601,6 +601,14 @@ The 1,416 cartridge openings include all 255 moves on each trainer side and type
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --anticipation`. Replay with `test_forewarn_rolls_emulator.py --anticipation --driver DRIVER --output OUTPUT`. The Johto campaign job supplies the report. The scripted battles also exercise an Air Balloon holder gaining Anticipation through Skill Swap and Fighting attacks from Scrappy and Mind’s Eye against Spiritomb.
 
+### Ground attacks against Iron Ball holders
+
+Polished Crystal checks whether the target is airborne before applying the type chart. Iron Ball grounds the holder even with Levitate. On the ordinary chart, Ground then uses the holder’s other type. Earthquake is super effective against Poison/Flying and resisted by Bug/Flying. The inverse chart gives Flying its own Ground weakness, making those same matchups neutral and quadruple damage respectively. [Release grounding and type chart lookup](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1611-L1835)
+
+The 1,920 recorded turns cover Earthquake, Dig, Earth Power, Bulldoze, Bonemerang, Mud-Slap, Magnitude and Ground-type Hidden Power. Each attack is tested from the player and trainer sides on both charts. Every Flying type combination in the source species data is tested with Iron Ball, Air Balloon and an empty item slot. The additional controls exercise reversed type order, a single Flying type, double weaknesses and resistances, Levitate and Mold Breaker. Dig uses Power Herb in these trials. A separate scripted battle checks its charging turn and its attack against Zubat and Scyther. [Recorded damage and messages](fixtures/battle_logic/ground_matchups.json)
+
+Record with `record_trainer_entry_packs.py ROM SYMBOLS --ground-matchups`. Replay with `test_critical_rolls_emulator.py --ground-matchups --driver DRIVER --output OUTPUT`. The Johto strikes job compares each hit, total HP loss, effectiveness messages, both held items and both move slots’ remaining PP. The trials fix battle stats, critical rolls and damage variation. Magnitude uses the byte for level 7.
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

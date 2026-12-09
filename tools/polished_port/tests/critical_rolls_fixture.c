@@ -38,6 +38,13 @@ struct BindingTrial
     bool8 enabled, sweep;
 };
 
+struct GroundMatchup
+{
+    bool8 enabled, inverse;
+    enum Type secondType;
+    enum Item targetItem;
+};
+
 struct CriticalTrial
 {
     enum Move move;
@@ -51,6 +58,7 @@ struct CriticalTrial
     struct HitTrial hit;
     u8 magnitude[2];
     struct BindingTrial binding;
+    struct GroundMatchup ground;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -76,6 +84,8 @@ EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
 EWRAM_DATA volatile u8 gCritStrengths = 0, gCritAnnouncements = 0, gCritMagnitude[2][5] = {};
 EWRAM_DATA volatile u8 gCritBindCount = 0, gCritBindDraw[2] = {}, gCritBindState[2][3] = {};
 EWRAM_DATA volatile bool8 gCritBindWaiting = FALSE;
+EWRAM_DATA volatile u8 gCritEffectCount = 0, gCritEffectScale[2] = {};
+EWRAM_DATA volatile bool8 gCritItemRetained = FALSE;
 static EWRAM_DATA MainCallback sResume = NULL;
 static EWRAM_DATA u8 sBindingByte = 0;
 
@@ -328,7 +338,8 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
                 user->attack = user->spAttack = v->attack;
                 mon->defense = mon->spDefense = v->defense;
                 user->types[0] = user->types[1] = v->userType;
-                mon->types[0] = mon->types[1] = v->targetType;
+                mon->types[0] = v->targetType;
+                mon->types[1] = sTrial->ground.enabled ? sTrial->ground.secondType : v->targetType;
                 user->hp = v->hp;
                 user->maxHP = 150;
                 mon->hp = mon->maxHP = v->targetHP;
@@ -376,6 +387,25 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
 void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId);
 void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId)
 {
+    if (sTrial && sTrial->ground.enabled)
+    {
+        u8 scale;
+        switch (stringId)
+        {
+        case STRINGID_MOSTLYINEFFECTIVE: scale = 4; break;
+        case STRINGID_NOTVERYEFFECTIVE: scale = 8; break;
+        case STRINGID_SUPEREFFECTIVE: scale = 32; break;
+        case STRINGID_EXTREMELYEFFECTIVE: scale = 64; break;
+        default: scale = 0; break;
+        }
+        if (scale)
+        {
+            if (gCritEffectCount == ARRAY_COUNT(gCritEffectScale))
+                gCritErrors++;
+            else
+                gCritEffectScale[gCritEffectCount++] = scale;
+        }
+    }
     if (sTrial && stringId == STRINGID_MAGNITUDESTRENGTH)
     {
         u32 n = gCritAnnouncements;
@@ -405,7 +435,7 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             actor->ability = sTrial->actorAbility;
             actor->item = sTrial->item;
             target->ability = sTrial->targetAbility;
-            target->item = sTrial->binding.targetItem;
+            target->item = sTrial->ground.enabled ? sTrial->ground.targetItem : sTrial->binding.targetItem;
             sBindingByte = sTrial->binding.byte;
             if (sTrial->binding.sweep)
             {
@@ -420,6 +450,12 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
                 gCritErrors++;
             gCritHit = target->hp < sTargetHP ? 0 : target->volatiles.substitute && target->volatiles.substituteHP < 100 ? 1 : 2;
             gCritConsumed = actor->item == ITEM_NONE;
+            if (sTrial->ground.enabled)
+            {
+                gCritItemRetained = target->item == sTrial->ground.targetItem;
+                if (actor->item != ITEM_NONE && actor->item != sTrial->item)
+                    gCritErrors++;
+            }
             gCritSpeed = actor->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
             gCritTargetLoss = sTargetHP - target->hp;
             gCritSubLoss = sTrial->subHP - (target->volatiles.substitute ? target->volatiles.substituteHP : 0);
@@ -460,6 +496,25 @@ void CB2_MoveMachineAudit(void)
     StartSleepTalkTestBattle(&sTrial->move, 1, sTrial->trainer, TRUE);
     struct Pokemon *actor = &gParties[sTrial->trainer ? B_TRAINER_OPPONENT_A : B_TRAINER_PLAYER][0];
     struct Pokemon *target = &gParties[sTrial->trainer ? B_TRAINER_PLAYER : B_TRAINER_OPPONENT_A][0];
+    if (sTrial->ground.enabled)
+    {
+        // Both sides have already committed their moves in the source recording.
+        // Give the trainer a single battler so it uses Ground even against a visible Air Balloon.
+        for (u32 i = 1; i < PARTY_SIZE; i++)
+            ZeroMonData(&gParties[B_TRAINER_OPPONENT_A][i]);
+        gPartiesCount[B_TRAINER_OPPONENT_A] = 1;
+        if (sTrial->ground.inverse)
+            TRAINER_BATTLE_PARAM.opponentA = TRAINER_PC_INVER_1;
+        SetMonData(actor, MON_DATA_HELD_ITEM, &sTrial->item);
+        SetMonData(target, MON_DATA_HELD_ITEM, &sTrial->ground.targetItem);
+        if (sTrial->move == MOVE_HIDDEN_POWER)
+        {
+            // DVs 0,0,1,1,0,0 select Ground on the release cartridge.
+            static const u8 ivs[NUM_STATS] = { [STAT_DEF] = 2, [STAT_SPEED] = 2 };
+            for (u32 i = 0; i < NUM_STATS; i++)
+                SetMonData(actor, MON_DATA_HP_IV + i, &ivs[i]);
+        }
+    }
     SetMonData(actor, MON_DATA_PP1, &(u8){10});
     SetMonData(actor, MON_DATA_STATUS, &(u32){0});
     SetMonData(actor, MON_DATA_ATK, &(u16){1});

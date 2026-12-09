@@ -12,6 +12,7 @@ import accuracy_rolls
 import binding_rolls
 import critical_rolls
 import damage_rolls
+import ground_matchups
 import magnitude_rolls
 from audit_moves_machines import compile_probe
 from build_pokemon_learnsets import PIN, ROOT
@@ -46,7 +47,10 @@ def link(directory, groups, cases=critical_rolls):
                      t.setup == 'flying', t.setup == 'underground')
             friendship = {'below': 254, 'zero_power': 0}.get(t.setup, 255)
             hit = '{}'
-            is_magnitude = isinstance(t, magnitude_rolls.Trial)
+            ground = '{}'
+            if cases is ground_matchups:
+                ground = f'{{TRUE, {int(t.inverse)}, TYPE_{t.defenses[1]}, ITEM_{t.target_item}}}'
+            is_magnitude = isinstance(t, magnitude_rolls.Trial) or (cases is ground_matchups and t.move == 'MAGNITUDE')
             magnitude = ', '.join(map(str, t.magnitudes)) if is_magnitude else '0'
             if cases in (accuracy_rolls, magnitude_rolls, binding_rolls):
                 friendship = 0
@@ -63,7 +67,7 @@ def link(directory, groups, cases=critical_rolls):
             trials.append(f'{{{move}, ABILITY_{t.actor_ability}, ABILITY_{t.target_ability}, ITEM_{t.item}, '
                           f'{{{first}}}, {{{second}}}, {friendship}, '
                           + ', '.join(str(int(flag)) for flag in flags)
-                          + f', {variation}, {hit}, {{{magnitude}}}, {binding}}}')
+                          + f', {variation}, {hit}, {{{magnitude}}}, {binding}, {ground}}}')
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
     return compile_probe(ROOT, directory, code, wrap=('PolishedBindingTurns', 'PolishedMagnitudeByte',
@@ -115,6 +119,20 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 for size, threshold, passed, length, seq in struct.iter_unpack('<BBBB3s', raw):
                     assert 1 <= length <= 3, (name, key, length)
                     checks.append([size, threshold, list(seq[:length]), bool(passed)])
+            if cases is ground_matchups:
+                n = number('EffectCount')
+                assert n <= 2 and number('ItemRetained'), (name, key, n, trial.target_item)
+                scales = game.read(game.sym['gCritEffectScale'], n) if n else []
+                raw = game.read(game.sym['gCritDamage'], strikes * 2) if strikes else b''
+                row = dict(hits=list(struct.unpack(f'<{strikes}H', raw)),
+                           hp_lost=int.from_bytes(game.read(game.sym['gCritTargetLoss'], 2), 'little'),
+                           messages=[cases.MESSAGES[scale] for scale in scales],
+                           pp=[number('ActorPP'), number('TargetPP')],
+                           user_item='NONE' if number('Consumed') else trial.item, target_item=trial.target_item)
+                assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
+                assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
+                rows.append((key, row))
+                continue
             if cases is accuracy_rolls:
                 row = dict(checks=checks, critical=count, strikes=strikes, hurt=number('Hit') == 0,
                            pp=[number('ActorPP'), number('TargetPP')])
@@ -193,11 +211,12 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
+    modes.add_argument('--ground-matchups', action='store_true', help='Compare Ground damage and effectiveness messages.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Compare Magnitude power, messages and damage.')
     modes.add_argument('--binding-rolls', action='store_true', help='Compare binding checks, duration and residual damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
     args = parser.parse_args()
     cases = next(module for enabled, module in (
-        (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
+        (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
         (args.accuracy_rolls, accuracy_rolls), (args.damage_rolls, damage_rolls), (True, critical_rolls)) if enabled)
     run(args.driver.resolve(), args.output.resolve(), cases)

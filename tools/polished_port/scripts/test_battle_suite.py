@@ -11,6 +11,7 @@ import accuracy_rolls
 import protect_rolls
 import survival_rolls
 import damage_rolls
+import ground_matchups
 import magnitude_rolls
 import binding_rolls
 import recovery_rolls
@@ -73,6 +74,27 @@ class BattleSuiteTest(unittest.TestCase):
         ai = next(d for d in self.report['domains'] if d['id'] == 'ai')
         self.assertEqual(ai['status'], 'open')
         self.assertIn('performance only', ai['obligations'][0])
+
+    def test_ground_attacks_require_actual_damage_and_messages_on_both_charts(self):
+        groups = json.loads(ground_matchups.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        ground_matchups.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            ground_matchups.verify(report, 'b' * 64)
+        for side in ('player_', 'trainer_'):
+            for chart, poison, bug in [('ordinary', 76, 19), ('inverse', 38, 152)]:
+                group = groups[side + chart]
+                self.assertEqual(group['turns'], 480)
+                samples = group['samples']
+                self.assertEqual(samples['POISON_FLYING_EARTHQUAKE_IRON_BALL']['hp_lost'], poison)
+                self.assertEqual(samples['BUG_FLYING_EARTHQUAKE_IRON_BALL']['hp_lost'], bug)
+                self.assertEqual(samples['WATER_FLYING_MAGNITUDE_AIR_BALLOON']['hits'], [])
+        sample = 'POISON_FLYING_EARTHQUAKE_IRON_BALL'
+        for field, stale in [('hits', [38]), ('hp_lost', 38), ('messages', []), ('target_item', 'NONE')]:
+            changed = copy.deepcopy(report)
+            changed['groups']['player_ordinary']['samples'][sample][field] = stale
+            with self.assertRaises(ValueError):
+                ground_matchups.verify(changed, 'a' * 64)
 
     def test_anticipation_requires_both_charts_sides_and_grounding_items(self):
         groups = json.loads(anticipation_entries.REFERENCE.read_text())['groups']

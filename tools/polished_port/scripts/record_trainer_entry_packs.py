@@ -35,6 +35,7 @@ import protect_rolls
 import survival_rolls
 import critical_rolls
 import damage_rolls
+import ground_matchups
 import magnitude_rolls
 import binding_rolls
 import recovery_rolls
@@ -53,8 +54,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
            flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
-           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False):
-    damage_variation = damage_variation or magnitude or binding
+           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False):
+    damage_variation = damage_variation or magnitude or binding or ground
     record_accuracy = hit_checks or magnitude or binding
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
@@ -1106,11 +1107,15 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
     def strike_record():
         cases = next(module for enabled, module in (
-            (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
+            (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
             (damage_variation, damage_rolls), (True, critical_rolls)) if enabled)
-        if magnitude:
+        item_names = {items[item]: item for item in (*ground_matchups.ITEMS, 'POWER_HERB')} if ground else {}
+        effectiveness_text = {labels[label][1]: text for label, text in (
+            ('MostlyIneffectiveText', 'mostly ineffective'), ('NotVeryEffectiveText', 'not very effective'),
+            ('SuperEffectiveText', 'super effective'), ('ExtremelyEffectiveText', 'extremely effective'))} if ground else {}
+        if magnitude or ground:
             bank, addr = labels['MagnitudePower']
-            assert list(mem[bank, addr:addr + 21]) == [v for row in cases.TABLE for v in row]
+            assert list(mem[bank, addr:addr + 21]) == [v for row in magnitude_rolls.TABLE for v in row]
         items['BLUNDER_POLICY'] = items['BLUNDRPOLICY']
         menus = action_menus('SCRATCH', initial_status=0)
         origin, ranged = labels['BattleRandom'][1], labels['BattleRandomRange'][1]
@@ -1218,7 +1223,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 for prefix in (side, other):
                     put(prefix + 'StatLevels', *([7] * 7))
                 put(active + 'Type1', types[user_type], types[user_type])
-                put(target + 'Type1', types[foe_type], types[foe_type])
+                put(target + 'Type1', types[foe_type], types[trial.defenses[1]] if ground else types[foe_type])
                 for stat in ('Attack', 'SpAtk'):
                     put(active + stat, 0, attack)
                 for stat in ('Defense', 'SpDef'):
@@ -1256,7 +1261,9 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             critical.append(bool(read('wMoveHitState')[0] & 1))
 
         def message(_):
-            if magnitude and emu.register_file.HL == labels['MagnitudeText'][1]:
+            if emu.register_file.HL in effectiveness_text:
+                effectiveness.append(effectiveness_text[emu.register_file.HL])
+            if (magnitude or ground) and emu.register_file.HL == labels['MagnitudeText'][1]:
                 assert len(strength[-1]) == 4
                 strength[-1].append(read('wTypeMatchup')[0])
             if emu.register_file.HL in (labels['CriticalHitText'][1], labels['AffectionCriticalText'][1]):
@@ -1266,7 +1273,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         with ExitStack() as hooks:
             hooks.enter_context(observe('BattleRandomRange.loop2', after_call('BattleRandomRange.loop2', origin, [0xb9]), draw))
             hooks.enter_context(observe(command, compare, compared))
-            if magnitude:
+            if magnitude or ground:
                 cmd = 'BattleCommand_getmagnitude'
                 hooks.enter_context(observe(cmd, after_call(cmd, origin, [0x47]), strength_byte))  # ld b, a
                 hooks.enter_context(observe(cmd + '.ok', 1, strength_power))  # after ld d, [hl]
@@ -1299,12 +1306,16 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     active, target = ('wEnemyMon', 'wBattleMon') if trial.trainer else ('wBattleMon', 'wEnemyMon')
                     party, foe = ('wOTPartyMon1', 'wPartyMon1') if trial.trainer else ('wPartyMon1', 'wOTPartyMon1')
                     move = critical_rolls.MOVES[trial.move]['source_id']
+                    if ground:
+                        put('wBattleType', 10 if trial.inverse else 0)
                     for prefix in (active, party):
                         put(prefix + 'Moves', move, 0, 0, 0)
                         put(prefix + 'PP', 10, 0, 0, 0)
                         put(prefix + 'Item', items[trial.item])
+                        if ground and trial.move == 'HIDDEN_POWER':
+                            put(prefix + 'DVs', 0, 0x11, 0)
                     for prefix in (target, foe):
-                        put(prefix + 'Item', items[trial.target_item] if binding else 0)
+                        put(prefix + 'Item', items[trial.target_item] if binding or ground else 0)
                         put(prefix + 'PP', 10, 0, 0, 0)
                     if trial.trainer:
                         put('wCurEnemyMove', move)
@@ -1319,9 +1330,18 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     order, draws, pending, critical, messages = [], [], [], [], []
                     damage, variation, damage_pending, original = [], [], [], []
                     checks, hit_pending, strength = [], [], []
-                    bind_draws, before = [], []
+                    bind_draws, before, effectiveness = [], [], []
                     stop('BattleTurn')
                     assert not pending and order == [int(trial.trainer), int(not trial.trainer)], (key, order, pending)
+                    if ground:
+                        assert not damage_pending
+                        row = dict(hits=damage, hp_lost=cases.target_hp(trial) - word(target + 'HP'),
+                                   messages=effectiveness, pp=[read(active + 'PP')[0], read(target + 'PP')[0]],
+                                   user_item=item_names[read(active + 'Item')[0]],
+                                   target_item=item_names[read(target + 'Item')[0]])
+                        assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
+                        rows.append((key, row))
+                        continue
                     if hit_checks:
                         assert not hit_pending
                         row = dict(checks=checks, critical=len(draws), strikes=len(damage), hurt=read(target + 'HP', 2) < hp,
@@ -2767,6 +2787,7 @@ if __name__ == '__main__':
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--binding-rolls', action='store_true', help='Record Wrap, Fire Spin and Whirlpool turns.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
+    modes.add_argument('--ground-matchups', action='store_true', help='Record Ground damage and effectiveness messages.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Record Magnitude power, messages and damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Record per-strike damage rolls and HP writes.')
     modes.add_argument('--critical-rolls', action='store_true', help='Record per-strike critical checks and messages.')
@@ -2813,6 +2834,8 @@ if __name__ == '__main__':
         reference = protect_rolls.REFERENCE
     if args.accuracy_rolls:
         reference = accuracy_rolls.REFERENCE
+    if args.ground_matchups:
+        reference = ground_matchups.REFERENCE
     if args.magnitude_rolls:
         reference = magnitude_rolls.REFERENCE
     if args.binding_rolls:
@@ -2855,7 +2878,7 @@ if __name__ == '__main__':
                       damage_variation=args.damage_rolls, magnitude=args.magnitude_rolls, binding=args.binding_rolls,
                       hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls,
                       recovery=args.recovery_rolls, stat_selection=args.stat_rolls, forewarn=args.forewarn_rolls,
-                      anticipation=args.anticipation)
+                      anticipation=args.anticipation, ground=args.ground_matchups)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2881,6 +2904,8 @@ if __name__ == '__main__':
         print('Verified the cartridge Protect and Endure chains.')
     elif args.accuracy_rolls:
         print('Verified cartridge accuracy rolls and affection evasion.')
+    elif args.ground_matchups:
+        print('Verified cartridge Ground attacks and effectiveness messages.')
     elif args.magnitude_rolls:
         print('Verified cartridge Magnitude rolls, messages and damage.')
     elif args.binding_rolls:
