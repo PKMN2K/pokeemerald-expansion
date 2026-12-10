@@ -1944,6 +1944,8 @@ Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 
 
 ## Ground damage against Iron Ball holders
 
+The Ground replay now also checks which battler shows Levitate and when the immunity text appears. Against Earthquake, a Poison/Flying defender with Levitate receives the immunity message alone on the ordinary chart. The same defender on the inverse chart shows Levitate first. Air Balloon takes precedence on both charts. Suite 3 checks these outcomes together with HP, move PP and held items across 2,304 recorded turns. [Ground damage and immunity evidence](BATTLE_PARITY_PLAN.md#ground-attacks-against-iron-ball-holders)
+
 The Johto build uses the source type chart when a Ground attack hits a Flying Pokémon holding an Iron Ball. At the recording’s level and stats, Earthquake took 76 HP from a Poison/Flying target and displayed the super-effective message. The same attack took 19 HP against Bug/Flying on the ordinary chart and 152 HP on the inverse chart. The previous GBA build (`95cd472c`) dealt 38 HP and displayed no effectiveness message against either type combination on the ordinary chart. [Source behavior and replay](BATTLE_PARITY_PLAN.md#ground-attacks-against-iron-ball-holders)
 
 The cartridge fixture covers all 17 Flying type combinations in the source species data, the seven damaging Ground moves, and Ground-type Hidden Power. It includes both hits of Bonemerang, the holder’s item after each turn and the message for resisted, neutral, super-effective and quadruple matchups. The separate two-turn Dig test exercises the normal charge and release against actual Zubat and Scyther. [Cartridge results](fixtures/battle_logic/ground_matchups.json)

@@ -11,7 +11,37 @@ SINGLE_BATTLE_TEST("Levitate activates when targeted by ground type moves")
         TURN { MOVE(opponent, MOVE_MUD_SLAP); }
     } SCENE {
         ABILITY_POPUP(player, ABILITY_LEVITATE);
-        MESSAGE("It doesn't affect Lunatone…");
+        if (B_POLISHED_MOVE_BALANCE)
+            MESSAGE("It doesn't affect Lunatone!");
+        else
+            MESSAGE("It doesn't affect Lunatone…");
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Ground attacks check Flying before Levitate acquired through Skill Swap")
+{
+    enum Move move;
+    PARAMETRIZE { move = MOVE_EARTHQUAKE; }
+    PARAMETRIZE { move = MOVE_HIGH_HORSEPOWER; }
+    GIVEN {
+        PLAYER(SPECIES_MISDREAVUS) { Ability(ABILITY_LEVITATE); Speed(100); }
+        OPPONENT(SPECIES_ZUBAT) { Ability(ABILITY_INNER_FOCUS); Speed(50); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SKILL_SWAP); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, move); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("The opposing Zubat used Splash!");
+        if (B_POLISHED_MOVE_BALANCE && move == MOVE_EARTHQUAKE) {
+            NOT ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+            MESSAGE("It doesn't affect the opposing Zubat!");
+        } else {
+            ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+            MESSAGE("It doesn't affect the opposing Zubat…");
+        }
+        NOT HP_BAR(opponent);
+        MESSAGE("The opposing Zubat used Splash!");
+    } THEN {
+        EXPECT_EQ(opponent->ability, ABILITY_LEVITATE);
     }
 }
 

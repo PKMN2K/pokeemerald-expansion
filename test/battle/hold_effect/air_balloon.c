@@ -19,7 +19,10 @@ SINGLE_BATTLE_TEST("Air Balloon prevents the holder from taking damage from grou
         MESSAGE("Wobbuffet floats in the air with its Air Balloon!");
         MESSAGE("The opposing Wobbuffet used Earthquake!");
         NOT ANIMATION(ANIM_TYPE_MOVE, MOVE_EARTHQUAKE, opponent);
-        MESSAGE("It doesn't affect Wobbuffet…");
+        if (B_POLISHED_MOVE_BALANCE)
+            MESSAGE("It doesn't affect Wobbuffet!");
+        else
+            MESSAGE("It doesn't affect Wobbuffet…");
     }
 }
 

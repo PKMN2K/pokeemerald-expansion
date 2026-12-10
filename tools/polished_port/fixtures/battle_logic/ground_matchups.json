@@ -7,7 +7,7 @@
       "turns": 480,
       "strikes": 216,
       "inputs_sha256": "2d9791478b01bb91bcd29041356a8d8b6f54083a661832814ee6cfdfd3c496d8",
-      "sha256": "f28e86f9e1ab8a145239a657524e1e28c246f32ddec561bdd22f5b2a4142c7d4",
+      "sha256": "510880ff06afbf873a9c453333231e565b5325f06e6ec81f181b0901cd529e64",
       "samples": {
         "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
           "hits": [
@@ -24,7 +24,9 @@
         "FIRE_FLYING_DIG_NONE": {
           "hits": [],
           "hp_lost": 0,
-          "messages": [],
+          "messages": [
+            "doesn't affect"
+          ],
           "pp": [9, 9],
           "user_item": "NONE",
           "target_item": "NONE"
@@ -66,7 +68,9 @@
         "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
           "hits": [],
           "hp_lost": 0,
-          "messages": [],
+          "messages": [
+            "doesn't affect"
+          ],
           "pp": [9, 9],
           "user_item": "NONE",
           "target_item": "AIR_BALLOON"
@@ -125,7 +129,7 @@
       "turns": 480,
       "strikes": 369,
       "inputs_sha256": "b6e5d7330e4ee7a3995374ecbc387044aac846f74048dd502cd12a91f9db2808",
-      "sha256": "3b511cdf5b9d82d7e1f42e25b2b22113d7c0367d643c8879d98171a201b113e8",
+      "sha256": "590e0e2683aba32433692eecbe17e71ecf6bd5d8dbb121c86529356421f85e66",
       "samples": {
         "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
           "hits": [
@@ -182,7 +186,9 @@
         "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
           "hits": [],
           "hp_lost": 0,
-          "messages": [],
+          "messages": [
+            "doesn't affect"
+          ],
           "pp": [9, 9],
           "user_item": "NONE",
           "target_item": "AIR_BALLOON"
@@ -241,7 +247,7 @@
       "turns": 480,
       "strikes": 216,
       "inputs_sha256": "9503ff9833a1da38e063f357595ec60bcc39c6feb842f2ce6670498b41196f66",
-      "sha256": "f28e86f9e1ab8a145239a657524e1e28c246f32ddec561bdd22f5b2a4142c7d4",
+      "sha256": "510880ff06afbf873a9c453333231e565b5325f06e6ec81f181b0901cd529e64",
       "samples": {
         "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
           "hits": [
@@ -258,7 +264,9 @@
         "FIRE_FLYING_DIG_NONE": {
           "hits": [],
           "hp_lost": 0,
-          "messages": [],
+          "messages": [
+            "doesn't affect"
+          ],
           "pp": [9, 9],
           "user_item": "NONE",
           "target_item": "NONE"
@@ -300,7 +308,9 @@
         "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
           "hits": [],
           "hp_lost": 0,
-          "messages": [],
+          "messages": [
+            "doesn't affect"
+          ],
           "pp": [9, 9],
           "user_item": "NONE",
           "target_item": "AIR_BALLOON"
@@ -359,7 +369,7 @@
       "turns": 480,
       "strikes": 369,
       "inputs_sha256": "0e97c0328c83a1202acaa32059b8ddbf1fa5d393b75e990c87a58a6cb6aa9046",
-      "sha256": "3b511cdf5b9d82d7e1f42e25b2b22113d7c0367d643c8879d98171a201b113e8",
+      "sha256": "590e0e2683aba32433692eecbe17e71ecf6bd5d8dbb121c86529356421f85e66",
       "samples": {
         "BUG_FLYING_EARTHQUAKE_IRON_BALL": {
           "hits": [
@@ -416,7 +426,9 @@
         "WATER_FLYING_MAGNITUDE_AIR_BALLOON": {
           "hits": [],
           "hp_lost": 0,
-          "messages": [],
+          "messages": [
+            "doesn't affect"
+          ],
           "pp": [9, 9],
           "user_item": "NONE",
           "target_item": "AIR_BALLOON"
@@ -468,6 +480,166 @@
           "pp": [9, 9],
           "user_item": "NONE",
           "target_item": "NONE"
+        }
+      }
+    },
+    "player_levitate": {
+      "turns": 192,
+      "strikes": 99,
+      "inputs_sha256": "f339ee9d110edb85f6e9465733cccf017ee23a3f300e65e612a05ac4dd2f1615",
+      "sha256": "64429b80f039ed596199227184a731f5b448b12b6e72c8365ce01e001d237d00",
+      "samples": {
+        "ordinary_POISON_POISON_NONE_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "Levitate",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "ordinary_POISON_POISON_NONE_MOLD_BREAKER_EARTHQUAKE": {
+          "hits": [
+            76
+          ],
+          "hp_lost": 76,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "ordinary_POISON_POISON_AIR_BALLOON_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
+        },
+        "ordinary_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "inverse_POISON_FLYING_IRON_BALL_STEADFAST_BONEMERANG": {
+          "hits": [20, 20],
+          "hp_lost": 40,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "Levitate",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "inverse_POISON_FLYING_AIR_BALLOON_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
+        }
+      }
+    },
+    "trainer_levitate": {
+      "turns": 192,
+      "strikes": 99,
+      "inputs_sha256": "be3e162c5cf8d14f2282a211043efd8c0a8fda59f661b8850c3e159de80a9a7b",
+      "sha256": "64429b80f039ed596199227184a731f5b448b12b6e72c8365ce01e001d237d00",
+      "samples": {
+        "ordinary_POISON_POISON_NONE_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "Levitate",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "ordinary_POISON_POISON_NONE_MOLD_BREAKER_EARTHQUAKE": {
+          "hits": [
+            76
+          ],
+          "hp_lost": 76,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "ordinary_POISON_POISON_AIR_BALLOON_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
+        },
+        "ordinary_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "inverse_POISON_FLYING_IRON_BALL_STEADFAST_BONEMERANG": {
+          "hits": [20, 20],
+          "hp_lost": 40,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "IRON_BALL"
+        },
+        "inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "Levitate",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE"
+        },
+        "inverse_POISON_FLYING_AIR_BALLOON_STEADFAST_EARTHQUAKE": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "AIR_BALLOON"
         }
       }
     }

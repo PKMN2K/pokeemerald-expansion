@@ -5160,6 +5160,14 @@ BattleScript_AbilityProtectedTarget::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
+BattleScript_PolishedLevitateImmunity::
+	call BattleScript_AbilityPopUp
+BattleScript_PolishedGroundImmunity::
+	pause B_WAIT_TIME_SHORT
+	printstring STRINGID_POLISHED_DOESNT_AFFECT
+	waitmessage B_WAIT_TIME_LONG
+	return
+
 BattleScript_FlashFireBoost::
 	pause B_WAIT_TIME_SHORT
 	call BattleScript_AbilityPopUp

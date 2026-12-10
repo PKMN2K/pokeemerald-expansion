@@ -73,7 +73,8 @@ def link(directory, groups, cases=critical_rolls):
     return compile_probe(ROOT, directory, code, wrap=('PolishedBindingTurns', 'PolishedMagnitudeByte',
                          'PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
                          'PolishedAffectionEvades', 'PolishedAccuracyChance',
-                         'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString'))
+                         'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString',
+                         'CreateAbilityPopUp'))
 
 
 def play_group(driver, elf, directory, group_index, group, output, cases=critical_rolls):
@@ -120,13 +121,13 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                     assert 1 <= length <= 3, (name, key, length)
                     checks.append([size, threshold, list(seq[:length]), bool(passed)])
             if cases is ground_matchups:
-                n = number('EffectCount')
+                n = number('GroundMessageCount')
                 assert n <= 2 and number('ItemRetained'), (name, key, n, trial.target_item)
-                scales = game.read(game.sym['gCritEffectScale'], n) if n else []
+                events = game.read(game.sym['gCritGroundMessages'], n) if n else []
                 raw = game.read(game.sym['gCritDamage'], strikes * 2) if strikes else b''
                 row = dict(hits=list(struct.unpack(f'<{strikes}H', raw)),
                            hp_lost=int.from_bytes(game.read(game.sym['gCritTargetLoss'], 2), 'little'),
-                           messages=[cases.MESSAGES[scale] for scale in scales],
+                           messages=[cases.GROUND_MESSAGES[event] for event in events],
                            pp=[number('ActorPP'), number('TargetPP')],
                            user_item='NONE' if number('Consumed') else trial.item, target_item=trial.target_item)
                 assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
@@ -211,7 +212,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
-    modes.add_argument('--ground-matchups', action='store_true', help='Compare Ground damage and effectiveness messages.')
+    modes.add_argument('--ground-matchups', action='store_true', help='Compare Ground damage, immunity text and Levitate overlays.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Compare Magnitude power, messages and damage.')
     modes.add_argument('--binding-rolls', action='store_true', help='Compare binding checks, duration and residual damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')

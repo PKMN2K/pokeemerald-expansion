@@ -89,12 +89,24 @@ class BattleSuiteTest(unittest.TestCase):
                 self.assertEqual(samples['POISON_FLYING_EARTHQUAKE_IRON_BALL']['hp_lost'], poison)
                 self.assertEqual(samples['BUG_FLYING_EARTHQUAKE_IRON_BALL']['hp_lost'], bug)
                 self.assertEqual(samples['WATER_FLYING_MAGNITUDE_AIR_BALLOON']['hits'], [])
+            grounding = groups[side + 'levitate']
+            self.assertEqual(grounding['turns'], 192)
+            samples = grounding['samples']
+            immune = ground_matchups.IMMUNE_MESSAGE
+            self.assertEqual(samples['ordinary_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE']['messages'], [immune])
+            self.assertEqual(samples['inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE']['messages'], ['Levitate', immune])
+            self.assertEqual(samples['ordinary_POISON_POISON_AIR_BALLOON_STEADFAST_EARTHQUAKE']['messages'], [immune])
+            self.assertEqual(samples['inverse_POISON_FLYING_AIR_BALLOON_STEADFAST_EARTHQUAKE']['messages'], [immune])
         sample = 'POISON_FLYING_EARTHQUAKE_IRON_BALL'
         for field, stale in [('hits', [38]), ('hp_lost', 38), ('messages', []), ('target_item', 'NONE')]:
             changed = copy.deepcopy(report)
             changed['groups']['player_ordinary']['samples'][sample][field] = stale
             with self.assertRaises(ValueError):
                 ground_matchups.verify(changed, 'a' * 64)
+        changed = copy.deepcopy(report)
+        changed['groups']['trainer_levitate']['samples']['inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE']['messages'].reverse()
+        with self.assertRaises(ValueError):
+            ground_matchups.verify(changed, 'a' * 64)
 
     def test_anticipation_requires_both_charts_sides_and_grounding_items(self):
         groups = json.loads(anticipation_entries.REFERENCE.read_text())['groups']

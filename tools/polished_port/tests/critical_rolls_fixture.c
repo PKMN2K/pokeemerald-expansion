@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_controllers.h"
+#include "battle_interface.h"
 #include "battle_main.h"
 #include "battle_move_resolution.h"
 #include "battle_setup.h"
@@ -84,7 +85,7 @@ EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
 EWRAM_DATA volatile u8 gCritStrengths = 0, gCritAnnouncements = 0, gCritMagnitude[2][5] = {};
 EWRAM_DATA volatile u8 gCritBindCount = 0, gCritBindDraw[2] = {}, gCritBindState[2][3] = {};
 EWRAM_DATA volatile bool8 gCritBindWaiting = FALSE;
-EWRAM_DATA volatile u8 gCritEffectCount = 0, gCritEffectScale[2] = {};
+EWRAM_DATA volatile u8 gCritGroundMessageCount = 0, gCritGroundMessages[2] = {};
 EWRAM_DATA volatile bool8 gCritItemRetained = FALSE;
 static EWRAM_DATA MainCallback sResume = NULL;
 static EWRAM_DATA u8 sBindingByte = 0;
@@ -384,26 +385,50 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
     return __real_DoAttackCanceler();
 }
 
+static void RecordGroundMessage(u8 message)
+{
+    if (gCritGroundMessageCount >= ARRAY_COUNT(gCritGroundMessages))
+        gCritErrors++;
+    else
+        gCritGroundMessages[gCritGroundMessageCount++] = message;
+}
+
+// Other Ground message codes are the type multipliers in sixteenths.
+enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE };
+
+void __real_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 doubles);
+void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 doubles)
+{
+    if (sTrial && sTrial->ground.enabled && sSeen && ability == ABILITY_LEVITATE)
+    {
+        if (battler != GetOppositeBattler(sActor))
+            gCritErrors++;
+        RecordGroundMessage(GROUND_MSG_LEVITATE);
+    }
+    __real_CreateAbilityPopUp(battler, ability, doubles);
+}
+
 void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId);
 void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId)
 {
     if (sTrial && sTrial->ground.enabled)
     {
-        u8 scale;
         switch (stringId)
         {
-        case STRINGID_MOSTLYINEFFECTIVE: scale = 4; break;
-        case STRINGID_NOTVERYEFFECTIVE: scale = 8; break;
-        case STRINGID_SUPEREFFECTIVE: scale = 32; break;
-        case STRINGID_EXTREMELYEFFECTIVE: scale = 64; break;
-        default: scale = 0; break;
-        }
-        if (scale)
-        {
-            if (gCritEffectCount == ARRAY_COUNT(gCritEffectScale))
+        case STRINGID_POLISHED_DOESNT_AFFECT:
+            if (gBattlerTarget != GetOppositeBattler(sActor))
                 gCritErrors++;
-            else
-                gCritEffectScale[gCritEffectCount++] = scale;
+            RecordGroundMessage(GROUND_MSG_IMMUNE);
+            break;
+        case STRINGID_ITDOESNTAFFECT:
+        case STRINGID_ITDOESNTAFFECTSCR:
+            gCritErrors++;
+            break;
+        case STRINGID_MOSTLYINEFFECTIVE: RecordGroundMessage(4); break;
+        case STRINGID_NOTVERYEFFECTIVE: RecordGroundMessage(8); break;
+        case STRINGID_SUPEREFFECTIVE: RecordGroundMessage(32); break;
+        case STRINGID_EXTREMELYEFFECTIVE: RecordGroundMessage(64); break;
+        default: break;
         }
     }
     if (sTrial && stringId == STRINGID_MAGNITUDESTRENGTH)

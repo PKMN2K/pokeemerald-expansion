@@ -1,4 +1,4 @@
-"""Ground attacks against Iron Ball holders on both Polished Crystal type charts."""
+"""Ground damage, immunity messages and Levitate on both Polished Crystal type charts."""
 from functools import lru_cache
 from itertools import product
 import json
@@ -16,6 +16,8 @@ REFERENCE = CRITICAL.with_name('ground_matchups.json')
 ITEMS = ('IRON_BALL', 'NONE', 'AIR_BALLOON')
 MAGNITUDE_BYTE = 128
 MESSAGES = {4: 'mostly ineffective', 8: 'not very effective', 32: 'super effective', 64: 'extremely effective'}
+IMMUNE_MESSAGE = "doesn't affect"
+GROUND_MESSAGES = {1: IMMUNE_MESSAGE, 2: 'Levitate', **MESSAGES}
 
 
 @lru_cache
@@ -99,6 +101,14 @@ def groups():
             for move in powers():
                 rows.append((control + '_' + move, Trial(trainer, inverse, move, pair, item, defender, attacker)))
         yield name, rows
+    for trainer in (False, True):
+        rows = []
+        for inverse, pair, item, attacker, move in product(
+                (False, True), (('POISON', 'POISON'), ('POISON', 'FLYING')), ITEMS,
+                ('STEADFAST', 'MOLD_BREAKER'), powers()):
+            key = '_'.join(('inverse' if inverse else 'ordinary', *pair, item, attacker, move))
+            rows.append((key, Trial(trainer, inverse, move, pair, item, 'LEVITATE', attacker)))
+        yield ('trainer' if trainer else 'player') + '_levitate', rows
 
 
 def expected(t):
@@ -112,14 +122,16 @@ def expected(t):
             scale //= 2
         else:
             assert multiplier is None
-    if t.target_item != 'IRON_BALL' and (t.target_item == 'AIR_BALLOON' or
-            ('FLYING' in t.defenses and not t.inverse) or
-            (t.target_ability == 'LEVITATE' and t.actor_ability != 'MOLD_BREAKER')):
-        scale = 0
+    messages = [MESSAGES[scale]] if scale in MESSAGES else []
+    if t.target_item != 'IRON_BALL':
+        if ('FLYING' in t.defenses and not t.inverse) or t.target_item == 'AIR_BALLOON':
+            scale, messages = 0, [IMMUNE_MESSAGE]
+        elif t.target_ability == 'LEVITATE' and t.actor_ability != 'MOLD_BREAKER':
+            scale, messages = 0, ['Levitate', IMMUNE_MESSAGE]
     attack, defense, _, _, _ = parameters(t)
     damage = ((22 * powers()[t.move] * attack // defense // 50 + 2) * scale) // 16
     hits = [max(1, damage)] * len(t.inputs) if scale else []
-    return dict(hits=hits, hp_lost=sum(hits), messages=[MESSAGES[scale]] if scale in MESSAGES else [],
+    return dict(hits=hits, hp_lost=sum(hits), messages=messages,
                 pp=[9, 9], user_item='NONE', target_item=t.target_item)
 
 
@@ -130,7 +142,11 @@ def pack(name, rows):
     samples = ('POISON_FLYING_EARTHQUAKE_IRON_BALL', 'BUG_FLYING_EARTHQUAKE_IRON_BALL',
                'STEEL_FLYING_BONEMERANG_IRON_BALL', 'GRASS_FLYING_HIDDEN_POWER_IRON_BALL',
                'FIRE_FLYING_DIG_NONE', 'WATER_FLYING_MAGNITUDE_AIR_BALLOON',
-               'mold_EARTHQUAKE', 'levitate_iron_MUD_SLAP', 'quad_EARTH_POWER', 'quarter_BULLDOZE')
+               'mold_EARTHQUAKE', 'levitate_iron_MUD_SLAP', 'quad_EARTH_POWER', 'quarter_BULLDOZE',
+               'ordinary_POISON_POISON_NONE_STEADFAST_EARTHQUAKE', 'ordinary_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE',
+               'inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE', 'inverse_POISON_FLYING_AIR_BALLOON_STEADFAST_EARTHQUAKE',
+               'ordinary_POISON_POISON_AIR_BALLOON_STEADFAST_EARTHQUAKE', 'ordinary_POISON_POISON_NONE_MOLD_BREAKER_EARTHQUAKE',
+               'inverse_POISON_FLYING_IRON_BALL_STEADFAST_BONEMERANG')
     return dict(turns=len(rows), strikes=sum(len(row['hits']) for _, row in rows), inputs_sha256=digest(trials),
                 sha256=digest(rows), samples={key: row for key, row in rows if key in samples})
 

@@ -1110,9 +1110,10 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
             (damage_variation, damage_rolls), (True, critical_rolls)) if enabled)
         item_names = {items[item]: item for item in (*ground_matchups.ITEMS, 'POWER_HERB')} if ground else {}
-        effectiveness_text = {labels[label][1]: text for label, text in (
+        ground_text = {labels[label][1]: text for label, text in (
             ('MostlyIneffectiveText', 'mostly ineffective'), ('NotVeryEffectiveText', 'not very effective'),
-            ('SuperEffectiveText', 'super effective'), ('ExtremelyEffectiveText', 'extremely effective'))} if ground else {}
+            ('SuperEffectiveText', 'super effective'), ('ExtremelyEffectiveText', 'extremely effective'),
+            ('DoesntAffectText', ground_matchups.IMMUNE_MESSAGE))} if ground else {}
         if magnitude or ground:
             bank, addr = labels['MagnitudePower']
             assert list(mem[bank, addr:addr + 21]) == [v for row in magnitude_rolls.TABLE for v in row]
@@ -1261,13 +1262,19 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             critical.append(bool(read('wMoveHitState')[0] & 1))
 
         def message(_):
-            if emu.register_file.HL in effectiveness_text:
-                effectiveness.append(effectiveness_text[emu.register_file.HL])
+            if emu.register_file.HL in ground_text:
+                assert read('hBattleTurn') == [int(trial.trainer)]
+                ground_messages.append(ground_text[emu.register_file.HL])
             if (magnitude or ground) and emu.register_file.HL == labels['MagnitudeText'][1]:
                 assert len(strength[-1]) == 4
                 strength[-1].append(read('wTypeMatchup')[0])
             if emu.register_file.HL in (labels['CriticalHitText'][1], labels['AffectionCriticalText'][1]):
                 messages.append(emu.register_file.HL)
+
+        def ability_overlay(_):
+            if emu.register_file.B == abilities.index('LEVITATE'):
+                assert read('hBattleTurn') == [int(not trial.trainer)]
+                ground_messages.append('Levitate')
 
         result = {}
         with ExitStack() as hooks:
@@ -1290,6 +1297,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             hooks.enter_context(observe('CheckTurn', 0, selected))
             hooks.enter_context(observe('BattleCommand_criticaltext', 0, strike))
             hooks.enter_context(observe('StdBattleTextbox', 0, message))
+            if ground:
+                hooks.enter_context(observe('PerformAbilityGFX', 0, ability_overlay))
             if damage_variation:
                 # Observe the RET immediately after the release stores both damage bytes.
                 bank, end = labels['BattleCommand_checkhit']
@@ -1330,13 +1339,13 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     order, draws, pending, critical, messages = [], [], [], [], []
                     damage, variation, damage_pending, original = [], [], [], []
                     checks, hit_pending, strength = [], [], []
-                    bind_draws, before, effectiveness = [], [], []
+                    bind_draws, before, ground_messages = [], [], []
                     stop('BattleTurn')
                     assert not pending and order == [int(trial.trainer), int(not trial.trainer)], (key, order, pending)
                     if ground:
                         assert not damage_pending
                         row = dict(hits=damage, hp_lost=cases.target_hp(trial) - word(target + 'HP'),
-                                   messages=effectiveness, pp=[read(active + 'PP')[0], read(target + 'PP')[0]],
+                                   messages=ground_messages, pp=[read(active + 'PP')[0], read(target + 'PP')[0]],
                                    user_item=item_names[read(active + 'Item')[0]],
                                    target_item=item_names[read(target + 'Item')[0]])
                         assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
@@ -2787,7 +2796,7 @@ if __name__ == '__main__':
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--binding-rolls', action='store_true', help='Record Wrap, Fire Spin and Whirlpool turns.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
-    modes.add_argument('--ground-matchups', action='store_true', help='Record Ground damage and effectiveness messages.')
+    modes.add_argument('--ground-matchups', action='store_true', help='Record Ground damage, immunity text and Levitate overlays.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Record Magnitude power, messages and damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Record per-strike damage rolls and HP writes.')
     modes.add_argument('--critical-rolls', action='store_true', help='Record per-strike critical checks and messages.')
@@ -2905,7 +2914,7 @@ if __name__ == '__main__':
     elif args.accuracy_rolls:
         print('Verified cartridge accuracy rolls and affection evasion.')
     elif args.ground_matchups:
-        print('Verified cartridge Ground attacks and effectiveness messages.')
+        print('Verified cartridge Ground damage, immunity text and Levitate overlays.')
     elif args.magnitude_rolls:
         print('Verified cartridge Magnitude rolls, messages and damage.')
     elif args.binding_rolls:

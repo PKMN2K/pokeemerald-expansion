@@ -9253,6 +9253,33 @@ void UpdateMoveResultFlags(uq4_12_t modifier, u32 *resultFlags)
     }
 }
 
+static void RecordGroundImmunity(struct DamageContext *ctx, uq4_12_t typeModifier)
+{
+    enum Ability ability = ctx->abilities[ctx->battlerDef];
+    bool32 balloon = ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_AIR_BALLOON;
+    if (ctx->updateFlags && ability != ABILITY_EELEVATE && UsesPolishedMoveRules(ctx))
+    {
+        // CheckAirborne tests Flying on the ordinary chart, then Air Balloon, then Levitate.
+        if (typeModifier == UQ_4_12(0.0) || balloon)
+        {
+            ctx->polishedGroundImmunity = TRUE;
+            return;
+        }
+        ctx->polishedGroundImmunity = ability == ABILITY_LEVITATE;
+    }
+    if (ctx->updateFlags && (ability == ABILITY_LEVITATE || ability == ABILITY_EELEVATE))
+    {
+        gBattleStruct->moveResultFlags[ctx->battlerDef] |= MOVE_RESULT_MISSED | MOVE_RESULT_DOESNT_AFFECT_FOE;
+        gLastUsedAbility = ability;
+        ctx->abilityBlocked = TRUE;
+        RecordAbilityBattle(ctx->battlerDef, ability);
+    }
+    else if (balloon)
+    {
+        ctx->airBalloonBlocked = TRUE;
+    }
+}
+
 static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageContext *ctx, uq4_12_t modifier)
 {
     enum Species illusionSpecies;
@@ -9283,18 +9310,8 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
         && !(MoveIgnoresTypeIfFlyingAndUngrounded(ctx->move))
         && !(ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_RING_TARGET && IS_BATTLER_OF_TYPE(ctx->battlerDef, TYPE_FLYING) && !IsBattlerUngroundedByAbilityItemOrEffect(ctx->battlerDef, ctx->abilities[ctx->battlerDef], ctx->holdEffects[ctx->battlerDef])))
     {
+        RecordGroundImmunity(ctx, modifier);
         modifier = UQ_4_12(0.0);
-        if (ctx->updateFlags && (ctx->abilities[ctx->battlerDef] == ABILITY_LEVITATE || ctx->abilities[ctx->battlerDef] == ABILITY_EELEVATE))
-        {
-            gBattleStruct->moveResultFlags[ctx->battlerDef] |= (MOVE_RESULT_MISSED | MOVE_RESULT_DOESNT_AFFECT_FOE);
-            gLastUsedAbility = ctx->abilities[ctx->battlerDef];
-            ctx->abilityBlocked = TRUE;
-            RecordAbilityBattle(ctx->battlerDef, ctx->abilities[ctx->battlerDef]);
-        }
-        else if (ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_AIR_BALLOON)
-        {
-            ctx->airBalloonBlocked = TRUE;
-        }
     }
     else if (MoveHasNoEffectOnSameType(ctx->move) && IS_BATTLER_OF_TYPE(ctx->battlerDef, GetMoveType(ctx->move)))
     {

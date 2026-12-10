@@ -35904,6 +35904,11 @@
   ],
   "regression_tests": [
     {
+      "name": "Polished Ground attacks check Flying before Levitate acquired through Skill Swap",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/levitate.c"
+    },
+    {
       "name": "Polished absorption Sap Sipper skips source Grass status moves",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/polished_absorption.c"

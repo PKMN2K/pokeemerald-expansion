@@ -2863,7 +2863,8 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 gBattleStruct->moveResultFlags[cv->battlerDef] = MOVE_RESULT_FAILED;
                 gBattlerAbility = cv->battlerDef;
                 RecordAbilityBattle(cv->battlerDef, cv->abilities[cv->battlerDef]);
-                BattleScriptCall(BattleScript_AbilityProtectedTarget);
+                BattleScriptCall(B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity && cv->abilities[cv->battlerDef] == ABILITY_LEVITATE
+                    ? BattleScript_PolishedLevitateImmunity : BattleScript_AbilityProtectedTarget);
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
             }
             else if (ctx.airBalloonBlocked)
@@ -2889,7 +2890,8 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 TryInitializeTrainerSlideMonUnaffected(cv->battlerDef, cv->battlerAtk);
                 gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
                 gBattleStruct->moveResultFlags[cv->battlerDef] = MOVE_RESULT_FAILED;
-                BattleScriptCall(BattleScript_DoesntAffectScripting);
+                BattleScriptCall(B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity
+                    ? BattleScript_PolishedGroundImmunity : BattleScript_DoesntAffectScripting);
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
             }
             else if (IsTargetUnaffectedByMoveEffect(cv))
