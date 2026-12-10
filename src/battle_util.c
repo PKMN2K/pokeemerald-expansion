@@ -8931,6 +8931,8 @@ void ConsumePolishedMissedDamageRolls(struct DamageContext *ctx)
     ctx->runScript = FALSE;
     s32 stage = CalcCritChanceStageForRules(ctx, TRUE);
     ctx->isCrit = stage >= 0 && RollPolishedCritical(ctx, stage);
+    if (ctx->abilityBlocked)
+        return;
 
     // An immune target has zero damage even if Protect already stopped the hit.
     ctx->typeEffectivenessModifier = CalcTypeEffectivenessMultiplier(ctx);

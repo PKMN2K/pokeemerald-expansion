@@ -1119,7 +1119,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             ('DoesntAffectText', ground_matchups.IMMUNE_MESSAGE))} if ground else {}
         if ground_checks:
             ground_text.update({labels[label][1]: text for label, text in (
-                ('AttackMissedText', ground_accuracy.MISS), ('BattleText_ItemSharplyRaised', ground_accuracy.POLICY),
+                ('AttackMissedText', ground_accuracy.MISS), ('ProtectingItselfText', ground_accuracy.PROTECTED),
+                ('BattleText_ItemSharplyRaised', ground_accuracy.POLICY),
                 ('PlayerAffectionEvasionText', ground_accuracy.PLAYER_EVADED),
                 ('EnemyAffectionEvasionText', ground_accuracy.TRAINER_EVADED))})
         if magnitude or ground:
@@ -1283,14 +1284,18 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
         def hidden_type(_):
             if trial.move == 'HIDDEN_POWER' and read('hBattleTurn') == [int(trial.trainer)]:
                 kind = read(side + 'MoveStructType')[0]
-                move_types.append({types['GROUND']: 'GROUND', types['UNKNOWN_T']: 'UNKNOWN_T'}[kind])
+                move_types.append(type_names[kind])
 
         def ability_overlay(_):
             if emu.register_file.B == abilities.index('LEVITATE'):
                 assert read('hBattleTurn') == [int(not trial.trainer)]
                 ground_messages.append('Levitate')
+            elif ground_checks and trial.target_ability in ground_accuracy.ABSORBERS and emu.register_file.B == abilities.index(trial.target_ability):
+                assert read('hBattleTurn') == [int(not trial.trainer)]
+                ground_messages.append(ground_accuracy.ABSORBED)
 
         result = {}
+        type_names = {value: name for name, value in types.items()}
         with ExitStack() as hooks:
             hooks.enter_context(observe('BattleRandomRange.loop2', after_call('BattleRandomRange.loop2', origin, [0xb9]), draw))
             hooks.enter_context(observe(command, compare, compared))
@@ -1338,7 +1343,9 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                         put(prefix + 'PP', 10, 0, 0, 0)
                         put(prefix + 'Item', items[trial.item])
                         if ground and trial.move == 'HIDDEN_POWER':
-                            put(prefix + 'DVs', 0, 0x11, 0)
+                            # HP/Attack, Defense/Speed and Sp. Atk/Sp. Def occupy successive nibbles.
+                            dvs = [(trial.dv_bits >> i) & 1 for i in range(6)]
+                            put(prefix + 'DVs', *(high << 4 | low for high, low in zip(dvs[::2], dvs[1::2])))
                     for prefix in (target, foe):
                         put(prefix + 'Item', items[trial.target_item] if binding or ground else 0)
                         put(prefix + 'PP', 10, 0, 0, 0)
@@ -2818,7 +2825,7 @@ if __name__ == '__main__':
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--binding-rolls', action='store_true', help='Record Wrap, Fire Spin and Whirlpool turns.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
-    modes.add_argument('--ground-accuracy', action='store_true', help='Record Ground misses, immunity and Blunder Policy.')
+    modes.add_argument('--ground-accuracy', action='store_true', help='Record Ground and Hidden Power accuracy, immunities and Blunder Policy.')
     modes.add_argument('--ground-matchups', action='store_true', help='Record Ground damage, immunity text and Levitate overlays.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Record Magnitude power, messages and damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Record per-strike damage rolls and HP writes.')
@@ -2939,7 +2946,7 @@ if __name__ == '__main__':
     elif args.accuracy_rolls:
         print('Verified cartridge accuracy rolls and affection evasion.')
     elif args.ground_accuracy:
-        print('Verified cartridge Ground accuracy, immunity and Blunder Policy.')
+        print('Verified cartridge Ground and Hidden Power accuracy, immunities and Blunder Policy.')
     elif args.ground_matchups:
         print('Verified cartridge Ground damage, immunity text and Levitate overlays.')
     elif args.magnitude_rolls:

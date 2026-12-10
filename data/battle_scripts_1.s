@@ -5162,7 +5162,7 @@ BattleScript_AbilityProtectedTarget::
 
 BattleScript_PolishedLevitateImmunity::
 	call BattleScript_AbilityPopUp
-BattleScript_PolishedGroundImmunity::
+BattleScript_PolishedTypeImmunity::
 	pause B_WAIT_TIME_SHORT
 	printstring STRINGID_POLISHED_DOESNT_AFFECT
 	waitmessage B_WAIT_TIME_LONG
@@ -6556,9 +6556,9 @@ BattleScript_PokemonCantUseTheMove::
 	goto BattleScript_MoveEnd
 
 
-BattleScript_PolishedGroundMiss::
+BattleScript_PolishedAttackFailure::
 	pause B_WAIT_TIME_SHORT
-	printfromtable gPolishedGroundMissStringIds
+	printfromtable gPolishedAttackFailureStringIds
 	waitmessage B_WAIT_TIME_LONG
 	return
 

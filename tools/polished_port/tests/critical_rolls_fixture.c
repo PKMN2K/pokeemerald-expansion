@@ -44,6 +44,8 @@ struct GroundMatchup
     bool8 enabled, inverse;
     enum Type secondType;
     enum Item targetItem;
+    u8 dvBits;
+    enum Type hiddenType;
 };
 
 struct CriticalTrial
@@ -395,19 +397,39 @@ static void RecordGroundMessage(u8 message)
 
 // Other Ground message codes are the type multipliers in sixteenths.
 enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE, GROUND_MSG_MISS,
-       GROUND_MSG_POLICY = 5, GROUND_MSG_PLAYER_EVADED, GROUND_MSG_TRAINER_EVADED };
+       GROUND_MSG_POLICY = 5, GROUND_MSG_PLAYER_EVADED, GROUND_MSG_TRAINER_EVADED,
+       GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED };
 
-uq4_12_t __real_CalcTypeEffectivenessMultiplier(struct DamageContext *ctx);
-uq4_12_t __wrap_CalcTypeEffectivenessMultiplier(struct DamageContext *ctx)
+static void RecordHiddenPowerType(const struct DamageContext *ctx)
 {
     if (sTrial && sTrial->ground.enabled && sTrial->hit.enabled && sSeen && ctx->updateFlags
      && ctx->battlerAtk == sActor && ctx->move == MOVE_HIDDEN_POWER)
     {
-        u8 type = ctx->moveType == TYPE_MYSTERY ? 1 : ctx->moveType == TYPE_GROUND ? 2 : 0;
+        u8 type = ctx->moveType == TYPE_MYSTERY ? 1 : ctx->moveType == sTrial->ground.hiddenType ? 2 : 0;
         if (!type || (gCritHiddenType && gCritHiddenType != type))
             gCritErrors++;
         gCritHiddenType = type;
     }
+}
+
+bool32 __real_CanMoveBeBlockedByTarget(struct DamageContext *ctx, s32 priority);
+bool32 __wrap_CanMoveBeBlockedByTarget(struct DamageContext *ctx, s32 priority)
+{
+    RecordHiddenPowerType(ctx);
+    return __real_CanMoveBeBlockedByTarget(ctx, priority);
+}
+
+void __real_ConsumePolishedMissedDamageRolls(struct DamageContext *ctx);
+void __wrap_ConsumePolishedMissedDamageRolls(struct DamageContext *ctx)
+{
+    RecordHiddenPowerType(ctx);
+    __real_ConsumePolishedMissedDamageRolls(ctx);
+}
+
+uq4_12_t __real_CalcTypeEffectivenessMultiplier(struct DamageContext *ctx);
+uq4_12_t __wrap_CalcTypeEffectivenessMultiplier(struct DamageContext *ctx)
+{
+    RecordHiddenPowerType(ctx);
     return __real_CalcTypeEffectivenessMultiplier(ctx);
 }
 
@@ -420,6 +442,13 @@ void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, boo
             gCritErrors++;
         RecordGroundMessage(GROUND_MSG_LEVITATE);
     }
+    else if (sTrial && sTrial->ground.enabled && sSeen && sTrial->move == MOVE_HIDDEN_POWER
+          && ability == sTrial->targetAbility && ability != ABILITY_STEADFAST)
+    {
+        if (battler != GetOppositeBattler(sActor))
+            gCritErrors++;
+        RecordGroundMessage(GROUND_MSG_ABSORBED);
+    }
     __real_CreateAbilityPopUp(battler, ability, doubles);
 }
 
@@ -430,6 +459,11 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
     {
         switch (stringId)
         {
+        case STRINGID_POLISHED_TARGET_PROTECTING:
+            if (gBattlerTarget != GetOppositeBattler(sActor) || !sTrial->protect)
+                gCritErrors++;
+            RecordGroundMessage(GROUND_MSG_PROTECTED);
+            break;
         case STRINGID_POLISHED_ATTACK_MISSED:
         case STRINGID_POLISHED_PLAYER_EVADED:
         case STRINGID_POLISHED_TRAINER_EVADED:
@@ -565,10 +599,11 @@ void CB2_MoveMachineAudit(void)
         SetMonData(target, MON_DATA_HELD_ITEM, &sTrial->ground.targetItem);
         if (sTrial->move == MOVE_HIDDEN_POWER)
         {
-            // DVs 0,0,1,1,0,0 select Ground on the release cartridge.
-            static const u8 ivs[NUM_STATS] = { [STAT_DEF] = 2, [STAT_SPEED] = 2 };
             for (u32 i = 0; i < NUM_STATS; i++)
-                SetMonData(actor, MON_DATA_HP_IV + i, &ivs[i]);
+            {
+                u8 iv = 2 * ((sTrial->ground.dvBits >> i) & 1);
+                SetMonData(actor, MON_DATA_HP_IV + i, &iv);
+            }
         }
     }
     SetMonData(actor, MON_DATA_PP1, &(u8){10});

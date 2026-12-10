@@ -50,7 +50,8 @@ def link(directory, groups, cases=critical_rolls):
             hit = '{}'
             ground = '{}'
             if cases in (ground_matchups, ground_accuracy):
-                ground = f'{{TRUE, {int(t.inverse)}, TYPE_{t.defenses[1]}, ITEM_{t.target_item}}}'
+                hidden = ground_accuracy.HIDDEN_TYPES[t.dv_bits] if t.move == 'HIDDEN_POWER' else 'NONE'
+                ground = f'{{TRUE, {int(t.inverse)}, TYPE_{t.defenses[1]}, ITEM_{t.target_item}, {t.dv_bits}, TYPE_{hidden}}}'
             is_magnitude = isinstance(t, magnitude_rolls.Trial) or (cases in (ground_matchups, ground_accuracy) and t.move == 'MAGNITUDE')
             magnitude = ', '.join(map(str, t.magnitudes)) if is_magnitude else '0'
             if cases in (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy):
@@ -75,7 +76,8 @@ def link(directory, groups, cases=critical_rolls):
                          'PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
                          'PolishedAffectionEvades', 'PolishedAccuracyChance',
                          'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString',
-                         'CreateAbilityPopUp', 'CalcTypeEffectivenessMultiplier'))
+                         'CreateAbilityPopUp', 'CanMoveBeBlockedByTarget', 'ConsumePolishedMissedDamageRolls',
+                         'CalcTypeEffectivenessMultiplier'))
 
 
 def play_group(driver, elf, directory, group_index, group, output, cases=critical_rolls):
@@ -146,7 +148,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                            user_item='NONE' if number('Consumed') else trial.item, target_item=trial.target_item)
                 if cases is ground_accuracy:
                     if trial.move == 'HIDDEN_POWER':
-                        row['hidden_type'] = {1: 'UNKNOWN_T', 2: 'GROUND'}[number('HiddenType')]
+                        row['hidden_type'] = {1: 'UNKNOWN_T', 2: ground_accuracy.HIDDEN_TYPES[trial.dv_bits]}[number('HiddenType')]
                     row.update(checks=checks, critical=draws, variation=variation, magnitude=magnitude, speed=number('Speed'))
                 assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
                 assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
@@ -220,7 +222,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
-    modes.add_argument('--ground-accuracy', action='store_true', help='Compare Ground accuracy, immunity and Blunder Policy.')
+    modes.add_argument('--ground-accuracy', action='store_true', help='Compare Ground and Hidden Power accuracy, immunities and Blunder Policy.')
     modes.add_argument('--ground-matchups', action='store_true', help='Compare Ground damage, immunity text and Levitate overlays.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Compare Magnitude power, messages and damage.')
     modes.add_argument('--binding-rolls', action='store_true', help='Compare binding checks, duration and residual damage.')

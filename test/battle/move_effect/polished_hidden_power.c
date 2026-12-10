@@ -76,7 +76,10 @@ SINGLE_BATTLE_TEST("Polished Hidden Power respects Ghost immunity to its source 
     } SCENE {
         if (B_POLISHED_HIDDEN_POWER)
         {
-            MESSAGE("It doesn't affect the opposing Gastly…");
+            if (B_POLISHED_MOVE_BALANCE)
+                MESSAGE("It doesn't affect the opposing Gastly!");
+            else
+                MESSAGE("It doesn't affect the opposing Gastly…");
             NONE_OF { HP_BAR(opponent); }
         }
         else
@@ -85,6 +88,36 @@ SINGLE_BATTLE_TEST("Polished Hidden Power respects Ghost immunity to its source 
             HP_BAR(opponent);
             MESSAGE("It's super effective!");
         }
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Water-type Hidden Power spends Blunder Policy on a miss and heals Water Absorb on the next hit")
+{
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE && B_POLISHED_HIDDEN_POWER);
+        PLAYER(SPECIES_WOBBUFFET) {
+            Speed(100); Item(ITEM_BLUNDER_POLICY);
+            HPIV(0); AttackIV(0); DefenseIV(2); SpeedIV(0); SpAttackIV(0); SpDefenseIV(2);
+        }
+        OPPONENT(SPECIES_VAPOREON) { Speed(50); HP(50); MaxHP(100); Ability(ABILITY_WATER_ABSORB); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPLASH); MOVE(opponent, MOVE_SAND_ATTACK, WITH_RNG(RNG_ACCURACY, TRUE)); }
+        TURN { MOVE(player, MOVE_HIDDEN_POWER, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_HIDDEN_POWER, WITH_RNG(RNG_ACCURACY, TRUE)); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("Wobbuffet used Hidden Power!");
+        NOT ABILITY_POPUP(opponent, ABILITY_WATER_ABSORB);
+        MESSAGE("Wobbuffet's attack missed!");
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
+        NOT HP_BAR(opponent);
+        MESSAGE("The opposing Vaporeon used Splash!");
+        MESSAGE("Wobbuffet used Hidden Power!");
+        ABILITY_POPUP(opponent, ABILITY_WATER_ABSORB);
+        HP_BAR(opponent, damage: -25);
+    } THEN {
+        EXPECT_EQ(player->item, ITEM_NONE);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + 2);
+        EXPECT_EQ(opponent->hp, 75);
     }
 }
 

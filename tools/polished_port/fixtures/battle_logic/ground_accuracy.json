@@ -5,7 +5,7 @@
   "groups": {
     "player_ordinary": {
       "turns": 118,
-      "inputs_sha256": "43de0afdf77bed5c3254e35346cc0d35a29c85fdf1e08c300d702a80ba79c45f",
+      "inputs_sha256": "daff9bbd3d6addc4622a0eeae0379443914aaaeb174c36d01cf69b9a3543144c",
       "sha256": "06e08934138baa701ab9bc83ce7f96bcb3f8cca691bd5c3bc60367fe11d0c9e0",
       "samples": {
         "levitate_EARTHQUAKE_miss": {
@@ -441,7 +441,7 @@
     },
     "player_inverse": {
       "turns": 118,
-      "inputs_sha256": "3b91ef065d888ebc48a4e8ea7dc34dcc6ae73ef457ea4b8df501823cc1f7dafb",
+      "inputs_sha256": "f5ad3783d66a160f11ad775db26562c6dabced71d477cfeabcde1d7856ece3b6",
       "sha256": "a552458bb50b5701d8398bb8cffa25b46ba80f2240a68dff4793caedd6fe40bd",
       "samples": {
         "levitate_EARTHQUAKE_miss": {
@@ -877,7 +877,7 @@
     },
     "trainer_ordinary": {
       "turns": 118,
-      "inputs_sha256": "b7159e0d3e403d5a8c7d8ab1bab4630cf3903940a64a85029ca3891c2aed8acd",
+      "inputs_sha256": "e7df65fd44d11a6b97019a5fbcc6dd441e2696535a227499a7f9b450abccc620",
       "sha256": "94f6d50c847afa7bf0e0b4049307ccb35964f26000147dd8b2d6eba976095983",
       "samples": {
         "levitate_EARTHQUAKE_miss": {
@@ -1313,7 +1313,7 @@
     },
     "trainer_inverse": {
       "turns": 118,
-      "inputs_sha256": "dbaf5d29e4e7a990e410a9fdd2acea9854fa9b72e40b6f20e62df884430e8ac9",
+      "inputs_sha256": "f52bcf8cfbc45e2062a9edb73765caabbfb99a9dcc884c9b81d29e8d49a49408",
       "sha256": "ba5e67ffd6ab4a3e5f4e3230198fbdc3a7a0b8fc4761a0549f8feb2d30f13c4c",
       "samples": {
         "levitate_EARTHQUAKE_miss": {
@@ -1744,6 +1744,2220 @@
             ]
           ],
           "speed": 2
+        }
+      }
+    },
+    "player_hidden_ordinary": {
+      "turns": 166,
+      "inputs_sha256": "a5c1704510931b4e8818c143338e3dd0d8a9e3b491326b40e0b2c4c4dd07a6b2",
+      "sha256": "4eed4f89160cce56c9ed6d5b7d1c954db0d6aa6271efb44358aa293f4222a0a8",
+      "samples": {
+        "dv_00_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIGHTING",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_hit": {
+          "hits": [
+            54
+          ],
+          "hp_lost": 54,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIRE",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              54,
+              [
+                15
+              ],
+              54
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "dv_63_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FAIRY",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_63_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "immunity_GHOST_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "GHOST",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "immunity_ELECTRIC_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "VOLT_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "ELECTRIC",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "VOLT_ABSORB_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "WATER_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "WATER",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "FLASH_FIRE_affection": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "avoided at the trainer's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "protect": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "flying": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "underground": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        }
+      }
+    },
+    "player_hidden_inverse": {
+      "turns": 166,
+      "inputs_sha256": "f76904aa0d699c106d61473e3af372471bab6c2f1f9225b2e370b513e2553ebf",
+      "sha256": "124bea5c75565eae38ca8fca21152b0598ea412c87b78cf73547849f37108d92",
+      "samples": {
+        "dv_00_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIGHTING",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_hit": {
+          "hits": [
+            13
+          ],
+          "hp_lost": 13,
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIRE",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              13,
+              [
+                15
+              ],
+              13
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "dv_63_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FAIRY",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_63_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "immunity_GHOST_hit": {
+          "hits": [
+            54
+          ],
+          "hp_lost": 54,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "GHOST",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              54,
+              [
+                15
+              ],
+              54
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "immunity_ELECTRIC_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "VOLT_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "ELECTRIC",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "VOLT_ABSORB_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "WATER_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "WATER",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "FLASH_FIRE_affection": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "avoided at the trainer's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "protect": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "flying": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "underground": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_hidden_ordinary": {
+      "turns": 166,
+      "inputs_sha256": "c99ba0305b0fce89443152a8b9a91b0d1da7e4177c81c312d8b994c67ff51579",
+      "sha256": "1be9de4a4b588ed8f4dddb1cc30699194ec77a8bcf1aab828834dddb2c942547",
+      "samples": {
+        "dv_00_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIGHTING",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_hit": {
+          "hits": [
+            54
+          ],
+          "hp_lost": 54,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIRE",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              54,
+              [
+                15
+              ],
+              54
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "dv_63_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FAIRY",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_63_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "immunity_GHOST_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "GHOST",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "immunity_ELECTRIC_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "VOLT_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "ELECTRIC",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "VOLT_ABSORB_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "WATER_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "WATER",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "FLASH_FIRE_affection": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "avoided at the player's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "protect": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "flying": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "underground": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_hidden_inverse": {
+      "turns": 166,
+      "inputs_sha256": "84557dffb605515e08ab3a19005a50c5e9e3bce2fc2d0300b4b3fdc735f5d462",
+      "sha256": "6bd681050d0f179dab7e8096db371342186ee11555762ef070847d22dc6a9675",
+      "samples": {
+        "dv_00_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIGHTING",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_hit": {
+          "hits": [
+            13
+          ],
+          "hp_lost": 13,
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FIRE",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              13,
+              [
+                15
+              ],
+              13
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_32_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "dv_63_hit": {
+          "hits": [
+            27
+          ],
+          "hp_lost": 27,
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "FAIRY",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "dv_63_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "immunity_GHOST_hit": {
+          "hits": [
+            54
+          ],
+          "hp_lost": 54,
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "GHOST",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              54,
+              [
+                15
+              ],
+              54
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "immunity_ELECTRIC_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "VOLT_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "ELECTRIC",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "VOLT_ABSORB_miss": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "WATER_ABSORB_hit": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "WATER",
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "magnitude": [],
+          "speed": 0
+        },
+        "FLASH_FIRE_affection": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "avoided at the player's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 2
+        },
+        "protect": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "flying": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
+        },
+        "underground": {
+          "hits": [],
+          "hp_lost": 0,
+          "messages": [
+            "attack missed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hidden_type": "UNKNOWN_T",
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "magnitude": [],
+          "speed": 0
         }
       }
     }

@@ -125,6 +125,24 @@ class BattleSuiteTest(unittest.TestCase):
             self.assertEqual(normal['levitate_HIDDEN_POWER_hit']['hidden_type'], 'GROUND')
             self.assertEqual(normal['ghost_HIDDEN_POWER_affection_0']['hidden_type'], 'UNKNOWN_T')
             self.assertEqual(normal['ghost_HIDDEN_POWER_affection_0']['variation'], [[1, 27, [15], 27]])
+            for chart in ('ordinary', 'inverse'):
+                hidden = groups[side + 'hidden_' + chart]
+                self.assertEqual(hidden['turns'], 166)
+                sample = hidden['samples']
+                self.assertEqual(sample['dv_63_hit']['hidden_type'], 'FAIRY')
+                self.assertEqual(sample['dv_32_hit']['variation'][0][1], 54 if chart == 'ordinary' else 13)
+                self.assertEqual(sample['dv_32_miss']['hidden_type'], 'UNKNOWN_T')
+                self.assertEqual(sample['dv_32_miss']['variation'], [[1, 27, [15], 27]])
+                self.assertEqual(sample['VOLT_ABSORB_hit']['messages'], [ground_accuracy.ABSORBED])
+                self.assertEqual(sample['VOLT_ABSORB_miss']['messages'], [ground_accuracy.MISS, ground_accuracy.POLICY])
+                for forced in ('protect', 'flying', 'underground'):
+                    self.assertEqual(sample[forced]['checks'], [])
+                    self.assertEqual(sample[forced]['user_item'], 'BLUNDER_POLICY')
+                    self.assertEqual(sample[forced]['hidden_type'], 'UNKNOWN_T')
+        missing = copy.deepcopy(report)
+        missing['groups']['trainer_hidden_inverse']['samples']['WATER_ABSORB_hit']['critical'] = []
+        with self.assertRaises(ValueError):
+            ground_accuracy.verify(missing, 'a' * 64)
         for key, field, value in (
                 ('levitate_EARTHQUAKE_miss', 'critical', []), ('levitate_BONEMERANG_retry_miss', 'checks', []),
                 ('flying_EARTHQUAKE_miss', 'messages', [ground_accuracy.POLICY, ground_accuracy.MISS]),

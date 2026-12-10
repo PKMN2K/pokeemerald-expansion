@@ -38499,6 +38499,11 @@
       "path": "test/battle/move_effect/polished_hidden_power.c"
     },
     {
+      "name": "Polished Water-type Hidden Power spends Blunder Policy on a miss and heals Water Absorb on the next hit",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_hidden_power.c"
+    },
+    {
       "name": "Polished Hidden Power AI uses source Fairy typing and power",
       "kind": "AI_SINGLE_BATTLE_TEST",
       "path": "test/battle/move_effect/polished_hidden_power.c"

@@ -41,10 +41,15 @@ def flying_pairs():
 
 
 @lru_cache
-def ground_chart(inverse):
+def type_chart(inverse):
     text = ((REFERENCE.parent / 'inverse_type_matchups.asm').read_text() if inverse
             else source.sources()['data/types/type_matchups.asm'])
-    return dict((target, multiplier) for target, multiplier, _ in read_chart(text)['GROUND'])
+    return read_chart(text)
+
+
+@lru_cache
+def ground_chart(inverse):
+    return {target: multiplier for target, multiplier, _ in type_chart(inverse)['GROUND']}
 
 
 class Trial(NamedTuple):
@@ -57,6 +62,7 @@ class Trial(NamedTuple):
     actor_ability: str = 'STEADFAST'
 
     setup = 'ground'
+    dv_bits = 12  # Defense and Speed have odd DVs for Ground-type Hidden Power.
     focus = affection = False
     variation = 15
     magnitudes = (MAGNITUDE_BYTE,)

@@ -2543,8 +2543,9 @@ static void PolishedMissedDamageRolls(struct BattleCalcValues *cv)
 
     struct DamageContext ctx = {0};
     SetDamageContextValues(&ctx, cv);
-    if (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER && ctx.moveType == TYPE_GROUND
-     && gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_MISSED)
+    // Protect and semi-invulnerability can return before the ordinary accuracy roll.
+    if (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER
+     && gBattleStruct->polishedAccuracyState != POLISHED_ACCURACY_HIT)
         ctx.moveType = GetMoveType(cv->move);
     ConsumePolishedMissedDamageRolls(&ctx);
 }
@@ -2580,6 +2581,7 @@ static enum CancelerResult PolishedAccuracyFailure(struct BattleCalcValues *cv)
 static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
 {
     bool32 bounced = FALSE;
+    bool32 polishedHiddenPower = B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER && UsesPolishedActionRules(cv->move);
     enum MoveTarget moveTarget = GetBattlerMoveTargetType(cv->battlerAtk, cv->move);
     s32 movePriority = UsesPolishedActionRules(cv->move)
         ? GetBattleMovePriority(cv->battlerAtk, cv->abilities[cv->battlerAtk], cv->move)
@@ -2631,6 +2633,11 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_FAILED;
                 if (cv->moveEffect == EFFECT_FLING)
                     BattleScriptCall(BattleScript_TargetAvoidsAttackConsumeFlingItem);
+                else if (polishedHiddenPower)
+                {
+                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_ATTACK_MISSED;
+                    BattleScriptCall(BattleScript_PolishedAttackFailure);
+                }
                 else
                     BattleScriptCall(BattleScript_BattlerAvoidedAttack);
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
@@ -2679,6 +2686,11 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_PROTECTED;
                 if (cv->moveEffect == EFFECT_FLING)
                     BattleScriptCall(BattleScript_TargetProtectedConsumeFlingItem);
+                else if (polishedHiddenPower)
+                {
+                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_TARGET_PROTECTING;
+                    BattleScriptCall(BattleScript_PolishedAttackFailure);
+                }
                 else
                     BattleScriptCall(BattleScript_TargetProtected);
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
@@ -2690,7 +2702,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
         {
             cv->battlerDef = GetTargetBySlot(cv->battlerAtk, battler);
             if (ShouldSkipFailureCheckOnBattler(cv->battlerAtk, cv->battlerDef)
-             || !UsesPolishedPreEffectAccuracy(cv)
+             || (!polishedHiddenPower && !UsesPolishedPreEffectAccuracy(cv))
              || gBattleStruct->polishedAccuracyState != POLISHED_ACCURACY_UNCHECKED)
                 continue;
 
@@ -2708,6 +2720,10 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             else
                 gBattleStruct->polishedAccuracyState = DoesMoveMissTarget(cv)
                     ? POLISHED_ACCURACY_MISSED : POLISHED_ACCURACY_HIT;
+            // The cartridge's hiddenpower command keeps the listed type on a miss.
+            // Use it for absorption, type matchups and the discarded damage roll.
+            if (polishedHiddenPower && gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_MISSED)
+                gBattleStruct->dynamicMoveType = ctx.moveType = GetMoveType(cv->move);
         }
         gBattleStruct->eventState.moveEndBlock++;
     case TARGET_FAILURE_BOUNCE:
@@ -2841,6 +2857,12 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 blocked = CanMoveBeBlockedByTarget(&ctx, movePriority);
             if (blocked)
             {
+                if (polishedHiddenPower)
+                {
+                    // Hidden Power reaches critical before its type can activate an absorbing ability.
+                    ctx.abilityBlocked = TRUE;
+                    ConsumePolishedMissedDamageRolls(&ctx);
+                }
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_FAILED;
                 gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
@@ -2862,16 +2884,9 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             // before announcing its strength, and subsequent strikes reuse the result.
             bool32 polishedGroundAttack = B_POLISHED_MOVE_BALANCE && ctx.moveType == TYPE_GROUND
                 && !IsBattleMoveStatus(cv->move) && UsesPolishedActionRules(cv->move);
-            if (polishedGroundAttack)
-            {
-                if (gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_UNCHECKED)
-                    gBattleStruct->polishedAccuracyState = DoesMoveMissTarget(cv)
-                        ? POLISHED_ACCURACY_MISSED : POLISHED_ACCURACY_HIT;
-                // hiddenpower leaves UNKNOWN_T in place when checkhit failed.
-                if (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER
-                 && gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_MISSED)
-                    ctx.moveType = GetMoveType(cv->move);
-            }
+            if (polishedGroundAttack && gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_UNCHECKED)
+                gBattleStruct->polishedAccuracyState = DoesMoveMissTarget(cv)
+                    ? POLISHED_ACCURACY_MISSED : POLISHED_ACCURACY_HIT;
             ctx.typeEffectivenessModifier = CalcTypeEffectivenessMultiplier(&ctx);
             gSpecialStatuses[cv->battlerDef].storedTypeEffectiveness = ctx.typeEffectivenessModifier;
 
@@ -2914,8 +2929,8 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 TryInitializeTrainerSlideMonUnaffected(cv->battlerDef, cv->battlerAtk);
                 gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
                 gBattleStruct->moveResultFlags[cv->battlerDef] = MOVE_RESULT_FAILED;
-                BattleScriptCall(B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity
-                    ? BattleScript_PolishedGroundImmunity : BattleScript_DoesntAffectScripting);
+                BattleScriptCall(polishedHiddenPower || (B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity)
+                    ? BattleScript_PolishedTypeImmunity : BattleScript_DoesntAffectScripting);
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
             }
             else if (IsTargetUnaffectedByMoveEffect(cv))
@@ -3266,7 +3281,8 @@ static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
             {
                 BattleScriptCall(BattleScript_TargetAvoidsAttackConsumeFlingItem);
             }
-            else if (B_POLISHED_MOVE_BALANCE && !IsBattleMoveStatus(cv->move) && GetBattleMoveType(cv->move) == TYPE_GROUND
+            else if (B_POLISHED_MOVE_BALANCE && !IsBattleMoveStatus(cv->move)
+                  && (GetBattleMoveType(cv->move) == TYPE_GROUND || (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER))
                   && UsesPolishedActionRules(cv->move))
             {
                 if (!gBattleStruct->polishedAffectionEvaded)
@@ -3275,7 +3291,7 @@ static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
                     gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_PLAYER_EVADED;
                 else
                     gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_TRAINER_EVADED;
-                BattleScriptCall(BattleScript_PolishedGroundMiss);
+                BattleScriptCall(BattleScript_PolishedAttackFailure);
             }
             else
             {
