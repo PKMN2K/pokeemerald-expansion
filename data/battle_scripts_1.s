@@ -6556,6 +6556,12 @@ BattleScript_PokemonCantUseTheMove::
 	goto BattleScript_MoveEnd
 
 
+BattleScript_PolishedGroundMiss::
+	pause B_WAIT_TIME_SHORT
+	printfromtable gPolishedGroundMissStringIds
+	waitmessage B_WAIT_TIME_LONG
+	return
+
 BattleScript_BattlerAvoidedAttack::
 	pause B_WAIT_TIME_SHORT
 	printstring STRINGID_BATTLERAVOIDEDATTACK

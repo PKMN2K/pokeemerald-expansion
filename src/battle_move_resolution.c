@@ -96,6 +96,7 @@ static enum CancelerResult CancelerClearFlags(struct BattleCalcValues *cv)
     gBattleStruct->polishedPendingItemLoss = 0;
     gBattleStruct->polishedMagnitudePending = FALSE;
     gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_UNCHECKED;
+    gBattleStruct->polishedAffectionEvaded = FALSE;
     gBattleStruct->polishedDisobedientBattlers &= ~(1u << cv->battlerAtk);
     if (UsesPolishedActionRules(cv->move))
         gBattleStruct->redCardActivated = FALSE;
@@ -2542,6 +2543,9 @@ static void PolishedMissedDamageRolls(struct BattleCalcValues *cv)
 
     struct DamageContext ctx = {0};
     SetDamageContextValues(&ctx, cv);
+    if (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER && ctx.moveType == TYPE_GROUND
+     && gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_MISSED)
+        ctx.moveType = GetMoveType(cv->move);
     ConsumePolishedMissedDamageRolls(&ctx);
 }
 
@@ -2854,16 +2858,36 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             if (ShouldSkipFailureCheckOnBattler(cv->battlerAtk, cv->battlerDef))
                 continue;
 
+            // checkhit precedes the Ground matchup. Magnitude already checked
+            // before announcing its strength, and subsequent strikes reuse the result.
+            bool32 polishedGroundAttack = B_POLISHED_MOVE_BALANCE && ctx.moveType == TYPE_GROUND
+                && !IsBattleMoveStatus(cv->move) && UsesPolishedActionRules(cv->move);
+            if (polishedGroundAttack)
+            {
+                if (gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_UNCHECKED)
+                    gBattleStruct->polishedAccuracyState = DoesMoveMissTarget(cv)
+                        ? POLISHED_ACCURACY_MISSED : POLISHED_ACCURACY_HIT;
+                // hiddenpower leaves UNKNOWN_T in place when checkhit failed.
+                if (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER
+                 && gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_MISSED)
+                    ctx.moveType = GetMoveType(cv->move);
+            }
             ctx.typeEffectivenessModifier = CalcTypeEffectivenessMultiplier(&ctx);
             gSpecialStatuses[cv->battlerDef].storedTypeEffectiveness = ctx.typeEffectivenessModifier;
 
             if (ctx.abilityBlocked)
             {
+                bool32 polishedLevitate = B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity
+                    && cv->abilities[cv->battlerDef] == ABILITY_LEVITATE;
+                // Levitate replaces an earlier miss at stab. Both checkhit and
+                // critical have already run, even when there will be no damage.
+                if (polishedLevitate && polishedGroundAttack)
+                    PolishedMissedDamageRolls(cv);
                 gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
                 gBattleStruct->moveResultFlags[cv->battlerDef] = MOVE_RESULT_FAILED;
                 gBattlerAbility = cv->battlerDef;
                 RecordAbilityBattle(cv->battlerDef, cv->abilities[cv->battlerDef]);
-                BattleScriptCall(B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity && cv->abilities[cv->battlerDef] == ABILITY_LEVITATE
+                BattleScriptCall(polishedLevitate
                     ? BattleScript_PolishedLevitateImmunity : BattleScript_AbilityProtectedTarget);
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
             }
@@ -3241,6 +3265,17 @@ static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
             else if (cv->moveEffect == EFFECT_FLING)
             {
                 BattleScriptCall(BattleScript_TargetAvoidsAttackConsumeFlingItem);
+            }
+            else if (B_POLISHED_MOVE_BALANCE && !IsBattleMoveStatus(cv->move) && GetBattleMoveType(cv->move) == TYPE_GROUND
+                  && UsesPolishedActionRules(cv->move))
+            {
+                if (!gBattleStruct->polishedAffectionEvaded)
+                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_ATTACK_MISSED;
+                else if (IsOnPlayerSide(cv->battlerDef))
+                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_PLAYER_EVADED;
+                else
+                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_TRAINER_EVADED;
+                BattleScriptCall(BattleScript_PolishedGroundMiss);
             }
             else
             {
@@ -6495,6 +6530,7 @@ static enum MoveEndResult MoveEndClearBits(struct BattleCalcValues *cv)
     gBattleStruct->flungItem = FLUNG_ITEM_NONE;
     gBattleStruct->blunderPolicy = FALSE;
     gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_UNCHECKED;
+    gBattleStruct->polishedAffectionEvaded = FALSE;
     gBattleScripting.animTurn = 0;
     gBattleScripting.animTargetsHit = 0;
 

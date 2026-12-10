@@ -21,7 +21,7 @@ REPORTS = {
         'suite3-contexts accuracy-rolls trainer-entry-packs trainer-hazard-packs trainer-trace-packs trainer-skill-swap-packs '
         'trainer-delayed-trace trainer-late-skill-swap-packs trainer-called-skill-swap-packs'
     ).split(),
-    'johto-pivots': ['trainer-hit-pivots', 'trainer-item-pivots', 'magnitude-rolls', 'forewarn-rolls'],
+    'johto-pivots': ['trainer-hit-pivots', 'trainer-item-pivots', 'magnitude-rolls', 'forewarn-rolls', 'ground-accuracy'],
     'johto-sleep': ['short-sleep-talk', 'three-move-sleep-talk', 'four-move-sleep-talk',
                     'action-interrupts', 'sleep-duration', 'sleep-presentation', 'survival-rolls'],
     'johto-actions': ['freeze-turns', 'attraction-paralysis', 'flinch-recharge', 'rampage', 'binding-rolls'],

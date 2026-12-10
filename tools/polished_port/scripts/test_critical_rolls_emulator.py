@@ -12,6 +12,7 @@ import accuracy_rolls
 import binding_rolls
 import critical_rolls
 import damage_rolls
+import ground_accuracy
 import ground_matchups
 import magnitude_rolls
 from audit_moves_machines import compile_probe
@@ -48,11 +49,11 @@ def link(directory, groups, cases=critical_rolls):
             friendship = {'below': 254, 'zero_power': 0}.get(t.setup, 255)
             hit = '{}'
             ground = '{}'
-            if cases is ground_matchups:
+            if cases in (ground_matchups, ground_accuracy):
                 ground = f'{{TRUE, {int(t.inverse)}, TYPE_{t.defenses[1]}, ITEM_{t.target_item}}}'
-            is_magnitude = isinstance(t, magnitude_rolls.Trial) or (cases is ground_matchups and t.move == 'MAGNITUDE')
+            is_magnitude = isinstance(t, magnitude_rolls.Trial) or (cases in (ground_matchups, ground_accuracy) and t.move == 'MAGNITUDE')
             magnitude = ', '.join(map(str, t.magnitudes)) if is_magnitude else '0'
-            if cases in (accuracy_rolls, magnitude_rolls, binding_rolls):
+            if cases in (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy):
                 friendship = 0
                 on_hit = ', '.join(map(str, t.sequence(100)[:2]))
                 evade = ', '.join(map(str, t.sequence(10)[:2])) if t.evade is not None else '0'
@@ -74,7 +75,7 @@ def link(directory, groups, cases=critical_rolls):
                          'PolishedCriticalChance', 'PolishedDamageVariation', 'CalculateMoveDamage',
                          'PolishedAffectionEvades', 'PolishedAccuracyChance',
                          'DoAttackCanceler', 'BtlController_EmitChooseAction', 'BtlController_EmitPrintString',
-                         'CreateAbilityPopUp'))
+                         'CreateAbilityPopUp', 'CalcTypeEffectivenessMultiplier'))
 
 
 def play_group(driver, elf, directory, group_index, group, output, cases=critical_rolls):
@@ -112,7 +113,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 threshold, passed, size = events[i:i + 3]
                 assert 1 <= size <= 3, (name, key, events)
                 draws.append([threshold, list(events[i + 3:i + 3 + size]), bool(passed)])
-            if cases in (accuracy_rolls, magnitude_rolls, binding_rolls):
+            if cases in (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy):
                 checks = []
                 nchecks = number('HitChecks')
                 assert nchecks <= 2, (name, key, nchecks)
@@ -120,7 +121,20 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 for size, threshold, passed, length, seq in struct.iter_unpack('<BBBB3s', raw):
                     assert 1 <= length <= 3, (name, key, length)
                     checks.append([size, threshold, list(seq[:length]), bool(passed)])
-            if cases is ground_matchups:
+            if cases in (damage_rolls, magnitude_rolls, binding_rolls, ground_accuracy):
+                rolls = number('Rolls')
+                assert rolls <= 5, (name, key, rolls)
+                raw = game.read(game.sym['gCritVariation'], rolls * 9) if rolls else b''
+                variation = []
+                for prior, before, after, size, seq in struct.iter_unpack('<BHHB3s', raw):
+                    assert 1 <= size <= 3, (name, key, size)
+                    variation.append([prior, before, list(seq[:size]), after])
+            if cases in (magnitude_rolls, ground_accuracy):
+                n = number('Announcements')
+                assert n == number('Strengths') and n <= 2, (name, key, n)
+                raw = game.read(game.sym['gCritMagnitude'], n * 5) if n else b''
+                magnitude = [list(v) for v in struct.iter_unpack('<5B', raw)]
+            if cases in (ground_matchups, ground_accuracy):
                 n = number('GroundMessageCount')
                 assert n <= 2 and number('ItemRetained'), (name, key, n, trial.target_item)
                 events = game.read(game.sym['gCritGroundMessages'], n) if n else []
@@ -130,6 +144,10 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                            messages=[cases.GROUND_MESSAGES[event] for event in events],
                            pp=[number('ActorPP'), number('TargetPP')],
                            user_item='NONE' if number('Consumed') else trial.item, target_item=trial.target_item)
+                if cases is ground_accuracy:
+                    if trial.move == 'HIDDEN_POWER':
+                        row['hidden_type'] = {1: 'UNKNOWN_T', 2: 'GROUND'}[number('HiddenType')]
+                    row.update(checks=checks, critical=draws, variation=variation, magnitude=magnitude, speed=number('Speed'))
                 assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
                 assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
                 rows.append((key, row))
@@ -144,23 +162,13 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 rows.append((key, row))
                 continue
             if cases in (damage_rolls, magnitude_rolls, binding_rolls):
-                rolls = number('Rolls')
-                assert rolls <= 5, (name, key, rolls)
-                raw = game.read(game.sym['gCritVariation'], rolls * 9) if rolls else b''
-                variation = []
-                for prior, before, after, size, seq in struct.iter_unpack('<BHHB3s', raw):
-                    assert 1 <= size <= 3, (name, key, size)
-                    variation.append([prior, before, list(seq[:size]), after])
                 damage = list(struct.unpack(f'<{strikes}H', game.read(game.sym['gCritDamage'], strikes * 2))) if strikes else []
                 row = dict(critical=draws, variation=variation, damage=damage, messages=number('Messages'),
                            counter=number('Counter'), target=int.from_bytes(game.read(game.sym['gCritTargetLoss'], 2), 'little'), substitute=number('SubLoss'),
                            pp=[number('ActorPP'), number('TargetPP')])
                 assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
                 if cases is magnitude_rolls:
-                    n = number('Announcements')
-                    assert n == number('Strengths') and n <= 2, (name, key, n)
-                    raw = game.read(game.sym['gCritMagnitude'], n * 5) if n else b''
-                    row.update(checks=checks, magnitude=[list(v) for v in struct.iter_unpack('<5B', raw)])
+                    row.update(checks=checks, magnitude=magnitude)
                 if cases is binding_rolls:
                     n = number('BindCount')
                     assert n <= 1, (name, key, n)
@@ -212,12 +220,13 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
+    modes.add_argument('--ground-accuracy', action='store_true', help='Compare Ground accuracy, immunity and Blunder Policy.')
     modes.add_argument('--ground-matchups', action='store_true', help='Compare Ground damage, immunity text and Levitate overlays.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Compare Magnitude power, messages and damage.')
     modes.add_argument('--binding-rolls', action='store_true', help='Compare binding checks, duration and residual damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
     args = parser.parse_args()
     cases = next(module for enabled, module in (
-        (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
+        (args.ground_accuracy, ground_accuracy), (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
         (args.accuracy_rolls, accuracy_rolls), (args.damage_rolls, damage_rolls), (True, critical_rolls)) if enabled)
     run(args.driver.resolve(), args.output.resolve(), cases)

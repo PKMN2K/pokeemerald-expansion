@@ -35,6 +35,7 @@ import protect_rolls
 import survival_rolls
 import critical_rolls
 import damage_rolls
+import ground_accuracy
 import ground_matchups
 import magnitude_rolls
 import binding_rolls
@@ -54,9 +55,10 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
            flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
-           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False):
+           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False, ground_checks=False):
+    ground = ground or ground_checks
     damage_variation = damage_variation or magnitude or binding or ground
-    record_accuracy = hit_checks or magnitude or binding
+    record_accuracy = hit_checks or magnitude or binding or ground_checks
     rom, symbols = rom_path.read_bytes(), sym_path.read_bytes()
     if hashlib.sha256(rom).hexdigest() != ROM_DIGEST or hashlib.sha256(symbols).hexdigest() != SYM_DIGEST:
         raise ValueError('Expected the Polished Crystal v3.2.3 ROM and symbols.')
@@ -1107,17 +1109,22 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
     def strike_record():
         cases = next(module for enabled, module in (
-            (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
+            (ground_checks, ground_accuracy), (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
             (damage_variation, damage_rolls), (True, critical_rolls)) if enabled)
-        item_names = {items[item]: item for item in (*ground_matchups.ITEMS, 'POWER_HERB')} if ground else {}
+        items['BLUNDER_POLICY'] = items['BLUNDRPOLICY']
+        item_names = {items[item]: item for item in (*ground_matchups.ITEMS, 'POWER_HERB', 'BLUNDER_POLICY')} if ground else {}
         ground_text = {labels[label][1]: text for label, text in (
             ('MostlyIneffectiveText', 'mostly ineffective'), ('NotVeryEffectiveText', 'not very effective'),
             ('SuperEffectiveText', 'super effective'), ('ExtremelyEffectiveText', 'extremely effective'),
             ('DoesntAffectText', ground_matchups.IMMUNE_MESSAGE))} if ground else {}
+        if ground_checks:
+            ground_text.update({labels[label][1]: text for label, text in (
+                ('AttackMissedText', ground_accuracy.MISS), ('BattleText_ItemSharplyRaised', ground_accuracy.POLICY),
+                ('PlayerAffectionEvasionText', ground_accuracy.PLAYER_EVADED),
+                ('EnemyAffectionEvasionText', ground_accuracy.TRAINER_EVADED))})
         if magnitude or ground:
             bank, addr = labels['MagnitudePower']
             assert list(mem[bank, addr:addr + 21]) == [v for row in magnitude_rolls.TABLE for v in row]
-        items['BLUNDER_POLICY'] = items['BLUNDRPOLICY']
         menus = action_menus('SCRATCH', initial_status=0)
         origin, ranged = labels['BattleRandom'][1], labels['BattleRandomRange'][1]
         command = 'BattleCommand_critical.no_affection_boost'
@@ -1263,13 +1270,20 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
         def message(_):
             if emu.register_file.HL in ground_text:
-                assert read('hBattleTurn') == [int(trial.trainer)]
-                ground_messages.append(ground_text[emu.register_file.HL])
+                label = ground_text[emu.register_file.HL]
+                defender = label in (ground_accuracy.PLAYER_EVADED, ground_accuracy.TRAINER_EVADED)
+                assert read('hBattleTurn') == [int(trial.trainer != defender)]
+                ground_messages.append(label)
             if (magnitude or ground) and emu.register_file.HL == labels['MagnitudeText'][1]:
                 assert len(strength[-1]) == 4
                 strength[-1].append(read('wTypeMatchup')[0])
             if emu.register_file.HL in (labels['CriticalHitText'][1], labels['AffectionCriticalText'][1]):
                 messages.append(emu.register_file.HL)
+
+        def hidden_type(_):
+            if trial.move == 'HIDDEN_POWER' and read('hBattleTurn') == [int(trial.trainer)]:
+                kind = read(side + 'MoveStructType')[0]
+                move_types.append({types['GROUND']: 'GROUND', types['UNKNOWN_T']: 'UNKNOWN_T'}[kind])
 
         def ability_overlay(_):
             if emu.register_file.B == abilities.index('LEVITATE'):
@@ -1297,6 +1311,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             hooks.enter_context(observe('CheckTurn', 0, selected))
             hooks.enter_context(observe('BattleCommand_criticaltext', 0, strike))
             hooks.enter_context(observe('StdBattleTextbox', 0, message))
+            if ground_checks:
+                hooks.enter_context(observe('BattleCommand_stab', 0, hidden_type))
             if ground:
                 hooks.enter_context(observe('PerformAbilityGFX', 0, ability_overlay))
             if damage_variation:
@@ -1329,8 +1345,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     if trial.trainer:
                         put('wCurEnemyMove', move)
                     put('wInitialOptions', 0x82 | (0x20 if trial.affection else 0))
-                    put(party + 'Happiness', 0 if hit_checks else {'below': 254, 'zero_power': 0}.get(trial.setup, 255))
-                    put(foe + 'Happiness', trial.target_friendship if hit_checks else 0)
+                    put(party + 'Happiness', 0 if hit_checks or ground_checks else {'below': 254, 'zero_power': 0}.get(trial.setup, 255))
+                    put(foe + 'Happiness', trial.target_friendship if hit_checks or ground_checks else 0)
                     put(active + 'Attack', 0, 1)
                     put(active + 'SpAtk', 0, 1)
                     put(side + 'Ability', abilities.index(trial.actor_ability))
@@ -1339,7 +1355,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     order, draws, pending, critical, messages = [], [], [], [], []
                     damage, variation, damage_pending, original = [], [], [], []
                     checks, hit_pending, strength = [], [], []
-                    bind_draws, before, ground_messages = [], [], []
+                    bind_draws, before, ground_messages, move_types = [], [], [], []
                     stop('BattleTurn')
                     assert not pending and order == [int(trial.trainer), int(not trial.trainer)], (key, order, pending)
                     if ground:
@@ -1348,6 +1364,12 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                                    messages=ground_messages, pp=[read(active + 'PP')[0], read(target + 'PP')[0]],
                                    user_item=item_names[read(active + 'Item')[0]],
                                    target_item=item_names[read(target + 'Item')[0]])
+                        if ground_checks:
+                            assert not hit_pending
+                            if trial.move == 'HIDDEN_POWER':
+                                row['hidden_type'], = move_types
+                            row.update(checks=checks, critical=draws, variation=variation, magnitude=strength,
+                                       speed=read(side + 'SpeLevel')[0] - 7)
                         assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
                         rows.append((key, row))
                         continue
@@ -2796,6 +2818,7 @@ if __name__ == '__main__':
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--binding-rolls', action='store_true', help='Record Wrap, Fire Spin and Whirlpool turns.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
+    modes.add_argument('--ground-accuracy', action='store_true', help='Record Ground misses, immunity and Blunder Policy.')
     modes.add_argument('--ground-matchups', action='store_true', help='Record Ground damage, immunity text and Levitate overlays.')
     modes.add_argument('--magnitude-rolls', action='store_true', help='Record Magnitude power, messages and damage.')
     modes.add_argument('--damage-rolls', action='store_true', help='Record per-strike damage rolls and HP writes.')
@@ -2843,6 +2866,8 @@ if __name__ == '__main__':
         reference = protect_rolls.REFERENCE
     if args.accuracy_rolls:
         reference = accuracy_rolls.REFERENCE
+    if args.ground_accuracy:
+        reference = ground_accuracy.REFERENCE
     if args.ground_matchups:
         reference = ground_matchups.REFERENCE
     if args.magnitude_rolls:
@@ -2887,7 +2912,7 @@ if __name__ == '__main__':
                       damage_variation=args.damage_rolls, magnitude=args.magnitude_rolls, binding=args.binding_rolls,
                       hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls,
                       recovery=args.recovery_rolls, stat_selection=args.stat_rolls, forewarn=args.forewarn_rolls,
-                      anticipation=args.anticipation, ground=args.ground_matchups)
+                      anticipation=args.anticipation, ground=args.ground_matchups, ground_checks=args.ground_accuracy)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2913,6 +2938,8 @@ if __name__ == '__main__':
         print('Verified the cartridge Protect and Endure chains.')
     elif args.accuracy_rolls:
         print('Verified cartridge accuracy rolls and affection evasion.')
+    elif args.ground_accuracy:
+        print('Verified cartridge Ground accuracy, immunity and Blunder Policy.')
     elif args.ground_matchups:
         print('Verified cartridge Ground damage, immunity text and Levitate overlays.')
     elif args.magnitude_rolls:

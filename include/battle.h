@@ -745,7 +745,8 @@ struct BattleStruct
     u8 moldBreakerActive:1;
     u8 polishedMagnitudePending:1;
     u8 polishedMagnitudeCritical:1;
-    u8 unused4:2;
+    u8 polishedAffectionEvaded:1;
+    u8 unused4:1;
     struct MessageStatus slideMessageStatus;
     u8 trainerSlideSpriteIds[MAX_BATTLERS_COUNT];
     u8 hazardsQueue[NUM_BATTLE_SIDES][HAZARDS_MAX_COUNT];

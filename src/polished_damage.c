@@ -352,7 +352,12 @@ static u32 DamageBeforeRoll(struct DamageContext *ctx, u32 power, bool32 secondH
     // The source combines type effectiveness, STAB and weather into one byte.
     matchup = ctx->typeEffectivenessModifier * 16 / UQ_4_12(1.0);
     if (!matchup) return 0;
-    if (IS_BATTLER_OF_TYPE(a, ctx->moveType))
+    // An unused third slot is TYPE_MYSTERY. It cannot give a missed
+    // Hidden Power STAB; the source compares its two active type slots.
+    enum Type types[3];
+    GetBattlerTypes(a, FALSE, types);
+    if (ctx->moveType == types[0] || ctx->moveType == types[1]
+     || (types[2] != TYPE_MYSTERY && ctx->moveType == types[2]))
         matchup = ctx->abilities[a] == ABILITY_ADAPTABILITY ? matchup * 2 : matchup + matchup / 2;
     if (targetItem != HOLD_EFFECT_UTILITY_UMBRELLA)
     {

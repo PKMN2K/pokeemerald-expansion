@@ -485,6 +485,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_forewarn_rolls_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/forewarn-rolls
 
+      - name: Compare Ground accuracy, immunity and Blunder Policy on both type charts
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --ground-accuracy --driver /tmp/johto-demo-driver --output /tmp/johto-validation/ground-accuracy
+
       - *johto-evidence
       - *johto-evidence-backoff
       - *johto-evidence-retry

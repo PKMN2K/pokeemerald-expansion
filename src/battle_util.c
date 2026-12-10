@@ -11979,7 +11979,10 @@ bool32 DoesMoveMissTarget(struct BattleCalcValues *cv)
         // The source checks this independent one-in-ten evasion only after
         // perfect-accuracy exceptions, before its ordinary accuracy roll.
         if (GetPolishedAffectionLevel(cv->battlerDef) == 3 && PolishedAffectionEvades())
+        {
+            gBattleStruct->polishedAffectionEvaded = TRUE;
             return TRUE;
+        }
         return !PolishedAccuracyChance(GetPolishedTotalAccuracy(cv, weather));
     }
 

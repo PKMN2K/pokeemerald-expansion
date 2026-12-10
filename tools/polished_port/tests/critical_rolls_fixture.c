@@ -85,7 +85,7 @@ EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
 EWRAM_DATA volatile u8 gCritStrengths = 0, gCritAnnouncements = 0, gCritMagnitude[2][5] = {};
 EWRAM_DATA volatile u8 gCritBindCount = 0, gCritBindDraw[2] = {}, gCritBindState[2][3] = {};
 EWRAM_DATA volatile bool8 gCritBindWaiting = FALSE;
-EWRAM_DATA volatile u8 gCritGroundMessageCount = 0, gCritGroundMessages[2] = {};
+EWRAM_DATA volatile u8 gCritGroundMessageCount = 0, gCritGroundMessages[2] = {}, gCritHiddenType = 0;
 EWRAM_DATA volatile bool8 gCritItemRetained = FALSE;
 static EWRAM_DATA MainCallback sResume = NULL;
 static EWRAM_DATA u8 sBindingByte = 0;
@@ -394,7 +394,22 @@ static void RecordGroundMessage(u8 message)
 }
 
 // Other Ground message codes are the type multipliers in sixteenths.
-enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE };
+enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE, GROUND_MSG_MISS,
+       GROUND_MSG_POLICY = 5, GROUND_MSG_PLAYER_EVADED, GROUND_MSG_TRAINER_EVADED };
+
+uq4_12_t __real_CalcTypeEffectivenessMultiplier(struct DamageContext *ctx);
+uq4_12_t __wrap_CalcTypeEffectivenessMultiplier(struct DamageContext *ctx)
+{
+    if (sTrial && sTrial->ground.enabled && sTrial->hit.enabled && sSeen && ctx->updateFlags
+     && ctx->battlerAtk == sActor && ctx->move == MOVE_HIDDEN_POWER)
+    {
+        u8 type = ctx->moveType == TYPE_MYSTERY ? 1 : ctx->moveType == TYPE_GROUND ? 2 : 0;
+        if (!type || (gCritHiddenType && gCritHiddenType != type))
+            gCritErrors++;
+        gCritHiddenType = type;
+    }
+    return __real_CalcTypeEffectivenessMultiplier(ctx);
+}
 
 void __real_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 doubles);
 void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 doubles)
@@ -415,6 +430,22 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
     {
         switch (stringId)
         {
+        case STRINGID_POLISHED_ATTACK_MISSED:
+        case STRINGID_POLISHED_PLAYER_EVADED:
+        case STRINGID_POLISHED_TRAINER_EVADED:
+            if (gBattlerAttacker != sActor || gBattlerTarget != GetOppositeBattler(sActor))
+                gCritErrors++;
+            RecordGroundMessage(stringId == STRINGID_POLISHED_ATTACK_MISSED ? GROUND_MSG_MISS
+                : stringId == STRINGID_POLISHED_PLAYER_EVADED ? GROUND_MSG_PLAYER_EVADED : GROUND_MSG_TRAINER_EVADED);
+            break;
+        case STRINGID_USINGITEMSTATOFPKMNROSE:
+            if (gLastUsedItem == ITEM_BLUNDER_POLICY)
+            {
+                if (gBattleScripting.battler != sActor)
+                    gCritErrors++;
+                RecordGroundMessage(GROUND_MSG_POLICY);
+            }
+            break;
         case STRINGID_POLISHED_DOESNT_AFFECT:
             if (gBattlerTarget != GetOppositeBattler(sActor))
                 gCritErrors++;

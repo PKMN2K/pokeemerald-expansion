@@ -35909,6 +35909,11 @@
       "path": "test/battle/ability/levitate.c"
     },
     {
+      "name": "Polished Ground misses distinguish Levitate, Air Balloon and Hidden Power before Blunder Policy",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/levitate.c"
+    },
+    {
       "name": "Polished absorption Sap Sipper skips source Grass status moves",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/polished_absorption.c"

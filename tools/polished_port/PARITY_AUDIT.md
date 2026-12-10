@@ -1942,6 +1942,10 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Ground accuracy and Blunder Policy
+
+On the previous GBA build (`b7ac74cb`), Earthquake against a target whose only Ground immunity was Levitate skipped both the accuracy and critical rolls. The cartridge consumed both before showing Levitate. In a missed Hidden Power turn, its neutral damage roll was 27. Treating the GBA’s empty third type slot as a matching type inflated that discarded roll to 40. The additional replay checks 472 trainer-battle turns across both sides and type charts. It includes the distinct case where a missed Ground-type Hidden Power stays typeless and the attacker can activate Blunder Policy. [Ground accuracy evidence](BATTLE_PARITY_PLAN.md#ground-accuracy-immunity-and-blunder-policy)
+
 ## Ground damage against Iron Ball holders
 
 The Ground replay now also checks which battler shows Levitate and when the immunity text appears. Against Earthquake, a Poison/Flying defender with Levitate receives the immunity message alone on the ordinary chart. The same defender on the inverse chart shows Levitate first. Air Balloon takes precedence on both charts. Suite 3 checks these outcomes together with HP, move PP and held items across 2,304 recorded turns. [Ground damage and immunity evidence](BATTLE_PARITY_PLAN.md#ground-attacks-against-iron-ball-holders)

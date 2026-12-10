@@ -45,6 +45,42 @@ SINGLE_BATTLE_TEST("Polished Ground attacks check Flying before Levitate acquire
     }
 }
 
+SINGLE_BATTLE_TEST("Polished Ground misses distinguish Levitate, Air Balloon and Hidden Power before Blunder Policy")
+{
+    enum Move move;
+    enum Item item;
+    PARAMETRIZE { move = MOVE_BONEMERANG; item = ITEM_NONE; }
+    PARAMETRIZE { move = MOVE_BONEMERANG; item = ITEM_AIR_BALLOON; }
+    PARAMETRIZE { move = MOVE_HIDDEN_POWER; item = ITEM_NONE; }
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE && B_POLISHED_HIDDEN_POWER);
+        PLAYER(SPECIES_CUBONE) {
+            Speed(100); Item(ITEM_BLUNDER_POLICY);
+            HPIV(0); AttackIV(0); DefenseIV(2); SpeedIV(2); SpAttackIV(0); SpDefenseIV(0);
+        }
+        OPPONENT(SPECIES_KOFFING) { Speed(50); Ability(ABILITY_LEVITATE); Item(item); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPLASH); MOVE(opponent, MOVE_SAND_ATTACK, WITH_RNG(RNG_ACCURACY, TRUE)); }
+        TURN { MOVE(player, move, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        if (move == MOVE_BONEMERANG && item == ITEM_NONE) {
+            ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+            MESSAGE("It doesn't affect the opposing Koffing!");
+        } else {
+            NOT ABILITY_POPUP(opponent, ABILITY_LEVITATE);
+            MESSAGE("Cubone's attack missed!");
+            ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
+        }
+        NOT HP_BAR(opponent);
+        MESSAGE("The opposing Koffing used Splash!");
+    } THEN {
+        bool32 consumed = move == MOVE_HIDDEN_POWER || item == ITEM_AIR_BALLOON;
+        EXPECT_EQ(player->item, consumed ? ITEM_NONE : ITEM_BLUNDER_POLICY);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + (consumed ? 2 : 0));
+        EXPECT_EQ(opponent->item, item);
+    }
+}
+
 SINGLE_BATTLE_TEST("Levitate does not activate if protected")
 {
     GIVEN {

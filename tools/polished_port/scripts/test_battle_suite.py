@@ -11,6 +11,7 @@ import accuracy_rolls
 import protect_rolls
 import survival_rolls
 import damage_rolls
+import ground_accuracy
 import ground_matchups
 import magnitude_rolls
 import binding_rolls
@@ -107,6 +108,32 @@ class BattleSuiteTest(unittest.TestCase):
         changed['groups']['trainer_levitate']['samples']['inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE']['messages'].reverse()
         with self.assertRaises(ValueError):
             ground_matchups.verify(changed, 'a' * 64)
+
+    def test_ground_accuracy_requires_the_cartridge_rolls_messages_and_policy(self):
+        groups = json.loads(ground_accuracy.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        ground_accuracy.verify(report, 'a' * 64)
+        with self.assertRaises(ValueError):
+            ground_accuracy.verify(report, 'b' * 64)
+        for side in ('player_', 'trainer_'):
+            for chart in ('ordinary', 'inverse'):
+                self.assertEqual(groups[side + chart]['turns'], 118)
+            normal = groups[side + 'ordinary']['samples']
+            self.assertEqual(normal['levitate_EARTHQUAKE_miss']['user_item'], 'BLUNDER_POLICY')
+            self.assertEqual(normal['flying_EARTHQUAKE_miss']['speed'], 2)
+            self.assertEqual(normal['levitate_BONEMERANG_retry_miss']['checks'], [[100, 90, [200, 190], False]])
+            self.assertEqual(normal['levitate_HIDDEN_POWER_hit']['hidden_type'], 'GROUND')
+            self.assertEqual(normal['ghost_HIDDEN_POWER_affection_0']['hidden_type'], 'UNKNOWN_T')
+            self.assertEqual(normal['ghost_HIDDEN_POWER_affection_0']['variation'], [[1, 27, [15], 27]])
+        for key, field, value in (
+                ('levitate_EARTHQUAKE_miss', 'critical', []), ('levitate_BONEMERANG_retry_miss', 'checks', []),
+                ('flying_EARTHQUAKE_miss', 'messages', [ground_accuracy.POLICY, ground_accuracy.MISS]),
+                ('flying_EARTHQUAKE_miss', 'user_item', 'BLUNDER_POLICY'),
+                ('levitate_HIDDEN_POWER_miss', 'hidden_type', 'GROUND')):
+            damaged = copy.deepcopy(report)
+            damaged['groups']['player_ordinary']['samples'][key][field] = value
+            with self.subTest(key=key, field=field), self.assertRaises(ValueError):
+                ground_accuracy.verify(damaged, 'a' * 64)
 
     def test_anticipation_requires_both_charts_sides_and_grounding_items(self):
         groups = json.loads(anticipation_entries.REFERENCE.read_text())['groups']

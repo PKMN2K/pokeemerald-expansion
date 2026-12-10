@@ -736,6 +736,9 @@ enum StringID
     STRINGID_POLISHED_FULLY_PARALYZED,
     STRINGID_POLISHED_FLINCHED,
     STRINGID_POLISHED_DOESNT_AFFECT,
+    STRINGID_POLISHED_ATTACK_MISSED,
+    STRINGID_POLISHED_PLAYER_EVADED,
+    STRINGID_POLISHED_TRAINER_EVADED,
     STRINGID_COUNT
 };
 
@@ -743,6 +746,13 @@ enum StringID
 // used to determine which of a set of messages to print.
 // They are assigned to the MULTISTRING_CHOOSER byte of gBattleCommunication
 // and read when e.g. the command printfromtable is used.
+
+enum PolishedGroundMissMessage
+{
+    B_MSG_POLISHED_ATTACK_MISSED,
+    B_MSG_POLISHED_PLAYER_EVADED,
+    B_MSG_POLISHED_TRAINER_EVADED,
+};
 
 // gStatUpStringIds and gStatDownStringIds
 enum StatChangedStringID

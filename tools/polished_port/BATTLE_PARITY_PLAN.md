@@ -611,6 +611,14 @@ The 384 additional turns give Levitate to the defender. On the ordinary chart, F
 
 Record with `record_trainer_entry_packs.py ROM SYMBOLS --ground-matchups`. Replay with `test_critical_rolls_emulator.py --ground-matchups --driver DRIVER --output OUTPUT`. The Johto strikes job compares each hit, total HP loss, effectiveness messages, both held items and both move slots’ remaining PP. The trials fix battle stats, critical rolls and damage variation. Magnitude uses the byte for level 7.
 
+### Ground accuracy, immunity and Blunder Policy
+
+The cartridge checks accuracy and critical chance before resolving Ground immunity. When Levitate supplies the immunity, the ability replaces an earlier miss and the attacker keeps Blunder Policy. On the ordinary chart, a Flying type or an Air Balloon can preserve the earlier miss instead. The attacker then spends Blunder Policy and gains two Speed stages. On the inverse chart, a Flying defender can still rely on Levitate. [Ground immunity order](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L1611-L1718) · [Failure messages and Blunder Policy](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L2816-L2887)
+
+Hidden Power reads its DVs only after a successful accuracy check. The default release retains its listed `UNKNOWN_T` on a miss. With Ground DVs against a Ghost with Levitate, the recorded turn rolled 27 neutral damage, applied zero HP loss, and activated Blunder Policy. Both charts gave the same result. The recording reads the move type from the active move structure at the damage matchup. [Move definition](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/moves.asm#L309-L313) · [Hidden Power command](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/move_effects/hidden_power.asm#L1-L5)
+
+The 472 trainer-battle turns cover all seven damaging Ground moves and Ground-type Hidden Power from both sides on both charts. They check the accuracy boundary, raw-byte retries on Bonemerang, affection evasion, critical and damage rolls, Magnitude announcements, message order, damage, speed stages, PP and held items. Dig uses Power Herb. Record with `record_trainer_entry_packs.py ROM SYMBOLS --ground-accuracy`. The Johto pivots job replays the turns with `test_critical_rolls_emulator.py --ground-accuracy --driver DRIVER --output OUTPUT`. [Cartridge results](fixtures/battle_logic/ground_accuracy.json)
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from
