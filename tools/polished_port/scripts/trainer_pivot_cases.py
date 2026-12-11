@@ -495,11 +495,17 @@ def replay_reserves(driver, elf, directory, output, rows, *, teleport=False, hit
             hp_before = int.from_bytes(game.read(player_hp, 2), 'little') if hit_pivot else 0
             select_next_move(game, 3 if hit_pivot else 0)
             saw_pivot = saw_block = False
+            block_text = None
             for _ in range(600):
                 message = battle_message(game)
                 saw_pivot |= f'used {pivot}!' in message
-                if row.name == 'protect' and saw_pivot and 'protected itself!' in message:
-                    saw_block = True
+                if row.name == 'protect':
+                    # Protect announces its user first. The blocked attack then names that same defender.
+                    if not saw_pivot and message.endswith(' protected itself!'):
+                        defender = message.removesuffix(' protected itself!')
+                        block_text = f'{defender} is protecting itself!'
+                    elif saw_pivot and message == block_text:
+                        saw_block = True
                 player, incoming = struct.unpack('<2H', game.read(indexes, 4))
                 if incoming:
                     assert saw_pivot and player == 0 and game.read(history, 8) == copied, (pivot, row.name)
@@ -513,7 +519,8 @@ def replay_reserves(driver, elf, directory, output, rows, *, teleport=False, hit
                         sent_in.add(name)
                     break
                 if hit_pivot and row.name == 'protect' and controller(game, 'HandleInputChooseAction'):
-                    assert saw_block and player == 0 and game.read(history, 8) == copied, (pivot, 'Protect')
+                    assert saw_block, (pivot, 'Protect messages', saw_pivot, block_text)
+                    assert player == 0 and game.read(history, 8) == copied, (pivot, 'protected party slots or history')
                     assert int.from_bytes(game.read(player_hp, 2), 'little') == hp_before, row.name
                     protected = True
                     break

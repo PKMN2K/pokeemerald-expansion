@@ -2694,7 +2694,9 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_PROTECTED;
                 if (cv->moveEffect == EFFECT_FLING)
                     BattleScriptCall(BattleScript_TargetProtectedConsumeFlingItem);
-                else if (polishedTypedAccuracy)
+                else if (polishedTypedAccuracy
+                      || (cv->moveEffect == EFFECT_HIT_ESCAPE && gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL
+                       && UsesPolishedActionRules(cv->move)))
                 {
                     gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_TARGET_PROTECTING;
                     BattleScriptCall(BattleScript_PolishedAttackFailure);
