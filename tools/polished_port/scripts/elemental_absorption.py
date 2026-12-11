@@ -12,11 +12,14 @@ from ground_matchups import parameters
 from type_ai_cases import matchup
 
 MOVES = {name: (kind, int(power)) for name, _, power, kind, _, _, _, category in accuracy_rolls.ROWS
-         if kind in ('WATER', 'ELECTRIC') and category != 'STATUS'}
+         if kind in ('WATER', 'ELECTRIC', 'FIRE', 'GRASS') and category != 'STATUS'}
 HP_FULL = 'HP is full'
 HEALED = 'regained health'
 FAILED = 'but it failed'
-GROUND_MESSAGES = {**accuracy.GROUND_MESSAGES, 11: HP_FULL, 12: HEALED, 13: FAILED}
+FIRE_POWERED = 'Fire-type moves were powered up'
+ATTACK_ROSE = 'Attack rose'
+GROUND_MESSAGES = {**accuracy.GROUND_MESSAGES, 11: HP_FULL, 12: HEALED, 13: FAILED,
+                   14: FIRE_POWERED, 15: ATTACK_ROSE}
 
 
 def target_hp(t):
@@ -43,7 +46,7 @@ def expected(t):
     checks = []
     kind, power = MOVES[t.move]
     protected = t.setup in ('protect', 'sub_protect')
-    binding_sub = t.move == 'WHIRLPOOL' and t.setup.startswith('sub')
+    binding_sub = t.move in ('WHIRLPOOL', 'FIRE_SPIN') and t.setup.startswith('sub')
     # Protect precedes Substitute; a binding move behind Substitute skips Fly/Dig and accuracy.
     airborne = t.setup in ('flying', 'sub_flying')
     out_of_reach = t.setup == 'underground' or (airborne and t.move != 'THUNDER')
@@ -62,9 +65,11 @@ def expected(t):
     for defense in dict.fromkeys(t.defenses):
         scale = scale * matchup(chart, (defense,), False, False) // 10
     absorbed = bool(scale) and not forced and accuracy.ABSORBERS.get(t.target_ability) == kind and t.actor_ability != 'MOLD_BREAKER'
-    policy = missed and not (forced or binding_sub or absorbed)
+    policy = t.item == 'BLUNDER_POLICY' and missed and not (forced or binding_sub or absorbed)
     hp = initial_hp(t)
     stages = [6, 6] if t.setup == 'capped' else [0, 0]
+    flash_fire = t.setup == 'powered'
+    attack_stage = {'attack_plus_five': 5, 'attack_capped': 6}.get(t.setup, 0)
     damage = []
     variation = []
     if absorbed:
@@ -72,6 +77,12 @@ def expected(t):
         if t.target_ability in ('VOLT_ABSORB', 'WATER_ABSORB', 'DRY_SKIN'):
             messages.append(HP_FULL if hp == target_hp(t) else HEALED)
             hp = min(hp + target_hp(t) // 4, target_hp(t))
+        elif t.target_ability == 'FLASH_FIRE':
+            messages.append(matchups.IMMUNE_MESSAGE if flash_fire else FIRE_POWERED)
+            flash_fire = True
+        elif t.target_ability == 'SAP_SIPPER':
+            messages.append(matchups.IMMUNE_MESSAGE if attack_stage == 6 else ATTACK_ROSE)
+            attack_stage = min(6, attack_stage + 1)
         else:
             index = int(t.target_ability == 'LIGHTNING_ROD')  # Speed, Special Attack
             if stages[index] == 6:
@@ -99,9 +110,25 @@ def expected(t):
             hp -= amount
             messages = [matchups.MESSAGES[scale]] if scale in matchups.MESSAGES else []
     critical = critical_rolls.CORE['rules']['critical_numerators'][int(t.move in critical_rolls.HIGH)]
-    return dict(checks=checks, critical=[[critical, [12], False]], variation=variation, hits=damage, target_hp=hp,
-                target_stages=stages, messages=messages, pp=[9, 9], user_item='NONE' if policy else t.item,
-                target_item=t.target_item, speed=2 if policy else 0)
+    row = dict(checks=checks, critical=[[critical, [12], False]], variation=variation, hits=damage, target_hp=hp,
+               target_stages=stages, messages=messages, pp=[9, 9], user_item='NONE' if policy or t.item == 'POWER_HERB' else t.item,
+               target_item=t.target_item, speed=2 if policy else 0)
+    if kind in ('FIRE', 'GRASS'):
+        row.update(flash_fire=flash_fire, attack_stage=attack_stage)
+    return row
+
+
+def apply_substitute_and_trap(t, row):
+    substitute_hp = 100 if t.setup.startswith('sub') else 0
+    if substitute_hp and row['hits']:
+        damage = sum(row['hits'])
+        substitute_hp = max(0, substitute_hp - damage)
+        row['target_hp'] += damage
+    trapped = t.move in ('WHIRLPOOL', 'FIRE_SPIN') and bool(row['hits'])
+    if trapped:
+        row['target_hp'] -= target_hp(t) // 8
+    row.update(substitute_hp=substitute_hp, trapped=trapped)
+    return row
 
 
 def pack(name, rows, trials, samples):

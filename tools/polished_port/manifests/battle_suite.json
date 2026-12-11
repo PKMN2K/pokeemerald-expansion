@@ -35979,6 +35979,21 @@
       "path": "test/battle/ability/polished_absorption.c"
     },
     {
+      "name": "Polished Flash Fire powers up through Substitute and reports immunity on the second attack",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_absorption.c"
+    },
+    {
+      "name": "Polished Sap Sipper absorbs Solar Beam on release and a missed Power Whip",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_absorption.c"
+    },
+    {
+      "name": "Polished absorption raises the holder's own stat behind Substitute",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_absorption.c"
+    },
+    {
       "name": "Polished contact source Effect Spore byte selection differs from the native percentage roll",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/polished_contact_status.c"

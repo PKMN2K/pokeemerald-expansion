@@ -63,7 +63,7 @@ class Trial(NamedTuple):
 
     @property
     def item(self):
-        return 'POWER_HERB' if self.move == 'DIG' else 'BLUNDER_POLICY'
+        return 'POWER_HERB' if self.move in ('DIG', 'SOLAR_BEAM') else 'BLUNDER_POLICY'
 
     def sequence(self, size):
         return list(self.roll) if size == 100 else [self.evade]

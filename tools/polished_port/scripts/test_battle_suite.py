@@ -11,6 +11,7 @@ import accuracy_rolls
 import protect_rolls
 import survival_rolls
 import damage_rolls
+import fire_grass_absorption
 import ground_accuracy
 import ground_matchups
 import water_absorption
@@ -109,6 +110,37 @@ class BattleSuiteTest(unittest.TestCase):
         changed['groups']['trainer_levitate']['samples']['inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE']['messages'].reverse()
         with self.assertRaises(ValueError):
             ground_matchups.verify(changed, 'a' * 64)
+
+    def test_fire_and_grass_absorption_requires_both_boosts_and_their_limits(self):
+        groups = json.loads(fire_grass_absorption.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        fire_grass_absorption.verify(report, 'a' * 64)
+        for name, group in groups.items():
+            self.assertEqual(group['turns'], 148 if name.startswith('trainer') else 145)
+            samples = group['samples']
+            fresh, powered = samples['EMBER_open_miss'], samples['FLARE_BLITZ_powered_dodge']
+            self.assertEqual((fresh['flash_fire'], fresh['messages'][-1]), (True, 'Fire-type moves were powered up'))
+            self.assertEqual((powered['actor_hp'], powered['messages'][-1]), (75, ground_matchups.IMMUNE_MESSAGE))
+            self.assertEqual((samples['near_cap_hit']['attack_stage'], samples['near_cap_hit']['messages'][-1]),
+                             (6, 'Attack rose'))
+            self.assertEqual(samples['RAZOR_LEAF_attack_capped_hit']['messages'][-1], ground_matchups.IMMUNE_MESSAGE)
+            self.assertEqual(samples['SOLAR_BEAM_open_miss']['user_item'], 'NONE')
+            self.assertEqual(samples['GIGA_DRAIN_open_dodge']['actor_hp'], 75)
+            self.assertEqual(samples['sub_FIRE_SPIN_hit']['substitute_hp'], 100)
+            grass_sub = samples['sub_grass_hit']
+            self.assertEqual((grass_sub['attack_stage'], grass_sub['substitute_hp'], grass_sub['target_hp']), (1, 100, 200))
+            self.assertLess(samples['sub_damage_hit']['substitute_hp'], 100)
+            self.assertTrue(samples['mold_trap_hit']['trapped'])
+            self.assertGreater(samples['mold_drain_hit']['actor_hp'], 75)
+            self.assertLess(samples['mold_recoil_hit']['actor_hp'], 75)
+            if name.startswith('trainer'):
+                self.assertTrue(samples['mold_rampage_hit']['rampage'])
+        for key, field, stale in [('EMBER_open_miss', 'critical', []), ('near_cap_hit', 'attack_stage', 5),
+                                  ('sub_FIRE_SPIN_hit', 'trapped', True), ('sub_grass_hit', 'attack_stage', 0)]:
+            changed = copy.deepcopy(report)
+            changed['groups']['trainer_inverse']['samples'][key][field] = stale
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                fire_grass_absorption.verify(changed, 'a' * 64)
 
     def test_water_absorption_requires_substitute_priority_and_healing_on_both_charts(self):
         groups = json.loads(water_absorption.REFERENCE.read_text())['groups']

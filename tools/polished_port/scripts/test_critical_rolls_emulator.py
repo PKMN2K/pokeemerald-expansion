@@ -13,6 +13,7 @@ import binding_rolls
 import critical_rolls
 import damage_rolls
 import electric_absorption
+import fire_grass_absorption
 import water_absorption
 import ground_accuracy
 import ground_matchups
@@ -24,7 +25,7 @@ from test_johto_demo_emulator import A, Game
 from trainer_pivot_cases import wait_for_action_menu
 from trainer_transform_cases import select_next_move
 
-ABSORPTION_CASES = (electric_absorption, water_absorption)
+ABSORPTION_CASES = (electric_absorption, water_absorption, fire_grass_absorption)
 MATCHUP_CASES = (ground_matchups, ground_accuracy, *ABSORPTION_CASES)
 HIT_CASES = (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy, *ABSORPTION_CASES)
 
@@ -60,7 +61,9 @@ def link(directory, groups, cases=critical_rolls):
                 ground = f'{{TRUE, {int(t.inverse)}, TYPE_{t.defenses[1]}, ITEM_{t.target_item}, {t.dv_bits}, TYPE_{hidden}}}'
             absorption = '{}'
             if cases in ABSORPTION_CASES:
-                absorption = f'{{{cases.initial_hp(t)}, {int(t.setup == "capped")}}}'
+                attack_stage = {'attack_plus_five': 5, 'attack_capped': 6}.get(t.setup, 0)
+                absorption = (f'{{{cases.initial_hp(t)}, {int(t.setup == "capped")}, {int(cases is fire_grass_absorption)}, '
+                              f'{int(t.setup == "powered")}, {attack_stage}}}')
             is_magnitude = isinstance(t, magnitude_rolls.Trial) or (cases in MATCHUP_CASES and t.move == 'MAGNITUDE')
             magnitude = ', '.join(map(str, t.magnitudes)) if is_magnitude else '0'
             if cases in HIT_CASES:
@@ -159,7 +162,11 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                                target_stages=list(game.read(game.sym['gCritTargetStages'], 2)))
                 else:
                     row['hp_lost'] = int.from_bytes(game.read(game.sym['gCritTargetLoss'], 2), 'little')
-                if cases is water_absorption:
+                if cases is fire_grass_absorption:
+                    row.update(flash_fire=bool(number('FlashFire')), attack_stage=number('TargetAttack'),
+                               actor_hp=int.from_bytes(game.read(game.sym['gCritActorHP'], 2), 'little'),
+                               rampage=bool(number('Rampage')))
+                if cases in (water_absorption, fire_grass_absorption):
                     row.update(substitute_hp=(100 if trial.setup.startswith('sub') else 0) - number('SubLoss'),
                                trapped=bool(number('TargetTrapped')))
                 if cases in (ground_accuracy, *ABSORPTION_CASES):
@@ -240,6 +247,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
+    modes.add_argument('--fire-grass-absorption', action='store_true', help='Compare Flash Fire and Sap Sipper turns.')
     modes.add_argument('--water-absorption', action='store_true', help='Compare Water damage, misses and absorption.')
     modes.add_argument('--electric-absorption', action='store_true', help='Compare Electric damage, misses and absorption.')
     modes.add_argument('--ground-accuracy', action='store_true', help='Compare Ground and Hidden Power accuracy, immunities and Blunder Policy.')
@@ -250,6 +258,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     cases = next(module for enabled, module in (
         (args.electric_absorption, electric_absorption), (args.water_absorption, water_absorption),
-        (args.ground_accuracy, ground_accuracy), (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
+        (args.fire_grass_absorption, fire_grass_absorption), (args.ground_accuracy, ground_accuracy), (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
         (args.accuracy_rolls, accuracy_rolls), (args.damage_rolls, damage_rolls), (True, critical_rolls)) if enabled)
     run(args.driver.resolve(), args.output.resolve(), cases)

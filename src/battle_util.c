@@ -85,7 +85,7 @@ static void ResetParadoxTerrainStat(enum BattlerId battler);
 static bool32 CanBattlerFormChange(enum BattlerId battler, enum FormChanges method);
 const u8 *AbsorbedByDrainHpAbility(enum BattlerId battlerDef, bool32 source);
 const u8 *AbsorbedByStatIncreaseAbility(struct DamageContext *ctx, enum Stat statId, u32 statAmount, bool32 source);
-const u8 *AbsorbedByFlashFire(struct DamageContext *ctx);
+const u8 *AbsorbedByFlashFire(struct DamageContext *ctx, bool32 source);
 static bool32 IsCriticalHit(struct DamageContext *ctx);
 
 ARM_FUNC NOINLINE static uq4_12_t PercentToUQ4_12(u32 percent);
@@ -2645,7 +2645,7 @@ bool32 CanAbilityAbsorbMove(struct DamageContext *ctx)
         break;
     case ABILITY_FLASH_FIRE:
         if (ctx->moveType == TYPE_FIRE && (source || GetConfig(B_FLASH_FIRE_FROZEN) >= GEN_5 || !(gBattleMons[ctx->battlerDef].status1 & STATUS1_FREEZE)))
-            battleScript = AbsorbedByFlashFire(ctx);
+            battleScript = AbsorbedByFlashFire(ctx, source);
         break;
     case ABILITY_SOUNDPROOF:
         if (IsSoundMove(ctx->move)
@@ -2708,24 +2708,25 @@ const u8 *AbsorbedByStatIncreaseAbility(struct DamageContext *ctx, enum Stat sta
     {
         if (ctx->runScript)
             SetStatChange(ctx->battlerDef, statId, statAmount);
-        return BattleScript_MoveStatDrain;
+        return source ? BattleScript_PolishedMoveStatDrain : BattleScript_MoveStatDrain;
     }
 }
 
-const u8 *AbsorbedByFlashFire(struct DamageContext *ctx)
+const u8 *AbsorbedByFlashFire(struct DamageContext *ctx, bool32 source)
 {
-    if (!gBattleMons[ctx->battlerDef].volatiles.flashFireBoosted)
+    if (gBattleMons[ctx->battlerDef].volatiles.flashFireBoosted)
     {
-        gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_FLASH_FIRE_BOOST;
+        if (source)
+            return BattleScript_PolishedAbilityImmunity;
         if (ctx->runScript)
-            gBattleMons[ctx->battlerDef].volatiles.flashFireBoosted = TRUE;
-        return BattleScript_FlashFireBoost;
+            gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_FLASH_FIRE_NO_BOOST;
     }
-    else
+    else if (ctx->runScript)
     {
-        gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_FLASH_FIRE_NO_BOOST;
-        return BattleScript_FlashFireBoost;
+        gBattleMons[ctx->battlerDef].volatiles.flashFireBoosted = TRUE;
+        gBattleCommunication[MULTISTRING_CHOOSER] = source ? B_MSG_POLISHED_FLASH_FIRE_BOOST : B_MSG_FLASH_FIRE_BOOST;
     }
+    return BattleScript_FlashFireBoost;
 }
 
 static u32 GetFirstBattlerOnSide(enum BattleSide side)

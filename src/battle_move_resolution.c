@@ -2584,8 +2584,8 @@ static bool32 UsesPolishedFixedTypeAccuracy(enum Move move)
         return FALSE;
 
     enum Type type = GetMoveType(move);
-    return (type == TYPE_ELECTRIC || type == TYPE_WATER) && GetBattleMoveType(move) == type && !IsBattleMoveStatus(move)
-        && UsesPolishedActionRules(move);
+    return (type == TYPE_ELECTRIC || type == TYPE_WATER || type == TYPE_FIRE || type == TYPE_GRASS)
+        && GetBattleMoveType(move) == type && !IsBattleMoveStatus(move) && UsesPolishedActionRules(move);
 }
 
 static enum CancelerResult TargetBlockedMove(struct BattleCalcValues *cv, struct DamageContext *ctx, bool32 rollCritical)
@@ -2636,9 +2636,10 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
              && IsSubstituteProtected(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->move))
             {
                 gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_SUBSTITUTE;
-                // Whirlpool's generic Substitute failure can still be replaced by Water absorption.
-                if (polishedTypedAccuracy && ctx.moveType == TYPE_WATER
-                 && (ctx.abilities[cv->battlerDef] == ABILITY_WATER_ABSORB || ctx.abilities[cv->battlerDef] == ABILITY_DRY_SKIN)
+                // Whirlpool and Fire Spin can still activate the matching ability behind Substitute.
+                enum Ability ability = ctx.abilities[cv->battlerDef];
+                if (polishedTypedAccuracy
+                 && (ability == ABILITY_WATER_ABSORB || ability == ABILITY_DRY_SKIN || ability == ABILITY_FLASH_FIRE)
                  && CanAbilityAbsorbMove(&ctx))
                     return TargetBlockedMove(cv, &ctx, TRUE);
 

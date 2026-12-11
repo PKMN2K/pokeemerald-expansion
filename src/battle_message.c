@@ -223,6 +223,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_POLISHED_PLAYER_EVADED]               = COMPOUND_STRING("{B_DEF_NAME_WITH_PREFIX} avoided the move\pin time with {B_PLAYER_NAME}'s shout!"),
     [STRINGID_POLISHED_TRAINER_EVADED]              = COMPOUND_STRING("{B_DEF_NAME_WITH_PREFIX} avoided the move\pin time with {B_TRAINER1_NAME}'s shout!"),
     [STRINGID_POLISHED_TARGET_PROTECTING]           = COMPOUND_STRING("{B_DEF_NAME_WITH_PREFIX} is\nprotecting itself!"),
+    [STRINGID_POLISHED_FIRE_POWERED_UP]             = COMPOUND_STRING("{B_SCR_NAME_WITH_PREFIX}'s Fire-type moves were powered up!"),
     [STRINGID_POLISHED_DOESNT_AFFECT]               = COMPOUND_STRING("It doesn't affect {B_DEF_NAME_WITH_PREFIX2}!"),
     [STRINGID_ITDOESNTAFFECTSCR]                    = COMPOUND_STRING("It doesn't affect {B_SCR_NAME_WITH_PREFIX2}…"),
     [STRINGID_BATTLERFAINTED]                       = COMPOUND_STRING("{B_SCR_NAME_WITH_PREFIX} fainted!\p"),
@@ -1403,7 +1404,8 @@ const u16 gItemSwapStringIds[] =
 const u16 gFlashFireStringIds[] =
 {
     [B_MSG_FLASH_FIRE_BOOST]    = STRINGID_PKMNRAISEDFIREPOWERWITH,
-    [B_MSG_FLASH_FIRE_NO_BOOST] = STRINGID_PKMNSXMADEITINEFFECTIVE
+    [B_MSG_FLASH_FIRE_NO_BOOST] = STRINGID_PKMNSXMADEITINEFFECTIVE,
+    [B_MSG_POLISHED_FLASH_FIRE_BOOST] = STRINGID_POLISHED_FIRE_POWERED_UP,
 };
 
 const u16 gCaughtMonStringIds[] =

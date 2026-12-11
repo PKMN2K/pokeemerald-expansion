@@ -16,11 +16,19 @@ SINGLE_BATTLE_TEST("Flash Fire boosts fire type moves by 50% but no subsequent i
         ANIMATION(ANIM_TYPE_MOVE, MOVE_EMBER, player);
         HP_BAR(opponent, captureDamage: &damage[0]);
         ABILITY_POPUP(player, ABILITY_FLASH_FIRE);
-        MESSAGE("The power of Heatran's Fire-type moves rose!");
+        if (B_POLISHED_MOVE_BALANCE) {
+            MESSAGE("Heatran's Fire-type moves were powered up!");
+        } else {
+            MESSAGE("The power of Heatran's Fire-type moves rose!");
+        }
         ANIMATION(ANIM_TYPE_MOVE, MOVE_EMBER, player);
         HP_BAR(opponent, captureDamage: &damage[1]);
         ABILITY_POPUP(player, ABILITY_FLASH_FIRE);
-        MESSAGE("Heatran made it ineffective!");
+        if (B_POLISHED_MOVE_BALANCE) {
+            MESSAGE("It doesn't affect Heatran!");
+        } else {
+            MESSAGE("Heatran made it ineffective!");
+        }
         ANIMATION(ANIM_TYPE_MOVE, MOVE_EMBER, player);
         HP_BAR(opponent, captureDamage: &damage[2]);
     } THEN {

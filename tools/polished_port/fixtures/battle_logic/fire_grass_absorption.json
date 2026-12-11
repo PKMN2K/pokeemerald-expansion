@@ -1,0 +1,2421 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_ordinary": {
+      "turns": 145,
+      "inputs_sha256": "388b484e42945fe834251182caa729673b5dc80b18f016b461c6e940c5f359ea",
+      "sha256": "8c64ac8b101729e2cfa4ebcbd8c053c22b3b99f4aa5ecf45831aa35c38d3c648",
+      "samples": {
+        "FLARE_BLITZ_powered_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "EMBER_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "RAZOR_LEAF_attack_capped_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                70
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "SOLAR_BEAM_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "GIGA_DRAIN_open_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "near_cap_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_grass_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            30
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 70,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              30,
+              [
+                15
+              ],
+              30
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            64
+          ],
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 377,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              64,
+              [
+                15
+              ],
+              64
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_drain_hit": {
+          "hits": [
+            116
+          ],
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 387,
+          "target_stages": [0, 0],
+          "actor_hp": 133,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              116,
+              [
+                15
+              ],
+              116
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_recoil_hit": {
+          "hits": [
+            22
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 481,
+          "target_stages": [0, 0],
+          "actor_hp": 68,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              22,
+              [
+                15
+              ],
+              22
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "player_inverse": {
+      "turns": 145,
+      "inputs_sha256": "6818809ca781c90f5d596425c92b062b941854db2ebf72a210368c86549c20de",
+      "sha256": "c9caea590a0568458ea6ae994267fd11548af1d80307b356a9c3ca7ac28ccfdb",
+      "samples": {
+        "FLARE_BLITZ_powered_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "EMBER_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "RAZOR_LEAF_attack_capped_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                70
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "SOLAR_BEAM_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "GIGA_DRAIN_open_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "near_cap_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_grass_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            30
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 70,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              30,
+              [
+                15
+              ],
+              30
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            4
+          ],
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 437,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              4,
+              [
+                15
+              ],
+              4
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_drain_hit": {
+          "hits": [
+            7
+          ],
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 496,
+          "target_stages": [0, 0],
+          "actor_hp": 78,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_recoil_hit": {
+          "hits": [
+            90
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 413,
+          "target_stages": [0, 0],
+          "actor_hp": 45,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              90,
+              [
+                15
+              ],
+              90
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_ordinary": {
+      "turns": 148,
+      "inputs_sha256": "92d90e098a2fe457f76c209c70902d642a92afbfccae199380eecfd51f19f163",
+      "sha256": "887fc0a70f2c34f688f228bbeee21aa76859811d031738f2f590ad003e2eb4db",
+      "samples": {
+        "FLARE_BLITZ_powered_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "EMBER_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "RAZOR_LEAF_attack_capped_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                70
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "SOLAR_BEAM_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "GIGA_DRAIN_open_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "near_cap_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_grass_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            30
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 70,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              30,
+              [
+                15
+              ],
+              30
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            64
+          ],
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 377,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              64,
+              [
+                15
+              ],
+              64
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_drain_hit": {
+          "hits": [
+            116
+          ],
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 387,
+          "target_stages": [0, 0],
+          "actor_hp": 133,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              116,
+              [
+                15
+              ],
+              116
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_recoil_hit": {
+          "hits": [
+            22
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 481,
+          "target_stages": [0, 0],
+          "actor_hp": 68,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              22,
+              [
+                15
+              ],
+              22
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_rampage_hit": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 458,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": true,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_inverse": {
+      "turns": 148,
+      "inputs_sha256": "3ab5349cd6b3c332253778a0cfbd57043f4c85d577433a7bcae5997912e1fbe9",
+      "sha256": "30141cbb71505af72cf03d3d5e5b04a652c2bedec2e47c6f992922a06a3dbe73",
+      "samples": {
+        "FLARE_BLITZ_powered_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "EMBER_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "RAZOR_LEAF_attack_capped_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                70
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "SOLAR_BEAM_open_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "GIGA_DRAIN_open_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "near_cap_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 6,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Fire-type moves were powered up"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": true,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_FIRE_SPIN_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_grass_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "Attack rose"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 1,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            30
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 70,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              30,
+              [
+                15
+              ],
+              30
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            4
+          ],
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 437,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              4,
+              [
+                15
+              ],
+              4
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_drain_hit": {
+          "hits": [
+            7
+          ],
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 496,
+          "target_stages": [0, 0],
+          "actor_hp": 78,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_recoil_hit": {
+          "hits": [
+            90
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 413,
+          "target_stages": [0, 0],
+          "actor_hp": 45,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": false,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              90,
+              [
+                15
+              ],
+              90
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_rampage_hit": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 458,
+          "target_stages": [0, 0],
+          "actor_hp": 75,
+          "attack_stage": 0,
+          "flash_fire": false,
+          "rampage": true,
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    }
+  }
+}

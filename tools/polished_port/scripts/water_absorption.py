@@ -42,17 +42,7 @@ def groups():
 
 
 def expected(t):
-    row = shared.expected(t)
-    substitute_hp = 100 if t.setup.startswith('sub') else 0
-    if substitute_hp and row['hits']:
-        damage = sum(row['hits'])
-        substitute_hp -= damage
-        row['target_hp'] += damage
-    trapped = t.move == 'WHIRLPOOL' and bool(row['hits'])
-    if trapped:
-        row['target_hp'] -= target_hp(t) // 8
-    row.update(substitute_hp=substitute_hp, trapped=trapped)
-    return row
+    return shared.apply_substitute_and_trap(t, shared.expected(t))
 
 
 def pack(name, rows):

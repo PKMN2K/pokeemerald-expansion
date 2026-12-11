@@ -5146,6 +5146,13 @@ BattleScript_MoveStatDrain::
 	trybattlerstatchange BS_SCRIPTING, STAT_CHANGE_NO_FLAGS
 	return
 
+BattleScript_PolishedMoveStatDrain::
+	pause B_WAIT_TIME_SHORT
+	call BattleScript_AbilityPopUp
+	@ StatUpAbility raises the holder's own stat even behind Substitute.
+	trybattlerstatchange BS_SCRIPTING, STAT_CHANGE_CERTAIN
+	return
+
 BattleScript_PolishedAbsorptionFullHp::
 	pause B_WAIT_TIME_SHORT
 	call BattleScript_AbilityPopUp

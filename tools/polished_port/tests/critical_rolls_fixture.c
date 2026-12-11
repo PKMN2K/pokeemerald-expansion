@@ -3,6 +3,7 @@
 #include "battle_controllers.h"
 #include "battle_interface.h"
 #include "battle_main.h"
+#include "battle_message.h"
 #include "battle_move_resolution.h"
 #include "battle_setup.h"
 #include "battle_util.h"
@@ -51,7 +52,8 @@ struct GroundMatchup
 struct AbsorptionTrial
 {
     u16 initialHP;
-    bool8 capped;
+    bool8 capped, fireGrass, powered;
+    u8 attackStage;
 };
 
 struct CriticalTrial
@@ -87,6 +89,8 @@ EWRAM_DATA volatile u8 gCritRolls = 0, gCritVariation[5][9] = {};
 EWRAM_DATA volatile u16 gCritDamage[5] = {};
 EWRAM_DATA volatile u16 gCritTargetLoss = 0, gCritTargetHP = 0;
 EWRAM_DATA volatile u8 gCritTargetStages[2] = {};
+EWRAM_DATA volatile u16 gCritActorHP = 0;
+EWRAM_DATA volatile u8 gCritFlashFire = 0, gCritTargetAttack = 0, gCritRampage = 0;
 EWRAM_DATA volatile u8 gCritSubLoss = 0, gCritTargetTrapped = 0;
 
 EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
@@ -364,6 +368,11 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
                 mon->hp = sTrial->absorption.initialHP;
                 mon->statStages[STAT_SPEED] = mon->statStages[STAT_SPATK] = sTrial->absorption.capped ? MAX_STAT_STAGE : DEFAULT_STAT_STAGE;
             }
+            if (sTrial->absorption.fireGrass)
+            {
+                mon->volatiles.flashFireBoosted = sTrial->absorption.powered;
+                mon->statStages[STAT_ATK] = DEFAULT_STAT_STAGE + sTrial->absorption.attackStage;
+            }
             sTargetHP = mon->hp;
             gBattleMons[sActor].statStages[STAT_ACC] = sTrial->accuracy ? DEFAULT_STAT_STAGE : MAX_STAT_STAGE;
             if (sTrial->hit.enabled)
@@ -411,7 +420,8 @@ static void RecordGroundMessage(u8 message)
 // Other Ground message codes are the type multipliers in sixteenths.
 enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE, GROUND_MSG_MISS,
        GROUND_MSG_POLICY = 5, GROUND_MSG_PLAYER_EVADED, GROUND_MSG_TRAINER_EVADED,
-       GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED, ABSORPTION_MSG_FULL_HP, ABSORPTION_MSG_HEALED, ABSORPTION_MSG_FAILED };
+       GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED, ABSORPTION_MSG_FULL_HP, ABSORPTION_MSG_HEALED, ABSORPTION_MSG_FAILED,
+       ABSORPTION_MSG_FIRE_POWERED, ABSORPTION_MSG_ATTACK_ROSE };
 
 static void RecordHiddenPowerType(const struct DamageContext *ctx)
 {
@@ -474,6 +484,23 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
     {
         switch (stringId)
         {
+        case STRINGID_POLISHED_FIRE_POWERED_UP:
+            if (sTrial->absorption.fireGrass)
+            {
+                if (gBattleScripting.battler != GetOppositeBattler(sActor))
+                    gCritErrors++;
+                RecordGroundMessage(ABSORPTION_MSG_FIRE_POWERED);
+            }
+            break;
+        case STRINGID_STATROSE:
+            if (sTrial->absorption.fireGrass && sTrial->targetAbility == ABILITY_SAP_SIPPER
+             && sSeen && gBattleScripting.battler == GetOppositeBattler(sActor))
+            {
+                if (gBattleTextBuff1[1] != B_BUFF_STAT || gBattleTextBuff1[2] != STAT_ATK)
+                    gCritErrors++;
+                RecordGroundMessage(ABSORPTION_MSG_ATTACK_ROSE);
+            }
+            break;
         case STRINGID_BUTITFAILED:
             if (sTrial->absorption.initialHP && sSeen && gBattlerAttacker == sActor)
                 RecordGroundMessage(ABSORPTION_MSG_FAILED);
@@ -579,6 +606,10 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             gCritTargetHP = target->hp;
             gCritTargetStages[0] = target->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
             gCritTargetStages[1] = target->statStages[STAT_SPATK] - DEFAULT_STAT_STAGE;
+            gCritActorHP = actor->hp;
+            gCritTargetAttack = target->statStages[STAT_ATK] - DEFAULT_STAT_STAGE;
+            gCritFlashFire = target->volatiles.flashFireBoosted;
+            gCritRampage = actor->volatiles.rampageTurns != 0;
             gCritTargetTrapped = target->volatiles.wrapped;
             gCritSubLoss = sTrial->subHP - (target->volatiles.substitute ? target->volatiles.substituteHP : 0);
             if (sTrial->binding.enabled)

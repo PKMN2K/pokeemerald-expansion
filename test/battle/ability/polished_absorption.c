@@ -275,3 +275,82 @@ SINGLE_BATTLE_TEST("Polished Water absorption heals through Substitute on Whirlp
         EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE);
     }
 }
+
+SINGLE_BATTLE_TEST("Polished Flash Fire powers up through Substitute and reports immunity on the second attack")
+{
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_VULPIX) { Ability(ABILITY_FLASH_FIRE); Speed(50); HP(120); MaxHP(160); }
+        OPPONENT(SPECIES_RAPIDASH) { Speed(100); Item(ITEM_BLUNDER_POLICY); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SPLASH); MOVE(player, MOVE_SUBSTITUTE); }
+        TURN { MOVE(opponent, MOVE_FIRE_SPIN); MOVE(player, MOVE_SPLASH); }
+        TURN { MOVE(opponent, MOVE_FIRE_BLAST, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(player, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("The opposing Rapidash used Fire Spin!");
+        ABILITY_POPUP(player, ABILITY_FLASH_FIRE);
+        MESSAGE("Vulpix's Fire-type moves were powered up!");
+        MESSAGE("The opposing Rapidash used Fire Blast!");
+        ABILITY_POPUP(player, ABILITY_FLASH_FIRE);
+        MESSAGE("It doesn't affect Vulpix!");
+    } THEN {
+        EXPECT_EQ(player->hp, 80);
+        EXPECT_EQ((u32)player->volatiles.flashFireBoosted, TRUE);
+        EXPECT_EQ((u32)player->volatiles.substituteHP, 40);
+        EXPECT_EQ((u32)player->volatiles.wrapped, FALSE);
+        EXPECT_EQ(opponent->item, ITEM_BLUNDER_POLICY);
+        EXPECT_EQ(opponent->statStages[STAT_SPEED], DEFAULT_STAT_STAGE);
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Sap Sipper absorbs Solar Beam on release and a missed Power Whip")
+{
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_TANGELA) { Speed(100); Item(ITEM_BLUNDER_POLICY); }
+        OPPONENT(SPECIES_MARILL) { Ability(ABILITY_SAP_SIPPER); Speed(50); HP(100); MaxHP(100); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SOLAR_BEAM); MOVE(opponent, MOVE_SPLASH); }
+        TURN { SKIP_TURN(player); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_POWER_WHIP, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("Tangela used Solar Beam!");
+        NOT ABILITY_POPUP(opponent, ABILITY_SAP_SIPPER);
+        MESSAGE("The opposing Marill used Splash!");
+        MESSAGE("Tangela used Solar Beam!");
+        ABILITY_POPUP(opponent, ABILITY_SAP_SIPPER);
+        MESSAGE("The opposing Marill's Attack rose!");
+        MESSAGE("Tangela used Power Whip!");
+        ABILITY_POPUP(opponent, ABILITY_SAP_SIPPER);
+        MESSAGE("The opposing Marill's Attack rose!");
+    } THEN {
+        EXPECT_EQ(opponent->hp, 100);
+        EXPECT_EQ(opponent->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 2);
+        EXPECT_EQ(player->item, ITEM_BLUNDER_POLICY);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE);
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished absorption raises the holder's own stat behind Substitute")
+{
+    enum Ability ability;
+    enum Move move;
+    enum Stat stat;
+    PARAMETRIZE { ability = ABILITY_SAP_SIPPER; move = MOVE_SEED_BOMB; stat = STAT_ATK; }
+    PARAMETRIZE { ability = ABILITY_LIGHTNING_ROD; move = MOVE_THUNDERBOLT; stat = STAT_SPATK; }
+    PARAMETRIZE { ability = ABILITY_MOTOR_DRIVE; move = MOVE_THUNDERBOLT; stat = STAT_SPEED; }
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_WOBBUFFET) { Ability(ability); HP(160); MaxHP(160); Speed(50); }
+        OPPONENT(SPECIES_WOBBUFFET) { Ability(ABILITY_NONE); Speed(100); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_SPLASH); MOVE(player, MOVE_SUBSTITUTE); }
+        TURN { MOVE(opponent, move); MOVE(player, MOVE_SPLASH); }
+    } SCENE {
+        ABILITY_POPUP(player, ability);
+    } THEN {
+        EXPECT_EQ(player->hp, 120);
+        EXPECT_EQ((u32)player->volatiles.substituteHP, 40);
+        EXPECT_EQ(player->statStages[stat], DEFAULT_STAT_STAGE + 1);
+    }
+}
