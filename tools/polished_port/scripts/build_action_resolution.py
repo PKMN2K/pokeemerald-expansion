@@ -1525,6 +1525,9 @@ def build():
     entry += [f'    [{m["target_move"]}] = {powers[m["source_move"]]},' for m in moves]
     entry += ['};', 'static const bool8 sPolishedEntryMoves[MOVES_COUNT] = {']
     entry += [f'    [{m["target_move"]}] = TRUE,' for m in moves]
+    entry += ['};', 'static const bool8 sPolishedBulletMoves[MOVES_COUNT] = {']
+    targets = {m['source_move']: m['target_move'] for m in moves}
+    entry += [f'    [{targets[move]}] = TRUE,' for move in source.bullet_moves()]
     entry += ['};', '/* 0: absent, 1: before post-faint effects, 2: after hit effects. */',
         'static const u8 sPolishedWeaknessPolicyPhases[MOVES_COUNT] = {']
     entry += [f'    [{move}] = {phase},' for move, phase in policy_phases.items() if phase]

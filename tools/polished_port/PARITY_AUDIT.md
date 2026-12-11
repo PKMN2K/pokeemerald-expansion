@@ -1942,6 +1942,10 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Bulletproof and projectile moves
+
+At `905d4457`, Aura Sphere activated Bulletproof without consuming the cartridge’s critical roll and used Expansion’s immunity text. Protect and the out-of-reach turns of Fly and Dig also returned before checking Bulletproof. The Johto replay now tests all ten source projectiles, including the different Blunder Policy outcomes when an ordinary type immunity becomes a weakness on the inverse chart. [Bulletproof evidence](BATTLE_PARITY_PLAN.md#bulletproof-and-projectile-moves)
+
 ## Fire and Grass attack accuracy and absorption
 
 At `950166ec`, Fire Punch activated Flash Fire before either the accuracy or the critical roll and used Expansion’s activation text. The release spends both draws, announces the first power boost and shows the immunity message if the defender is already powered up. The GBA also treated a holder’s own Substitute as blocking Sap Sipper’s Attack increase. The source grants the boost and preserves the substitute’s HP. The replay covers the Attack cap, Fire Spin behind Substitute and the move effects that return when Mold Breaker bypasses the ability. [Fire and Grass battle evidence](BATTLE_PARITY_PLAN.md#fire-and-grass-attack-absorption)

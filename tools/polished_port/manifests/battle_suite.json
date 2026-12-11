@@ -35904,6 +35904,26 @@
   ],
   "regression_tests": [
     {
+      "name": "Polished Bulletproof overrides Protect and a missed Focus Blast against Mold Breaker",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/bulletproof.c"
+    },
+    {
+      "name": "Polished Bulletproof blocks Gyro Ball during Fly or Dig and permits Bullet Punch after landing",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/bulletproof.c"
+    },
+    {
+      "name": "Polished Bulletproof follows Ghost immunity and Scrappy on a missed projectile",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/bulletproof.c"
+    },
+    {
+      "name": "Polished Bulletproof keeps native Protect priority for Expansion-only Electro Ball",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/bulletproof.c"
+    },
+    {
       "name": "Polished Ground attacks check Flying before Levitate acquired through Skill Swap",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/levitate.c"

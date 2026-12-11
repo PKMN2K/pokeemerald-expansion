@@ -513,6 +513,18 @@ static const bool8 sPolishedEntryMoves[MOVES_COUNT] = {
     [MOVE_DISARMING_VOICE] = TRUE,
     [MOVE_STRUGGLE] = TRUE,
 };
+static const bool8 sPolishedBulletMoves[MOVES_COUNT] = {
+    [MOVE_AURA_SPHERE] = TRUE,
+    [MOVE_ENERGY_BALL] = TRUE,
+    [MOVE_FOCUS_BLAST] = TRUE,
+    [MOVE_GYRO_BALL] = TRUE,
+    [MOVE_OCTAZOOKA] = TRUE,
+    [MOVE_ROCK_BLAST] = TRUE,
+    [MOVE_SEED_BOMB] = TRUE,
+    [MOVE_SHADOW_BALL] = TRUE,
+    [MOVE_SLUDGE_BOMB] = TRUE,
+    [MOVE_ZAP_CANNON] = TRUE,
+};
 /* 0: absent, 1: before post-faint effects, 2: after hit effects. */
 static const u8 sPolishedWeaknessPolicyPhases[MOVES_COUNT] = {
     [MOVE_ACROBATICS] = 1,

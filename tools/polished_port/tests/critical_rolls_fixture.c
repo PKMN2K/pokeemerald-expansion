@@ -578,6 +578,8 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
         if (!sSeen)
         {
             actor->ability = sTrial->actorAbility;
+            // This probe installs the ability after the switch-in script normally activates Gas.
+            actor->volatiles.neutralizingGas = actor->ability == ABILITY_NEUTRALIZING_GAS;
             actor->item = sTrial->item;
             target->ability = sTrial->targetAbility;
             target->item = sTrial->ground.enabled ? sTrial->ground.targetItem : sTrial->binding.targetItem;

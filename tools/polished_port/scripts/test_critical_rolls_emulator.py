@@ -14,6 +14,7 @@ import critical_rolls
 import damage_rolls
 import electric_absorption
 import fire_grass_absorption
+import bulletproof_turns
 import water_absorption
 import ground_accuracy
 import ground_matchups
@@ -25,7 +26,7 @@ from test_johto_demo_emulator import A, Game
 from trainer_pivot_cases import wait_for_action_menu
 from trainer_transform_cases import select_next_move
 
-ABSORPTION_CASES = (electric_absorption, water_absorption, fire_grass_absorption)
+ABSORPTION_CASES = (electric_absorption, water_absorption, fire_grass_absorption, bulletproof_turns)
 MATCHUP_CASES = (ground_matchups, ground_accuracy, *ABSORPTION_CASES)
 HIT_CASES = (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy, *ABSORPTION_CASES)
 
@@ -166,7 +167,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                     row.update(flash_fire=bool(number('FlashFire')), attack_stage=number('TargetAttack'),
                                actor_hp=int.from_bytes(game.read(game.sym['gCritActorHP'], 2), 'little'),
                                rampage=bool(number('Rampage')))
-                if cases in (water_absorption, fire_grass_absorption):
+                if cases in (water_absorption, fire_grass_absorption, bulletproof_turns):
                     row.update(substitute_hp=(100 if trial.setup.startswith('sub') else 0) - number('SubLoss'),
                                trapped=bool(number('TargetTrapped')))
                 if cases in (ground_accuracy, *ABSORPTION_CASES):
@@ -247,6 +248,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
+    modes.add_argument('--bulletproof', action='store_true', help='Compare projectile immunity with the release.')
     modes.add_argument('--fire-grass-absorption', action='store_true', help='Compare Flash Fire and Sap Sipper turns.')
     modes.add_argument('--water-absorption', action='store_true', help='Compare Water damage, misses and absorption.')
     modes.add_argument('--electric-absorption', action='store_true', help='Compare Electric damage, misses and absorption.')
@@ -257,7 +259,7 @@ if __name__ == '__main__':
     modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
     args = parser.parse_args()
     cases = next(module for enabled, module in (
-        (args.electric_absorption, electric_absorption), (args.water_absorption, water_absorption),
+        (args.bulletproof, bulletproof_turns), (args.electric_absorption, electric_absorption), (args.water_absorption, water_absorption),
         (args.fire_grass_absorption, fire_grass_absorption), (args.ground_accuracy, ground_accuracy), (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
         (args.accuracy_rolls, accuracy_rolls), (args.damage_rolls, damage_rolls), (True, critical_rolls)) if enabled)
     run(args.driver.resolve(), args.output.resolve(), cases)

@@ -39,6 +39,7 @@ import electric_absorption
 import elemental_absorption
 import water_absorption
 import fire_grass_absorption
+import bulletproof_turns
 import ground_accuracy
 import ground_matchups
 import magnitude_rolls
@@ -59,8 +60,8 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
            flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
-           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False, ground_checks=False, electric=False, water=False, fire_grass=False):
-    absorption = electric or water or fire_grass
+           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False, ground_checks=False, electric=False, water=False, fire_grass=False, bulletproof=False):
+    absorption = electric or water or fire_grass or bulletproof
     ground_checks = ground_checks or absorption
     ground = ground or ground_checks
     damage_variation = damage_variation or magnitude or binding or ground
@@ -1115,7 +1116,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
     def strike_record():
         cases = next(module for enabled, module in (
-            (electric, electric_absorption), (water, water_absorption), (fire_grass, fire_grass_absorption),
+            (electric, electric_absorption), (water, water_absorption), (fire_grass, fire_grass_absorption), (bulletproof, bulletproof_turns),
             (ground_checks, ground_accuracy), (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
             (damage_variation, damage_rolls), (True, critical_rolls)) if enabled)
         items['BLUNDER_POLICY'] = items['BLUNDRPOLICY']
@@ -1137,6 +1138,10 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             ground_text[labels['ButItFailedText'][1]] = elemental_absorption.FAILED
         if fire_grass:
             ground_text[labels['FirePoweredUpText'][1]] = elemental_absorption.FIRE_POWERED
+        if bulletproof:
+            bank, addr = labels['BulletMoves']
+            assert list(mem[bank, addr:addr + len(bulletproof_turns.MOVES) + 1]) == [
+                *(critical_rolls.MOVES[name]['source_id'] for name in bulletproof_turns.MOVES), 255]
         if magnitude or ground:
             bank, addr = labels['MagnitudePower']
             assert list(mem[bank, addr:addr + 21]) == [v for row in magnitude_rolls.TABLE for v in row]
@@ -1283,7 +1288,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             if binding and trial.prior:
                 put(other + 'WrapCount', trial.prior)
                 put(other + 'TrappingMove', moves[trial.prior_move])
-            if trial.setup == 'substitute' or ((water or fire_grass) and trial.setup.startswith('sub')) or (binding and trial.sub_hp):
+            if trial.setup == 'substitute' or ((water or fire_grass or bulletproof) and trial.setup.startswith('sub')) or (binding and trial.sub_hp):
                 put(other + 'SubStatus4', read(other + 'SubStatus4')[0] | 0x10)
                 put(other + 'SubstituteHP', 0, trial.sub_hp if binding else 100)
 
@@ -1317,11 +1322,12 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             if emu.register_file.B == abilities.index('LEVITATE'):
                 assert read('hBattleTurn') == [int(not trial.trainer)]
                 ground_messages.append('Levitate')
-            elif ground_checks and trial.target_ability in ground_accuracy.ABSORBERS and emu.register_file.B == abilities.index(trial.target_ability):
+            elif ground_checks and (trial.target_ability in ground_accuracy.ABSORBERS
+                                    or (bulletproof and trial.target_ability == 'BULLETPROOF')) and emu.register_file.B == abilities.index(trial.target_ability):
                 assert read('hBattleTurn') == [int(not trial.trainer)]
                 if absorption:
                     assert len(draws) == 1 and not variation
-                ground_messages.append(ground_accuracy.ABSORBED)
+                ground_messages.append('Bulletproof' if bulletproof else ground_accuracy.ABSORBED)
 
         result = {}
         type_names = {value: name for name, value in types.items()}
@@ -1409,7 +1415,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                             row.update(actor_hp=word(active + 'HP'), attack_stage=read(other + 'AtkLevel')[0] - 7,
                                        flash_fire=bool(read(other + 'SubStatus1')[0] & 0x40),
                                        rampage=bool(read(side + 'SubStatus3')[0] & 2))
-                        if water or fire_grass:
+                        if water or fire_grass or bulletproof:
                             row['substitute_hp'] = word(other + 'SubstituteHP') if read(other + 'SubStatus4')[0] & 0x10 else 0
                             row['trapped'] = bool(read(other + 'WrapCount')[0])
                         if ground_checks:
@@ -2868,6 +2874,7 @@ if __name__ == '__main__':
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--binding-rolls', action='store_true', help='Record Wrap, Fire Spin and Whirlpool turns.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
+    modes.add_argument('--bulletproof', action='store_true', help='Record all ten projectile moves against Bulletproof.')
     modes.add_argument('--fire-grass-absorption', action='store_true', help='Record Flash Fire and Sap Sipper turns.')
     modes.add_argument('--water-absorption', action='store_true', help='Record Water damage, misses and absorption.')
     modes.add_argument('--electric-absorption', action='store_true', help='Record Electric damage, misses and absorption.')
@@ -2919,6 +2926,8 @@ if __name__ == '__main__':
         reference = protect_rolls.REFERENCE
     if args.accuracy_rolls:
         reference = accuracy_rolls.REFERENCE
+    if args.bulletproof:
+        reference = bulletproof_turns.REFERENCE
     if args.fire_grass_absorption:
         reference = fire_grass_absorption.REFERENCE
     if args.water_absorption:
@@ -2972,7 +2981,7 @@ if __name__ == '__main__':
                       hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls,
                       recovery=args.recovery_rolls, stat_selection=args.stat_rolls, forewarn=args.forewarn_rolls,
                       anticipation=args.anticipation, ground=args.ground_matchups, ground_checks=args.ground_accuracy,
-                      electric=args.electric_absorption, water=args.water_absorption, fire_grass=args.fire_grass_absorption)
+                      electric=args.electric_absorption, water=args.water_absorption, fire_grass=args.fire_grass_absorption, bulletproof=args.bulletproof)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2998,6 +3007,8 @@ if __name__ == '__main__':
         print('Verified the cartridge Protect and Endure chains.')
     elif args.accuracy_rolls:
         print('Verified cartridge accuracy rolls and affection evasion.')
+    elif args.bulletproof:
+        print('Verified cartridge Bulletproof turns.')
     elif args.fire_grass_absorption:
         print('Verified cartridge Flash Fire and Sap Sipper turns.')
     elif args.water_absorption:

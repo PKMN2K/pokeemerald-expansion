@@ -1,0 +1,2063 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_ordinary": {
+      "turns": 132,
+      "inputs_sha256": "dea4913f785dd498aa1df3c972564d70cff0136f8cb65f40f150d532d8c5695c",
+      "sha256": "8708630fb7dc3daf8ed9a17244eb6022f4efba6f02379106e03e5160020d6594",
+      "samples": {
+        "open_AURA_SPHERE_dodge": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "open_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 2
+        },
+        "open_GYRO_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "flying_OCTAZOOKA_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "protect_ROCK_BLAST_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_SEED_BOMB_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_SHADOW_BALL_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_SHADOW_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "underground_ZAP_CANNON_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_protect_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "scrappy_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                51
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "gas_hit": {
+          "hits": [
+            15
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 488,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              15,
+              [
+                15
+              ],
+              15
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            15
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 85,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              15,
+              [
+                15
+              ],
+              15
+            ]
+          ],
+          "speed": 0
+        },
+        "punch_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 487,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "player_inverse": {
+      "turns": 132,
+      "inputs_sha256": "9b940a767b7c655b077884c2a3e4b3055c9e96e43faeeafbca6109b359210405",
+      "sha256": "6372118ed674c5968794f0f5e040846c0f67d4215a20f8d59998f4e34ab164f6",
+      "samples": {
+        "open_AURA_SPHERE_dodge": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "open_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "open_GYRO_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "flying_OCTAZOOKA_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "protect_ROCK_BLAST_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_SEED_BOMB_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_SHADOW_BALL_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_SHADOW_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "underground_ZAP_CANNON_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_protect_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "scrappy_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                51
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "gas_hit": {
+          "hits": [
+            60
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 443,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              60,
+              [
+                15
+              ],
+              60
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            60
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 40,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              60,
+              [
+                15
+              ],
+              60
+            ]
+          ],
+          "speed": 0
+        },
+        "punch_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 487,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_ordinary": {
+      "turns": 132,
+      "inputs_sha256": "a0a14c509fb4d10765f65db20f2d3259b40274d1d6119a1cf95126782ac95049",
+      "sha256": "925a1c489957fe49e584bf190aea78aa10da03aa36815492f42c7bdf4df0d35d",
+      "samples": {
+        "open_AURA_SPHERE_dodge": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "open_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 2
+        },
+        "open_GYRO_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "flying_OCTAZOOKA_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "protect_ROCK_BLAST_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_SEED_BOMB_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_SHADOW_BALL_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_SHADOW_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "underground_ZAP_CANNON_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_protect_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "scrappy_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                51
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "gas_hit": {
+          "hits": [
+            15
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 488,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              15,
+              [
+                15
+              ],
+              15
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            15
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 85,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              15,
+              [
+                15
+              ],
+              15
+            ]
+          ],
+          "speed": 0
+        },
+        "punch_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 487,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_inverse": {
+      "turns": 132,
+      "inputs_sha256": "6d40775745521b621e6358d05239824bc1d68d1c579faa718e2ba4417f10c844",
+      "sha256": "c0868f6e39a5bd6f704247db3db07995d50e7f59f85fe86acaf3df45af6cab0a",
+      "samples": {
+        "open_AURA_SPHERE_dodge": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "open_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_FOCUS_BLAST_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "open_GYRO_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "flying_OCTAZOOKA_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "protect_ROCK_BLAST_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_SEED_BOMB_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_SHADOW_BALL_miss": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_SHADOW_BALL_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "underground_ZAP_CANNON_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "immune_protect_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "scrappy_hit": {
+          "hits": [],
+          "messages": [
+            "Bulletproof",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              52,
+              [
+                51
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "gas_hit": {
+          "hits": [
+            60
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 443,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              60,
+              [
+                15
+              ],
+              60
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_damage_hit": {
+          "hits": [
+            60
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 40,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              60,
+              [
+                15
+              ],
+              60
+            ]
+          ],
+          "speed": 0
+        },
+        "punch_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 487,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    }
+  }
+}

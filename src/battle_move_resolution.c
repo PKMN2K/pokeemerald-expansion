@@ -2578,14 +2578,23 @@ static enum CancelerResult PolishedAccuracyFailure(struct BattleCalcValues *cv)
     return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
 }
 
-static bool32 UsesPolishedFixedTypeAccuracy(enum Move move)
+static bool32 UsesPolishedEarlyAttackAccuracy(enum Move move)
 {
     if (!B_POLISHED_MOVE_BALANCE)
         return FALSE;
 
     enum Type type = GetMoveType(move);
-    return (type == TYPE_ELECTRIC || type == TYPE_WATER || type == TYPE_FIRE || type == TYPE_GRASS)
-        && GetBattleMoveType(move) == type && !IsBattleMoveStatus(move) && UsesPolishedActionRules(move);
+    bool32 fixedType = type == TYPE_ELECTRIC || type == TYPE_WATER || type == TYPE_FIRE || type == TYPE_GRASS;
+    return (IsPolishedBulletMove(move) || (fixedType && GetBattleMoveType(move) == type))
+        && !IsBattleMoveStatus(move) && UsesPolishedActionRules(move);
+}
+
+// At stab, Bulletproof can replace a failure set by checkhit, including Protect or Fly/Dig.
+// CanAbilityAbsorbMove checks the actual matchup before announcing the ability.
+static bool32 TryPolishedBulletproof(struct DamageContext *ctx)
+{
+    return B_POLISHED_MOVE_BALANCE && ctx->abilities[ctx->battlerDef] == ABILITY_BULLETPROOF
+        && IsPolishedBulletMove(ctx->move) && UsesPolishedActionRules(ctx->move) && CanAbilityAbsorbMove(ctx);
 }
 
 static enum CancelerResult TargetBlockedMove(struct BattleCalcValues *cv, struct DamageContext *ctx, bool32 rollCritical)
@@ -2605,7 +2614,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
 {
     bool32 bounced = FALSE;
     bool32 polishedHiddenPower = B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER && UsesPolishedActionRules(cv->move);
-    bool32 polishedTypedAccuracy = polishedHiddenPower || UsesPolishedFixedTypeAccuracy(cv->move);
+    bool32 polishedAttackAccuracy = polishedHiddenPower || UsesPolishedEarlyAttackAccuracy(cv->move);
     enum MoveTarget moveTarget = GetBattlerMoveTargetType(cv->battlerAtk, cv->move);
     s32 movePriority = UsesPolishedActionRules(cv->move)
         ? GetBattleMovePriority(cv->battlerAtk, cv->abilities[cv->battlerAtk], cv->move)
@@ -2619,7 +2628,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
     case TARGET_FAILURE_SEMI_INVULNERABILITY:
         for (enum BattlerId battler = B_BATTLER_0; battler < gBattlersCount; battler++)
         {
-            cv->battlerDef = GetTargetBySlot(cv->battlerAtk, battler);
+            cv->battlerDef = ctx.battlerDef = GetTargetBySlot(cv->battlerAtk, battler);
 
             if (moveTarget == TARGET_OPPONENTS_FIELD)
                 continue;
@@ -2638,7 +2647,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_SUBSTITUTE;
                 // Whirlpool and Fire Spin can still activate the matching ability behind Substitute.
                 enum Ability ability = ctx.abilities[cv->battlerDef];
-                if (polishedTypedAccuracy
+                if (polishedAttackAccuracy
                  && (ability == ABILITY_WATER_ABSORB || ability == ABILITY_DRY_SKIN || ability == ABILITY_FLASH_FIRE)
                  && CanAbilityAbsorbMove(&ctx))
                     return TargetBlockedMove(cv, &ctx, TRUE);
@@ -2657,6 +2666,10 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 && UsesPolishedRoarHitRules(cv);
             if (sourceRoarMisses || !CanBreakThroughSemiInvulnerablity(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->abilities[cv->battlerDef], cv->move))
             {
+                enum SemiInvulnerableState state = gBattleMons[cv->battlerDef].volatiles.semiInvulnerable;
+                if ((state == STATE_ON_AIR || state == STATE_UNDERGROUND) && TryPolishedBulletproof(&ctx))
+                    return TargetBlockedMove(cv, &ctx, TRUE);
+
                 PolishedMissedDamageRolls(cv);
                 if (POLISHED_JOHTO_DEMO)
                     gBattleStruct->polishedAiForcedMiss = gBattleMons[cv->battlerDef].volatiles.semiInvulnerable == STATE_ON_AIR
@@ -2664,7 +2677,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_FAILED;
                 if (cv->moveEffect == EFFECT_FLING)
                     BattleScriptCall(BattleScript_TargetAvoidsAttackConsumeFlingItem);
-                else if (polishedTypedAccuracy)
+                else if (polishedAttackAccuracy)
                 {
                     gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_ATTACK_MISSED;
                     BattleScriptCall(BattleScript_PolishedAttackFailure);
@@ -2697,7 +2710,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
     case TARGET_FAILURE_PROTECT:
         for (enum BattlerId battler = B_BATTLER_0; battler < gBattlersCount; battler++)
         {
-            cv->battlerDef = GetTargetBySlot(cv->battlerAtk, battler);
+            cv->battlerDef = ctx.battlerDef = GetTargetBySlot(cv->battlerAtk, battler);
 
             if (moveTarget == TARGET_OPPONENTS_FIELD)
                 continue;
@@ -2710,6 +2723,9 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
               && gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL
               && UsesPolishedRoarHitRules(cv)) || IsBattlerProtected(cv))
             {
+                if (gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL && TryPolishedBulletproof(&ctx))
+                    return TargetBlockedMove(cv, &ctx, TRUE);
+
                 PolishedMissedDamageRolls(cv);
                 if (POLISHED_JOHTO_DEMO)
                     gBattleStruct->polishedAiForcedMiss = TRUE;
@@ -2717,7 +2733,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_PROTECTED;
                 if (cv->moveEffect == EFFECT_FLING)
                     BattleScriptCall(BattleScript_TargetProtectedConsumeFlingItem);
-                else if (polishedTypedAccuracy
+                else if (polishedAttackAccuracy
                       || (cv->moveEffect == EFFECT_HIT_ESCAPE && gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL
                        && UsesPolishedActionRules(cv->move)))
                 {
@@ -2735,7 +2751,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
         {
             cv->battlerDef = GetTargetBySlot(cv->battlerAtk, battler);
             if (ShouldSkipFailureCheckOnBattler(cv->battlerAtk, cv->battlerDef)
-             || (!polishedTypedAccuracy && !UsesPolishedPreEffectAccuracy(cv))
+             || (!polishedAttackAccuracy && !UsesPolishedPreEffectAccuracy(cv))
              || gBattleStruct->polishedAccuracyState != POLISHED_ACCURACY_UNCHECKED)
                 continue;
 
@@ -2889,7 +2905,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             else
                 blocked = CanMoveBeBlockedByTarget(&ctx, movePriority);
             if (blocked)
-                return TargetBlockedMove(cv, &ctx, polishedTypedAccuracy);
+                return TargetBlockedMove(cv, &ctx, polishedAttackAccuracy);
         }
         gBattleStruct->eventState.moveEndBlock++;
     case TARGET_FAILURE_EFFECTIVENESS:
@@ -2952,7 +2968,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                 TryInitializeTrainerSlideMonUnaffected(cv->battlerDef, cv->battlerAtk);
                 gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
                 gBattleStruct->moveResultFlags[cv->battlerDef] = MOVE_RESULT_FAILED;
-                BattleScriptCall(polishedTypedAccuracy || (B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity)
+                BattleScriptCall(polishedAttackAccuracy || (B_POLISHED_MOVE_BALANCE && ctx.polishedGroundImmunity)
                     ? BattleScript_PolishedTypeImmunity : BattleScript_DoesntAffectScripting);
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
             }
@@ -3304,7 +3320,7 @@ static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
             {
                 BattleScriptCall(BattleScript_TargetAvoidsAttackConsumeFlingItem);
             }
-            else if (UsesPolishedFixedTypeAccuracy(cv->move)
+            else if (UsesPolishedEarlyAttackAccuracy(cv->move)
                   || (B_POLISHED_MOVE_BALANCE && !IsBattleMoveStatus(cv->move)
                    && (GetBattleMoveType(cv->move) == TYPE_GROUND || (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER))
                    && UsesPolishedActionRules(cv->move)))

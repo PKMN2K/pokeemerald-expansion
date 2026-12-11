@@ -74,6 +74,12 @@ def git_hash(kind, data):
     return hashlib.sha1(kind.encode()+b' '+str(len(data)).encode()+b'\0'+data).hexdigest()
 
 
+def bullet_moves():
+    raw = (ARCHIVE.parent / 'bullet_moves.asm').read_bytes()
+    assert git_hash('blob', raw) == 'b5e148463a4ea229fbe28cb673cae15a9636265e'
+    return tuple(re.findall(r'^\s*db (\w+)\s*$', raw.decode(), re.M))
+
+
 def tree_entries(raw):
     while raw:
         header, raw = raw.split(b'\0', 1)

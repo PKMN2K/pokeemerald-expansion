@@ -28,7 +28,7 @@ REPORTS = {
     'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration', 'critical-rolls'],
     'johto-effects': ['secondary-chance', 'hit-abilities', 'recovery-rolls', 'stat-rolls',
                       'electric-absorption', 'water-absorption', 'fire-grass-absorption'],
-    'johto-strikes': ['post-hit-flinch', 'multihit-counts', 'damage-rolls', 'ground-matchups'],
+    'johto-strikes': ['post-hit-flinch', 'multihit-counts', 'damage-rolls', 'ground-matchups', 'bulletproof'],
 }
 FILENAMES = {
     '.': 'validation.json', 'new-bark': 'validation.json', 'moves-machines': 'moves-machines.json',

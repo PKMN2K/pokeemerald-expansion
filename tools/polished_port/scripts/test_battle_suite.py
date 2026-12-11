@@ -12,6 +12,7 @@ import protect_rolls
 import survival_rolls
 import damage_rolls
 import fire_grass_absorption
+import bulletproof_turns
 import ground_accuracy
 import ground_matchups
 import water_absorption
@@ -110,6 +111,35 @@ class BattleSuiteTest(unittest.TestCase):
         changed['groups']['trainer_levitate']['samples']['inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE']['messages'].reverse()
         with self.assertRaises(ValueError):
             ground_matchups.verify(changed, 'a' * 64)
+
+    def test_bulletproof_requires_the_cartridge_failure_order_and_chart(self):
+        groups = json.loads(bulletproof_turns.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        bulletproof_turns.verify(report, 'a' * 64)
+        immunity = ground_matchups.IMMUNE_MESSAGE
+        blocked = ['Bulletproof', immunity]
+        for name, group in groups.items():
+            self.assertEqual(group['turns'], 132)
+            samples = group['samples']
+            for key in ('open_AURA_SPHERE_dodge', 'protect_ROCK_BLAST_hit', 'flying_OCTAZOOKA_hit',
+                        'underground_ZAP_CANNON_hit'):
+                row = samples[key]
+                self.assertEqual((row['checks'], row['critical'], row['hits'], row['messages']),
+                                 ([], [[1, [12], False]], [], blocked))
+            self.assertEqual(samples['sub_SEED_BOMB_hit']['substitute_hp'], 100)
+            self.assertEqual(samples['mold_SHADOW_BALL_miss']['user_item'], 'BLUNDER_POLICY')
+            self.assertTrue(samples['gas_hit']['hits'])
+            self.assertTrue(samples['punch_hit']['hits'])
+            inverse = name.endswith('inverse')
+            self.assertEqual(samples['immune_SHADOW_BALL_hit']['messages'], blocked if inverse else [immunity])
+            self.assertEqual(samples['immune_protect_hit']['messages'], blocked if inverse else [ground_accuracy.PROTECTED])
+            self.assertEqual(samples['immune_FOCUS_BLAST_miss']['speed'], 0 if inverse else 2)
+        for key, field, stale in [('protect_ROCK_BLAST_hit', 'critical', []), ('sub_SEED_BOMB_hit', 'substitute_hp', 70),
+                                  ('mold_SHADOW_BALL_miss', 'messages', [ground_accuracy.MISS])]:
+            changed = copy.deepcopy(report)
+            changed['groups']['trainer_inverse']['samples'][key][field] = stale
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                bulletproof_turns.verify(changed, 'a' * 64)
 
     def test_fire_and_grass_absorption_requires_both_boosts_and_their_limits(self):
         groups = json.loads(fire_grass_absorption.REFERENCE.read_text())['groups']

@@ -3,7 +3,6 @@
 import argparse
 from collections import Counter
 from functools import lru_cache
-import hashlib
 import json
 import re
 
@@ -182,9 +181,7 @@ def smart_move_data():
     useful = members(battle['data/battle/ai/useful_moves.asm']['text'])
     encore = members(battle['data/battle/ai/encore_moves.asm']['text'])
     sounds = members(source_files['data/moves/sound_moves.asm'])
-    raw = (ROOT / 'tools/polished_port/fixtures/battle_logic/bullet_moves.asm').read_bytes()
-    assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == 'b5e148463a4ea229fbe28cb673cae15a9636265e'
-    bullets = members(raw.decode())
+    bullets = archive.bullet_moves()
     assert len(useful) == 23 and len(encore) == 21
     lines = [MARK, 'static const struct SmartMove sSmartMoves[MOVES_COUNT_ALL] = {']
     for line in archive.source.default_lines(source_files['data/moves/moves.asm']):
