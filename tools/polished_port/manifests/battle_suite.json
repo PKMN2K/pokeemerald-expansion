@@ -35969,6 +35969,11 @@
       "path": "test/battle/ability/polished_absorption.c"
     },
     {
+      "name": "Polished Electric absorption keeps Blunder Policy through missed Volt Switch and Wild Charge",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_absorption.c"
+    },
+    {
       "name": "Polished contact source Effect Spore byte selection differs from the native percentage roll",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/polished_contact_status.c"

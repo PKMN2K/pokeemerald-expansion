@@ -48,6 +48,12 @@ struct GroundMatchup
     enum Type hiddenType;
 };
 
+struct ElectricTrial
+{
+    u16 initialHP;
+    bool8 capped;
+};
+
 struct CriticalTrial
 {
     enum Move move;
@@ -62,6 +68,7 @@ struct CriticalTrial
     u8 magnitude[2];
     struct BindingTrial binding;
     struct GroundMatchup ground;
+    struct ElectricTrial electric;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -78,7 +85,8 @@ EWRAM_DATA volatile u8 gCritHit = 0, gCritCounter = 0, gCritActorPP = 0, gCritTa
 
 EWRAM_DATA volatile u8 gCritRolls = 0, gCritVariation[5][9] = {};
 EWRAM_DATA volatile u16 gCritDamage[5] = {};
-EWRAM_DATA volatile u16 gCritTargetLoss = 0;
+EWRAM_DATA volatile u16 gCritTargetLoss = 0, gCritTargetHP = 0;
+EWRAM_DATA volatile u8 gCritTargetStages[2] = {};
 EWRAM_DATA volatile u8 gCritSubLoss = 0;
 
 EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
@@ -351,6 +359,11 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
             }
             else
                 mon->types[0] = mon->types[1] = sTrial->immune ? TYPE_GHOST : TYPE_WATER;
+            if (sTrial->electric.initialHP)
+            {
+                mon->hp = sTrial->electric.initialHP;
+                mon->statStages[STAT_SPEED] = mon->statStages[STAT_SPATK] = sTrial->electric.capped ? MAX_STAT_STAGE : DEFAULT_STAT_STAGE;
+            }
             sTargetHP = mon->hp;
             gBattleMons[sActor].statStages[STAT_ACC] = sTrial->accuracy ? DEFAULT_STAT_STAGE : MAX_STAT_STAGE;
             if (sTrial->hit.enabled)
@@ -398,7 +411,7 @@ static void RecordGroundMessage(u8 message)
 // Other Ground message codes are the type multipliers in sixteenths.
 enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE, GROUND_MSG_MISS,
        GROUND_MSG_POLICY = 5, GROUND_MSG_PLAYER_EVADED, GROUND_MSG_TRAINER_EVADED,
-       GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED };
+       GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED, ELECTRIC_MSG_FULL_HP, ELECTRIC_MSG_HEALED };
 
 static void RecordHiddenPowerType(const struct DamageContext *ctx)
 {
@@ -442,10 +455,12 @@ void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, boo
             gCritErrors++;
         RecordGroundMessage(GROUND_MSG_LEVITATE);
     }
-    else if (sTrial && sTrial->ground.enabled && sSeen && sTrial->move == MOVE_HIDDEN_POWER
+    else if (sTrial && sTrial->ground.enabled && sSeen && (sTrial->move == MOVE_HIDDEN_POWER || sTrial->electric.initialHP)
           && ability == sTrial->targetAbility && ability != ABILITY_STEADFAST)
     {
         if (battler != GetOppositeBattler(sActor))
+            gCritErrors++;
+        if (sTrial->electric.initialHP && (gCritDraws != 1 || gCritRolls))
             gCritErrors++;
         RecordGroundMessage(GROUND_MSG_ABSORBED);
     }
@@ -459,6 +474,15 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
     {
         switch (stringId)
         {
+        case STRINGID_PKMNHPFULL:
+        case STRINGID_PKMNRESTOREDHPUSING:
+            if (sTrial->electric.initialHP)
+            {
+                if (gBattleScripting.battler != GetOppositeBattler(sActor))
+                    gCritErrors++;
+                RecordGroundMessage(stringId == STRINGID_PKMNHPFULL ? ELECTRIC_MSG_FULL_HP : ELECTRIC_MSG_HEALED);
+            }
+            break;
         case STRINGID_POLISHED_TARGET_PROTECTING:
             if (gBattlerTarget != GetOppositeBattler(sActor) || !sTrial->protect)
                 gCritErrors++;
@@ -548,6 +572,9 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             }
             gCritSpeed = actor->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
             gCritTargetLoss = sTargetHP - target->hp;
+            gCritTargetHP = target->hp;
+            gCritTargetStages[0] = target->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
+            gCritTargetStages[1] = target->statStages[STAT_SPATK] - DEFAULT_STAT_STAGE;
             gCritSubLoss = sTrial->subHP - (target->volatiles.substitute ? target->volatiles.substituteHP : 0);
             if (sTrial->binding.enabled)
                 RecordBinding(1);

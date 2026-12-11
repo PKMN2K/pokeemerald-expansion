@@ -1942,6 +1942,10 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Electric attack accuracy and absorption
+
+At `e456e0ad`, ThunderPunch against Volt Absorb at full HP showed the ability without spending either the accuracy or critical roll. The default cartridge spent both. Its Electric absorbing abilities also take precedence over ordinary accuracy misses and affection dodges when the type chart permits the move to reach the defender. The GBA replay now compares all eight damaging Electric moves against Volt Absorb, Lightning Rod and Motor Drive, including the attacker's Blunder Policy and the defender's healing and stat stages. [Electric attack evidence](BATTLE_PARITY_PLAN.md#electric-attack-accuracy-and-absorption)
+
 ## Hidden Power accuracy on both type charts
 
 At `4aa5ee41`, a Water-type Hidden Power could trigger Water Absorb before rolling accuracy. Fire-type Hidden Power against Grass also used its Fire weakness when calculating discarded damage on a miss. The default release checks accuracy first and uses the listed unknown type on a miss. The Johto replay now checks all 64 DV patterns and the seven type-based absorbing abilities, including affection dodges. [Hidden Power evidence](BATTLE_PARITY_PLAN.md#hidden-power-accuracy-and-absorbing-abilities)

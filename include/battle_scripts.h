@@ -208,7 +208,7 @@ extern const u8 BattleScript_DampStopsExplosion[];
 extern const u8 BattleScript_MoveHPDrain[];
 extern const u8 BattleScript_PolishedAbsorptionFullHp[];
 extern const u8 BattleScript_AbilityProtectedTarget[];
-extern const u8 BattleScript_PolishedLevitateImmunity[];
+extern const u8 BattleScript_PolishedAbilityImmunity[];
 extern const u8 BattleScript_PolishedTypeImmunity[];
 extern const u8 BattleScript_PolishedAttackFailure[];
 extern const u8 BattleScript_FlashFireBoost[];

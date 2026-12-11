@@ -181,8 +181,13 @@ SINGLE_BATTLE_TEST("Polished absorption capped stat abilities retain immunity an
         TURN { MOVE(attacker, move, hit: TRUE); }
     } SCENE {
         ABILITY_POPUP(holder, ability);
-        if (holder == player) MESSAGE("It doesn't affect Wobbuffet…");
-        else MESSAGE("It doesn't affect the opposing Wobbuffet…");
+        if (B_POLISHED_MOVE_BALANCE) {
+            if (holder == player) MESSAGE("It doesn't affect Wobbuffet!");
+            else MESSAGE("It doesn't affect the opposing Wobbuffet!");
+        } else {
+            if (holder == player) MESSAGE("It doesn't affect Wobbuffet…");
+            else MESSAGE("It doesn't affect the opposing Wobbuffet…");
+        }
         NOT HP_BAR(holder);
     } THEN {
         EXPECT_EQ(holder->hp, 1000);
@@ -212,5 +217,32 @@ SINGLE_BATTLE_TEST("Polished absorption frozen Flash Fire ignores the native leg
         EXPECT_EQ((u32)opponent->volatiles.flashFireBoosted, absorbed);
         EXPECT_EQ(opponent->hp < 1000, !absorbed && move == MOVE_FLAMETHROWER);
         EXPECT_EQ(opponent->status1, !absorbed && move == MOVE_FLAMETHROWER ? STATUS1_NONE : STATUS1_FREEZE);
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Electric absorption keeps Blunder Policy through missed Volt Switch and Wild Charge")
+{
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_RAICHU) { Speed(100); HP(100); MaxHP(100); Item(ITEM_BLUNDER_POLICY); }
+        PLAYER(SPECIES_PIKACHU) { Speed(75); }
+        OPPONENT(SPECIES_JOLTEON) { Speed(50); HP(50); MaxHP(100); Ability(ABILITY_VOLT_ABSORB); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPLASH); MOVE(opponent, MOVE_SAND_ATTACK, WITH_RNG(RNG_ACCURACY, TRUE)); }
+        TURN { MOVE(player, MOVE_VOLT_SWITCH, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_WILD_CHARGE, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("Raichu used Volt Switch!");
+        ABILITY_POPUP(opponent, ABILITY_VOLT_ABSORB);
+        HP_BAR(opponent, damage: -25);
+        MESSAGE("Raichu used Wild Charge!");
+        ABILITY_POPUP(opponent, ABILITY_VOLT_ABSORB);
+        HP_BAR(opponent, damage: -25);
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_RAICHU);
+        EXPECT_EQ(player->item, ITEM_BLUNDER_POLICY);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE);
+        EXPECT_EQ(player->hp, 100);
+        EXPECT_EQ(opponent->hp, 100);
     }
 }

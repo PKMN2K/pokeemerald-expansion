@@ -5160,7 +5160,7 @@ BattleScript_AbilityProtectedTarget::
 	waitmessage B_WAIT_TIME_LONG
 	return
 
-BattleScript_PolishedLevitateImmunity::
+BattleScript_PolishedAbilityImmunity::
 	call BattleScript_AbilityPopUp
 BattleScript_PolishedTypeImmunity::
 	pause B_WAIT_TIME_SHORT

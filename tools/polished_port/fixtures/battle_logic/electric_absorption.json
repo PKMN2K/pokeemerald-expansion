@@ -1,0 +1,1241 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_ordinary": {
+      "turns": 126,
+      "inputs_sha256": "ce5e8dc167a4a229eff701095eab8535d18cf4e65d15c79886910b6ac597c106",
+      "sha256": "4ae1eb98669931aad0e77d393376b2fbef004c5dd7bb8254e3a26a2f6cad22fe",
+      "samples": {
+        "VOLT_SWITCH_MOTOR_DRIVE_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "THUNDERBOLT_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              17,
+              [
+                15
+              ],
+              17
+            ]
+          ],
+          "speed": 2
+        },
+        "ground_LIGHTNING_ROD_hit": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "dual_LIGHTNING_ROD_dodge": {
+          "hits": [],
+          "messages": [
+            "avoided at the trainer's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 2
+        },
+        "protect_MOTOR_DRIVE_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "speed": 0
+        },
+        "airborne_thunder_MOTOR_DRIVE_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_VOLT_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "capped_LIGHTNING_ROD_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [6, 6],
+          "checks": [
+            [
+              100,
+              37,
+              [
+                37
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        }
+      }
+    },
+    "player_inverse": {
+      "turns": 126,
+      "inputs_sha256": "fd76a4a5abc805afb610e0466b99587f9b7c2ed7c027aa74583d070237d5cb3e",
+      "sha256": "4cacf28eb91f23ece3916e11d5fd8ae603518ca20acebcb53ec9e3c776e43d6d",
+      "samples": {
+        "VOLT_SWITCH_MOTOR_DRIVE_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "THUNDERBOLT_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              68,
+              [
+                15
+              ],
+              68
+            ]
+          ],
+          "speed": 2
+        },
+        "ground_LIGHTNING_ROD_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 1],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "dual_LIGHTNING_ROD_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 1],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "protect_MOTOR_DRIVE_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "speed": 0
+        },
+        "airborne_thunder_MOTOR_DRIVE_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_VOLT_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "capped_LIGHTNING_ROD_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [6, 6],
+          "checks": [
+            [
+              100,
+              37,
+              [
+                37
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_ordinary": {
+      "turns": 126,
+      "inputs_sha256": "9b673e4b46ec198286a7a02cb155f1bbd42ff26a258b7e189519505c8ba10618",
+      "sha256": "6d1229ba4107e7d691969727b0773916631c6cdb2f5b47a315a5d00bfe944be0",
+      "samples": {
+        "VOLT_SWITCH_MOTOR_DRIVE_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "THUNDERBOLT_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              17,
+              [
+                15
+              ],
+              17
+            ]
+          ],
+          "speed": 2
+        },
+        "ground_LIGHTNING_ROD_hit": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "dual_LIGHTNING_ROD_dodge": {
+          "hits": [],
+          "messages": [
+            "avoided at the player's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 2
+        },
+        "protect_MOTOR_DRIVE_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "speed": 0
+        },
+        "airborne_thunder_MOTOR_DRIVE_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_VOLT_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "capped_LIGHTNING_ROD_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [6, 6],
+          "checks": [
+            [
+              100,
+              37,
+              [
+                37
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_inverse": {
+      "turns": 126,
+      "inputs_sha256": "df0c14ce8db7272ca3e6d43def2de1e242bb9716ee80c5fe2ac69b49baf74861",
+      "sha256": "0f1fbfa819ba0522e4a4805a768353fc7d7627089fb52fd3408278fbc991d219",
+      "samples": {
+        "VOLT_SWITCH_MOTOR_DRIVE_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "THUNDERBOLT_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "mold_VOLT_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              68,
+              [
+                15
+              ],
+              68
+            ]
+          ],
+          "speed": 2
+        },
+        "ground_LIGHTNING_ROD_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 1],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "dual_LIGHTNING_ROD_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 1],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "protect_MOTOR_DRIVE_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "speed": 0
+        },
+        "airborne_thunder_MOTOR_DRIVE_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [1, 0],
+          "checks": [
+            [
+              100,
+              52,
+              [
+                52
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_VOLT_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "capped_LIGHTNING_ROD_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [6, 6],
+          "checks": [
+            [
+              100,
+              37,
+              [
+                37
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        }
+      }
+    }
+  }
+}
