@@ -246,3 +246,32 @@ SINGLE_BATTLE_TEST("Polished Electric absorption keeps Blunder Policy through mi
         EXPECT_EQ(opponent->hp, 100);
     }
 }
+
+SINGLE_BATTLE_TEST("Polished Water absorption heals through Substitute on Whirlpool and a missed Hydro Pump")
+{
+    enum Ability ability = ABILITY_WATER_ABSORB;
+    PARAMETRIZE { ability = ABILITY_WATER_ABSORB; }
+    PARAMETRIZE { ability = ABILITY_DRY_SKIN; }
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_GOLDUCK) { Speed(100); Item(ITEM_BLUNDER_POLICY); }
+        OPPONENT(SPECIES_VAPOREON) { Speed(50); HP(120); MaxHP(160); Ability(ability); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPLASH); MOVE(opponent, MOVE_SUBSTITUTE); }
+        TURN { MOVE(player, MOVE_WHIRLPOOL); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_HYDRO_PUMP, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("Golduck used Whirlpool!");
+        ABILITY_POPUP(opponent, ability);
+        HP_BAR(opponent, damage: -40);
+        MESSAGE("Golduck used Hydro Pump!");
+        ABILITY_POPUP(opponent, ability);
+        HP_BAR(opponent, damage: -40);
+    } THEN {
+        EXPECT_EQ(opponent->hp, 160);
+        EXPECT_EQ((u32)opponent->volatiles.substituteHP, 40);
+        EXPECT_EQ((u32)opponent->volatiles.wrapped, FALSE);
+        EXPECT_EQ(player->item, ITEM_BLUNDER_POLICY);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE);
+    }
+}

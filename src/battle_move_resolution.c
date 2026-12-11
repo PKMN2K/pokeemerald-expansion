@@ -2578,18 +2578,34 @@ static enum CancelerResult PolishedAccuracyFailure(struct BattleCalcValues *cv)
     return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
 }
 
-static bool32 IsPolishedFixedElectricAttack(enum Move move)
+static bool32 UsesPolishedFixedTypeAccuracy(enum Move move)
 {
-    return B_POLISHED_MOVE_BALANCE && GetMoveType(move) == TYPE_ELECTRIC
-        && GetBattleMoveType(move) == TYPE_ELECTRIC && !IsBattleMoveStatus(move)
+    if (!B_POLISHED_MOVE_BALANCE)
+        return FALSE;
+
+    enum Type type = GetMoveType(move);
+    return (type == TYPE_ELECTRIC || type == TYPE_WATER) && GetBattleMoveType(move) == type && !IsBattleMoveStatus(move)
         && UsesPolishedActionRules(move);
+}
+
+static enum CancelerResult TargetBlockedMove(struct BattleCalcValues *cv, struct DamageContext *ctx, bool32 rollCritical)
+{
+    if (rollCritical)
+    {
+        // The release rolls critical before displaying the absorbing ability.
+        ctx->abilityBlocked = TRUE;
+        ConsumePolishedMissedDamageRolls(ctx);
+    }
+    gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_FAILED;
+    gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
+    return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
 }
 
 static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
 {
     bool32 bounced = FALSE;
     bool32 polishedHiddenPower = B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER && UsesPolishedActionRules(cv->move);
-    bool32 polishedTypedAccuracy = polishedHiddenPower || IsPolishedFixedElectricAttack(cv->move);
+    bool32 polishedTypedAccuracy = polishedHiddenPower || UsesPolishedFixedTypeAccuracy(cv->move);
     enum MoveTarget moveTarget = GetBattlerMoveTargetType(cv->battlerAtk, cv->move);
     s32 movePriority = UsesPolishedActionRules(cv->move)
         ? GetBattleMovePriority(cv->battlerAtk, cv->abilities[cv->battlerAtk], cv->move)
@@ -2619,8 +2635,14 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
              && !IsBattlerProtected(cv)
              && IsSubstituteProtected(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->move))
             {
-                PolishedMissedDamageRolls(cv);
                 gBattleStruct->polishedAccuracyState = POLISHED_ACCURACY_SUBSTITUTE;
+                // Whirlpool's generic Substitute failure can still be replaced by Water absorption.
+                if (polishedTypedAccuracy && ctx.moveType == TYPE_WATER
+                 && (ctx.abilities[cv->battlerDef] == ABILITY_WATER_ABSORB || ctx.abilities[cv->battlerDef] == ABILITY_DRY_SKIN)
+                 && CanAbilityAbsorbMove(&ctx))
+                    return TargetBlockedMove(cv, &ctx, TRUE);
+
+                PolishedMissedDamageRolls(cv);
                 return PolishedAccuracyFailure(cv);
             }
 
@@ -2866,17 +2888,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             else
                 blocked = CanMoveBeBlockedByTarget(&ctx, movePriority);
             if (blocked)
-            {
-                if (polishedTypedAccuracy)
-                {
-                    // checkhit and critical precede ability nullification, even on an accuracy miss.
-                    ctx.abilityBlocked = TRUE;
-                    ConsumePolishedMissedDamageRolls(&ctx);
-                }
-                gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_FAILED;
-                gSpecialStatuses[cv->battlerDef].updateStallMons = TRUE;
-                return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
-            }
+                return TargetBlockedMove(cv, &ctx, polishedTypedAccuracy);
         }
         gBattleStruct->eventState.moveEndBlock++;
     case TARGET_FAILURE_EFFECTIVENESS:
@@ -3291,7 +3303,7 @@ static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
             {
                 BattleScriptCall(BattleScript_TargetAvoidsAttackConsumeFlingItem);
             }
-            else if (IsPolishedFixedElectricAttack(cv->move)
+            else if (UsesPolishedFixedTypeAccuracy(cv->move)
                   || (B_POLISHED_MOVE_BALANCE && !IsBattleMoveStatus(cv->move)
                    && (GetBattleMoveType(cv->move) == TYPE_GROUND || (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER))
                    && UsesPolishedActionRules(cv->move)))

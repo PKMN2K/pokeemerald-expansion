@@ -1,0 +1,1599 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_ordinary": {
+      "turns": 119,
+      "inputs_sha256": "519e8934c714ca03a0a621c1aa4393a09379c08a4393b01a29e45736c0d801dd",
+      "sha256": "41bf28afb19a36b1cd5661f8acd752906e77f254aed10969863387f75f262b99",
+      "samples": {
+        "CRABHAMMER_WATER_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "AQUA_JET_DRY_SKIN_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_DRY_SKIN_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                60
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_flying_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_mold_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_DRY_SKIN_hit": {
+          "hits": [
+            164
+          ],
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 339,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                59
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              164,
+              [
+                15
+              ],
+              164
+            ]
+          ],
+          "speed": 0
+        },
+        "nearly_full_WATER_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_damage_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 84,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 425,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "player_inverse": {
+      "turns": 119,
+      "inputs_sha256": "05d8d45b4ee037855acc60b65f153c62b069ef2e772e18dba77e454470acdd8a",
+      "sha256": "275b4dad5f986c2d4e61c0fa371ac892ebfa496bdcf003faa7e7332543b5e166",
+      "samples": {
+        "CRABHAMMER_WATER_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "AQUA_JET_DRY_SKIN_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_DRY_SKIN_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                60
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_flying_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_mold_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_DRY_SKIN_hit": {
+          "hits": [
+            10
+          ],
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 493,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                59
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "speed": 0
+        },
+        "nearly_full_WATER_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_damage_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 84,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 425,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_ordinary": {
+      "turns": 119,
+      "inputs_sha256": "16f87c5094fe7d75a57b59aee9a5d51960e8f18c41ecd3d007004fb05fed984a",
+      "sha256": "98d5f686def41907fba4e6a0a893700b687263feb70acd8c4ce9e3f408eb49b9",
+      "samples": {
+        "CRABHAMMER_WATER_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "AQUA_JET_DRY_SKIN_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_DRY_SKIN_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                60
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_flying_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_mold_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_DRY_SKIN_hit": {
+          "hits": [
+            164
+          ],
+          "messages": [
+            "extremely effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 339,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                59
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              164,
+              [
+                15
+              ],
+              164
+            ]
+          ],
+          "speed": 0
+        },
+        "nearly_full_WATER_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_damage_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 84,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 425,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    },
+    "trainer_inverse": {
+      "turns": 119,
+      "inputs_sha256": "e0eb828c6586139c2159e803fde39bb5747a06871fea690c8c49229f1970ef5e",
+      "sha256": "fafab6ff5ee058cee26293867bb07347e85b2bb9c469d4c430b82c4e88204fbf",
+      "samples": {
+        "CRABHAMMER_WATER_ABSORB_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "AQUA_JET_DRY_SKIN_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "HP is full"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "wounded_DRY_SKIN_miss": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                60
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_flying_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_mold_DRY_SKIN_hit": {
+          "hits": [],
+          "messages": [
+            "but it failed"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_DRY_SKIN_hit": {
+          "hits": [
+            10
+          ],
+          "messages": [
+            "mostly ineffective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 493,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              60,
+              [
+                59
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "speed": 0
+        },
+        "nearly_full_WATER_ABSORB_dodge": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 503,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": false,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "absorption ability",
+            "regained health"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 325,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "speed": 0
+        },
+        "sub_protect_WATER_ABSORB_hit": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 100,
+          "trapped": false,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "sub_mold_damage_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 200,
+          "target_stages": [0, 0],
+          "substitute_hp": 84,
+          "trapped": false,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        },
+        "mold_trap_hit": {
+          "hits": [
+            16
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "target_hp": 425,
+          "target_stages": [0, 0],
+          "substitute_hp": 0,
+          "trapped": true,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "speed": 0
+        }
+      }
+    }
+  }
+}

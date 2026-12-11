@@ -13,6 +13,7 @@ import survival_rolls
 import damage_rolls
 import ground_accuracy
 import ground_matchups
+import water_absorption
 import magnitude_rolls
 import binding_rolls
 import recovery_rolls
@@ -108,6 +109,25 @@ class BattleSuiteTest(unittest.TestCase):
         changed['groups']['trainer_levitate']['samples']['inverse_POISON_FLYING_NONE_STEADFAST_EARTHQUAKE']['messages'].reverse()
         with self.assertRaises(ValueError):
             ground_matchups.verify(changed, 'a' * 64)
+
+    def test_water_absorption_requires_substitute_priority_and_healing_on_both_charts(self):
+        groups = json.loads(water_absorption.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        water_absorption.verify(report, 'a' * 64)
+        for group in groups.values():
+            self.assertEqual(group['turns'], 119)
+            samples = group['samples']
+            sub = samples['sub_WATER_ABSORB_hit']
+            self.assertEqual((sub['checks'], sub['critical'], sub['target_hp'], sub['substitute_hp'], sub['trapped']),
+                             ([], [[1, [12], False]], 325, 100, False))
+            self.assertEqual(samples['sub_protect_WATER_ABSORB_hit']['messages'], [ground_accuracy.PROTECTED])
+            self.assertEqual(samples['wounded_DRY_SKIN_miss']['user_item'], 'BLUNDER_POLICY')
+            self.assertLess(samples['sub_mold_damage_hit']['substitute_hp'], 100)
+            self.assertTrue(samples['mold_trap_hit']['trapped'])
+        changed = copy.deepcopy(report)
+        changed['groups']['trainer_inverse']['samples']['CRABHAMMER_WATER_ABSORB_miss']['critical'] = []
+        with self.assertRaises(ValueError):
+            water_absorption.verify(changed, 'a' * 64)
 
     def test_ground_accuracy_requires_the_cartridge_rolls_messages_and_policy(self):
         groups = json.loads(ground_accuracy.REFERENCE.read_text())['groups']

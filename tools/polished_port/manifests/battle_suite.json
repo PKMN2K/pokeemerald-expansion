@@ -35974,6 +35974,11 @@
       "path": "test/battle/ability/polished_absorption.c"
     },
     {
+      "name": "Polished Water absorption heals through Substitute on Whirlpool and a missed Hydro Pump",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/polished_absorption.c"
+    },
+    {
       "name": "Polished contact source Effect Spore byte selection differs from the native percentage roll",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/ability/polished_contact_status.c"

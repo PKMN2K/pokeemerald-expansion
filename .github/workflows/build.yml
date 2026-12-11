@@ -651,6 +651,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --electric-absorption --driver /tmp/johto-demo-driver --output /tmp/johto-validation/electric-absorption
 
+      - name: Compare all twelve damaging Water moves against Water Absorb and Dry Skin
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --water-absorption --driver /tmp/johto-demo-driver --output /tmp/johto-validation/water-absorption
+
       - *johto-evidence
       - *johto-evidence-backoff
       - *johto-evidence-retry

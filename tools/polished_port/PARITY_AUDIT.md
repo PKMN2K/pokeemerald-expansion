@@ -1942,6 +1942,10 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Water attack accuracy and absorption
+
+At `8eec81f0`, Water Gun triggered Dry Skin without taking the accuracy or critical roll. Whirlpool also ended at the Substitute check before Water Absorb or Dry Skin could heal the defender. The cartridge consumes both rolls for Water Gun and only the critical roll for Whirlpool against Substitute. The Water replay covers all 12 damaging moves and checks the defender’s HP, substitute HP and trapping state alongside the attacker’s Blunder Policy. [Water attack evidence](BATTLE_PARITY_PLAN.md#water-attack-accuracy-and-absorption)
+
 ## Electric attack accuracy and absorption
 
 At `e456e0ad`, ThunderPunch against Volt Absorb at full HP showed the ability without spending either the accuracy or critical roll. The default cartridge spent both. Its Electric absorbing abilities also take precedence over ordinary accuracy misses and affection dodges when the type chart permits the move to reach the defender. The GBA replay now compares all eight damaging Electric moves against Volt Absorb, Lightning Rod and Motor Drive, including the attacker's Blunder Policy and the defender's healing and stat stages. [Electric attack evidence](BATTLE_PARITY_PLAN.md#electric-attack-accuracy-and-absorption)

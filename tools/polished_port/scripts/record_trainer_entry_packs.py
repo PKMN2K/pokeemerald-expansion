@@ -36,6 +36,8 @@ import survival_rolls
 import critical_rolls
 import damage_rolls
 import electric_absorption
+import elemental_absorption
+import water_absorption
 import ground_accuracy
 import ground_matchups
 import magnitude_rolls
@@ -56,8 +58,9 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
            flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
-           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False, ground_checks=False, electric=False):
-    ground_checks = ground_checks or electric
+           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False, ground_checks=False, electric=False, water=False):
+    absorption = electric or water
+    ground_checks = ground_checks or absorption
     ground = ground or ground_checks
     damage_variation = damage_variation or magnitude or binding or ground
     record_accuracy = hit_checks or magnitude or binding or ground_checks
@@ -1111,7 +1114,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
 
     def strike_record():
         cases = next(module for enabled, module in (
-            (electric, electric_absorption), (ground_checks, ground_accuracy), (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
+            (electric, electric_absorption), (water, water_absorption), (ground_checks, ground_accuracy), (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
             (damage_variation, damage_rolls), (True, critical_rolls)) if enabled)
         items['BLUNDER_POLICY'] = items['BLUNDRPOLICY']
         item_names = {items[item]: item for item in (*ground_matchups.ITEMS, 'POWER_HERB', 'BLUNDER_POLICY')} if ground else {}
@@ -1125,9 +1128,11 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 ('BattleText_ItemSharplyRaised', ground_accuracy.POLICY),
                 ('PlayerAffectionEvasionText', ground_accuracy.PLAYER_EVADED),
                 ('EnemyAffectionEvasionText', ground_accuracy.TRAINER_EVADED))})
-        if electric:
-            ground_text.update({labels['RegainedHealthText'][1]: electric_absorption.HEALED,
-                                labels['HPIsFullText'][1]: electric_absorption.HP_FULL})
+        if absorption:
+            ground_text.update({labels['RegainedHealthText'][1]: elemental_absorption.HEALED,
+                                labels['HPIsFullText'][1]: elemental_absorption.HP_FULL})
+        if water:
+            ground_text[labels['ButItFailedText'][1]] = elemental_absorption.FAILED
         if magnitude or ground:
             bank, addr = labels['MagnitudePower']
             assert list(mem[bank, addr:addr + 21]) == [v for row in magnitude_rolls.TABLE for v in row]
@@ -1245,9 +1250,9 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 put(active + 'HP', 0, hp)
                 put(active + 'MaxHP', 0, 150)
                 target_hp = cases.target_hp(trial)
-                initial_hp = cases.initial_hp(trial) if electric else target_hp
+                initial_hp = cases.initial_hp(trial) if absorption else target_hp
                 put(target + 'HP', initial_hp >> 8, initial_hp & 255)
-                if electric and trial.setup == 'capped':
+                if absorption and trial.setup == 'capped':
                     put(other + 'SpeLevel', 13)
                     put(other + 'SAtkLevel', 13)
                 put(target + 'MaxHP', target_hp >> 8, target_hp & 255)
@@ -1258,19 +1263,19 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 put(other + 'EvaLevel', 7)
             else:
                 put(side + 'AccLevel', 7 if trial.setup == 'accuracy' else 13)
-            if trial.setup in ('flying', 'underground'):
-                bit = 0x40 if trial.setup == 'flying' else 0x20
+            if trial.setup in ('flying', 'sub_flying', 'underground'):
+                bit = 0x20 if trial.setup == 'underground' else 0x40
                 put(other + 'SubStatus3', read(other + 'SubStatus3')[0] | bit)
             if trial.focus:
                 put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 4)
-            if trial.setup in ('protect', 'protect_immune'):
+            if trial.setup in ('protect', 'protect_immune', 'sub_protect'):
                 put(other + 'SubStatus1', read(other + 'SubStatus1')[0] | 4)
             if trial.setup == 'flinch':
                 put(side + 'SubStatus4', read(side + 'SubStatus4')[0] | 0x20)
             if binding and trial.prior:
                 put(other + 'WrapCount', trial.prior)
                 put(other + 'TrappingMove', moves[trial.prior_move])
-            if trial.setup == 'substitute' or (binding and trial.sub_hp):
+            if trial.setup == 'substitute' or (water and trial.setup.startswith('sub')) or (binding and trial.sub_hp):
                 put(other + 'SubStatus4', read(other + 'SubStatus4')[0] | 0x10)
                 put(other + 'SubstituteHP', 0, trial.sub_hp if binding else 100)
 
@@ -1282,7 +1287,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             if emu.register_file.HL in ground_text:
                 label = ground_text[emu.register_file.HL]
                 defender = label in (ground_accuracy.PLAYER_EVADED, ground_accuracy.TRAINER_EVADED,
-                                     electric_absorption.HEALED, electric_absorption.HP_FULL)
+                                     elemental_absorption.HEALED, elemental_absorption.HP_FULL)
                 assert read('hBattleTurn') == [int(trial.trainer != defender)]
                 ground_messages.append(label)
             if (magnitude or ground) and emu.register_file.HL == labels['MagnitudeText'][1]:
@@ -1302,7 +1307,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                 ground_messages.append('Levitate')
             elif ground_checks and trial.target_ability in ground_accuracy.ABSORBERS and emu.register_file.B == abilities.index(trial.target_ability):
                 assert read('hBattleTurn') == [int(not trial.trainer)]
-                if electric:
+                if absorption:
                     assert len(draws) == 1 and not variation
                 ground_messages.append(ground_accuracy.ABSORBED)
 
@@ -1383,18 +1388,21 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                                    messages=ground_messages, pp=[read(active + 'PP')[0], read(target + 'PP')[0]],
                                    user_item=item_names[read(active + 'Item')[0]],
                                    target_item=item_names[read(target + 'Item')[0]])
-                        if electric:
+                        if absorption:
                             row.update(target_hp=word(target + 'HP'), target_stages=[
                                 read(other + label)[0] - 7 for label in ('SpeLevel', 'SAtkLevel')])
                         else:
                             row['hp_lost'] = cases.target_hp(trial) - word(target + 'HP')
+                        if water:
+                            row['substitute_hp'] = word(other + 'SubstituteHP') if read(other + 'SubStatus4')[0] & 0x10 else 0
+                            row['trapped'] = bool(read(other + 'WrapCount')[0])
                         if ground_checks:
                             assert not hit_pending
                             if trial.move == 'HIDDEN_POWER':
                                 row['hidden_type'], = move_types
                             row.update(checks=checks, critical=draws, variation=variation,
                                        speed=read(side + 'SpeLevel')[0] - 7)
-                            if not electric:
+                            if not absorption:
                                 row['magnitude'] = strength
                         assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
                         rows.append((key, row))
@@ -2844,6 +2852,7 @@ if __name__ == '__main__':
     modes.add_argument('--protect-rolls', action='store_true', help='Record Protect and Endure chains and their draws.')
     modes.add_argument('--binding-rolls', action='store_true', help='Record Wrap, Fire Spin and Whirlpool turns.')
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
+    modes.add_argument('--water-absorption', action='store_true', help='Record Water damage, misses and absorption.')
     modes.add_argument('--electric-absorption', action='store_true', help='Record Electric damage, misses and absorption.')
     modes.add_argument('--ground-accuracy', action='store_true', help='Record Ground and Hidden Power accuracy, immunities and Blunder Policy.')
     modes.add_argument('--ground-matchups', action='store_true', help='Record Ground damage, immunity text and Levitate overlays.')
@@ -2893,6 +2902,8 @@ if __name__ == '__main__':
         reference = protect_rolls.REFERENCE
     if args.accuracy_rolls:
         reference = accuracy_rolls.REFERENCE
+    if args.water_absorption:
+        reference = water_absorption.REFERENCE
     if args.electric_absorption:
         reference = electric_absorption.REFERENCE
     if args.ground_accuracy:
@@ -2942,7 +2953,7 @@ if __name__ == '__main__':
                       hit_checks=args.accuracy_rolls, protection=args.protect_rolls, survival=args.survival_rolls,
                       recovery=args.recovery_rolls, stat_selection=args.stat_rolls, forewarn=args.forewarn_rolls,
                       anticipation=args.anticipation, ground=args.ground_matchups, ground_checks=args.ground_accuracy,
-                      electric=args.electric_absorption)
+                      electric=args.electric_absorption, water=args.water_absorption)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -2968,6 +2979,8 @@ if __name__ == '__main__':
         print('Verified the cartridge Protect and Endure chains.')
     elif args.accuracy_rolls:
         print('Verified cartridge accuracy rolls and affection evasion.')
+    elif args.water_absorption:
+        print('Verified cartridge Water damage, misses and absorption.')
     elif args.electric_absorption:
         print('Verified cartridge Electric absorption, immunity and accuracy.')
     elif args.ground_accuracy:

@@ -13,6 +13,7 @@ import binding_rolls
 import critical_rolls
 import damage_rolls
 import electric_absorption
+import water_absorption
 import ground_accuracy
 import ground_matchups
 import magnitude_rolls
@@ -23,8 +24,9 @@ from test_johto_demo_emulator import A, Game
 from trainer_pivot_cases import wait_for_action_menu
 from trainer_transform_cases import select_next_move
 
-MATCHUP_CASES = (ground_matchups, ground_accuracy, electric_absorption)
-HIT_CASES = (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy, electric_absorption)
+ABSORPTION_CASES = (electric_absorption, water_absorption)
+MATCHUP_CASES = (ground_matchups, ground_accuracy, *ABSORPTION_CASES)
+HIT_CASES = (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy, *ABSORPTION_CASES)
 
 
 def link(directory, groups, cases=critical_rolls):
@@ -41,24 +43,24 @@ def link(directory, groups, cases=critical_rolls):
             move = critical_rolls.MOVES[t.move]['target_move']
             first = ', '.join(str(seq[0]) for seq in t.inputs)
             second = ', '.join(str(seq[1] if len(seq) > 1 else 0) for seq in t.inputs)
-            sub_hp = 100 if t.setup == 'substitute' else 0
+            sub_hp = 100 if t.setup in ('substitute', 'sub', 'sub_flying', 'sub_protect') else 0
             binding = '{}'
             if cases is binding_rolls:
                 sub_hp = t.sub_hp
                 prior = critical_rolls.MOVES[t.prior_move]['target_move'] if t.prior else 'MOVE_NONE'
                 binding = f'{{{prior}, ITEM_{t.target_item}, {t.prior}, {t.byte}, TRUE, {int(sweep)}}}'
-            flags = (t.trainer, t.affection, t.focus, t.setup in ('protect', 'protect_immune'), t.setup == 'immune',
+            flags = (t.trainer, t.affection, t.focus, t.setup in ('protect', 'protect_immune', 'sub_protect'), t.setup == 'immune',
                      t.setup == 'flinch', sub_hp, t.setup == 'accuracy',
-                     t.setup == 'flying', t.setup == 'underground')
+                     t.setup in ('flying', 'sub_flying'), t.setup == 'underground')
             friendship = {'below': 254, 'zero_power': 0}.get(t.setup, 255)
             hit = '{}'
             ground = '{}'
             if cases in MATCHUP_CASES:
                 hidden = ground_accuracy.HIDDEN_TYPES[t.dv_bits] if t.move == 'HIDDEN_POWER' else 'NONE'
                 ground = f'{{TRUE, {int(t.inverse)}, TYPE_{t.defenses[1]}, ITEM_{t.target_item}, {t.dv_bits}, TYPE_{hidden}}}'
-            electric = '{}'
-            if cases is electric_absorption:
-                electric = f'{{{cases.initial_hp(t)}, {int(t.setup == "capped")}}}'
+            absorption = '{}'
+            if cases in ABSORPTION_CASES:
+                absorption = f'{{{cases.initial_hp(t)}, {int(t.setup == "capped")}}}'
             is_magnitude = isinstance(t, magnitude_rolls.Trial) or (cases in MATCHUP_CASES and t.move == 'MAGNITUDE')
             magnitude = ', '.join(map(str, t.magnitudes)) if is_magnitude else '0'
             if cases in HIT_CASES:
@@ -76,7 +78,7 @@ def link(directory, groups, cases=critical_rolls):
             trials.append(f'{{{move}, ABILITY_{t.actor_ability}, ABILITY_{t.target_ability}, ITEM_{t.item}, '
                           f'{{{first}}}, {{{second}}}, {friendship}, '
                           + ', '.join(str(int(flag)) for flag in flags)
-                          + f', {variation}, {hit}, {{{magnitude}}}, {binding}, {ground}, {electric}}}')
+                          + f', {variation}, {hit}, {{{magnitude}}}, {binding}, {ground}, {absorption}}}')
         ends.append(len(trials))
     code = code.replace('/* TRIALS */', ',\n'.join(trials)).replace('/* GROUP ENDS */', ', '.join(map(str, ends)))
     return compile_probe(ROOT, directory, code, wrap=('PolishedBindingTurns', 'PolishedMagnitudeByte',
@@ -130,7 +132,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 for size, threshold, passed, length, seq in struct.iter_unpack('<BBBB3s', raw):
                     assert 1 <= length <= 3, (name, key, length)
                     checks.append([size, threshold, list(seq[:length]), bool(passed)])
-            if cases in (damage_rolls, magnitude_rolls, binding_rolls, ground_accuracy, electric_absorption):
+            if cases in (damage_rolls, magnitude_rolls, binding_rolls, ground_accuracy, *ABSORPTION_CASES):
                 rolls = number('Rolls')
                 assert rolls <= 5, (name, key, rolls)
                 raw = game.read(game.sym['gCritVariation'], rolls * 9) if rolls else b''
@@ -152,12 +154,15 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                            messages=[cases.GROUND_MESSAGES[event] for event in events],
                            pp=[number('ActorPP'), number('TargetPP')],
                            user_item='NONE' if number('Consumed') else trial.item, target_item=trial.target_item)
-                if cases is electric_absorption:
+                if cases in ABSORPTION_CASES:
                     row.update(target_hp=int.from_bytes(game.read(game.sym['gCritTargetHP'], 2), 'little'),
                                target_stages=list(game.read(game.sym['gCritTargetStages'], 2)))
                 else:
                     row['hp_lost'] = int.from_bytes(game.read(game.sym['gCritTargetLoss'], 2), 'little')
-                if cases in (ground_accuracy, electric_absorption):
+                if cases is water_absorption:
+                    row.update(substitute_hp=(100 if trial.setup.startswith('sub') else 0) - number('SubLoss'),
+                               trapped=bool(number('TargetTrapped')))
+                if cases in (ground_accuracy, *ABSORPTION_CASES):
                     if trial.move == 'HIDDEN_POWER':
                         row['hidden_type'] = {1: 'UNKNOWN_T', 2: ground_accuracy.HIDDEN_TYPES[trial.dv_bits]}[number('HiddenType')]
                     row.update(checks=checks, critical=draws, variation=variation, speed=number('Speed'))
@@ -235,6 +240,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
+    modes.add_argument('--water-absorption', action='store_true', help='Compare Water damage, misses and absorption.')
     modes.add_argument('--electric-absorption', action='store_true', help='Compare Electric damage, misses and absorption.')
     modes.add_argument('--ground-accuracy', action='store_true', help='Compare Ground and Hidden Power accuracy, immunities and Blunder Policy.')
     modes.add_argument('--ground-matchups', action='store_true', help='Compare Ground damage, immunity text and Levitate overlays.')
@@ -243,7 +249,7 @@ if __name__ == '__main__':
     modes.add_argument('--damage-rolls', action='store_true', help='Compare the damage roll and HP on each strike.')
     args = parser.parse_args()
     cases = next(module for enabled, module in (
-        (args.electric_absorption, electric_absorption),
+        (args.electric_absorption, electric_absorption), (args.water_absorption, water_absorption),
         (args.ground_accuracy, ground_accuracy), (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
         (args.accuracy_rolls, accuracy_rolls), (args.damage_rolls, damage_rolls), (True, critical_rolls)) if enabled)
     run(args.driver.resolve(), args.output.resolve(), cases)

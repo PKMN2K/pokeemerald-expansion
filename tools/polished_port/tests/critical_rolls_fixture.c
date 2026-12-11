@@ -48,7 +48,7 @@ struct GroundMatchup
     enum Type hiddenType;
 };
 
-struct ElectricTrial
+struct AbsorptionTrial
 {
     u16 initialHP;
     bool8 capped;
@@ -68,7 +68,7 @@ struct CriticalTrial
     u8 magnitude[2];
     struct BindingTrial binding;
     struct GroundMatchup ground;
-    struct ElectricTrial electric;
+    struct AbsorptionTrial absorption;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -87,7 +87,7 @@ EWRAM_DATA volatile u8 gCritRolls = 0, gCritVariation[5][9] = {};
 EWRAM_DATA volatile u16 gCritDamage[5] = {};
 EWRAM_DATA volatile u16 gCritTargetLoss = 0, gCritTargetHP = 0;
 EWRAM_DATA volatile u8 gCritTargetStages[2] = {};
-EWRAM_DATA volatile u8 gCritSubLoss = 0;
+EWRAM_DATA volatile u8 gCritSubLoss = 0, gCritTargetTrapped = 0;
 
 EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
 EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
@@ -359,10 +359,10 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
             }
             else
                 mon->types[0] = mon->types[1] = sTrial->immune ? TYPE_GHOST : TYPE_WATER;
-            if (sTrial->electric.initialHP)
+            if (sTrial->absorption.initialHP)
             {
-                mon->hp = sTrial->electric.initialHP;
-                mon->statStages[STAT_SPEED] = mon->statStages[STAT_SPATK] = sTrial->electric.capped ? MAX_STAT_STAGE : DEFAULT_STAT_STAGE;
+                mon->hp = sTrial->absorption.initialHP;
+                mon->statStages[STAT_SPEED] = mon->statStages[STAT_SPATK] = sTrial->absorption.capped ? MAX_STAT_STAGE : DEFAULT_STAT_STAGE;
             }
             sTargetHP = mon->hp;
             gBattleMons[sActor].statStages[STAT_ACC] = sTrial->accuracy ? DEFAULT_STAT_STAGE : MAX_STAT_STAGE;
@@ -411,7 +411,7 @@ static void RecordGroundMessage(u8 message)
 // Other Ground message codes are the type multipliers in sixteenths.
 enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE, GROUND_MSG_MISS,
        GROUND_MSG_POLICY = 5, GROUND_MSG_PLAYER_EVADED, GROUND_MSG_TRAINER_EVADED,
-       GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED, ELECTRIC_MSG_FULL_HP, ELECTRIC_MSG_HEALED };
+       GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED, ABSORPTION_MSG_FULL_HP, ABSORPTION_MSG_HEALED, ABSORPTION_MSG_FAILED };
 
 static void RecordHiddenPowerType(const struct DamageContext *ctx)
 {
@@ -455,12 +455,12 @@ void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, boo
             gCritErrors++;
         RecordGroundMessage(GROUND_MSG_LEVITATE);
     }
-    else if (sTrial && sTrial->ground.enabled && sSeen && (sTrial->move == MOVE_HIDDEN_POWER || sTrial->electric.initialHP)
+    else if (sTrial && sTrial->ground.enabled && sSeen && (sTrial->move == MOVE_HIDDEN_POWER || sTrial->absorption.initialHP)
           && ability == sTrial->targetAbility && ability != ABILITY_STEADFAST)
     {
         if (battler != GetOppositeBattler(sActor))
             gCritErrors++;
-        if (sTrial->electric.initialHP && (gCritDraws != 1 || gCritRolls))
+        if (sTrial->absorption.initialHP && (gCritDraws != 1 || gCritRolls))
             gCritErrors++;
         RecordGroundMessage(GROUND_MSG_ABSORBED);
     }
@@ -474,13 +474,17 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
     {
         switch (stringId)
         {
+        case STRINGID_BUTITFAILED:
+            if (sTrial->absorption.initialHP && sSeen && gBattlerAttacker == sActor)
+                RecordGroundMessage(ABSORPTION_MSG_FAILED);
+            break;
         case STRINGID_PKMNHPFULL:
         case STRINGID_PKMNRESTOREDHPUSING:
-            if (sTrial->electric.initialHP)
+            if (sTrial->absorption.initialHP)
             {
                 if (gBattleScripting.battler != GetOppositeBattler(sActor))
                     gCritErrors++;
-                RecordGroundMessage(stringId == STRINGID_PKMNHPFULL ? ELECTRIC_MSG_FULL_HP : ELECTRIC_MSG_HEALED);
+                RecordGroundMessage(stringId == STRINGID_PKMNHPFULL ? ABSORPTION_MSG_FULL_HP : ABSORPTION_MSG_HEALED);
             }
             break;
         case STRINGID_POLISHED_TARGET_PROTECTING:
@@ -575,6 +579,7 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
             gCritTargetHP = target->hp;
             gCritTargetStages[0] = target->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
             gCritTargetStages[1] = target->statStages[STAT_SPATK] - DEFAULT_STAT_STAGE;
+            gCritTargetTrapped = target->volatiles.wrapped;
             gCritSubLoss = sTrial->subHP - (target->volatiles.substitute ? target->volatiles.substituteHP : 0);
             if (sTrial->binding.enabled)
                 RecordBinding(1);
