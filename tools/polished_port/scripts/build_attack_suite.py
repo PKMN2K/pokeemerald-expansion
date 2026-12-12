@@ -104,6 +104,26 @@ def inventory():
     return files, moves, scripts
 
 
+def typed_direct_attacks():
+    _, moves, scripts = inventory()
+    result = {}
+    for move in moves:
+        effect = move['source_effect']
+        # Struggle exits stab before either the matchup or same-type bonus.
+        if effect not in DIRECT or move['source_move'] == 'STRUGGLE':
+            continue
+        commands = scripts[effect]['commands']
+        start = commands.index('checkhit')
+        stop = commands.index('damagevariation') + 1
+        phase = ['checkhit', 'checkpriority', 'critical']
+        if effect == 'EFFECT_BRICK_BREAK':
+            phase.append('resettypematchup')
+        assert commands[start:stop] == phase + ['damagestats', 'damagecalc', 'stab', 'damagevariation']
+        assert stop <= commands.index('failuretext') < commands.index('applydamage')
+        result[move['source_move']] = move['target_move']
+    return result
+
+
 def build():
     files, moves, scripts = inventory()
     commands = files['engine/battle/effect_commands.asm']

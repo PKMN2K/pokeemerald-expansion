@@ -1942,6 +1942,10 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Typed direct attacks on both type charts
+
+At `ad0ac36c`, Karate Chop passed its accuracy check against a Ghost and used Expansion's immunity text. The port now uses the source failure sequence across the 123 typed, single-hit moves in the direct-damage catalog. The comparison records accuracy, critical and damage rolls even when Protect discards the damage, and checks whether a miss or affection dodge consumed Blunder Policy. [Direct-attack battle evidence](BATTLE_PARITY_PLAN.md#typed-direct-attacks-on-both-type-charts)
+
 ## Soundproof and damaging sound moves
 
 At `72c966dd`, a Bug Buzz hit displayed Expansion’s Soundproof immunity text. With Prankster, the GBA could also resolve Protect or Soundproof before the release’s critical roll and type check. The Johto replay now compares accuracy, affection, critical and damage draws, ability and failure messages, HP, PP, Substitute and Blunder Policy across 432 recorded turns. [Soundproof battle evidence](BATTLE_PARITY_PLAN.md#soundproof-and-damaging-sound-moves)

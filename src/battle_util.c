@@ -2462,6 +2462,11 @@ bool32 IsPolishedBulletMove(enum Move move)
     return move < MOVES_COUNT && sPolishedBulletMoves[move];
 }
 
+bool32 IsPolishedDirectAttack(enum Move move)
+{
+    return move < MOVES_COUNT && sPolishedAccuracyRules[move].directAttack;
+}
+
 bool32 IsPolishedBindingMove(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef)
 {
     return (move == MOVE_WRAP || move == MOVE_FIRE_SPIN || move == MOVE_WHIRLPOOL)

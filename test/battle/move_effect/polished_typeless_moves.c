@@ -121,7 +121,10 @@ SINGLE_BATTLE_TEST("Polished typeless moves do not bypass Ghost immunity for Met
         TURN { MOVE(player, MOVE_METRONOME, WITH_RNG(RNG_METRONOME, MOVE_TACKLE)); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_METRONOME, player);
-        MESSAGE("It doesn't affect the opposing Gastly…");
+        if (B_POLISHED_MOVE_BALANCE)
+            MESSAGE("It doesn't affect the opposing Gastly!");
+        else
+            MESSAGE("It doesn't affect the opposing Gastly…");
         NOT HP_BAR(opponent);
     } THEN {
         EXPECT_EQ(opponent->hp, opponent->maxHP);

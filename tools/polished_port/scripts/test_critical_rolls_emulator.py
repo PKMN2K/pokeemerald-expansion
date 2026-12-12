@@ -16,6 +16,7 @@ import electric_absorption
 import fire_grass_absorption
 import bulletproof_turns
 import soundproof_turns
+import direct_attack_turns
 import water_absorption
 import ground_accuracy
 import ground_matchups
@@ -28,8 +29,9 @@ from trainer_pivot_cases import wait_for_action_menu
 from trainer_transform_cases import select_next_move
 
 ABSORPTION_CASES = (electric_absorption, water_absorption, fire_grass_absorption, bulletproof_turns, soundproof_turns)
-MATCHUP_CASES = (ground_matchups, ground_accuracy, *ABSORPTION_CASES)
-HIT_CASES = (accuracy_rolls, magnitude_rolls, binding_rolls, ground_accuracy, *ABSORPTION_CASES)
+ACCURACY_MATCHUPS = (ground_accuracy, direct_attack_turns, *ABSORPTION_CASES)
+MATCHUP_CASES = (ground_matchups, *ACCURACY_MATCHUPS)
+HIT_CASES = (accuracy_rolls, magnitude_rolls, binding_rolls, *ACCURACY_MATCHUPS)
 
 
 def link(directory, groups, cases=critical_rolls):
@@ -137,7 +139,7 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 for size, threshold, passed, length, seq in struct.iter_unpack('<BBBB3s', raw):
                     assert 1 <= length <= 3, (name, key, length)
                     checks.append([size, threshold, list(seq[:length]), bool(passed)])
-            if cases in (damage_rolls, magnitude_rolls, binding_rolls, ground_accuracy, *ABSORPTION_CASES):
+            if cases in (damage_rolls, magnitude_rolls, binding_rolls, *ACCURACY_MATCHUPS):
                 rolls = number('Rolls')
                 assert rolls <= 5, (name, key, rolls)
                 raw = game.read(game.sym['gCritVariation'], rolls * 9) if rolls else b''
@@ -171,10 +173,14 @@ def play_group(driver, elf, directory, group_index, group, output, cases=critica
                 if cases in (water_absorption, fire_grass_absorption, bulletproof_turns, soundproof_turns):
                     row.update(substitute_hp=(100 if trial.setup.startswith('sub') else 0) - number('SubLoss'),
                                trapped=bool(number('TargetTrapped')))
-                if cases in (ground_accuracy, *ABSORPTION_CASES):
+                if cases in ACCURACY_MATCHUPS:
                     if trial.move == 'HIDDEN_POWER':
                         row['hidden_type'] = {1: 'UNKNOWN_T', 2: ground_accuracy.HIDDEN_TYPES[trial.dv_bits]}[number('HiddenType')]
-                    row.update(checks=checks, critical=draws, variation=variation, speed=number('Speed'))
+                    row.update(checks=checks, critical=draws, variation=variation)
+                    if cases is direct_attack_turns:
+                        row['policy_speed'] = number('PolicySpeed')
+                    else:
+                        row['speed'] = number('Speed')
                     if cases is ground_accuracy:
                         row['magnitude'] = magnitude
                 assert number('Complete') == 1 and not number('Errors'), (name, key, row, number('Errors'))
@@ -251,6 +257,7 @@ if __name__ == '__main__':
     modes.add_argument('--accuracy-rolls', action='store_true', help='Compare hit checks and affection evasion.')
     modes.add_argument('--bulletproof', action='store_true', help='Compare projectile immunity with the release.')
     modes.add_argument('--soundproof', action='store_true', help='Compare damaging sound moves with the release.')
+    modes.add_argument('--direct-attacks', action='store_true', help='Compare typed direct attacks with the release.')
     modes.add_argument('--fire-grass-absorption', action='store_true', help='Compare Flash Fire and Sap Sipper turns.')
     modes.add_argument('--water-absorption', action='store_true', help='Compare Water damage, misses and absorption.')
     modes.add_argument('--electric-absorption', action='store_true', help='Compare Electric damage, misses and absorption.')
@@ -262,6 +269,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     cases = next(module for enabled, module in (
         (args.bulletproof, bulletproof_turns), (args.soundproof, soundproof_turns),
+        (args.direct_attacks, direct_attack_turns),
         (args.electric_absorption, electric_absorption), (args.water_absorption, water_absorption),
         (args.fire_grass_absorption, fire_grass_absorption), (args.ground_accuracy, ground_accuracy), (args.ground_matchups, ground_matchups), (args.binding_rolls, binding_rolls), (args.magnitude_rolls, magnitude_rolls),
         (args.accuracy_rolls, accuracy_rolls), (args.damage_rolls, damage_rolls), (True, critical_rolls)) if enabled)

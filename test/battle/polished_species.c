@@ -10,7 +10,10 @@ SINGLE_BATTLE_TEST("Polished Noctowl has its source Ghost immunity in a real bat
     } WHEN {
         TURN { MOVE(opponent, MOVE_TACKLE); }
     } SCENE {
-        MESSAGE("It doesn't affect Noctowl…");
+        if (B_POLISHED_MOVE_BALANCE)
+            MESSAGE("It doesn't affect Noctowl!");
+        else
+            MESSAGE("It doesn't affect Noctowl…");
         NONE_OF { HP_BAR(player); }
     }
 }

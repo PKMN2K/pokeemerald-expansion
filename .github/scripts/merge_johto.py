@@ -24,7 +24,7 @@ REPORTS = {
     'johto-pivots': ['trainer-hit-pivots', 'trainer-item-pivots', 'magnitude-rolls', 'forewarn-rolls', 'ground-accuracy'],
     'johto-sleep': ['short-sleep-talk', 'three-move-sleep-talk', 'four-move-sleep-talk',
                     'action-interrupts', 'sleep-duration', 'sleep-presentation', 'survival-rolls'],
-    'johto-actions': ['freeze-turns', 'attraction-paralysis', 'flinch-recharge', 'rampage', 'binding-rolls'],
+    'johto-actions': ['freeze-turns', 'attraction-paralysis', 'flinch-recharge', 'rampage', 'binding-rolls', 'direct-attacks'],
     'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration', 'critical-rolls'],
     'johto-effects': ['secondary-chance', 'hit-abilities', 'recovery-rolls', 'stat-rolls',
                       'electric-absorption', 'water-absorption', 'fire-grass-absorption'],

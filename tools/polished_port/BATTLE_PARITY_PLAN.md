@@ -657,6 +657,12 @@ Prankster sends a damaging sound move past that first Soundproof check. The rele
 
 The 432 trainer-battle turns compare both sides and both type charts. Record the release with `record_trainer_entry_packs.py ROM SYMBOLS --soundproof` and replay the GBA build with `test_critical_rolls_emulator.py --soundproof --driver DRIVER --output OUTPUT`. The scripted battles also check consecutive turns with Growl and Expansion’s Boomburst. [Cartridge observations](fixtures/battle_logic/soundproof_attacks.json) · [Scripted battles](../../test/battle/ability/soundproof.c)
 
+### Typed direct attacks on both type charts
+
+The 123 typed, single-hit moves in the direct-damage catalog share the release's accuracy, critical-hit, type and damage-variation sequence. The cartridge checks accuracy before reporting type immunity. A Karate Chop that misses a Ghost can consume Blunder Policy, while one that connects reports the immunity and leaves the item held. Protect skips accuracy but can still spend the critical and damage rolls before it discards the damage. [Move scripts](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/data/moves/effects.asm#L5-L25) · [Failure handling](https://github.com/Rangi42/polishedcrystal/blob/3fa43192379df5c3e7b09a08e4d5d79af4f02f42/engine/battle/effect_commands.asm#L2615-L2718)
+
+The 1,700 trainer-battle turns cover all 18 attacking types on the player and trainer sides under ordinary and inverse rules. They compare accuracy and affection checks, critical and damage draws, matchup and failure messages, target HP, PP, and Blunder Policy's item and Speed changes. Shield Dust isolates these checks from target-side secondary effects. Record the original with `record_trainer_entry_packs.py ROM SYMBOLS --direct-attacks` and replay the Johto build with `test_critical_rolls_emulator.py --direct-attacks --driver DRIVER --output OUTPUT`. [Recorded turns](fixtures/battle_logic/direct_attack_matchups.json) · [Consecutive-turn battles](../../test/battle/move_effect/polished_attack_suite.c)
+
 ## Completed milestone and next suite
 
 The consolidated Suite 2 pass requested from `8e340802` and resumed from

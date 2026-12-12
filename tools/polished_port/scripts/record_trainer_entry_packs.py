@@ -41,6 +41,7 @@ import water_absorption
 import fire_grass_absorption
 import bulletproof_turns
 import soundproof_turns
+import direct_attack_turns
 import ground_accuracy
 import ground_matchups
 import magnitude_rolls
@@ -61,9 +62,9 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
            sleep_rolls=False, sleep_presentation=False, frozen_turns=False, confused_turns=False, confusion_damage=False,
            late_checks=False, early_checks=False, rampage=False, confusion_duration=False, effect_rolls=False, hit_rolls=False,
            flinch_rolls=False, multihit=False, critical_hits=False, damage_variation=False, hit_checks=False,
-           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False, ground_checks=False, electric=False, water=False, fire_grass=False, bulletproof=False, soundproof=False):
+           protection=False, survival=False, magnitude=False, binding=False, recovery=False, stat_selection=False, forewarn=False, anticipation=False, ground=False, ground_checks=False, electric=False, water=False, fire_grass=False, bulletproof=False, soundproof=False, direct=False):
     absorption = electric or water or fire_grass or bulletproof or soundproof
-    ground_checks = ground_checks or absorption
+    ground_checks = ground_checks or absorption or direct
     ground = ground or ground_checks
     damage_variation = damage_variation or magnitude or binding or ground
     record_accuracy = hit_checks or magnitude or binding or ground_checks
@@ -1118,7 +1119,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
     def strike_record():
         cases = next(module for enabled, module in (
             (electric, electric_absorption), (water, water_absorption), (fire_grass, fire_grass_absorption), (bulletproof, bulletproof_turns),
-            (soundproof, soundproof_turns),
+            (soundproof, soundproof_turns), (direct, direct_attack_turns),
             (ground_checks, ground_accuracy), (ground, ground_matchups), (binding, binding_rolls), (magnitude, magnitude_rolls), (hit_checks, accuracy_rolls),
             (damage_variation, damage_rolls), (True, critical_rolls)) if enabled)
         items['BLUNDER_POLICY'] = items['BLUNDRPOLICY']
@@ -1300,12 +1301,15 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
             critical.append(bool(read('wMoveHitState')[0] & 1))
 
         def message(_):
+            nonlocal policy_speed
             if emu.register_file.HL in ground_text:
                 label = ground_text[emu.register_file.HL]
                 defender = label in (ground_accuracy.PLAYER_EVADED, ground_accuracy.TRAINER_EVADED,
                                      elemental_absorption.HEALED, elemental_absorption.HP_FULL, elemental_absorption.FIRE_POWERED)
                 assert read('hBattleTurn') == [int(trial.trainer != defender)]
                 ground_messages.append(label)
+                if direct and label == ground_accuracy.POLICY:
+                    policy_speed = read(side + 'SpeLevel')[0] - 7
             if (fire_grass and emu.register_file.HL == labels['StatRoseText'][1]
                     and read('hBattleTurn') == [int(not trial.trainer)] and trial.target_ability == 'SAP_SIPPER'):
                 assert read('wChangedStat')[0] & 15 == 0  # Attack
@@ -1354,7 +1358,10 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     hooks.enter_context(observe('BattleCommand_applydamage', 0, applied))
             else:
                 hooks.enter_context(observe(accuracy, accuracy_offset, force_miss))
-            hooks.enter_context(observe('CheckTurn', 0, selected))
+            # Sample after the move lookup. At the entrance PyBoy can observe
+            # the same unexecuted instruction on both sides of a frame boundary.
+            selected_offset = after_call('CheckTurn', labels['GetBattleVar'][1], [0xa7]) if direct else 0
+            hooks.enter_context(observe('CheckTurn', selected_offset, selected))
             hooks.enter_context(observe('BattleCommand_criticaltext', 0, strike))
             hooks.enter_context(observe('StdBattleTextbox', 0, message))
             if ground_checks:
@@ -1403,6 +1410,7 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                     order, draws, pending, critical, messages = [], [], [], [], []
                     damage, variation, damage_pending, original = [], [], [], []
                     checks, hit_pending, strength = [], [], []
+                    policy_speed = 0
                     bind_draws, before, ground_messages, move_types = [], [], [], []
                     stop('BattleTurn')
                     assert not pending and order == [int(trial.trainer), int(not trial.trainer)], (key, order, pending)
@@ -1428,9 +1436,12 @@ def record(rom_path, sym_path, *, hazards=False, traces=False, swaps=False, late
                             assert not hit_pending
                             if trial.move == 'HIDDEN_POWER':
                                 row['hidden_type'], = move_types
-                            row.update(checks=checks, critical=draws, variation=variation,
-                                       speed=read(side + 'SpeLevel')[0] - 7)
-                            if not absorption:
+                            row.update(checks=checks, critical=draws, variation=variation)
+                            if direct:
+                                row['policy_speed'] = policy_speed
+                            else:
+                                row['speed'] = read(side + 'SpeLevel')[0] - 7
+                            if not absorption and not direct:
                                 row['magnitude'] = strength
                         assert row == cases.expected(trial), (name, key, row, cases.expected(trial))
                         rows.append((key, row))
@@ -2882,6 +2893,7 @@ if __name__ == '__main__':
     modes.add_argument('--accuracy-rolls', action='store_true', help='Record accuracy, affection evasion and strike order.')
     modes.add_argument('--bulletproof', action='store_true', help='Record all ten projectile moves against Bulletproof.')
     modes.add_argument('--soundproof', action='store_true', help='Record damaging sound moves against Soundproof.')
+    modes.add_argument('--direct-attacks', action='store_true', help='Record the typed direct-attack catalog on both charts.')
     modes.add_argument('--fire-grass-absorption', action='store_true', help='Record Flash Fire and Sap Sipper turns.')
     modes.add_argument('--water-absorption', action='store_true', help='Record Water damage, misses and absorption.')
     modes.add_argument('--electric-absorption', action='store_true', help='Record Electric damage, misses and absorption.')
@@ -2937,6 +2949,8 @@ if __name__ == '__main__':
         reference = bulletproof_turns.REFERENCE
     if args.soundproof:
         reference = soundproof_turns.REFERENCE
+    if args.direct_attacks:
+        reference = direct_attack_turns.REFERENCE
     if args.fire_grass_absorption:
         reference = fire_grass_absorption.REFERENCE
     if args.water_absorption:
@@ -2991,7 +3005,7 @@ if __name__ == '__main__':
                       recovery=args.recovery_rolls, stat_selection=args.stat_rolls, forewarn=args.forewarn_rolls,
                       anticipation=args.anticipation, ground=args.ground_matchups, ground_checks=args.ground_accuracy,
                       electric=args.electric_absorption, water=args.water_absorption, fire_grass=args.fire_grass_absorption,
-                      bulletproof=args.bulletproof, soundproof=args.soundproof)
+                      bulletproof=args.bulletproof, soundproof=args.soundproof, direct=args.direct_attacks)
     if args.write:
         formatted = re.sub(r'\[\s+(\d+),\s+(\d+)\s+\]', r'[\1, \2]', json.dumps(observed, indent=2))
         reference.write_text(formatted + '\n')
@@ -3021,6 +3035,8 @@ if __name__ == '__main__':
         print('Verified cartridge Bulletproof turns.')
     elif args.soundproof:
         print('Verified cartridge Soundproof attacks.')
+    elif args.direct_attacks:
+        print('Verified cartridge direct-attack matchups.')
     elif args.fire_grass_absorption:
         print('Verified cartridge Flash Fire and Sap Sipper turns.')
     elif args.water_absorption:

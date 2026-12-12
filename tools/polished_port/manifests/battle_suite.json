@@ -38049,6 +38049,16 @@
       "path": "test/battle/move_effect/polished_attack_suite.c"
     },
     {
+      "name": "Polished direct attacks distinguish a miss from Ghost immunity and Protect on consecutive turns",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_attack_suite.c"
+    },
+    {
+      "name": "Polished direct attacks keep Expansion's immunity handling for Force Palm",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_attack_suite.c"
+    },
+    {
       "name": "Polished attack suite unblocked source attacks actually damage either target",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/move_effect/polished_attack_suite.c"

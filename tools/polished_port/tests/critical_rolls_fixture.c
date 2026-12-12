@@ -94,6 +94,7 @@ EWRAM_DATA volatile u8 gCritFlashFire = 0, gCritTargetAttack = 0, gCritRampage =
 EWRAM_DATA volatile u8 gCritSubLoss = 0, gCritTargetTrapped = 0;
 
 EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
+EWRAM_DATA volatile u8 gCritPolicySpeed = 0;
 EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
 
 EWRAM_DATA volatile u8 gCritStrengths = 0, gCritAnnouncements = 0, gCritMagnitude[2][5] = {};
@@ -533,6 +534,7 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
             {
                 if (gBattleScripting.battler != sActor)
                     gCritErrors++;
+                gCritPolicySpeed = gBattleMons[sActor].statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
                 RecordGroundMessage(GROUND_MSG_POLICY);
             }
             break;

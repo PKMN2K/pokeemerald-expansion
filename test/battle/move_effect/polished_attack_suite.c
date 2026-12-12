@@ -38,6 +38,46 @@ SINGLE_BATTLE_TEST("Polished attack suite dispatches every source move on either
     }
 }
 
+SINGLE_BATTLE_TEST("Polished direct attacks distinguish a miss from Ghost immunity and Protect on consecutive turns")
+{
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_MACHAMP) { Ability(ABILITY_NONE); Item(ITEM_BLUNDER_POLICY); }
+        OPPONENT(SPECIES_GENGAR) { Ability(ABILITY_NONE); Item(ITEM_BRIGHT_POWDER); HP(200); MaxHP(200); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_KARATE_CHOP, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_KARATE_CHOP, WITH_RNG(RNG_ACCURACY, TRUE)); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_SHADOW_CLAW); MOVE(opponent, MOVE_PROTECT); }
+    } SCENE {
+        MESSAGE("Machamp used Karate Chop!");
+        MESSAGE("Machamp's attack missed!");
+        MESSAGE("Machamp used Karate Chop!");
+        MESSAGE("It doesn't affect the opposing Gengar!");
+        MESSAGE("Machamp used Shadow Claw!");
+        MESSAGE("The opposing Gengar is protecting itself!");
+    } THEN {
+        EXPECT_EQ(opponent->hp, 200);
+        EXPECT_EQ(player->item, ITEM_NONE);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + 2);
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished direct attacks keep Expansion's immunity handling for Force Palm")
+{
+    GIVEN {
+        PLAYER(SPECIES_MACHAMP) { Ability(ABILITY_NONE); Item(ITEM_BLUNDER_POLICY); }
+        OPPONENT(SPECIES_GENGAR) { Ability(ABILITY_NONE); HP(200); MaxHP(200); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_FORCE_PALM); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("Machamp used Force Palm!");
+        MESSAGE("It doesn't affect the opposing Gengar…");
+    } THEN {
+        EXPECT_EQ(opponent->hp, 200);
+        EXPECT_EQ(player->item, ITEM_BLUNDER_POLICY);
+    }
+}
+
 SINGLE_BATTLE_TEST("Polished attack suite unblocked source attacks actually damage either target")
 {
     enum Move move = MOVE_NONE;

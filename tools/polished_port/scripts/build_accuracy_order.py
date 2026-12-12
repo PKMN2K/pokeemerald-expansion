@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 
+from build_attack_suite import typed_direct_attacks
 import build_battle_suite as archive
 
 ROOT = archive.ROOT
@@ -52,8 +53,11 @@ def build():
                             bypass=effect in guaranteed or name == 'STRUGGLE', priority=priorities.get(name, 0)))
     assert len(records) == 255
     banner = '/* Generated from pinned default Polished Crystal by build_accuracy_order.py. */'
-    accuracy = [banner, 'static const struct { u8 accuracy; bool8 bypass; } sPolishedAccuracyRules[MOVES_COUNT] = {']
-    accuracy += [f'    [{r["move"]}] = {{{r["accuracy"]}, {"TRUE" if r["bypass"] else "FALSE"}}},' for r in records]
+    direct = set(typed_direct_attacks().values())
+    accuracy = [banner, 'static const struct { u8 accuracy; bool8 bypass:1; bool8 directAttack:1; } sPolishedAccuracyRules[MOVES_COUNT] = {']
+    for r in records:
+        flags = ', TRUE' if r['move'] in direct else ''
+        accuracy.append(f'    [{r["move"]}] = {{{r["accuracy"]}, {"TRUE" if r["bypass"] else "FALSE"}{flags}}},')
     accuracy += ['};', f'#define POLISHED_SUN_THUNDER_ACCURACY {sunny_accuracy}', '']
     priority = [banner, 'static const s8 sPolishedMovePriorities[MOVES_COUNT] = {']
     priority += [f'    [{r["move"]}] = {r["priority"]},' for r in records if r['priority']]

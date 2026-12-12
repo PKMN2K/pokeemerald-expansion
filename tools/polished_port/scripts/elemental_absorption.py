@@ -13,6 +13,7 @@ from type_ai_cases import matchup
 
 MOVES = {name: (kind, int(power)) for name, _, power, kind, _, _, _, category in accuracy_rolls.ROWS
          if category != 'STATUS'}
+ALWAYS_HIT = {row[0] for row in accuracy_rolls.ROWS if row[1] == 'EFFECT_ALWAYS_HIT'}
 HP_FULL = 'HP is full'
 HEALED = 'regained health'
 FAILED = 'but it failed'
@@ -51,7 +52,7 @@ def expected(t, *, move_immunity=None, blocks_at_priority=False):
     airborne = t.setup in ('flying', 'sub_flying')
     out_of_reach = t.setup == 'underground' or (airborne and t.move != 'THUNDER')
     no_guard = t.actor_ability == 'NO_GUARD'
-    skip_accuracy = no_guard or t.move in ('AURA_SPHERE', 'DISARM_VOICE')
+    skip_accuracy = no_guard or t.move in ALWAYS_HIT
     forced = protected or (out_of_reach and not binding_sub and not no_guard)
     dodged = t.evade == 0 and not skip_accuracy
     if t.affection and not forced and not binding_sub and not skip_accuracy:
@@ -66,6 +67,9 @@ def expected(t, *, move_immunity=None, blocks_at_priority=False):
     scale = 16
     for defense in dict.fromkeys(t.defenses):
         scale = scale * matchup(chart, (defense,), t.actor_ability == 'SCRAPPY', False) // 10
+    # The ordinary chart leaves Ground versus Flying to the airborne check.
+    if kind == 'GROUND' and 'FLYING' in t.defenses and not t.inverse and t.target_item not in ('IRON_BALL', 'RING_TARGET'):
+        scale = 0
     elemental = not forced and accuracy.ABSORBERS.get(t.target_ability) == kind and t.actor_ability != 'MOLD_BREAKER'
     absorbed = not missed if blocks_at_priority else bool(scale) and (move_immunity is not None or elemental)
     policy = t.item == 'BLUNDER_POLICY' and missed and not (forced or binding_sub or absorbed)
@@ -95,9 +99,10 @@ def expected(t, *, move_immunity=None, blocks_at_priority=False):
             else:
                 stages[index] += 1
     else:
-        attack, defense, _, _, _ = parameters(t)
-        amount = (22 * power * attack // defense // 50 + 2) * scale // 16
-        if amount and not blocks_at_priority:
+        attack, defense, user_type, _, _ = parameters(t)
+        damage_scale = scale + scale // 2 if kind == user_type else scale
+        amount = (22 * power * attack // defense // 50 + 2) * damage_scale // 16
+        if amount > 1 and not blocks_at_priority:
             variation = [[1, amount, [t.variation], amount]]
         if missed:
             message = accuracy.MISS

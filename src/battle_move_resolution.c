@@ -2599,7 +2599,7 @@ static bool32 UsesPolishedEarlyAttackAccuracy(enum Move move)
 
     enum Type type = GetMoveType(move);
     bool32 fixedType = type == TYPE_ELECTRIC || type == TYPE_WATER || type == TYPE_FIRE || type == TYPE_GRASS;
-    return (IsPolishedBulletMove(move) || IsSoundMove(move) || (fixedType && GetBattleMoveType(move) == type))
+    return (IsPolishedDirectAttack(move) || IsPolishedBulletMove(move) || (fixedType && GetBattleMoveType(move) == type))
         && !IsBattleMoveStatus(move) && UsesPolishedActionRules(move);
 }
 

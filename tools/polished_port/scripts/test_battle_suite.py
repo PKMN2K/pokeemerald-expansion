@@ -14,6 +14,7 @@ import damage_rolls
 import fire_grass_absorption
 import bulletproof_turns
 import soundproof_turns
+import direct_attack_turns
 import ground_accuracy
 import ground_matchups
 import water_absorption
@@ -141,6 +142,36 @@ class BattleSuiteTest(unittest.TestCase):
             changed['groups']['trainer_inverse']['samples'][key][field] = stale
             with self.subTest(key=key), self.assertRaises(ValueError):
                 bulletproof_turns.verify(changed, 'a' * 64)
+
+    def test_typed_direct_attacks_require_both_charts_and_record_discarded_damage(self):
+        groups = json.loads(direct_attack_turns.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        direct_attack_turns.verify(report, 'a' * 64)
+        self.assertEqual(len(direct_attack_turns.ATTACKS), 123)
+        self.assertEqual({direct_attack_turns.shared.MOVES[move][0] for move in direct_attack_turns.ATTACKS},
+                         set(direct_attack_turns.DEFENSES))
+        self.assertEqual(set(groups), {'player_ordinary', 'player_inverse', 'trainer_ordinary', 'trainer_inverse'})
+        for name, group in groups.items():
+            self.assertEqual(group['turns'], 425)
+            samples = group['samples']
+            inverse = name.endswith('inverse')
+            self.assertEqual(samples['matchup_SCRATCH_hit']['messages'],
+                             ['super effective'] if inverse else [ground_matchups.IMMUNE_MESSAGE])
+            self.assertEqual(samples['matchup_ICE_BEAM_hit']['hp_lost'], 8 if inverse else 136)
+            policy = next(row for key, row in samples.items() if key.startswith('matchup_DRAGON_CLAW_'))
+            self.assertEqual((policy['hp_lost'], policy['user_item'], policy['policy_speed']), (0, 'NONE', 2))
+            protected = samples['protect_STONE_EDGE_hit']
+            self.assertEqual((protected['checks'], protected['critical'], protected['variation'], protected['hits']),
+                             ([], [[3, [12], False]], [[1, 38, [15], 38]], []))
+            self.assertEqual(samples['matchup_SWIFT_dodge']['checks'], [])
+            self.assertEqual(samples['no_guard_FOCUS_BLAST_dodge']['hits'], [45])
+        changed = copy.deepcopy(report)
+        changed['groups']['player_ordinary']['samples']['protect_STONE_EDGE_hit']['variation'] = []
+        with self.assertRaises(ValueError):
+            direct_attack_turns.verify(changed, 'a' * 64)
+        changed = dict(report, groups={k: v for k, v in groups.items() if k != 'trainer_inverse'})
+        with self.assertRaises(ValueError):
+            direct_attack_turns.verify(changed, 'a' * 64)
 
     def test_soundproof_distinguishes_priority_from_type_matchup(self):
         groups = json.loads(soundproof_turns.REFERENCE.read_text())['groups']

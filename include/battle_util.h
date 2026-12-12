@@ -107,6 +107,7 @@ bool32 IsPolishedPerishSong(enum Move move, enum BattlerId battler);
 bool32 IsPolishedMeanLook(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef);
 bool32 UsesPolishedBattleRules(enum BattlerId battlerAtk, enum BattlerId battlerDef);
 bool32 IsPolishedBulletMove(enum Move move);
+bool32 IsPolishedDirectAttack(enum Move move);
 bool32 IsPolishedBindingMove(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef);
 bool32 IsPolishedBrickBreak(enum Move move, enum BattlerId battlerAtk, enum BattlerId battlerDef);
 u32 GetPolishedTotalAccuracy(struct BattleCalcValues *cv, u32 weather);
