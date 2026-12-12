@@ -700,6 +700,11 @@ jobs:
         timeout-minutes: 15
         run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --bulletproof --driver /tmp/johto-demo-driver --output /tmp/johto-validation/bulletproof
 
+      - name: Compare Bug Buzz, Disarming Voice and Hyper Voice against Soundproof
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 15
+        run: python3 tools/polished_port/scripts/test_critical_rolls_emulator.py --soundproof --driver /tmp/johto-demo-driver --output /tmp/johto-validation/soundproof
+
       - *johto-evidence
       - *johto-evidence-backoff
       - *johto-evidence-retry

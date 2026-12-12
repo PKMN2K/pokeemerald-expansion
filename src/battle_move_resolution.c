@@ -2550,6 +2550,17 @@ static void PolishedMissedDamageRolls(struct BattleCalcValues *cv)
     ConsumePolishedMissedDamageRolls(&ctx);
 }
 
+static void PrintPolishedMiss(enum BattlerId target)
+{
+    if (!gBattleStruct->polishedAffectionEvaded)
+        gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_ATTACK_MISSED;
+    else if (IsOnPlayerSide(target))
+        gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_PLAYER_EVADED;
+    else
+        gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_TRAINER_EVADED;
+    BattleScriptCall(BattleScript_PolishedAttackFailure);
+}
+
 static enum CancelerResult PolishedAccuracyFailure(struct BattleCalcValues *cv)
 {
     if (gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_MISSED)
@@ -2557,7 +2568,10 @@ static enum CancelerResult PolishedAccuracyFailure(struct BattleCalcValues *cv)
         gBattleStruct->moveResultFlags[cv->battlerDef] |= MOVE_RESULT_MISSED;
         if (cv->holdEffects[cv->battlerAtk] == HOLD_EFFECT_BLUNDER_POLICY)
             gBattleStruct->blunderPolicy = TRUE;
-        BattleScriptCall(BattleScript_BattlerAvoidedAttack);
+        if (!IsBattleMoveStatus(cv->move) && IsSoundMove(cv->move))
+            PrintPolishedMiss(cv->battlerDef);
+        else
+            BattleScriptCall(BattleScript_BattlerAvoidedAttack);
     }
     else if (gBattleStruct->polishedAccuracyState == POLISHED_ACCURACY_IMMUNE)
     {
@@ -2585,16 +2599,21 @@ static bool32 UsesPolishedEarlyAttackAccuracy(enum Move move)
 
     enum Type type = GetMoveType(move);
     bool32 fixedType = type == TYPE_ELECTRIC || type == TYPE_WATER || type == TYPE_FIRE || type == TYPE_GRASS;
-    return (IsPolishedBulletMove(move) || (fixedType && GetBattleMoveType(move) == type))
+    return (IsPolishedBulletMove(move) || IsSoundMove(move) || (fixedType && GetBattleMoveType(move) == type))
         && !IsBattleMoveStatus(move) && UsesPolishedActionRules(move);
 }
 
-// At stab, Bulletproof can replace a failure set by checkhit, including Protect or Fly/Dig.
-// CanAbilityAbsorbMove checks the actual matchup before announcing the ability.
-static bool32 TryPolishedBulletproof(struct DamageContext *ctx)
+// A Prankster attack skips Soundproof at checkpriority. Like a projectile against
+// Bulletproof, it can still trigger the ability at stab after Protect or Fly/Dig.
+static bool32 TryPolishedMoveImmunityAfterMiss(struct DamageContext *ctx)
 {
-    return B_POLISHED_MOVE_BALANCE && ctx->abilities[ctx->battlerDef] == ABILITY_BULLETPROOF
-        && IsPolishedBulletMove(ctx->move) && UsesPolishedActionRules(ctx->move) && CanAbilityAbsorbMove(ctx);
+    if (!B_POLISHED_MOVE_BALANCE || !UsesPolishedActionRules(ctx->move))
+        return FALSE;
+    enum Ability ability = ctx->abilities[ctx->battlerDef];
+    bool32 projectile = ability == ABILITY_BULLETPROOF && IsPolishedBulletMove(ctx->move);
+    bool32 sound = ability == ABILITY_SOUNDPROOF && ctx->abilities[ctx->battlerAtk] == ABILITY_PRANKSTER
+        && IsSoundMove(ctx->move) && !IsBattleMoveStatus(ctx->move);
+    return (projectile || sound) && CanAbilityAbsorbMove(ctx);
 }
 
 static enum CancelerResult TargetBlockedMove(struct BattleCalcValues *cv, struct DamageContext *ctx, bool32 rollCritical)
@@ -2667,7 +2686,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
             if (sourceRoarMisses || !CanBreakThroughSemiInvulnerablity(cv->battlerAtk, cv->battlerDef, cv->abilities[cv->battlerAtk], cv->abilities[cv->battlerDef], cv->move))
             {
                 enum SemiInvulnerableState state = gBattleMons[cv->battlerDef].volatiles.semiInvulnerable;
-                if ((state == STATE_ON_AIR || state == STATE_UNDERGROUND) && TryPolishedBulletproof(&ctx))
+                if ((state == STATE_ON_AIR || state == STATE_UNDERGROUND) && TryPolishedMoveImmunityAfterMiss(&ctx))
                     return TargetBlockedMove(cv, &ctx, TRUE);
 
                 PolishedMissedDamageRolls(cv);
@@ -2723,7 +2742,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
               && gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL
               && UsesPolishedRoarHitRules(cv)) || IsBattlerProtected(cv))
             {
-                if (gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL && TryPolishedBulletproof(&ctx))
+                if (gProtectStructs[cv->battlerDef].protected == PROTECT_NORMAL && TryPolishedMoveImmunityAfterMiss(&ctx))
                     return TargetBlockedMove(cv, &ctx, TRUE);
 
                 PolishedMissedDamageRolls(cv);
@@ -2839,7 +2858,7 @@ static enum CancelerResult CancelerTargetFailure(struct BattleCalcValues *cv)
                     gLastUsedAbility = ABILITY_SOUNDPROOF;
                     gBattlerAbility = cv->battlerDef;
                     RecordAbilityBattle(cv->battlerDef, ABILITY_SOUNDPROOF);
-                    BattleScriptCall(BattleScript_AbilityProtectedTarget);
+                    BattleScriptCall(IsBattleMoveStatus(cv->move) ? BattleScript_AbilityProtectedTarget : BattleScript_PolishedAbilityImmunity);
                 }
                 return TargetAvoidedAttack(cv->battlerAtk, cv->battlerDef);
             }
@@ -3325,13 +3344,7 @@ static enum CancelerResult CancelerAccuracyCheck(struct BattleCalcValues *cv)
                    && (GetBattleMoveType(cv->move) == TYPE_GROUND || (B_POLISHED_HIDDEN_POWER && cv->move == MOVE_HIDDEN_POWER))
                    && UsesPolishedActionRules(cv->move)))
             {
-                if (!gBattleStruct->polishedAffectionEvaded)
-                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_ATTACK_MISSED;
-                else if (IsOnPlayerSide(cv->battlerDef))
-                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_PLAYER_EVADED;
-                else
-                    gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_POLISHED_TRAINER_EVADED;
-                BattleScriptCall(BattleScript_PolishedAttackFailure);
+                PrintPolishedMiss(cv->battlerDef);
             }
             else
             {

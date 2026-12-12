@@ -470,7 +470,8 @@ void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, boo
     {
         if (battler != GetOppositeBattler(sActor))
             gCritErrors++;
-        if (sTrial->absorption.initialHP && (gCritDraws != 1 || gCritRolls))
+        bool32 earlySound = ability == ABILITY_SOUNDPROOF && sTrial->actorAbility != ABILITY_PRANKSTER;
+        if (sTrial->absorption.initialHP && (gCritDraws != (earlySound ? 0 : 1) || gCritRolls))
             gCritErrors++;
         RecordGroundMessage(GROUND_MSG_ABSORBED);
     }

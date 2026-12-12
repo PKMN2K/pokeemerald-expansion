@@ -42,7 +42,7 @@ def turns(trainer, inverse, key, move, ability, *, defense='NORMAL', second_type
               'NONE', ability, actor, roll, evade=evade, setup=setup)
 
 
-def expected(t, *, bulletproof=False):
+def expected(t, *, move_immunity=None, blocks_at_priority=False):
     checks = []
     kind, power = MOVES[t.move]
     protected = t.setup in ('protect', 'sub_protect')
@@ -51,7 +51,7 @@ def expected(t, *, bulletproof=False):
     airborne = t.setup in ('flying', 'sub_flying')
     out_of_reach = t.setup == 'underground' or (airborne and t.move != 'THUNDER')
     no_guard = t.actor_ability == 'NO_GUARD'
-    skip_accuracy = no_guard or t.move == 'AURA_SPHERE'
+    skip_accuracy = no_guard or t.move in ('AURA_SPHERE', 'DISARM_VOICE')
     forced = protected or (out_of_reach and not binding_sub and not no_guard)
     dodged = t.evade == 0 and not skip_accuracy
     if t.affection and not forced and not binding_sub and not skip_accuracy:
@@ -67,7 +67,7 @@ def expected(t, *, bulletproof=False):
     for defense in dict.fromkeys(t.defenses):
         scale = scale * matchup(chart, (defense,), t.actor_ability == 'SCRAPPY', False) // 10
     elemental = not forced and accuracy.ABSORBERS.get(t.target_ability) == kind and t.actor_ability != 'MOLD_BREAKER'
-    absorbed = bool(scale) and (bulletproof or elemental)
+    absorbed = not missed if blocks_at_priority else bool(scale) and (move_immunity is not None or elemental)
     policy = t.item == 'BLUNDER_POLICY' and missed and not (forced or binding_sub or absorbed)
     hp = initial_hp(t)
     stages = [6, 6] if t.setup == 'capped' else [0, 0]
@@ -77,8 +77,8 @@ def expected(t, *, bulletproof=False):
     variation = []
     if absorbed:
         messages = [accuracy.ABSORBED]
-        if bulletproof:
-            messages = ['Bulletproof', matchups.IMMUNE_MESSAGE]
+        if move_immunity:
+            messages = [move_immunity, matchups.IMMUNE_MESSAGE]
         elif t.target_ability in ('VOLT_ABSORB', 'WATER_ABSORB', 'DRY_SKIN'):
             messages.append(HP_FULL if hp == target_hp(t) else HEALED)
             hp = min(hp + target_hp(t) // 4, target_hp(t))
@@ -97,7 +97,7 @@ def expected(t, *, bulletproof=False):
     else:
         attack, defense, _, _, _ = parameters(t)
         amount = (22 * power * attack // defense // 50 + 2) * scale // 16
-        if amount:
+        if amount and not blocks_at_priority:
             variation = [[1, amount, [t.variation], amount]]
         if missed:
             message = accuracy.MISS
@@ -115,7 +115,7 @@ def expected(t, *, bulletproof=False):
             hp -= amount
             messages = [matchups.MESSAGES[scale]] if scale in matchups.MESSAGES else []
     critical = critical_rolls.CORE['rules']['critical_numerators'][int(t.move in critical_rolls.HIGH)]
-    row = dict(checks=checks, critical=[[critical, [12], False]], variation=variation, hits=damage, target_hp=hp,
+    row = dict(checks=checks, critical=[] if blocks_at_priority else [[critical, [12], False]], variation=variation, hits=damage, target_hp=hp,
                target_stages=stages, messages=messages, pp=[9, 9], user_item='NONE' if policy or t.item == 'POWER_HERB' else t.item,
                target_item=t.target_item, speed=2 if policy else 0)
     if t.target_ability in ('FLASH_FIRE', 'SAP_SIPPER'):

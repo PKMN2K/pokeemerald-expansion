@@ -47,7 +47,7 @@ def groups():
 
 def expected(t):
     blocked = t.target_ability == 'BULLETPROOF' and t.move in MOVES and t.actor_ability != 'NEUTRALIZING_GAS'
-    return shared.apply_substitute_and_trap(t, shared.expected(t, bulletproof=blocked))
+    return shared.apply_substitute_and_trap(t, shared.expected(t, move_immunity='Bulletproof' if blocked else None))
 
 
 def pack(name, rows):

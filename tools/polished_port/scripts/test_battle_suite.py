@@ -13,6 +13,7 @@ import survival_rolls
 import damage_rolls
 import fire_grass_absorption
 import bulletproof_turns
+import soundproof_turns
 import ground_accuracy
 import ground_matchups
 import water_absorption
@@ -140,6 +141,28 @@ class BattleSuiteTest(unittest.TestCase):
             changed['groups']['trainer_inverse']['samples'][key][field] = stale
             with self.subTest(key=key), self.assertRaises(ValueError):
                 bulletproof_turns.verify(changed, 'a' * 64)
+
+    def test_soundproof_distinguishes_priority_from_type_matchup(self):
+        groups = json.loads(soundproof_turns.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        soundproof_turns.verify(report, 'a' * 64)
+        self.assertEqual(set(soundproof_turns.ATTACKS), {'BUG_BUZZ', 'DISARM_VOICE', 'HYPER_VOICE'})
+        for name, group in groups.items():
+            samples = group['samples']
+            blocked = ['Soundproof', ground_matchups.IMMUNE_MESSAGE]
+            self.assertEqual(samples['early_ghost_hit']['messages'], blocked)
+            self.assertFalse(samples['early_ghost_hit']['critical'])
+            self.assertTrue(samples['late_ghost_hit']['critical'])
+            self.assertEqual(samples['late_ghost_hit']['messages'],
+                             blocked if name.endswith('inverse') else [ground_matchups.IMMUNE_MESSAGE])
+            self.assertEqual(samples['early_BUG_BUZZ_dodge']['user_item'], 'NONE')
+            self.assertEqual(samples['late_BUG_BUZZ_miss']['user_item'], 'BLUNDER_POLICY')
+            self.assertFalse(samples['early_DISARM_VOICE_dodge']['checks'])
+            self.assertLess(samples['mold_sub_HYPER_VOICE_hit']['substitute_hp'], 100)
+        changed = copy.deepcopy(report)
+        changed['groups']['player_ordinary']['samples']['late_protect_HYPER_VOICE_hit']['critical'] = []
+        with self.assertRaises(ValueError):
+            soundproof_turns.verify(changed, 'a' * 64)
 
     def test_fire_and_grass_absorption_requires_both_boosts_and_their_limits(self):
         groups = json.loads(fire_grass_absorption.REFERENCE.read_text())['groups']

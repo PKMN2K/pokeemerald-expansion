@@ -2655,7 +2655,8 @@ bool32 CanAbilityAbsorbMove(struct DamageContext *ctx)
     case ABILITY_SOUNDPROOF:
         if (IsSoundMove(ctx->move)
          && !(ctx->move == MOVE_HEAL_BELL && UsesPolishedBattleRules(ctx->battlerAtk, ctx->battlerDef)))
-            battleScript = BattleScript_AbilityProtectedTarget;
+            battleScript = source && !IsBattleMoveStatus(ctx->move) && UsesPolishedActionRules(ctx->move)
+                ? BattleScript_PolishedAbilityImmunity : BattleScript_AbilityProtectedTarget;
         break;
     case ABILITY_BULLETPROOF:
         if (source ? IsPolishedBulletMove(ctx->move) : IsBallisticMove(ctx->move))

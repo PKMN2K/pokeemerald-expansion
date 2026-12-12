@@ -1942,6 +1942,10 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Soundproof and damaging sound moves
+
+At `72c966dd`, a Bug Buzz hit displayed Expansion’s Soundproof immunity text. With Prankster, the GBA could also resolve Protect or Soundproof before the release’s critical roll and type check. The Johto replay now compares accuracy, affection, critical and damage draws, ability and failure messages, HP, PP, Substitute and Blunder Policy across 432 recorded turns. [Soundproof battle evidence](BATTLE_PARITY_PLAN.md#soundproof-and-damaging-sound-moves)
+
 ## Bulletproof and projectile moves
 
 At `905d4457`, Aura Sphere activated Bulletproof without consuming the cartridge’s critical roll and used Expansion’s immunity text. Protect and the out-of-reach turns of Fly and Dig also returned before checking Bulletproof. The Johto replay now tests all ten source projectiles, including the different Blunder Policy outcomes when an ordinary type immunity becomes a weakness on the inverse chart. [Bulletproof evidence](BATTLE_PARITY_PLAN.md#bulletproof-and-projectile-moves)

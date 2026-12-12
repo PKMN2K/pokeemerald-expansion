@@ -37544,6 +37544,21 @@
       "path": "test/battle/ability/polished_unburden.c"
     },
     {
+      "name": "Polished Soundproof recognizes the three damaging sound moves in the source roster",
+      "kind": "TEST",
+      "path": "test/battle/ability/soundproof.c"
+    },
+    {
+      "name": "Polished Soundproof resolves Hyper Voice on consecutive turns of Protect, an open attack and Growl",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/soundproof.c"
+    },
+    {
+      "name": "Polished Soundproof keeps native protection and immunity text for Expansion-only Boomburst",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/ability/soundproof.c"
+    },
+    {
       "name": "AI thinking time doesn't explode (singles, no flags)",
       "kind": "AI_SINGLE_BATTLE_TEST",
       "path": "test/battle/ai/ai_thinking_time.c"

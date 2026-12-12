@@ -40,6 +40,7 @@ import damage_rolls
 import electric_absorption
 import fire_grass_absorption
 import bulletproof_turns
+import soundproof_turns
 import water_absorption
 import ground_accuracy
 import ground_matchups
@@ -105,7 +106,8 @@ DOMAIN_CHECKS = {
          'critical-rolls/report.json', 'damage-rolls/report.json', 'magnitude-rolls/report.json',
          'binding-rolls/report.json', 'recovery-rolls/report.json', 'stat-rolls/report.json', 'forewarn-rolls/report.json',
          'anticipation-entries/report.json', 'ground-matchups/report.json', 'ground-accuracy/report.json',
-         'electric-absorption/report.json', 'water-absorption/report.json', 'fire-grass-absorption/report.json', 'bulletproof/report.json'],
+         'electric-absorption/report.json', 'water-absorption/report.json', 'fire-grass-absorption/report.json',
+         'bulletproof/report.json', 'soundproof/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -405,6 +407,8 @@ def check_probe(path, rom_hash, pin):
         electric_absorption.verify(data, rom_hash)
     if path.parent.name == 'bulletproof':
         bulletproof_turns.verify(data, rom_hash)
+    if path.parent.name == 'soundproof':
+        soundproof_turns.verify(data, rom_hash)
     if path.parent.name == 'fire-grass-absorption':
         fire_grass_absorption.verify(data, rom_hash)
     if path.parent.name == 'water-absorption':
