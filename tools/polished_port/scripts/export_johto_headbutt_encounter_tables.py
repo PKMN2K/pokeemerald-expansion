@@ -336,8 +336,7 @@ def export(output: Path, headbutt_review: dict):
         candidate["used_by_headbutt"] = candidate["source_species"] in tree_species
         candidate["runtime_mapping_verified"] = runtime_tables_match and candidate["used_by_headbutt"]
     map_groups = json.loads((ROOT / "data/maps/map_groups.json").read_text(encoding="utf-8"))
-    # The custom garden has no source map identity. New Bark has a City set,
-    # Route 29 has a Route set, and their imported interiors have none.
+    # Review each imported map that has a tree set in the pinned source.
     # Keep rejecting unreviewed registrations; a "Johto" name or matching
     # numeric map ID must never imply an Emerald-to-source encounter bridge.
     from build_new_bark import MAPS as new_bark_maps
@@ -347,7 +346,8 @@ def export(output: Path, headbutt_review: dict):
         "NEW_BARK_TOWN": "TREEMON_SET_CITY", "ROUTE_29": "TREEMON_SET_ROUTE",
         "CHERRYGROVE_CITY": "TREEMON_SET_CITY", "ROUTE_30": "TREEMON_SET_ROUTE",
         "ROUTE_31": "TREEMON_SET_ROUTE", "VIOLET_CITY": "TREEMON_SET_CITY",
-    }
+        "VIOLET_OUTSKIRTS": "TREEMON_SET_ROUTE",
+    }, registered_source_sets
     # Production still contains only the dormant selector's definition, with
     # no live caller or function-pointer binding. A future field phase must
     # replace this gate with explicit mapping and gameplay validation.
