@@ -1435,11 +1435,19 @@ bool32 ShouldPlayNormalMonCry(struct Pokemon *mon)
 
 void DecompressGhostFrontPic(enum BattlerId battler)
 {
-    u16 palOffset;
     enum BattlerPosition position = GetBattlerPosition(battler);
+    const u16 *palette = gGhostPalette;
+#if POLISHED_JOHTO_DEMO
+    if (IsPolishedShrineGhost())
+    {
+        static const u32 ghost[] = INCBIN_U32("graphics/pokemon/polished_shrine_ghost/front.bin");
+        CpuCopy32(ghost, gMonSpritesGfxPtr->spritesGfx[position], sizeof(ghost));
+        palette = GetMonFrontSpritePal(GetBattlerMon(battler));
+    }
+    else
+#endif
+        DecompressDataWithHeaderWram(gGhostFrontPic, gMonSpritesGfxPtr->spritesGfx[position]);
 
-    DecompressDataWithHeaderWram(gGhostFrontPic, gMonSpritesGfxPtr->spritesGfx[position]);
-    palOffset = OBJ_PLTT_ID(battler);
-    LoadPalette(gGhostPalette, palOffset, PLTT_SIZE_4BPP);
-    LoadPalette(gGhostPalette, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);
+    LoadPalette(palette, OBJ_PLTT_ID(battler), PLTT_SIZE_4BPP);
+    LoadPalette(palette, BG_PLTT_ID(8) + BG_PLTT_ID(battler), PLTT_SIZE_4BPP);
 }

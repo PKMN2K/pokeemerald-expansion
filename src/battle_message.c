@@ -2864,6 +2864,9 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
             }
         }
         break;
+    case STRINGID_SILPHSCOPEUNVEILED:
+        stringPtr = IsPolishedShrineGhost() ? COMPOUND_STRING("SilphScope2 unveiled the\nGhost's identity!") : gBattleStringsTable[stringID];
+        break;
     case STRINGID_TRAINERSLIDE:
         stringPtr = gBattleStruct->trainerSlideMsg;
         break;

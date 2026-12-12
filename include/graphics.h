@@ -1651,6 +1651,8 @@ extern const u16 gItemIconPalette_GoldTeeth[];
 extern const u32 gItemIcon_CardKey[];
 extern const u16 gItemIconPalette_CardKey[];
 extern const u32 gItemIcon_LiftKey[];
+extern const u32 gItemIcon_PolishedSilphScope2[];
+extern const u16 gItemIconPalette_PolishedSilphScope2[];
 extern const u32 gItemIcon_SilphScope[];
 extern const u16 gItemIconPalette_SilphScope[];
 extern const u32 gItemIcon_TriPass[];

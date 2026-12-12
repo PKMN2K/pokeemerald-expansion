@@ -1954,6 +1954,8 @@ const u16 gItemIconPalette_CardKey[] = INCGFX_U16("graphics/items/icon_palettes/
 
 const u32 gItemIcon_LiftKey[] = INCGFX_U32("graphics/items/icons/lift_key.png", ".4bpp.smol");
 
+const u32 gItemIcon_PolishedSilphScope2[] = INCGFX_U32("graphics/items/icons/polished_silphscope2.png", ".4bpp.smol");
+const u16 gItemIconPalette_PolishedSilphScope2[] = INCGFX_U16("graphics/items/icon_palettes/polished_silphscope2.pal", ".gbapal");
 const u32 gItemIcon_SilphScope[] = INCGFX_U32("graphics/items/icons/silph_scope.png", ".4bpp.smol");
 const u16 gItemIconPalette_SilphScope[] = INCGFX_U16("graphics/items/icon_palettes/silph_scope.pal", ".gbapal");
 

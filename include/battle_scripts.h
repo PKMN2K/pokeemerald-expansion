@@ -779,6 +779,7 @@ extern const u8 BattleScript_EffectTidyUp[];
 extern const u8 BattleScript_GhostBallDodge[];
 extern const u8 BattleScript_GhostGetOutGetOut[];
 extern const u8 BattleScript_TooScaredToMove[];
+extern const u8 BattleScript_PolishedRevealGhost[];
 extern const u8 BattleScript_SilphScopeUnveiled[];
 extern const u8 BattleScript_StatChangeFailed[];
 extern const u8 BattleScript_ToxicThread[];

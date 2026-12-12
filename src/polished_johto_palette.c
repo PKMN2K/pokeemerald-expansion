@@ -32,6 +32,10 @@ struct PolishedJohtoMapPaletteRegistration
 
 static const struct PolishedJohtoMapPaletteRegistration sJohtoMapRegistrations[] =
 {
+    {LAYOUT_POLISHED_VIOLET_OUTSKIRTS,
+     &gTileset_PolishedVioletOutdoorPrimary,
+     &gTileset_PolishedNewBarkOutdoorSecondary,
+     10, JOHTO_PALETTE_STANDARD, 0},
     {LAYOUT_POLISHED_VIOLET_CITY,
      &gTileset_PolishedVioletOutdoorPrimary,
      &gTileset_PolishedNewBarkOutdoorSecondary,
@@ -193,15 +197,25 @@ bool8 PolishedJohtoComposePalette(enum PolishedJohtoPaletteFamily family,
     return TRUE;
 }
 
+static const u16 sShrineCaretakerPalettes[] = INCBIN_U16("graphics/object_events/polished_npc_palettes/gray_time.bin");
+static const u16 sOutskirtsFruitPalettes[] = INCBIN_U16("graphics/object_events/polished_npc_palettes/teal_time.bin");
+
 bool8 PolishedJohtoTryApplySpritePalette(u8 paletteNum)
 {
     u16 tag;
     u8 sourcePeriod, roofPeriod;
     const u16 *palettes;
 
-    if (paletteNum >= 16 || !PolishedJohtoIsRegisteredMapLayout(gMapHeader.mapLayout))
+    if (paletteNum >= 16)
         return FALSE;
     tag = GetSpritePaletteTagByPaletteNum(paletteNum);
+    if (gMapHeader.mapLayoutId == LAYOUT_POLISHED_VIOLET_OUTSKIRTS_HOUSE && tag == OBJ_EVENT_PAL_TAG_POLISHED_NPC_BROWN)
+    {
+        LoadPaletteFast(&sShrineCaretakerPalettes[2 * 16], OBJ_PLTT_ID(paletteNum), PLTT_SIZE_4BPP);
+        return TRUE;
+    }
+    if (!PolishedJohtoIsRegisteredMapLayout(gMapHeader.mapLayout))
+        return FALSE;
     switch (tag)
     {
     case OBJ_EVENT_PAL_TAG_POLISHED_BG_GREEN:
@@ -233,6 +247,8 @@ bool8 PolishedJohtoTryApplySpritePalette(u8 paletteNum)
     if (!GetJohtoTimeIndices(GetJohtoTimeOfDay(), &sourcePeriod, &roofPeriod))
         return FALSE;
 
+    if (gMapHeader.mapLayoutId == LAYOUT_POLISHED_VIOLET_OUTSKIRTS && tag == OBJ_EVENT_PAL_TAG_POLISHED_NPC_BLUE)
+        palettes = sOutskirtsFruitPalettes;
     LoadPaletteFast(&palettes[sourcePeriod * 16], OBJ_PLTT_ID(paletteNum), PLTT_SIZE_4BPP);
     return TRUE;
 }

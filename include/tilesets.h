@@ -88,6 +88,8 @@ extern const struct Tileset gTileset_PolishedNewBarkGateSecondary;
 extern const struct Tileset gTileset_PolishedNewBarkMartPrimary;
 extern const struct Tileset gTileset_PolishedNewBarkCavePrimary;
 extern const struct Tileset gTileset_PolishedNewBarkCaveSecondary;
+extern const struct Tileset gTileset_PolishedNewBarkCemeteryHousePrimary;
+extern const struct Tileset gTileset_PolishedNewBarkCemeteryHouseSecondary;
 extern const struct Tileset gTileset_PolishedNewBarkGymPrimary;
 extern const struct Tileset gTileset_PolishedNewBarkGymSecondary;
 extern const struct Tileset gTileset_PolishedNewBarkSproutPrimary;

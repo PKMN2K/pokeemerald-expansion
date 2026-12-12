@@ -1123,6 +1123,8 @@ void ItemUseOutOfBattle_EvolutionStone(u8 taskId)
 
 static u32 GetBallThrowableState(void)
 {
+    if (IsPolishedShrineGhost())
+        return BALL_THROW_UNABLE_POLISHED_GHOST;
     if (IsBattlerAlive(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT))
      && IsBattlerAlive(GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT)))
         return BALL_THROW_UNABLE_TWO_MONS;
@@ -1243,6 +1245,10 @@ bool32 CannotUseItemsInBattle(enum Item itemId, struct Pokemon *mon)
     case EFFECT_ITEM_THROW_BALL:
         switch (GetBallThrowableState())
         {
+        case BALL_THROW_UNABLE_POLISHED_GHOST:
+            failStr = COMPOUND_STRING("The Pokémon can't be caught!");
+            cannotUse = TRUE;
+            break;
         case BALL_THROW_UNABLE_TWO_MONS:
             failStr = sText_CantThrowPokeBall_TwoMons;
             cannotUse = TRUE;

@@ -240,6 +240,29 @@ const struct Tileset gTileset_PolishedNewBarkCaveSecondary =
     .callback = NULL,
 };
 
+static const u16 sPolishedNewBarkCemeteryHousePrimaryPalettes[] = INCBIN_U16("data/tilesets/primary/polished_new_bark_cemeteryhouse/palettes.bin");
+const struct Tileset gTileset_PolishedNewBarkCemeteryHousePrimary =
+{
+    .isCompressed = FALSE,
+    .isSecondary = FALSE,
+    .tiles = sPolishedNewBarkTraditionalHousePrimaryTiles,
+    .palettes = (const u16 (*)[16])sPolishedNewBarkCemeteryHousePrimaryPalettes,
+    .metatiles = sPolishedNewBarkTraditionalHousePrimaryMetatiles,
+    .metatileAttributes = sPolishedNewBarkTraditionalHousePrimaryAttributes,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_PolishedNewBarkCemeteryHouseSecondary =
+{
+    .isCompressed = FALSE,
+    .isSecondary = TRUE,
+    .tiles = sPolishedNewBarkTraditionalHouseSecondaryTiles,
+    .palettes = (const u16 (*)[16])sPolishedNewBarkCemeteryHousePrimaryPalettes,
+    .metatiles = sPolishedNewBarkTraditionalHouseSecondaryMetatiles,
+    .metatileAttributes = sPolishedNewBarkTraditionalHouseSecondaryAttributes,
+    .callback = NULL,
+};
+
 static const u32 sPolishedNewBarkMartPrimaryTiles[] = INCBIN_U32("data/tilesets/primary/polished_new_bark_mart/tiles.bin");
 static const u16 sPolishedNewBarkMartPrimaryPalettes[] = INCBIN_U16("data/tilesets/primary/polished_new_bark_mart/palettes.bin");
 static const u16 sPolishedNewBarkMartPrimaryMetatiles[] = INCBIN_U16("data/tilesets/primary/polished_new_bark_mart/metatiles.bin");

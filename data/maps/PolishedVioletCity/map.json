@@ -18,6 +18,11 @@
       "map": "MAP_POLISHED_ROUTE_31",
       "offset": 18,
       "direction": "right"
+    },
+    {
+      "map": "MAP_POLISHED_VIOLET_OUTSKIRTS",
+      "offset": 0,
+      "direction": "up"
     }
   ],
   "object_events": [

@@ -141,6 +141,8 @@
 #define FLAG_POLISHED_SCALED_EXP 0x2B4
 #define FLAG_POLISHED_NO_EXP 0x2B5
 #define FLAG_POLISHED_DEFER_EVOLUTION 0x2B6
+#define FLAG_POLISHED_CAUGHT_SHRINE_GHOST 0x028
+#define FLAG_POLISHED_MET_SHRINE_CARETAKER 0x029
 #define FLAG_POLISHED_ELM_MASTER_BALL 0x2B7
 #define FLAG_POLISHED_ALL_EVS 0x2B8
 #define FLAG_POLISHED_NO_EV_STATS 0x2B9
@@ -156,8 +158,7 @@
 
 #else
 
-#define FLAG_UNUSED_0x028    0x28 // Unused Flag
-#define FLAG_UNUSED_0x029    0x29 // Unused Flag
+// 0x028 and 0x029 are the Johto shrine encounter flags.
 #define FLAG_UNUSED_0x02A    0x2A // Unused Flag
 #define FLAG_UNUSED_0x02B    0x2B // Unused Flag
 #define FLAG_UNUSED_0x02C    0x2C // Unused Flag

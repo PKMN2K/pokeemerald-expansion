@@ -14770,6 +14770,19 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_Key,
     },
 
+    [ITEM_POLISHED_SILPHSCOPE2] =
+    {
+        .name = ITEM_NAME("SilphScope2"),
+        .price = 0,
+        .description = COMPOUND_STRING("A scope to see in-\nvisible Pokémon."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_PolishedSilphScope2,
+        .iconPalette = gItemIconPalette_PolishedSilphScope2,
+    },
+
     [ITEM_SILPH_SCOPE] =
     {
         .name = ITEM_NAME("Silph Scope"),

@@ -27,6 +27,7 @@
 #include "wild_encounter.h"
 #include "polished_route29.h"
 #include "polished_sprout.h"
+#include "field_move.h"
 #include "battle_debug.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
@@ -181,6 +182,19 @@ u32 ChooseWildMonIndex_Land(void)
 {
     u8 wildMonIndex = 0;
     bool8 swap = FALSE;
+    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_POLISHED_VIOLET_OUTSKIRTS)
+        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_VIOLET_OUTSKIRTS))
+    {
+        // The release rejects bytes 200..255 and uses seven consecutive brackets.
+        // Each index selects the matching row in the GBA twelve-slot grass table.
+        static const u8 limits[] = {30, 60, 80, 90, 95, 98};
+        static const u8 slots[] = {0, 1, 4, 6, 8, 9, 10};
+        u32 roll = PolishedRandomRange(100);
+        u32 index = 0;
+        while (index < ARRAY_COUNT(limits) && roll >= limits[index])
+            index++;
+        return slots[index];
+    }
     u8 rand = Random() % ENCOUNTER_CHANCE_LAND_MONS_TOTAL;
 
     if (rand < ENCOUNTER_CHANCE_LAND_MONS_SLOT_0)
@@ -386,6 +400,12 @@ u8 ChooseWildMonLevel(const struct WildPokemon *wildPokemon, u8 wildMonIndex, en
     u8 max;
     u8 range;
     u8 rand;
+    u8 level;
+    if (wildPokemon[wildMonIndex].polishedBadgeLevel
+        && JohtoHeadbuttResolveLevelFromBadgeCount(JOHTO_HEADBUTT_LEVEL_BADGE_OFFSET,
+            (s32)wildPokemon[wildMonIndex].polishedBadgeLevel - 178,
+            __builtin_popcount(VarGet(VAR_POLISHED_EARNED_BADGES)), &level))
+        return level;
 
     if (LURE_STEP_COUNT == 0)
     {
@@ -473,6 +493,7 @@ enum TimeOfDay GetTimeOfDayForEncounters(u32 headerId, enum WildPokemonArea area
          || gWildMonHeaders[headerId].mapNum == MAP_NUM(MAP_POLISHED_ROUTE_31)
          || gWildMonHeaders[headerId].mapNum == MAP_NUM(MAP_POLISHED_SPROUT_TOWER_2F)
          || gWildMonHeaders[headerId].mapNum == MAP_NUM(MAP_POLISHED_SPROUT_TOWER_3F)
+         || gWildMonHeaders[headerId].mapNum == MAP_NUM(MAP_POLISHED_VIOLET_OUTSKIRTS)
          || gWildMonHeaders[headerId].mapNum == MAP_NUM(MAP_POLISHED_DARK_CAVE_VIOLET_ENTRANCE)))
     {
         RtcCalcLocalTime();

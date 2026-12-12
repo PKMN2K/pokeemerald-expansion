@@ -126,6 +126,7 @@ enum MonData {
     MON_DATA_TERA_TYPE,
     MON_DATA_EVOLUTION_TRACKER,
     MON_DATA_POLISHED_FORM,
+    MON_DATA_POLISHED_MET_LANDMARK,
 };
 
 #define BLOCK_AI_DYNAMAX 15 // Used as dynamax level value by the AI to indicate this mon shouldn't dynamax
@@ -154,9 +155,9 @@ struct PokemonSubstruct1
     enum Move move2:11; // 2047 moves.
     u16 evolutionTracker2:5;
     enum Move move3:11; // 2047 moves.
-    u16 unused_04:5;
+    u16 polishedMetLandmarkLow:5;
     enum Move move4:11; // 2047 moves.
-    u16 unused_06:3;
+    u16 polishedMetLandmarkHigh:3;
     u16 hyperTrainedHP:1;
     u16 hyperTrainedAttack:1;
     u8 pp1:7; // 127 PP.

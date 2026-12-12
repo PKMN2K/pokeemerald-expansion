@@ -677,6 +677,12 @@ bool32 TryRunFromBattle(enum BattlerId battler)
     if (FlagGet(WE_FLAG_NO_RUNNING) || IsPolishedTrappedLegendary())
         return effect;
 
+    if (IsPolishedShrineGhost())
+    {
+        gCurrentTurnActionNumber = gBattlersCount;
+        gBattleOutcome = B_OUTCOME_RAN;
+        return TRUE;
+    }
     if (UsesPolishedEscapeRules(battler))
         return TryPolishedRun(battler);
 

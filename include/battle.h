@@ -1245,9 +1245,11 @@ static inline void SetHealAmount(enum BattlerId battler, s32 value)
     gBattleStruct->passiveHpUpdate[battler] = -1 * value;
 }
 
+bool32 IsPolishedShrineGhost(void);
+
 static inline bool32 IsGhostBattleWithoutScope(void)
 {
-    return (gBattleTypeFlags & BATTLE_TYPE_GHOST) && !CheckBagHasItem(ITEM_SILPH_SCOPE, 1);
+    return (gBattleTypeFlags & BATTLE_TYPE_GHOST) && !CheckBagHasItem(IsPolishedShrineGhost() ? ITEM_POLISHED_SILPHSCOPE2 : ITEM_SILPH_SCOPE, 1);
 }
 
 #endif // GUARD_BATTLE_H

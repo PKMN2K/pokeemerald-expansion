@@ -9697,6 +9697,28 @@
       "border_filepath": "data/layouts/PolishedVioletGym/border.bin",
       "blockdata_filepath": "data/layouts/PolishedVioletGym/map.bin",
       "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_POLISHED_VIOLET_OUTSKIRTS",
+      "name": "PolishedVioletOutskirts_Layout",
+      "width": 40,
+      "height": 20,
+      "primary_tileset": "gTileset_PolishedVioletOutdoorPrimary",
+      "secondary_tileset": "gTileset_PolishedNewBarkOutdoorSecondary",
+      "border_filepath": "data/layouts/PolishedVioletOutskirts/border.bin",
+      "blockdata_filepath": "data/layouts/PolishedVioletOutskirts/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_POLISHED_VIOLET_OUTSKIRTS_HOUSE",
+      "name": "PolishedVioletOutskirtsHouse_Layout",
+      "width": 8,
+      "height": 8,
+      "primary_tileset": "gTileset_PolishedNewBarkCemeteryHousePrimary",
+      "secondary_tileset": "gTileset_PolishedNewBarkCemeteryHouseSecondary",
+      "border_filepath": "data/layouts/PolishedVioletOutskirtsHouse/border.bin",
+      "blockdata_filepath": "data/layouts/PolishedVioletOutskirtsHouse/map.bin",
+      "layout_version": "emerald"
     }
   ]
 }

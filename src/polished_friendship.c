@@ -1,4 +1,5 @@
 #include "global.h"
+#include "polished_town_map.h"
 #include "battle.h"
 #include "battle_util.h"
 #include "battle_setup.h"
@@ -79,10 +80,21 @@ bool32 PolishedTryAdjustFriendship(struct Pokemon *mon, u32 event)
     switch (event)
     {
     case FRIENDSHIP_EVENT_GROW_LEVEL:
-        // Preserve target save identifiers; source caught-location equality is
-        // represented by the existing mapped region sections.
-        sourceEvent = GetMonData(mon, MON_DATA_MET_LOCATION) == GetCurrentRegionMapSectionId()
-            ? POLISHED_HAPPINESS_GAINLEVELATHOME : POLISHED_HAPPINESS_GAINLEVEL;
+    {
+        u32 current = PolishedMapLandmark(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+        u32 caught = GetMonData(mon, MON_DATA_POLISHED_MET_LANDMARK);
+        // The release masks the stored location only. Old Johto records have
+        // no landmark, so they receive the ordinary award on mapped routes.
+        bool32 home = current || caught
+            ? current != 0 && current == (caught & 0x7F)
+            : GetMonData(mon, MON_DATA_MET_LOCATION) == GetCurrentRegionMapSectionId();
+        sourceEvent = home ? POLISHED_HAPPINESS_GAINLEVELATHOME : POLISHED_HAPPINESS_GAINLEVEL;
+        break;
+    }
+    case FRIENDSHIP_EVENT_WALKING:
+        if (!PolishedTownMapApplies())
+            return FALSE;
+        sourceEvent = POLISHED_HAPPINESS_STEP;
         break;
     case FRIENDSHIP_EVENT_VITAMIN: sourceEvent = POLISHED_HAPPINESS_USEDVITAMIN; break;
     case FRIENDSHIP_EVENT_BATTLE_ITEM: sourceEvent = POLISHED_HAPPINESS_USEDXITEM; break;
@@ -102,7 +114,7 @@ bool32 PolishedTryAdjustFriendship(struct Pokemon *mon, u32 event)
         sourceEvent = POLISHED_HAPPINESS_GYMBATTLE;
         break;
     default:
-        // Walking cadence and unrelated field services are separate work.
+        // Field services which have no source event here use their native handling.
         return FALSE;
     }
     if (GetMonData(mon, MON_DATA_IS_EGG))

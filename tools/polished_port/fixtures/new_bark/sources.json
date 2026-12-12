@@ -1221,6 +1221,36 @@
       "path": "data/maps/environment_colors.asm",
       "fixture": "data__maps__environment_colors.asm.b64",
       "git_blob_sha1": "cb9989119e83d39e2b1a1ea07b8baf2563043da8"
+    },
+    {
+      "path": "constants/landmark_constants.asm",
+      "fixture": "constants__landmark_constants.asm.b64",
+      "git_blob_sha1": "65af433947f7f19b67c2082dc69dc88ab7ec3ae8"
+    },
+    {
+      "path": "maps/VioletOutskirts.asm",
+      "fixture": "maps__VioletOutskirts.asm.b64",
+      "git_blob_sha1": "5380c8a928be0751fbf1280b2ac9c45860e1a684"
+    },
+    {
+      "path": "maps/VioletOutskirts.ablk",
+      "fixture": "maps__VioletOutskirts.ablk.b64",
+      "git_blob_sha1": "b33ed2289f1a297ce9825e1e7de9e71d75f67724"
+    },
+    {
+      "path": "maps/VioletOutskirtsHouse.asm",
+      "fixture": "maps__VioletOutskirtsHouse.asm.b64",
+      "git_blob_sha1": "3dee006792b91cbb4bc18f2575d2c191a1117f81"
+    },
+    {
+      "path": "gfx/items/silphscope2.png",
+      "fixture": "gfx__items__silphscope2.png.b64",
+      "git_blob_sha1": "121f87a8126752766260a21b544c6c820c440619"
+    },
+    {
+      "path": "gfx/battle/ghost.png",
+      "fixture": "gfx__battle__ghost.png.b64",
+      "git_blob_sha1": "b40c04d1d7b17d23d099a20eef4f0dc43d22b520"
     }
   ]
 }

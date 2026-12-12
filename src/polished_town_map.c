@@ -6,12 +6,15 @@
 #include "menu.h"
 #include "palette.h"
 #include "polished_town_map.h"
+#include "pokemon.h"
+#include "overworld.h"
 #include "sound.h"
 #include "sprite.h"
 #include "text.h"
 #include "text_window.h"
 #include "window.h"
 #include "constants/maps.h"
+#include "constants/characters.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 
@@ -45,6 +48,40 @@ static EWRAM_DATA struct {
     u16 tilemap[1024];
     u8 selected, location, cursor, state;
 } *sJohtoMap = NULL;
+
+#include "data/polished_map_landmarks.h"
+
+u8 PolishedMapLandmark(u32 group, u32 map)
+{
+    if (group == MAP_GROUP(MAP_POLISHED_NEW_BARK_TOWN) && map < ARRAY_COUNT(sPolishedMapLandmarks))
+        return sPolishedMapLandmarks[map];
+    return 0;
+}
+
+bool32 PolishedGetMetLocationName(u8 *dest, u32 size, u8 landmark)
+{
+    landmark &= 0x7F;
+    if (!POLISHED_JOHTO_DEMO || landmark == 0 || landmark > ARRAY_COUNT(sJohtoLandmarks) || size == 0)
+        return FALSE;
+    const u8 *name = sJohtoLandmarks[landmark - 1].name;
+    u32 i = 0;
+    for (; i + 1 < size && name[i] != EOS; i++)
+        dest[i] = name[i] == CHAR_NEWLINE ? CHAR_SPACE : name[i];
+    dest[i] = EOS;
+    return TRUE;
+}
+
+void PolishedSetCurrentMetLocation(struct BoxPokemon *mon)
+{
+    u32 section = GetCurrentRegionMapSectionId();
+    SetBoxMonData(mon, MON_DATA_MET_LOCATION, &section);
+    if (POLISHED_JOHTO_DEMO)
+    {
+        u8 landmark = PolishedMapLandmark(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+        if (landmark)
+            SetBoxMonData(mon, MON_DATA_POLISHED_MET_LANDMARK, &landmark);
+    }
+}
 
 bool32 PolishedTownMapApplies(void)
 {
@@ -124,30 +161,8 @@ void PolishedTownMapInit(MainCallback callback)
         return;
     }
     sJohtoMap->callback = callback;
-    if (gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_ROUTE_29))
-        sJohtoMap->location = 1;
-    else if (gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_ROUTE_29_46_GATE))
-        sJohtoMap->location = 1;
-    else if (gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_ROUTE_31)
-          || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_ROUTE_31_VIOLET_GATE))
-        sJohtoMap->location = 5;
-    else if (gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_VIOLET_CITY)
-          || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_VIOLET_POKECENTER_1F)
-          || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_EARLS_POKEMON_ACADEMY)
-          || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_VIOLET_MART)
-          || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_VIOLET_NICKNAME_SPEECH_HOUSE)
-          || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_VIOLET_ONIX_TRADE_HOUSE)
-          || gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_VIOLET_GYM))
-        sJohtoMap->location = 6;
-    else if (gSaveBlock1Ptr->location.mapNum >= MAP_NUM(MAP_POLISHED_SPROUT_TOWER_1F)
-          && gSaveBlock1Ptr->location.mapNum <= MAP_NUM(MAP_POLISHED_SPROUT_TOWER_3F))
-        sJohtoMap->location = 7;
-    else if (gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_POLISHED_DARK_CAVE_VIOLET_ENTRANCE))
-        sJohtoMap->location = 61;
-    else if (gSaveBlock1Ptr->location.mapNum >= MAP_NUM(MAP_POLISHED_ROUTE_30))
-        sJohtoMap->location = 4;
-    else if (gSaveBlock1Ptr->location.mapNum >= MAP_NUM(MAP_POLISHED_CHERRYGROVE_CITY))
-        sJohtoMap->location = 2;
+    u32 landmark = PolishedMapLandmark(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+    sJohtoMap->location = (landmark && landmark <= ARRAY_COUNT(sJohtoLandmarks)) ? landmark - 1 : 0;
     sJohtoMap->selected = sJohtoMap->location;
     SetVBlankCallback(NULL);
     SetGpuReg(REG_OFFSET_DISPCNT, 0);

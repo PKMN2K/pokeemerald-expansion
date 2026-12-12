@@ -1,5 +1,6 @@
 #include "global.h"
 #include "polished_flash.h"
+#include "polished_town_map.h"
 #include "battle_setup.h"
 #include "bike.h"
 #include "coord_event_weather.h"
@@ -700,9 +701,14 @@ bool8 TryStartStepBasedScript(struct MapPosition *position, u16 metatileBehavior
         return TRUE;
     if (TryStartMiscWalkingScripts(metatileBehavior) == TRUE)
         return TRUE;
+    bool32 regularStep = !(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_FORCED_MOVE) && !MetatileBehavior_IsForcedMovementTile(metatileBehavior);
+    bool32 johto = POLISHED_JOHTO_DEMO && PolishedTownMapApplies();
+    // CountStep handles an expiring Repel before incrementing its step counter.
+    if (johto && regularStep && UpdateRepelCounter())
+        return TRUE;
     if (TryStartStepCountScript(metatileBehavior) == TRUE)
         return TRUE;
-    if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_FORCED_MOVE) && !MetatileBehavior_IsForcedMovementTile(metatileBehavior) && UpdateRepelCounter() == TRUE)
+    if (!johto && regularStep && UpdateRepelCounter())
         return TRUE;
     if (OnStep_DexNavSearch())
         return TRUE;
@@ -844,6 +850,14 @@ static void UpdateFriendshipStepCounter(void)
     u16 *ptr = GetVarPointer(VAR_FRIENDSHIP_STEP_COUNTER);
     int i;
 
+    if (POLISHED_JOHTO_DEMO && PolishedTownMapApplies())
+    {
+        *ptr = (u8)(*ptr + 1);
+        if (*ptr == 0)
+            for (u32 slot = gPartiesCount[B_TRAINER_PLAYER]; slot > 0; slot--)
+                AdjustFriendship(&gParties[B_TRAINER_PLAYER][slot - 1], FRIENDSHIP_EVENT_WALKING);
+        return;
+    }
     (*ptr)++;
     (*ptr) %= 128;
     if (*ptr == 0)

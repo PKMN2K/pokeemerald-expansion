@@ -1,4 +1,5 @@
 #include "global.h"
+#include "polished_town_map.h"
 #include "polished_growth.h"
 #include "main.h"
 #include "battle.h"
@@ -168,6 +169,7 @@ static EWRAM_DATA struct PokemonSummaryScreenData
         u32 OTID; // 0x48
         enum Type teraType;
         u8 mintNature;
+        u8 polishedMetLandmark;
     } summary;
     u16 bgTilemapBuffers[PSS_PAGE_COUNT][2][0x400];
     u8 mode;
@@ -1561,6 +1563,7 @@ static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *mon)
         sum->OTGender = GetMonData(mon, MON_DATA_OT_GENDER);
         sum->OTID = GetMonData(mon, MON_DATA_OT_ID);
         sum->metLocation = GetMonData(mon, MON_DATA_MET_LOCATION);
+        sum->polishedMetLandmark = GetMonData(mon, MON_DATA_POLISHED_MET_LANDMARK);
         sum->metLevel = GetMonData(mon, MON_DATA_MET_LEVEL);
         sum->metGame = GetMonData(mon, MON_DATA_MET_GAME);
         sum->friendship = GetMonData(mon, MON_DATA_FRIENDSHIP);
@@ -3558,18 +3561,21 @@ static void BufferMonTrainerMemo(void)
         u8 *metLocationString = Alloc(32);
         GetMetLevelString(metLevelString);
 
-        if (sum->metLocation < MAPSEC_NONE)
+        bool32 hasLocation = PolishedGetMetLocationName(metLocationString, 32, sum->polishedMetLandmark);
+        if (!hasLocation && sum->metLocation < MAPSEC_NONE)
         {
             GetMapNameHandleAquaHideout(metLocationString, sum->metLocation);
-            DynamicPlaceholderTextUtil_SetPlaceholderPtr(4, metLocationString);
+            hasLocation = TRUE;
         }
+        if (hasLocation)
+            DynamicPlaceholderTextUtil_SetPlaceholderPtr(4, metLocationString);
 
         if (DoesMonOTMatchOwner() == TRUE)
         {
             if (sum->metLevel == 0)
-                text = (sum->metLocation >= MAPSEC_NONE) ? gText_XNatureHatchedSomewhereAt : gText_XNatureHatchedAtYZ;
+                text = hasLocation ? gText_XNatureHatchedAtYZ : gText_XNatureHatchedSomewhereAt;
             else
-                text = (sum->metLocation >= MAPSEC_NONE) ? gText_XNatureMetSomewhereAt : gText_XNatureMetAtYZ;
+                text = hasLocation ? gText_XNatureMetAtYZ : gText_XNatureMetSomewhereAt;
         }
         else if (sum->metLocation == METLOC_FATEFUL_ENCOUNTER)
         {
@@ -3577,7 +3583,7 @@ static void BufferMonTrainerMemo(void)
         }
         else if (sum->metLocation != METLOC_IN_GAME_TRADE && DidMonComeFromGBAGames())
         {
-            text = (sum->metLocation >= MAPSEC_NONE) ? gText_XNatureObtainedInTrade : gText_XNatureProbablyMetAt;
+            text = hasLocation ? gText_XNatureProbablyMetAt : gText_XNatureObtainedInTrade;
         }
         else
         {

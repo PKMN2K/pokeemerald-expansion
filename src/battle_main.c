@@ -3452,10 +3452,10 @@ static void DoBattleIntro(void)
     case BATTLE_INTRO_STATE_WAIT_FOR_WILD_BATTLE_TEXT:
         if (!IsBattlerMarkedForControllerExec(GetBattlerAtPosition(B_POSITION_PLAYER_LEFT)))
         {
-            if (gBattleTypeFlags & BATTLE_TYPE_GHOST && CheckBagHasItem(ITEM_SILPH_SCOPE, 1))
+            if ((gBattleTypeFlags & BATTLE_TYPE_GHOST) && !IsGhostBattleWithoutScope())
             {
                 gBattleScripting.battler = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-                BattleScriptExecute(BattleScript_SilphScopeUnveiled);
+                BattleScriptExecute(IsPolishedShrineGhost() ? BattleScript_PolishedRevealGhost : BattleScript_SilphScopeUnveiled);
             }
             gBattleStruct->eventState.battleIntro++;
         }
@@ -3799,6 +3799,8 @@ u8 IsRunningFromBattleImpossible(enum BattlerId battler)
     enum HoldEffect holdEffect;
     u32 i;
 
+    if (IsPolishedShrineGhost())
+        return BATTLE_RUN_SUCCESS;
     if (FlagGet(WE_FLAG_NO_RUNNING) || IsPolishedTrappedLegendary())
     {
         gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_CANT_ESCAPE;
@@ -5546,7 +5548,7 @@ static void HandleEndTurn_FinishBattle(void)
         if (gIsFishingEncounter && IsMonShiny(&gParties[B_TRAINER_OPPONENT_A][0]))
             gChainFishingDexNavStreak = 0;
 
-        if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK
+        if (!IsPolishedShrineGhost() && !(gBattleTypeFlags & (BATTLE_TYPE_LINK
                                   | BATTLE_TYPE_EREADER_TRAINER
                                   | BATTLE_TYPE_RECORDED_LINK
                                   | BATTLE_TYPE_TRAINER_HILL

@@ -117,6 +117,9 @@ def check_violet(game, gate, checks):
     game.screenshot("violet-blackout")
     checks.append("A real Violet pond encounter uses the source species and level; defeat returns the healed party to Violet Center")
     game.restore("violet-day")
+    from test_violet_shrine_emulator import check_campaign_shrine
+    check_campaign_shrine(game,city,checks)
+    game.restore("violet-day")
     from test_academy_emulator import check_academy
     check_academy(game,city,checks)
     from test_violet_mart_emulator import check_mart

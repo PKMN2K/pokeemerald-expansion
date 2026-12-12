@@ -1,4 +1,5 @@
 #include "global.h"
+#include "polished_town_map.h"
 #include "polished_mon_pictures.h"
 #include "polished_friendship.h"
 #include "polished_growth.h"
@@ -1022,8 +1023,7 @@ void CreateBoxMon(struct BoxPokemon *boxMon, enum Species species, u8 level, u32
     value = GetSpeciesExperienceAtLevel(species, level);
     SetBoxMonData(boxMon, MON_DATA_EXP, &value);
     SetBoxMonData(boxMon, MON_DATA_FRIENDSHIP, &GetSpeciesBaseData(species)->friendship);
-    value = GetCurrentRegionMapSectionId();
-    SetBoxMonData(boxMon, MON_DATA_MET_LOCATION, &value);
+    PolishedSetCurrentMetLocation(boxMon);
     SetBoxMonData(boxMon, MON_DATA_MET_LEVEL, &level);
     SetBoxMonData(boxMon, MON_DATA_MET_GAME, &gGameVersion);
     value = BALL_POKE;
@@ -2443,6 +2443,12 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
                 }
             }
             break;
+        case MON_DATA_POLISHED_MET_LANDMARK:
+        {
+            struct PokemonSubstruct1 *moves = GetSubstruct1(boxMon);
+            retVal = moves->polishedMetLandmarkLow | (moves->polishedMetLandmarkHigh << 5);
+            break;
+        }
         case MON_DATA_POLISHED_FORM:
             retVal = GetSubstruct0(boxMon)->polishedForm;
             break;
@@ -2743,6 +2749,9 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
             break;
         case MON_DATA_MET_LOCATION:
             SET8(GetSubstruct3(boxMon)->metLocation);
+            // An explicit origin override (e.g. an NPC trade) replaces both locations.
+            GetSubstruct1(boxMon)->polishedMetLandmarkLow = 0;
+            GetSubstruct1(boxMon)->polishedMetLandmarkHigh = 0;
             break;
         case MON_DATA_MET_LEVEL:
             SET8(GetSubstruct3(boxMon)->metLevel);
@@ -2878,6 +2887,13 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
         case MON_DATA_TERA_TYPE:
             SET8(GetSubstruct0(boxMon)->teraType);
             break;
+        case MON_DATA_POLISHED_MET_LANDMARK:
+        {
+            struct PokemonSubstruct1 *moves = GetSubstruct1(boxMon);
+            moves->polishedMetLandmarkLow = *data & 31;
+            moves->polishedMetLandmarkHigh = *data >> 5;
+            break;
+        }
         case MON_DATA_POLISHED_FORM:
             SET8(GetSubstruct0(boxMon)->polishedForm);
             break;

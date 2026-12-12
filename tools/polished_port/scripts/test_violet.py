@@ -53,7 +53,8 @@ def main():
         assert cell >> 12 == (1 if symbols[tile]=="WATER" else 3)
     assert "connection east, Route31, ROUTE_31, 9" in files["data/maps/attributes.asm"].decode()
     assert "connection west, VioletCity, VIOLET_CITY, -9" in files["data/maps/attributes.asm"].decode()
-    assert city["connections"] == [{"map":route["id"], "offset":18, "direction":"right"}]
+    assert city["connections"] == [{"map":route["id"], "offset":18, "direction":"right"},
+                                    {"map":"MAP_POLISHED_VIOLET_OUTSKIRTS", "offset":0, "direction":"up"}]
     assert {"map":city["id"], "offset":-18, "direction":"left"} in route["connections"]
     assert "ROOF_VIOLET   ; 10" in files["data/maps/roofs.asm"].decode()
     assert re.search(r"VIOLET_CITY,\s+PAL_TIMEOFDAY, VioletEcruteakPalette", files["data/maps/palettes.asm"].decode())

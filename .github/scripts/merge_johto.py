@@ -12,7 +12,7 @@ import shutil
 # map scripts. Suite 3 consumes a subset and checks the game-specific results.
 REPORTS = {
     'johto-campaign': (
-        '. new-bark mon-pictures trainer-roster tower-parties factory-rentals factory-points battle-systems experience-awards '
+        '. new-bark mon-pictures trainer-roster tower-parties factory-rentals factory-points battle-systems experience-awards violet-shrine '
         'link-conversion battle-art conversion-selection shift-source shift-native capture-storage escape-storage '
         'friendship-storage rocks moves-machines fixed-damage-display retaliation-display self-move-accuracy-display '
         'typeless-moves-display metronome-pool flash tm70 source-tms protect-rolls anticipation-entries'

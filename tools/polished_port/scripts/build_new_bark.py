@@ -36,6 +36,7 @@ import polished_route31
 import polished_violet
 import polished_academy
 import polished_mart
+import polished_violet_outskirts
 import polished_violet_houses
 import polished_sprout
 import polished_falkner
@@ -52,7 +53,7 @@ NEW_BARK_MAPS = {
     "LyrasHouse2F": "LYRAS_HOUSE_2F",
     "ElmsHouse": "ELMS_HOUSE",
 }
-MAPS = {**NEW_BARK_MAPS, "Route29": "ROUTE_29", "Route2946Gate": "ROUTE_29_46_GATE", **polished_cherrygrove.MAPS, **polished_route30.MAPS, **polished_route31.MAPS, **polished_violet.MAPS, **polished_academy.MAPS, **polished_mart.MAPS, **polished_violet_houses.MAPS, **polished_sprout.MAPS, **polished_falkner.MAPS}
+MAPS = {**NEW_BARK_MAPS, "Route29": "ROUTE_29", "Route2946Gate": "ROUTE_29_46_GATE", **polished_cherrygrove.MAPS, **polished_route30.MAPS, **polished_route31.MAPS, **polished_violet.MAPS, **polished_academy.MAPS, **polished_mart.MAPS, **polished_violet_houses.MAPS, **polished_sprout.MAPS, **polished_falkner.MAPS, **polished_violet_outskirts.MAPS}
 BEHAVIORS = {**BEHAVIORS,
     "TOP_WALL": ("MB_IMPASSABLE_NORTH", False),
     "BOTTOM_WALL": ("MB_IMPASSABLE_SOUTH", False),
@@ -403,6 +404,8 @@ def playable_warps(files):
 def closed_cells(name):
     if name in ("CherrygrovePokeCenter1F", "VioletPokeCenter1F"):
         return ((0, 7),)
+    if name == "VioletOutskirts":
+        return ((10, 12),)  # Hidden Grotto
     if name == "Route2946Gate":
         return ((4, 0), (5, 0))
     return polished_falkner.CLOSED.get(name, polished_route31.CLOSED.get(name, polished_violet.CLOSED.get(name, ())))
@@ -420,6 +423,8 @@ def map_header(name, constant, width, height, script, files, warps):
         "allow_running": True, "show_map_name": False, "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
         "connections": None, "object_events": [], "warp_events": [], "coord_events": [], "bg_events": [],
     }
+    if name == "VioletOutskirts":
+        header.update(map_type="MAP_TYPE_ROUTE", allow_cycling=True)
     objects, resident_code, resident_info = residents(name, script, files)
     schedule_header, schedule_code = schedule_script(name, resident_info, files)
     code = f"@ Generated from pinned {name}.asm: geography, static text and ambient residents.\n{prefix}_MapScripts::\n{schedule_header}\t.byte 0\n\n" + schedule_code
@@ -568,6 +573,12 @@ def map_header(name, constant, width, height, script, files, warps):
             "PolishedPlayersNeighborsHouse_ResidentSchedule::\n\tsetflag FLAG_TEMP_2\n\tcall_if_eq VAR_POLISHED_MR_POKEMON_SCENE, 1, PolishedRoute30_ShowNeighbor\n")
         code += "PolishedRoute30_ShowNeighbor::\n\tclearflag FLAG_TEMP_2\n\treturn\n\nPolishedRoute30_NeighborHome::\n\tmsgbox PolishedRoute30_NeighborHomeText, MSGBOX_NPC\n\tend\n"
         code += text_definition("PolishedRoute30_NeighborHomeText", source_text(script, "PlayersNeighborText"))
+    if name in polished_violet_outskirts.MAPS:
+        hooks, scene, report = polished_violet_outskirts.events(name, script, header, source_text, text_definition)
+        code = code.replace("\t.byte 0\n", hooks + "\t.byte 0\n", 1) + scene
+        story.append(report)
+    if name == "VioletCity":
+        header["connections"].append(dict(map="MAP_POLISHED_VIOLET_OUTSKIRTS", offset=0, direction="up"))
     code = polished_return.adapt(name, script, header, files, code, source_text, text_definition)
     code = polished_falkner.adapt(name, script, header, files, code, source_text, text_definition)
     if name in polished_return.STORY:
@@ -575,10 +586,25 @@ def map_header(name, constant, width, height, script, files, warps):
     return header, (code.rstrip() + "\n").encode(), resident_info, story
 
 
+def map_landmarks(files):
+    constants = files["constants/landmark_constants.asm"].decode().split("; Kanto landmarks")[0]
+    landmarks = re.findall(r"^\s*const (\w+)", constants, re.M)
+    assert landmarks[:2] == ["SPECIAL_MAP", "NEW_BARK_TOWN"]
+    headers = files["data/maps/maps.asm"].decode()
+    lines = ["// Generated from the release map headers and landmark constants.",
+             "static const u8 sPolishedMapLandmarks[] = {"]
+    for name, target in MAPS.items():
+        landmark = re.search(rf"^\s*map {name}, [^,]+, [^,]+, [^,]+, (\w+),", headers, re.M)[1]
+        lines.append(f"    [MAP_NUM(MAP_POLISHED_{target})] = {landmarks.index(landmark)}, // {landmark}")
+    return ("\n".join([*lines, "};", ""])).encode()
+
+
 def generate():
     files = source_files()
     ids = behavior_ids()
     products, maps, layouts = {**resident_assets(files), **new_bark_battle.battle_assets(files), **polished_cherrygrove.assets(files), **polished_route30.assets(files), **polished_route31.assets(files), **polished_violet.assets(files), **polished_academy.assets(files), **polished_mart.assets(files), **polished_violet_houses.assets(files), **polished_sprout.assets(files), **polished_falkner.assets(files), **polished_return.assets(files), **polished_departure.assets(files)}, {}, []
+    products.update(polished_violet_outskirts.assets(files, palette_rows))
+    products["src/data/polished_map_landmarks.h"] = map_landmarks(files)
     indoor = palette_rows((FIXTURES / "johto_bg_tiles.pal").read_text())[32:39]
     indoor_palette = b"".join(struct.pack("<16H", *p, p[0], *([0] * 11)) for p in indoor).ljust(512, b"\0")
     base_graphics = build_graphics()[0]
@@ -603,6 +629,8 @@ def generate():
     cave_palette = b"".join(struct.pack("<16H", *p, p[0], *([0] * 11)) for p in cave_rows).ljust(512, b"\0")
     banks["Cave"] = (*lab_geometry(files, "cave"), cave_palette,
         collisions(files["data/tilesets/cave_collision.asm"].decode()))
+    night_house = banks["TraditionalHouse"]
+    banks["CemeteryHouse"] = (night_house[0], night_house[1], cave_palette, night_house[3])
     for key in ("Mart", "PokeCenter"):
         name = key.lower()
         rows = polished_cherrygrove.service_palettes(files, key)
@@ -615,17 +643,21 @@ def generate():
     warps = playable_warps(files)
     for name, constant in MAPS.items():
         bank = "Outdoor" if name in ("NewBarkTown", "Route29", "Route30", "Route31", "CherrygroveCity", "VioletCity") else "Lab" if name in ("ElmsLab", "EarlsPokemonAcademy") else "Gate" if name in ("Route2946Gate", "Route31VioletGate") else "Mart" if name in ("CherrygroveMart", "VioletMart") else "PokeCenter" if name in ("CherrygrovePokeCenter1F", "VioletPokeCenter1F") else "House"
+        if name == "VioletOutskirts":
+            bank = "Outdoor"
+        if name == "VioletOutskirtsHouse":
+            bank = "CemeteryHouse"
         if name in polished_violet_houses.MAPS:
             bank = "TraditionalHouse"
         if name in polished_sprout.MAPS:
             bank = "Sprout"
         if name in polished_falkner.MAPS:
             bank = "Gym" if name == "VioletGym" else "Cave"
-        source_tileset = {"Gym": "GYM", "Cave": "CAVE", "Sprout": "SPROUT_TOWER", "TraditionalHouse": "TRADITIONAL_HOUSE", "Outdoor": "JOHTO_TRADITIONAL", "Lab": "LAB", "House": "JOHTO_HOUSE", "Gate": "GATE", "Mart": "MART", "PokeCenter": "POKECENTER"}[bank]
+        source_tileset = {"CemeteryHouse": "TRADITIONAL_HOUSE", "Gym": "GYM", "Cave": "CAVE", "Sprout": "SPROUT_TOWER", "TraditionalHouse": "TRADITIONAL_HOUSE", "Outdoor": "JOHTO_TRADITIONAL", "Lab": "LAB", "House": "JOHTO_HOUSE", "Gate": "GATE", "Mart": "MART", "PokeCenter": "POKECENTER"}[bank]
         assert re.search(r"map " + name + r", TILESET_" + source_tileset + r",", files["data/maps/maps.asm"].decode())
         source_layout = "JohtoHouse4" if name in ("PlayersNeighborsHouse", "Route30BerrySpeechHouse") else name
         source_layout = polished_cherrygrove.BLOCKS.get(name, source_layout)
-        if name in polished_violet_houses.MAPS:
+        if name in polished_violet_houses.MAPS or name == "VioletOutskirtsHouse":
             source_layout = "TraditionalHouse"
         if name == "VioletMart":
             source_layout = "Mart"
@@ -669,7 +701,7 @@ def generate():
             "primary_tileset": f"gTileset_{tileset}Primary", "secondary_tileset": f"gTileset_{tileset}Secondary",
             "border_filepath": f"data/layouts/{prefix}/border.bin", "blockdata_filepath": f"data/layouts/{prefix}/map.bin",
             "layout_version": "emerald"})
-        if name == "VioletCity":
+        if name in ("VioletCity", "VioletOutskirts"):
             layouts[-1]["primary_tileset"] = "gTileset_PolishedVioletOutdoorPrimary"
         maps[constant] = {"name": name, "width": width * 2, "height": height * 2, "tileset": bank,
             "source_blocks": source_layout, "used_metatiles": sorted(used | border_used),
@@ -689,6 +721,7 @@ def generate():
             target = destination["warps"][int(warp["dest_warp_id"])]
             assert target["dest_map"] == "MAP_POLISHED_" + constant
     header_text = "// Generated by build_new_bark.py from the pinned source.\n\n"
+    used_by_bank["TraditionalHouse"].update(used_by_bank["CemeteryHouse"])
     for bank, (graphics, geometry, palette, symbols) in banks.items():
         attrs = [0xFF] * 1024
         for metatile in used_by_bank[bank]:
@@ -702,6 +735,13 @@ def generate():
                        "Palettes": ("u16", "palettes.bin", palette),
                        "Metatiles": ("u16", "metatiles.bin", geometry[start * 16:(start + 512) * 16]),
                        "Attributes": ("u16", "metatile_attributes.bin", struct.pack("<512H", *attrs[start:start + 512]))}
+            art = stem
+            colors = stem
+            if bank == "CemeteryHouse":
+                # This is the same Traditional House layout with the source night palette.
+                art = "PolishedNewBarkTraditionalHouse" + side
+                colors = "PolishedNewBarkCemeteryHousePrimary"
+                entries = {} if secondary else {"Palettes": entries["Palettes"]}
             for suffix, (ctype, filename, raw) in entries.items():
                 products[f"{base}/{filename}"] = raw
                 header_text += f'static const {ctype} s{stem}{suffix}[] = INCBIN_{ctype.upper()}("{base}/{filename}");\n'
@@ -710,10 +750,10 @@ def generate():
 {{
     .isCompressed = FALSE,
     .isSecondary = {str(secondary).upper()},
-    .tiles = s{stem}Tiles,
-    .palettes = (const u16 (*)[16])s{stem}Palettes,
-    .metatiles = s{stem}Metatiles,
-    .metatileAttributes = s{stem}Attributes,
+    .tiles = s{art}Tiles,
+    .palettes = (const u16 (*)[16])s{colors}Palettes,
+    .metatiles = s{art}Metatiles,
+    .metatileAttributes = s{art}Attributes,
     .callback = {callback},
 }};
 

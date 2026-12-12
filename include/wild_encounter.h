@@ -21,6 +21,7 @@ struct WildPokemon
     u8 maxLevel;
     enum Species species;
     u8 polishedForm; // Source NO_FORM (0) rolls; explicit plain (1) does not. ROM data only.
+    u8 polishedBadgeLevel; // Source badge-relative level byte, or zero for a fixed level.
 };
 
 struct WildPokemonInfo

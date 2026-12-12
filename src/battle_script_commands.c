@@ -6608,6 +6608,14 @@ void BS_PolishedBossStat(void)
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
+void BS_RevealPolishedShrineGhost(void)
+{
+    NATIVE_ARGS();
+    gBattleTypeFlags &= ~BATTLE_TYPE_GHOST;
+    HandleSetPokedexFlagFromMon(&gParties[B_TRAINER_OPPONENT_A][0], FLAG_SET_SEEN);
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
 void BS_PolishedTransformEntry(void)
 {
     NATIVE_ARGS();

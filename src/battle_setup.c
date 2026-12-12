@@ -1,4 +1,5 @@
 #include "global.h"
+#include "constants/layouts.h"
 #include "polished_trainers.h"
 #include "field_move.h"
 #include "data.h"
@@ -564,6 +565,19 @@ void BattleSetup_StartScriptedWildBattle(void)
     IncrementGameStat(GAME_STAT_WILD_BATTLES);
     IncrementDailyWildBattles();
     TryUpdateGymLeaderRematchFromWild();
+}
+
+bool32 IsPolishedShrineGhost(void)
+{
+    return (gBattleTypeFlags & BATTLE_TYPE_GHOST) && gMapHeader.mapLayoutId == LAYOUT_POLISHED_VIOLET_OUTSKIRTS_HOUSE;
+}
+
+void StartPolishedShrineBattle(void)
+{
+    BattleSetup_StartScriptedWildBattle();
+    gBattleTypeFlags |= BATTLE_TYPE_GHOST;
+    if (IsGhostBattleWithoutScope())
+        SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_NICKNAME, gText_Ghost);
 }
 
 void BattleSetup_StartScriptedDoubleWildBattle(void)

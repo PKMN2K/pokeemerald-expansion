@@ -284,6 +284,11 @@ jobs:
         timeout-minutes: 10
         run: python3 tools/polished_port/scripts/test_experience_awards_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/experience-awards
 
+      - name: Replay the Violet Outskirts shrine and badge-scaled grass encounters
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 5
+        run: python3 tools/polished_port/scripts/test_violet_shrine_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/violet-shrine
+
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5

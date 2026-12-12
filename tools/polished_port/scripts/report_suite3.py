@@ -16,6 +16,7 @@ from build_pokemon_base_data import MANIFEST as SPECIES_BASE_DATA
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
 from build_experience_awards import EXPERIENCE_DIGEST
+from build_field_context_reference import REFERENCE_SHA256 as FIELD_CONTEXT_DIGEST
 from build_battle_settlements import SETTLEMENT_DIGEST
 from trainer_hazard_pack_cases import HAZARD_CONTROLS, HAZARD_PACK_REFERENCE, HAZARD_PACKS, field_observation, hazard_group
 from trainer_move_history_cases import CALLED_MOVES
@@ -72,18 +73,18 @@ import smart_ai_tactics_cases as tactics_cases
 # required in addition to these distinguishing cases from each owned domain.
 DOMAIN_CHECKS = {
     'setup': (
-        ['trainer-roster/report.json', 'experience-awards/report.json', 'new-bark/departure-branches.json', 'suite3-contexts/report.json', 'battle-systems/report.json', 'new-bark/sprout-validation.json', 'new-bark/falkner-validation.json',
+        ['violet-shrine/report.json', 'trainer-roster/report.json', 'experience-awards/report.json', 'new-bark/departure-branches.json', 'suite3-contexts/report.json', 'battle-systems/report.json', 'new-bark/sprout-validation.json', 'new-bark/falkner-validation.json',
          'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json'],
         ['Polished systems trainer generation preserves source slots stats gender and friendship',
          'Polished systems trainer ability selection uses source species byte trainer ID and one based slot']),
     'capture_escape': (
-        ['new-bark/departure-branches.json', 'suite3-contexts/report.json', 'capture-storage/report.json', 'escape-storage/report.json', 'shift-source/shift-switch-validation.json',
+        ['violet-shrine/report.json', 'new-bark/departure-branches.json', 'suite3-contexts/report.json', 'capture-storage/report.json', 'escape-storage/report.json', 'shift-source/shift-switch-validation.json',
          'shift-native/shift-switch-validation.json'],
         ['Polished Dusk Ball triples catch probability in Dark Cave and uses normal odds in Sprout Tower',
          'Polished systems Friend Ball delivers source friendship with capture EXP',
          'Polished escape resolves inclusive random boundaries and repeated attempts through Run']),
     'rewards': (
-        ['suite3-contexts/report.json', 'factory-points/report.json', 'friendship-storage/report.json', 'new-bark/battle-loss.json',
+        ['violet-shrine/report.json', 'suite3-contexts/report.json', 'factory-points/report.json', 'friendship-storage/report.json', 'new-bark/battle-loss.json',
          'experience-awards/report.json', 'new-bark/departure-branches.json', 'new-bark/battle-forfeit.json', 'new-bark/falkner-validation.json'],
         ['Polished systems EXP combines participant and held share fractions before rounding',
          'Polished systems Safari rewards exclude the unsent lead and retain held shares']),
@@ -165,6 +166,21 @@ def check_probe(path, rom_hash, pin):
         raise ValueError('missing probe results')
     if data.get('source_commit', pin) != pin:
         raise ValueError('unexpected source commit')
+    if path.parent.name == 'violet-shrine':
+        required = dict(source_commit=pin, production_rom_sha256=rom_hash, field_reference_sha256=FIELD_CONTEXT_DIGEST,
+                        species='Hisuian Typhlosion', level=60, grass_checks=612, grass_first_bytes=256, exit_tiles=2,
+                        escapes=['unidentified', 'revealed'], retried_on_reentry=True, caught_landmark=9,
+                        refused_master_ball=True, ghost_attack_spends_pp=False, source_sprites_in_vram=2, revealed_knockout_special_attack_evs=3,
+                        pokedex_seen_on_reveal=True, unidentified_seen=False, caretaker_survives_reset=True,
+                        scope_seeded=True, friendship_steps=[254, 255, 0, 1], walking_award=2, expires_repel_before_count=True)
+        if any(data.get(key) != expected for key, expected in required.items()):
+            raise ValueError('Missing Violet shrine outcome, badge level or field friendship evidence')
+    if path.parent.name == 'friendship-storage':
+        required = dict(maps=34, ordered_pairs=1156, distinct_landmarks=9, hatch_and_box_reload=True,
+                        party_reload=True, legacy_and_trade=True, source_high_bit=True)
+        if (data['source_commit'] != pin or data['production_rom_sha256'] != rom_hash
+                or data['field_reference_sha256'] != FIELD_CONTEXT_DIGEST or data['landmarks'] != required):
+            raise ValueError('Missing release landmark or Flash storage comparison')
     if path.parent.name == 'experience-awards':
         other = ['TRADED_AS_OT', 'DEFER_EVOLUTION', 'CLASSIC_CATEGORIES', 'AFFECTION']
         if (data['source_commit'] != pin or data['production_rom_sha256'] != rom_hash

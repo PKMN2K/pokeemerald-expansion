@@ -6764,6 +6764,15 @@ BattleScript_GhostGetOutGetOut::
 	playanimation BS_ATTACKER, B_ANIM_GHOST_GET_OUT
 	goto BattleScript_MoveEnd
 
+BattleScript_PolishedRevealGhost::
+    printstring STRINGID_SILPHSCOPEUNVEILED
+    waitmessage B_WAIT_TIME_LONG
+    playanimation BS_OPPONENT1, B_ANIM_SILPH_SCOPED
+    callnative BS_RevealPolishedShrineGhost
+    printstring STRINGID_INTROMSG
+    waitmessage B_WAIT_TIME_LONG
+    end
+
 BattleScript_SilphScopeUnveiled::
 	pause B_WAIT_TIME_SHORT
 	printstring STRINGID_SILPHSCOPEUNVEILED

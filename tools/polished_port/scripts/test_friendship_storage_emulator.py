@@ -13,6 +13,7 @@ import tempfile
 
 from audit_moves_machines import ROOT, compile_probe
 from build_pokemon_learnsets import PIN
+from build_field_context_reference import reference, REFERENCE_SHA256
 from test_johto_demo_emulator import Game
 
 CODE = r'''
@@ -91,6 +92,37 @@ def check(game, phase):
     raise AssertionError(f'Friendship storage fixture timed out in phase {phase}')
 
 
+def landmark_checks(driver, output):
+    data = reference()
+    values = list(data['landmarks'].items())
+    rows = '\n'.join(f'    {{ MAP_NUM(MAP_POLISHED_{name}), {index} }},' for name, index in values)
+    awards = '\n'.join(f'    [{origin}] = {{' + ', '.join(map(str, row)) + '},'
+                       for origin, row in data['awards'].items())
+    code = (ROOT/'tools/polished_port/tests/friendship_landmarks.c').read_text()
+    code = code.replace('/* RELEASE_MAPS */', rows).replace('/* RELEASE_AWARDS */', awards)
+    with tempfile.TemporaryDirectory(prefix='polished-landmarks-') as tmp:
+        directory = Path(tmp)
+        elf = compile_probe(ROOT, directory, code)
+        game = Game(driver, elf, elf, output, directory)
+        try:
+            for phase in (1, 2):
+                for _ in range(300):
+                    game.frames(10)
+                    if game.u32(game.sym['gLandmarkReady']):
+                        break
+                assert game.u32(game.sym['gLandmarkReady']) == phase
+                counts = struct.unpack('<6I', game.read(game.sym['gLandmarkChecks'], 24))
+                if phase == 1:
+                    assert counts[:4] == (len(values), len(values)**2, 1, 3), counts
+                    game.command('reset')
+                else:
+                    assert counts[4:] == (values[0][1], values[-1][1]), counts
+        finally:
+            game.close()
+    return dict(maps=len(values), ordered_pairs=len(values)**2, distinct_landmarks=len(set(i for _, i in values)),
+                hatch_and_box_reload=True, party_reload=True, legacy_and_trade=True, source_high_bit=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--driver', type=Path, required=True)
@@ -108,12 +140,13 @@ def main():
             check(game, 1)
         finally:
             game.close()
-    report = dict(source_commit=PIN, fixture_only=True, checks=30, resets=1,
+    locations = landmark_checks(args.driver.resolve(), output)
+    report = dict(landmarks=locations, field_reference_sha256=REFERENCE_SHA256, source_commit=PIN, fixture_only=True, checks=30, resets=2,
         level_one_exp=0, friendship=[162,107,150],
         production_rom_sha256=hashlib.sha256((ROOT/'pokeemerald-johto-demo.gba').read_bytes()).hexdigest(),
         complete_behavior_parity=False)
     (output/'report.json').write_text(json.dumps(report, indent=2)+'\n')
-    print('PASS: 30 friendship/growth checks across a Flash save/reset/load cycle', flush=True)
+    print(f"PASS: 30 growth/storage checks and {locations['ordered_pairs']} source landmark comparisons with Flash reload", flush=True)
 
 
 if __name__ == '__main__':

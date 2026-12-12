@@ -129,7 +129,9 @@ class WildEncounterAssembler:
             max_level = 100 if "max_level" not in mon else mon["max_level"]
             form = mon.get("polished_form", 0)
             assert isinstance(form, int) and 0 <= form <= 31, "Invalid source form"
-            self.WriteLine(f"{{ {min_level}, {max_level}, {species}, {form} }},", 1)
+            badge_level = mon.get("polished_badge_level", 0)
+            assert isinstance(badge_level, int) and (badge_level == 0 or 100 < badge_level <= 255)
+            self.WriteLine(f"{{ {min_level}, {max_level}, {species}, {form}, {badge_level} }},", 1)
 
         self.WriteLine("};")
         self.WriteLine()

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "polished_town_map.h"
 #include "polished_capture.h"
 #include "pokemon.h"
 #include "egg_hatch.h"
@@ -312,7 +313,6 @@ static void AddHatchedMonToParty(u8 id)
     u8 name[POKEMON_NAME_LENGTH + 1];
     u32 metLevel, friendship;
     enum Language language;
-    metloc_u8_t metLocation;
     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][id];
 
     bool32 isEgg = FALSE;
@@ -343,8 +343,7 @@ static void AddHatchedMonToParty(u8 id)
     metLevel = 0;
     SetMonData(mon, MON_DATA_MET_LEVEL, &metLevel);
 
-    metLocation = GetCurrentRegionMapSectionId();
-    SetMonData(mon, MON_DATA_MET_LOCATION, &metLocation);
+    PolishedSetCurrentMetLocation(&mon->box);
 
     SetMonData(mon, MON_DATA_MET_GAME, &gGameVersion);
 

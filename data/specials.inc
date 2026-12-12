@@ -676,3 +676,4 @@ gSpecials::
 	def_special PolishedFlashIlluminate
 	def_special PolishedElmRecognizesTogepi
 	def_special PolishedElmBadgeCount
+	def_special StartPolishedShrineBattle

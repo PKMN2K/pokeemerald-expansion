@@ -38175,6 +38175,252 @@
               }
             ]
           }
+        },
+        {
+          "map": "MAP_POLISHED_VIOLET_OUTSKIRTS",
+          "base_label": "gPolishedVioletOutskirts_Morning",
+          "always_time_of_day": true,
+          "land_mons": {
+            "encounter_rate": 18,
+            "mons": [
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATTATA",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_PIDGEY",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATTATA",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_PIDGEY",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 4,
+                "max_level": 4,
+                "species": "SPECIES_BELLSPROUT",
+                "polished_badge_level": 178
+              },
+              {
+                "min_level": 4,
+                "max_level": 4,
+                "species": "SPECIES_BELLSPROUT",
+                "polished_badge_level": 178
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_GROWLITHE",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_GROWLITHE",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_PIDGEOTTO",
+                "polished_badge_level": 177
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 177
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 177
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_POLISHED_VIOLET_OUTSKIRTS",
+          "base_label": "gPolishedVioletOutskirts_Day",
+          "always_time_of_day": true,
+          "land_mons": {
+            "encounter_rate": 18,
+            "mons": [
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATTATA",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_PIDGEY",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATTATA",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_PIDGEY",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 4,
+                "max_level": 4,
+                "species": "SPECIES_BELLSPROUT",
+                "polished_badge_level": 178
+              },
+              {
+                "min_level": 4,
+                "max_level": 4,
+                "species": "SPECIES_BELLSPROUT",
+                "polished_badge_level": 178
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_GROWLITHE",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_GROWLITHE",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_PIDGEOTTO",
+                "polished_badge_level": 177
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 177
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 177
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_POLISHED_VIOLET_OUTSKIRTS",
+          "base_label": "gPolishedVioletOutskirts_Night",
+          "always_time_of_day": true,
+          "land_mons": {
+            "encounter_rate": 18,
+            "mons": [
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATTATA",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_HOOTHOOT",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATTATA",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_HOOTHOOT",
+                "polished_badge_level": 176
+              },
+              {
+                "min_level": 4,
+                "max_level": 4,
+                "species": "SPECIES_GASTLY",
+                "polished_badge_level": 178
+              },
+              {
+                "min_level": 4,
+                "max_level": 4,
+                "species": "SPECIES_GASTLY",
+                "polished_badge_level": 178
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_VULPIX",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_VULPIX",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_NOCTOWL",
+                "polished_badge_level": 177
+              },
+              {
+                "min_level": 2,
+                "max_level": 2,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 175
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 177
+              },
+              {
+                "min_level": 3,
+                "max_level": 3,
+                "species": "SPECIES_RATICATE",
+                "polished_badge_level": 177
+              }
+            ]
+          }
         }
       ]
     },

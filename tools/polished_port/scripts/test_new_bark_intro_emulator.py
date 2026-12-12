@@ -96,6 +96,8 @@ def party(game, enemy=False, details=False, rewards=False, friendship=False):
         if details:
             result[-1]["polished_form"] = (item >> 10) & 31
             attacks = game.read(game.sym["sSubstructOffsets"] + 24 + personality % 24, 1)[0] * data["substruct_size"]
+            move3, move4 = struct.unpack_from("<HH", decoded, attacks + 4)
+            result[-1]["met_landmark"] = (move3 >> 11) | (((move4 >> 11) & 7) << 5)
             result[-1].update(hp=struct.unpack_from("<H", raw, data["hp"])[0],
                 max_hp=struct.unpack_from("<H", raw, data["max_hp"])[0],
                 status=struct.unpack_from("<I", raw, data["status"])[0],

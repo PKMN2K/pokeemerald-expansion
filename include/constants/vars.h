@@ -97,7 +97,7 @@
 #define VAR_POKELOT_RND1                                 0x404B // Unused if OW_USE_DAILY_SEED_FOR_VANILLA_VARIABLES is TRUE
 #define VAR_POKELOT_RND2                                 0x404C // Unused if OW_USE_DAILY_SEED_FOR_VANILLA_VARIABLES is TRUE
 #define VAR_POKELOT_PRIZE_PLACE                          0x404D
-#define VAR_UNUSED_0x404E                                0x404E // Unused Var
+// Used by the Johto Rawst tree.
 #define VAR_LOTAD_SIZE_RECORD                            0x404F
 #define VAR_LITTLEROOT_TOWN_STATE                        0x4050
 #define VAR_OLDALE_TOWN_STATE                            0x4051
@@ -279,6 +279,7 @@
 #define VAR_POLISHED_ROUTE30_PECHA_DAY 0x40FC
 #define VAR_POLISHED_MR_POKEMON_SCENE 0x40FD
 #define VAR_POLISHED_ERRAND_STATE 0x40FE
+#define VAR_POLISHED_OUTSKIRTS_RAWST_DAY                  0x404E
 #define VAR_POLISHED_ROUTE31_PERSIM_DAY                   0x40FF
 
 #define VARS_END                                         0x40FF
