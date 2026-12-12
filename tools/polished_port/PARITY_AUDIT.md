@@ -1942,6 +1942,10 @@ The GBA now considers the holder’s item and the opponent’s ability when chec
 
 Against the 1,416 recorded openings, the previous GBA build (`0fca0ba6`) missed 42 warnings across the seven damaging Ground moves against Zubat, Golbat and Crobat with Iron Ball. It also gave 16 warnings for moves beyond an empty slot. Both counts include the player and trainer sides. The recording covers the opening message decision in ordinary and inverse battles. Exact display timing is still open. [Cartridge results](fixtures/battle_logic/anticipation_entries.json)
 
+## Reflect and Light Screen against 130 attacks
+
+At `821340ea`, Brick Break removed the correct screens, but used the natural expiry messages and reported type effectiveness first. The port now names the attacker and the screen it broke, in release order. The 2,100 original and GBA turns cover damage against each screen, critical hits, Infiltrator, both trainers' screen timers and both type charts. [Screen damage and Brick Break evidence](BATTLE_PARITY_PLAN.md#reflect-and-light-screen-against-single-and-multi-hit-attacks)
+
 ## Single and multi-hit attacks against Substitute
 
 At `78455fff`, a missed Double Kick left the substitute intact and activated Blunder Policy, but used Expansion's evasion message. The hit-count announcement also used Expansion's “The Pokémon was hit” wording. Source multi-hit singles now use the release's miss, protection, immunity and count text. The replay checks each strike absorbed by the substitute, the strike that breaks it, and the HP left on both battlers after recoil or drain. [Substitute battle evidence](BATTLE_PARITY_PLAN.md#single-and-multi-hit-attacks-against-substitute)

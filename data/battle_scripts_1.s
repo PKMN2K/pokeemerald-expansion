@@ -1459,6 +1459,9 @@ BattleScript_EffectHit::
 	critmessage
 	waitmessage B_WAIT_TIME_LONG
 	callnative BS_PolishedCriticalAngerPoint
+#if B_POLISHED_MOVE_BALANCE
+	callnative BS_PolishedBrickBreak
+#endif
 	resultmessage
 	waitmessage B_WAIT_TIME_LONG
 	callnative BS_PolishedSuperEffectiveItem
@@ -2636,7 +2639,6 @@ BattleScript_EffectRecycle::
 BattleScript_BreakScreens::
 	playmoveanimation MOVE_NONE @use current move
 	waitanimation
-BattleScript_PolishedBreakScreens::
 BattleScript_BreakScreensRetReflect:
 	jumpifbyte CMP_BITMASK, cMULTISTRING_CHOOSER, B_MSG_BREAK_REFLECT, BattleScript_BreakReflect
 BattleScript_BreakScreensRetLightScreen:
@@ -2658,6 +2660,16 @@ BattleScript_BreakAuroraVeil:
 	printstring STRINGID_AURORAVEILWOREOFF
 	waitmessage B_WAIT_TIME_LONG
 	goto BattleScript_BreakScreensRetFinish
+
+BattleScript_PolishedBreakScreens::
+	jumpifbyte CMP_NO_COMMON_BITS, cMULTISTRING_CHOOSER, (1 << B_MSG_BREAK_REFLECT), BattleScript_PolishedCheckLightScreen
+	printstring STRINGID_POLISHED_BROKE_REFLECT
+	waitmessage B_WAIT_TIME_LONG
+BattleScript_PolishedCheckLightScreen:
+	jumpifbyte CMP_NO_COMMON_BITS, cMULTISTRING_CHOOSER, (1 << B_MSG_BREAK_LIGHT_SCREEN), BattleScript_BreakScreensRetAuroraVeil
+	printstring STRINGID_POLISHED_BROKE_LIGHT_SCREEN
+	waitmessage B_WAIT_TIME_LONG
+	goto BattleScript_BreakScreensRetAuroraVeil
 
 BattleScript_StealStats::
 	playmoveanimation MOVE_SPECTRAL_THIEF

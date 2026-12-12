@@ -38239,6 +38239,16 @@
       "path": "test/battle/move_effect/polished_command_closure.c"
     },
     {
+      "name": "Polished Psystrike uses Light Screen until Brick Break clears it",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_command_closure.c"
+    },
+    {
+      "name": "Polished doubles keep the native screen removal before damage",
+      "kind": "DOUBLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_command_closure.c"
+    },
+    {
       "name": "Polished command closure Safeguard rejects refresh and expires after exactly five turns",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/move_effect/polished_command_closure.c"

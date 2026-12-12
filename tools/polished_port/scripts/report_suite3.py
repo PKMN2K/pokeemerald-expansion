@@ -43,6 +43,7 @@ import bulletproof_turns
 import soundproof_turns
 import direct_attack_turns
 import substitute_attacks
+import screen_attacks
 import water_absorption
 import ground_accuracy
 import ground_matchups
@@ -109,7 +110,8 @@ DOMAIN_CHECKS = {
          'binding-rolls/report.json', 'recovery-rolls/report.json', 'stat-rolls/report.json', 'forewarn-rolls/report.json',
          'anticipation-entries/report.json', 'ground-matchups/report.json', 'ground-accuracy/report.json',
          'electric-absorption/report.json', 'water-absorption/report.json', 'fire-grass-absorption/report.json',
-         'bulletproof/report.json', 'soundproof/report.json', 'direct-attacks/report.json', 'substitute-attacks/report.json'],
+         'bulletproof/report.json', 'soundproof/report.json', 'direct-attacks/report.json', 'substitute-attacks/report.json',
+         'screen-attacks/report.json'],
         ['Polished Safari bait and rock consume every rejected draw and one accepted draw']),
 }
 EVOLUTION_REPORTS = ('evolution-input-validation.json', 'source-rules/evolution-input-validation.json',
@@ -413,6 +415,8 @@ def check_probe(path, rom_hash, pin):
         soundproof_turns.verify(data, rom_hash)
     if path.parent.name == 'direct-attacks':
         direct_attack_turns.verify(data, rom_hash)
+    if path.parent.name == 'screen-attacks':
+        screen_attacks.verify(data, rom_hash)
     if path.parent.name == 'substitute-attacks':
         substitute_attacks.verify(data, rom_hash)
     if path.parent.name == 'fire-grass-absorption':

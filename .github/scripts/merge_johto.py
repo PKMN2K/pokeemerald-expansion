@@ -25,7 +25,7 @@ REPORTS = {
     'johto-sleep': ['short-sleep-talk', 'three-move-sleep-talk', 'four-move-sleep-talk',
                     'action-interrupts', 'sleep-duration', 'sleep-presentation', 'survival-rolls', 'substitute-attacks'],
     'johto-actions': ['freeze-turns', 'attraction-paralysis', 'flinch-recharge', 'rampage', 'binding-rolls', 'direct-attacks'],
-    'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration', 'critical-rolls'],
+    'johto-confusion': ['confusion-turns', 'confusion-damage', 'confusion-duration', 'critical-rolls', 'screen-attacks'],
     'johto-effects': ['secondary-chance', 'hit-abilities', 'recovery-rolls', 'stat-rolls',
                       'electric-absorption', 'water-absorption', 'fire-grass-absorption'],
     'johto-strikes': ['post-hit-flinch', 'multihit-counts', 'damage-rolls', 'ground-matchups', 'bulletproof', 'soundproof'],

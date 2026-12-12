@@ -16,6 +16,7 @@ import bulletproof_turns
 import soundproof_turns
 import direct_attack_turns
 import substitute_attacks
+import screen_attacks
 import ground_accuracy
 import ground_matchups
 import water_absorption
@@ -143,6 +144,38 @@ class BattleSuiteTest(unittest.TestCase):
             changed['groups']['trainer_inverse']['samples'][key][field] = stale
             with self.subTest(key=key), self.assertRaises(ValueError):
                 bulletproof_turns.verify(changed, 'a' * 64)
+
+    def test_screen_attacks_require_category_critical_hits_and_ordered_brick_break(self):
+        groups = json.loads(screen_attacks.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        screen_attacks.verify(report, 'a' * 64)
+        self.assertEqual(len(set(screen_attacks.ATTACKS)), 130)
+        self.assertEqual(sorted(group['turns'] for group in groups.values()), [260] * 4 + [265] * 4)
+        for name, trials in screen_attacks.groups():
+            covered = {trial.move for _, trial in trials}
+            self.assertEqual(covered, set(screen_attacks.ATTACKS))
+            samples = groups[name]['samples']
+            if name.endswith('_screens'):
+                self.assertEqual(samples['reflect_PSYSTRIKE']['hits'], [23])
+                self.assertEqual(samples['light_PSYSTRIKE']['hits'], [12])
+                self.assertEqual(samples['miss_BRICK_BREAK']['target_screens'], [3, 5])
+                self.assertEqual(samples['protect_BRICK_BREAK']['own_screens'], [1, 2])
+                self.assertEqual(samples['ghost_BRICK_BREAK']['target_screens'], [0, 0] if '_inverse_' in name else [3, 5])
+                self.assertEqual(samples['normal_critical_BRICK_BREAK']['messages'][:3],
+                                 [screen_attacks.CRITICAL, screen_attacks.BROKE_REFLECT, screen_attacks.BROKE_LIGHT])
+            else:
+                self.assertEqual(samples['mixed_ICICLE_SPEAR']['landed_crits'], [2, 4])
+                self.assertEqual(samples['critical_ROCK_BLAST']['landed_crits'], [1, 2, 3, 4, 5])
+                self.assertEqual(samples['infiltrator_DOUBLE_KICK']['target_screens'], [3, 5])
+        for group, key, field, stale in (
+                ('trainer_inverse_screens', 'normal_critical_BRICK_BREAK', 'messages', []),
+                ('player_ordinary_screens', 'light_PSYSTRIKE', 'hits', [23]),
+                ('player_inverse_bypass', 'mixed_ICICLE_SPEAR', 'landed_crits', [1]),
+                ('trainer_ordinary_screens', 'ghost_BRICK_BREAK', 'target_screens', [0, 0])):
+            changed = copy.deepcopy(report)
+            changed['groups'][group]['samples'][key][field] = stale
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                screen_attacks.verify(changed, 'a' * 64)
 
     def test_substitute_attacks_require_per_strike_routing_and_applied_damage(self):
         groups = json.loads(substitute_attacks.REFERENCE.read_text())['groups']

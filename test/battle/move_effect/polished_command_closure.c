@@ -447,8 +447,16 @@ SINGLE_BATTLE_TEST("Polished command closure Brick Break clears screens after HP
         TURN { MOVE(user, MOVE_BRICK_BREAK); if (lethal) SEND_OUT(target, 1); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BRICK_BREAK, user);
-        if (B_POLISHED_MOVE_BALANCE) HP_BAR(target);
-        if (enemy) {
+        if (B_POLISHED_MOVE_BALANCE) {
+            HP_BAR(target);
+            if (enemy) {
+                MESSAGE("The opposing Wobbuffet broke the target's Reflect!");
+                MESSAGE("The opposing Wobbuffet broke the target's Light Screen!");
+            } else {
+                MESSAGE("Wobbuffet broke the target's Reflect!");
+                MESSAGE("Wobbuffet broke the target's Light Screen!");
+            }
+        } else if (enemy) {
             MESSAGE("Your side's Reflect wore off!");
             MESSAGE("Your side's Light Screen wore off!");
         } else {
@@ -463,6 +471,57 @@ SINGLE_BATTLE_TEST("Polished command closure Brick Break clears screens after HP
             EXPECT_EQ(gSideTimers[side].reflectTimer, 0);
             EXPECT_EQ(gSideTimers[side].lightscreenTimer, 0);
         }
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Psystrike uses Light Screen until Brick Break clears it")
+{
+    s16 reflected, screened, open;
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_SMEARGLE) { Level(50); SpAttack(83); Speed(100); Ability(ABILITY_NONE); }
+        OPPONENT(SPECIES_BLISSEY) { HP(500); MaxHP(500); Defense(171); SpDefense(137); Speed(50); Ability(ABILITY_NONE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPLASH); MOVE(opponent, MOVE_REFLECT); }
+        TURN { MOVE(player, MOVE_PSYSTRIKE, criticalHit: FALSE, WITH_RNG(RNG_DAMAGE_MODIFIER, 0)); MOVE(opponent, MOVE_LIGHT_SCREEN); }
+        TURN { MOVE(player, MOVE_PSYSTRIKE, criticalHit: FALSE, WITH_RNG(RNG_DAMAGE_MODIFIER, 0)); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_BRICK_BREAK, criticalHit: TRUE); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_PSYSTRIKE, criticalHit: FALSE, WITH_RNG(RNG_DAMAGE_MODIFIER, 0)); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        HP_BAR(opponent, captureDamage: &reflected);
+        HP_BAR(opponent, captureDamage: &screened);
+        HP_BAR(opponent);
+        MESSAGE("A critical hit!");
+        MESSAGE("Smeargle broke the target's Reflect!");
+        MESSAGE("Smeargle broke the target's Light Screen!");
+        MESSAGE("It's super effective!");
+        HP_BAR(opponent, captureDamage: &open);
+    } THEN {
+        EXPECT_EQ(reflected, 23);
+        EXPECT_EQ(screened, 12);
+        EXPECT_EQ(open, 23);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Polished doubles keep the native screen removal before damage")
+{
+    enum Move move = MOVE_BRICK_BREAK;
+    PARAMETRIZE { move = MOVE_BRICK_BREAK; }
+    PARAMETRIZE { move = MOVE_PSYCHIC_FANGS; }
+    GIVEN {
+        PLAYER(SPECIES_SMEARGLE) { Ability(ABILITY_NONE); }
+        PLAYER(SPECIES_WYNAUT) { Ability(ABILITY_NONE); }
+        OPPONENT(SPECIES_BLISSEY) { HP(500); MaxHP(500); Ability(ABILITY_NONE); }
+        OPPONENT(SPECIES_WYNAUT) { Ability(ABILITY_NONE); }
+    } WHEN {
+        TURN { MOVE(opponentLeft, MOVE_REFLECT); }
+        TURN { MOVE(opponentLeft, MOVE_LIGHT_SCREEN); }
+        TURN { MOVE(playerLeft, move, target: opponentLeft); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, move, playerLeft);
+        MESSAGE("The opposing side's Reflect wore off!");
+        MESSAGE("The opposing side's Light Screen wore off!");
+        HP_BAR(opponentLeft);
     }
 }
 

@@ -1,0 +1,3805 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_ordinary_screens": {
+      "turns": 265,
+      "inputs_sha256": "920cd02d89ccfc01759c4dcec0676b3f942ef8402266e67bdd1df47c8ca698ca",
+      "sha256": "c14ed33111ae341944975e09fff20ac792c3965bb793624947ad15cef43175f2",
+      "samples": {
+        "reflect_SCRATCH": {
+          "hits": [
+            6
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 6,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              6,
+              [
+                15
+              ],
+              6
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_SCRATCH": {
+          "hits": [
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 10,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_ICE_BEAM": {
+          "hits": [
+            12
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_ICE_BEAM": {
+          "hits": [
+            6
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 6,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              6,
+              [
+                15
+              ],
+              6
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_PSYSTRIKE": {
+          "hits": [
+            23
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 23,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              23,
+              [
+                15
+              ],
+              23
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_PSYSTRIKE": {
+          "hits": [
+            12
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Reflect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "own_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "miss_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "protect_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "policy_speed": 0
+        },
+        "normal_critical_BRICK_BREAK": {
+          "hits": [
+            52
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen",
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 52,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              52,
+              [
+                15
+              ],
+              52
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "player_ordinary_bypass": {
+      "turns": 260,
+      "inputs_sha256": "ad6caaec426bb1f5f264c6b7bd8f5b64f8547c3b6cea5edd9afdc3dc481a1524",
+      "sha256": "9277bfddc5d47a2945d13493ae503d6482b2f8e17a49386208870dbece2c0263",
+      "samples": {
+        "infiltrator_ICE_BEAM": {
+          "hits": [
+            12
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_BRICK_BREAK": {
+          "hits": [
+            26
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 26,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              26,
+              [
+                15
+              ],
+              26
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "infiltrator_DOUBLE_KICK": {
+          "hits": [8, 8],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 16,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              2,
+              8,
+              [
+                15
+              ],
+              8
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_ROCK_BLAST": {
+          "hits": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              2,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              3,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              4,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              5,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "mixed_ICICLE_SPEAR": {
+          "hits": [
+            2,
+            5,
+            2,
+            5,
+            2
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 16,
+          "landed_crits": [2, 4],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              2,
+              [
+                15
+              ],
+              2
+            ],
+            [
+              2,
+              5,
+              [
+                15
+              ],
+              5
+            ],
+            [
+              3,
+              2,
+              [
+                15
+              ],
+              2
+            ],
+            [
+              4,
+              5,
+              [
+                15
+              ],
+              5
+            ],
+            [
+              5,
+              2,
+              [
+                15
+              ],
+              2
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "player_inverse_screens": {
+      "turns": 265,
+      "inputs_sha256": "ea1ecb15bc26157b40a045dd1eff6d9103675ce1f3aac2df656fc9975d55855d",
+      "sha256": "265e473cda6bce6fbcbf3e51c69a6899f20ccb441b021baa758bd8d0374fd05f",
+      "samples": {
+        "reflect_SCRATCH": {
+          "hits": [
+            6
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 6,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              6,
+              [
+                15
+              ],
+              6
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_SCRATCH": {
+          "hits": [
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 10,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_ICE_BEAM": {
+          "hits": [
+            50
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              50,
+              [
+                15
+              ],
+              50
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_ICE_BEAM": {
+          "hits": [
+            26
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 26,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              26,
+              [
+                15
+              ],
+              26
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_PSYSTRIKE": {
+          "hits": [
+            23
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 23,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              23,
+              [
+                15
+              ],
+              23
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_PSYSTRIKE": {
+          "hits": [
+            12
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Reflect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "own_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "miss_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "protect_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_BRICK_BREAK": {
+          "hits": [
+            36
+          ],
+          "messages": [
+            "broke Reflect",
+            "broke Light Screen",
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 36,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              36,
+              [
+                15
+              ],
+              36
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "normal_critical_BRICK_BREAK": {
+          "hits": [
+            13
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen",
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 13,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              13,
+              [
+                15
+              ],
+              13
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "player_inverse_bypass": {
+      "turns": 260,
+      "inputs_sha256": "c9b286d6ced2970bdcd72c4238975c63c2884be29b87c647e46069de007b3130",
+      "sha256": "7e52745b8e6e0870ca3f20c8984af1f602ba6cd42dfcbcbdbccbd4807742a4e1",
+      "samples": {
+        "infiltrator_ICE_BEAM": {
+          "hits": [
+            50
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              50,
+              [
+                15
+              ],
+              50
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_BRICK_BREAK": {
+          "hits": [
+            26
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 26,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              26,
+              [
+                15
+              ],
+              26
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "infiltrator_DOUBLE_KICK": {
+          "hits": [8, 8],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 16,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              2,
+              8,
+              [
+                15
+              ],
+              8
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_ROCK_BLAST": {
+          "hits": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              2,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              3,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              4,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              5,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "mixed_ICICLE_SPEAR": {
+          "hits": [
+            8,
+            20,
+            8,
+            20,
+            8
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 64,
+          "landed_crits": [2, 4],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              3,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              4,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              5,
+              8,
+              [
+                15
+              ],
+              8
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "trainer_ordinary_screens": {
+      "turns": 265,
+      "inputs_sha256": "9670f1679798f9703aba31222ca5dfc28b4baf8b0047e3e659168f280b19963d",
+      "sha256": "c14ed33111ae341944975e09fff20ac792c3965bb793624947ad15cef43175f2",
+      "samples": {
+        "reflect_SCRATCH": {
+          "hits": [
+            6
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 6,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              6,
+              [
+                15
+              ],
+              6
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_SCRATCH": {
+          "hits": [
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 10,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_ICE_BEAM": {
+          "hits": [
+            12
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_ICE_BEAM": {
+          "hits": [
+            6
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 6,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              6,
+              [
+                15
+              ],
+              6
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_PSYSTRIKE": {
+          "hits": [
+            23
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 23,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              23,
+              [
+                15
+              ],
+              23
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_PSYSTRIKE": {
+          "hits": [
+            12
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Reflect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "own_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "miss_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "protect_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "policy_speed": 0
+        },
+        "normal_critical_BRICK_BREAK": {
+          "hits": [
+            52
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen",
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 52,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              52,
+              [
+                15
+              ],
+              52
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "trainer_ordinary_bypass": {
+      "turns": 260,
+      "inputs_sha256": "b47ebaf90a8ca5200cafa26788f3ec53811454fa7861b40733a094774e08b887",
+      "sha256": "9277bfddc5d47a2945d13493ae503d6482b2f8e17a49386208870dbece2c0263",
+      "samples": {
+        "infiltrator_ICE_BEAM": {
+          "hits": [
+            12
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_BRICK_BREAK": {
+          "hits": [
+            26
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 26,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              26,
+              [
+                15
+              ],
+              26
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "infiltrator_DOUBLE_KICK": {
+          "hits": [8, 8],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 16,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              2,
+              8,
+              [
+                15
+              ],
+              8
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_ROCK_BLAST": {
+          "hits": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              2,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              3,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              4,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              5,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "mixed_ICICLE_SPEAR": {
+          "hits": [
+            2,
+            5,
+            2,
+            5,
+            2
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 16,
+          "landed_crits": [2, 4],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              2,
+              [
+                15
+              ],
+              2
+            ],
+            [
+              2,
+              5,
+              [
+                15
+              ],
+              5
+            ],
+            [
+              3,
+              2,
+              [
+                15
+              ],
+              2
+            ],
+            [
+              4,
+              5,
+              [
+                15
+              ],
+              5
+            ],
+            [
+              5,
+              2,
+              [
+                15
+              ],
+              2
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "trainer_inverse_screens": {
+      "turns": 265,
+      "inputs_sha256": "12b03046e4ac7be713d19e12e15a22ba0600c5610d75d65fc76b02c3ff878c8d",
+      "sha256": "265e473cda6bce6fbcbf3e51c69a6899f20ccb441b021baa758bd8d0374fd05f",
+      "samples": {
+        "reflect_SCRATCH": {
+          "hits": [
+            6
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 6,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              6,
+              [
+                15
+              ],
+              6
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_SCRATCH": {
+          "hits": [
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 10,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_ICE_BEAM": {
+          "hits": [
+            50
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              50,
+              [
+                15
+              ],
+              50
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_ICE_BEAM": {
+          "hits": [
+            26
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 26,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              26,
+              [
+                15
+              ],
+              26
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_PSYSTRIKE": {
+          "hits": [
+            23
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 23,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              23,
+              [
+                15
+              ],
+              23
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_PSYSTRIKE": {
+          "hits": [
+            12
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "reflect_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Reflect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "light_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "own_BRICK_BREAK": {
+          "hits": [
+            18
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 18,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "miss_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                75
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "protect_BRICK_BREAK": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              18,
+              [
+                15
+              ],
+              18
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_BRICK_BREAK": {
+          "hits": [
+            36
+          ],
+          "messages": [
+            "broke Reflect",
+            "broke Light Screen",
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 36,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              36,
+              [
+                15
+              ],
+              36
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "normal_critical_BRICK_BREAK": {
+          "hits": [
+            13
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen",
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 13,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              13,
+              [
+                15
+              ],
+              13
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "trainer_inverse_bypass": {
+      "turns": 260,
+      "inputs_sha256": "63ad3435e281a67d78e7dce91d9f180caf16223ef6f1f9fa0146ee276856ece1",
+      "sha256": "7e52745b8e6e0870ca3f20c8984af1f602ba6cd42dfcbcbdbccbd4807742a4e1",
+      "samples": {
+        "infiltrator_ICE_BEAM": {
+          "hits": [
+            50
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              50,
+              [
+                15
+              ],
+              50
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_BRICK_BREAK": {
+          "hits": [
+            26
+          ],
+          "messages": [
+            "critical hit",
+            "broke Reflect",
+            "broke Light Screen"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 26,
+          "landed_crits": [
+            1
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [0, 0],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              26,
+              [
+                15
+              ],
+              26
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "infiltrator_DOUBLE_KICK": {
+          "hits": [8, 8],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 16,
+          "landed_crits": [],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              2,
+              8,
+              [
+                15
+              ],
+              8
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "critical_ROCK_BLAST": {
+          "hits": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 50,
+          "landed_crits": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              2,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              3,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              4,
+              10,
+              [
+                15
+              ],
+              10
+            ],
+            [
+              5,
+              10,
+              [
+                15
+              ],
+              10
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "mixed_ICICLE_SPEAR": {
+          "hits": [
+            8,
+            20,
+            8,
+            20,
+            8
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 64,
+          "landed_crits": [2, 4],
+          "own_screens": [1, 2],
+          "target_screens": [3, 5],
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                0
+              ],
+              true
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              3,
+              8,
+              [
+                15
+              ],
+              8
+            ],
+            [
+              4,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              5,
+              8,
+              [
+                15
+              ],
+              8
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    }
+  }
+}

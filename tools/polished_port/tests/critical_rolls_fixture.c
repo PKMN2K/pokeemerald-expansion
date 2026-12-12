@@ -72,6 +72,7 @@ struct CriticalTrial
     struct GroundMatchup ground;
     struct AbsorptionTrial absorption;
     bool8 observeSubstitute;
+    struct { u8 own, target, spDefense; } screens;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -103,7 +104,8 @@ EWRAM_DATA volatile u8 gCritHitChecks = 0, gCritHitEvents[2][7] = {};
 EWRAM_DATA volatile u8 gCritStrengths = 0, gCritAnnouncements = 0, gCritMagnitude[2][5] = {};
 EWRAM_DATA volatile u8 gCritBindCount = 0, gCritBindDraw[2] = {}, gCritBindState[2][3] = {};
 EWRAM_DATA volatile bool8 gCritBindWaiting = FALSE;
-EWRAM_DATA volatile u8 gCritGroundMessageCount = 0, gCritGroundMessages[2] = {}, gCritHiddenType = 0;
+EWRAM_DATA volatile u8 gCritGroundMessageCount = 0, gCritGroundMessages[4] = {}, gCritHiddenType = 0;
+EWRAM_DATA volatile u8 gCritScreenTimers[4] = {};
 EWRAM_DATA volatile bool8 gCritItemRetained = FALSE;
 static EWRAM_DATA MainCallback sResume = NULL;
 static EWRAM_DATA u8 sBindingByte = 0;
@@ -337,6 +339,29 @@ s32 __wrap_CalculateMoveDamage(struct DamageContext *ctx)
     return damage;
 }
 
+static void SetScreens(enum BattleSide side, u8 packed)
+{
+    if (packed & 15)
+    {
+        gSideStatuses[side] |= SIDE_STATUS_REFLECT;
+        gSideTimers[side].reflectTimer = packed & 15;
+    }
+    if (packed >> 4)
+    {
+        gSideStatuses[side] |= SIDE_STATUS_LIGHTSCREEN;
+        gSideTimers[side].lightscreenTimer = packed >> 4;
+    }
+}
+
+static void ReadScreens(enum BattleSide side, volatile u8 *timers)
+{
+    timers[0] = gSideTimers[side].reflectTimer;
+    timers[1] = gSideTimers[side].lightscreenTimer;
+    if (!!(gSideStatuses[side] & SIDE_STATUS_REFLECT) != !!timers[0]
+     || !!(gSideStatuses[side] & SIDE_STATUS_LIGHTSCREEN) != !!timers[1])
+        gCritErrors++;
+}
+
 enum CancelerResult __real_DoAttackCanceler(void);
 enum CancelerResult __wrap_DoAttackCanceler(void)
 {
@@ -367,6 +392,12 @@ enum CancelerResult __wrap_DoAttackCanceler(void)
             }
             else
                 mon->types[0] = mon->types[1] = sTrial->immune ? TYPE_GHOST : TYPE_WATER;
+            if (sTrial->screens.own)
+            {
+                mon->spDefense = sTrial->screens.spDefense;
+                SetScreens(GetBattlerSide(sActor), sTrial->screens.own);
+                SetScreens(GetBattlerSide(target), sTrial->screens.target);
+            }
             if (sTrial->absorption.initialHP)
             {
                 mon->hp = sTrial->absorption.initialHP;
@@ -425,7 +456,8 @@ static void RecordGroundMessage(u8 message)
 enum { GROUND_MSG_IMMUNE = 1, GROUND_MSG_LEVITATE, GROUND_MSG_MISS,
        GROUND_MSG_POLICY = 5, GROUND_MSG_PLAYER_EVADED, GROUND_MSG_TRAINER_EVADED,
        GROUND_MSG_ABSORBED = 9, GROUND_MSG_PROTECTED, ABSORPTION_MSG_FULL_HP, ABSORPTION_MSG_HEALED, ABSORPTION_MSG_FAILED,
-       ABSORPTION_MSG_FIRE_POWERED, ABSORPTION_MSG_ATTACK_ROSE };
+       ABSORPTION_MSG_FIRE_POWERED, ABSORPTION_MSG_ATTACK_ROSE,
+       SCREEN_MSG_BROKE_REFLECT = 17, SCREEN_MSG_BROKE_LIGHT, SCREEN_MSG_CRITICAL };
 
 static void RecordHiddenPowerType(const struct DamageContext *ctx)
 {
@@ -512,6 +544,19 @@ void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, en
     {
         switch (stringId)
         {
+        case STRINGID_POLISHED_BROKE_REFLECT:
+        case STRINGID_POLISHED_BROKE_LIGHT_SCREEN:
+            if (sTrial->screens.own)
+            {
+                if (sTrial->move != MOVE_BRICK_BREAK || gBattlerAttacker != sActor || gBattlerTarget != GetOppositeBattler(sActor))
+                    gCritErrors++;
+                RecordGroundMessage(stringId == STRINGID_POLISHED_BROKE_REFLECT ? SCREEN_MSG_BROKE_REFLECT : SCREEN_MSG_BROKE_LIGHT);
+            }
+            break;
+        case STRINGID_CRITICALHIT:
+            if (sTrial->screens.own && sTrial->move == MOVE_BRICK_BREAK)
+                RecordGroundMessage(SCREEN_MSG_CRITICAL);
+            break;
         case STRINGID_POLISHED_FIRE_POWERED_UP:
             if (sTrial->absorption.fireGrass)
             {
@@ -631,6 +676,11 @@ void __wrap_BtlController_EmitChooseAction(enum BattlerId battler, u32 buffer, u
                 gCritItemRetained = target->item == sTrial->ground.targetItem;
                 if (actor->item != ITEM_NONE && actor->item != sTrial->item)
                     gCritErrors++;
+            }
+            if (sTrial->screens.own)
+            {
+                ReadScreens(GetBattlerSide(sActor), gCritScreenTimers);
+                ReadScreens(GetBattlerSide(GetOppositeBattler(sActor)), gCritScreenTimers + 2);
             }
             gCritSpeed = actor->statStages[STAT_SPEED] - DEFAULT_STAT_STAGE;
             gCritTargetLoss = sTargetHP - target->hp;

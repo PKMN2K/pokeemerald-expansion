@@ -1325,6 +1325,18 @@ void BS_PolishedCriticalAngerPoint(void)
     TryPolishedCriticalAngerPoint();
 }
 
+void BS_PolishedBrickBreak(void)
+{
+    NATIVE_ARGS();
+
+    gBattlescriptCurrInstr = cmd->nextInstr;
+    // The source breaks both screens after criticaltext and before supereffectivetext.
+    if (IsPolishedBrickBreak(gCurrentMove, gBattlerAttacker, gBattlerTarget)
+     && !IsBattlerUnaffectedByMove(gBattlerTarget)
+     && (gSideStatuses[GetBattlerSide(gBattlerTarget)] & SIDE_STATUS_SCREEN_ANY))
+        SetMoveEffectHelper(gBattlerAttacker, gBattlerTarget, MOVE_EFFECT_BREAK_SCREEN, cmd->nextInstr, EFFECT_PRIMARY);
+}
+
 void BS_PolishedSuperEffectiveItem(void)
 {
     NATIVE_ARGS();
@@ -1869,9 +1881,7 @@ void SetNonVolatileStatus(enum BattlerId battlerAtk, enum BattlerId effectBattle
 
 static bool32 CanApplyAdditionalEffect(const struct AdditionalEffect *additionalEffect)
 {
-    if (additionalEffect->preAttackEffect
-     && !(additionalEffect->moveEffect == MOVE_EFFECT_BREAK_SCREEN
-       && IsPolishedBrickBreak(gCurrentMove, gBattlerAttacker, gBattlerTarget)))
+    if (additionalEffect->preAttackEffect)
         return FALSE;
 
     if (additionalEffect->pledgeCombo && gBattleStruct->pledgeState != PLEDGE_COMBO_ATTACK)
