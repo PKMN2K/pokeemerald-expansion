@@ -55,7 +55,8 @@ SINGLE_BATTLE_TEST("Polished Metronome and Struggle call source Fury Strikes")
         ANIMATION(ANIM_TYPE_MOVE, MOVE_METRONOME, player);
         ANIMATION(ANIM_TYPE_MOVE, move, player);
         HP_BAR(opponent);
-        MESSAGE("The Pokémon was hit 5 times!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Hit 5 times!");
+        else MESSAGE("The Pokémon was hit 5 times!");
     }
 }
 

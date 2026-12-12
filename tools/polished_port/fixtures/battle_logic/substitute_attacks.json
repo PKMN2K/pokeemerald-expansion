@@ -1,0 +1,3327 @@
+{
+  "source_commit": "3fa43192379df5c3e7b09a08e4d5d79af4f02f42",
+  "rom_sha256": "f06dbebe3fd20db54e7804605f7a55ad05b8ca203c62209705290d8880864803",
+  "symbols_sha256": "be1ca87ad487ade20701ed71fcae4e99bf16b908af727b84575c862b73ea2955",
+  "groups": {
+    "player_ordinary": {
+      "turns": 415,
+      "inputs_sha256": "2d857227d4fe83a4c8abf807fa065eabb06284e9ca1ba22b418bc1c56ab2a18f",
+      "sha256": "877b22af7e00044b8dd2e0a3d87dca530c66d37b1cdfa7ab6ee183038c8af43c",
+      "samples": {
+        "dodge_SCRATCH": {
+          "hits": [],
+          "messages": [
+            "avoided at the trainer's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "fragile_DOUBLE_EDGE": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 74,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_ICE_BEAM": {
+          "hits": [
+            17
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              17
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              17,
+              [
+                15
+              ],
+              17
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DRAINING_KISS": {
+          "hits": [
+            20
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              20
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 90,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_BRAVE_BIRD": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 64,
+          "substitute_hp": 80,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_DRAIN_PUNCH": {
+          "hits": [
+            29
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 76,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              29,
+              [
+                15
+              ],
+              29
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_HYPER_VOICE": {
+          "hits": [
+            34
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 91,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_SHADOW_CLAW": {
+          "hits": [
+            27
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "protect_DOUBLE_SLAP": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DOUBLE_KICK": {
+          "hits": [12, 12],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              1,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ],
+            [
+              2,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_DOUBLE_KICK": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "policy_speed": 0
+        },
+        "miss_PIN_MISSILE": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "middle_ROCK_BLAST": {
+          "hits": [
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 33,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              5,
+              "hit count",
+              5
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              2,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              3,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              4,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              5,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "middle_BONEMERANG": {
+          "hits": [20, 20],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              21
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "player_inverse": {
+      "turns": 415,
+      "inputs_sha256": "7cc3e02094e22c29065abc865c3318884ee2e6d53d3261522789a3519414e2fb",
+      "sha256": "a8cf9350c7618be47f9c722e7ea80cc82c7ce18c5d490d2229576c834136d012",
+      "samples": {
+        "dodge_SCRATCH": {
+          "hits": [],
+          "messages": [
+            "avoided at the trainer's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "fragile_DOUBLE_EDGE": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 74,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_ICE_BEAM": {
+          "hits": [
+            68
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              68
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              68,
+              [
+                15
+              ],
+              68
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DRAINING_KISS": {
+          "hits": [
+            20
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              20
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 90,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_BRAVE_BIRD": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 64,
+          "substitute_hp": 80,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_DRAIN_PUNCH": {
+          "hits": [
+            29
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 76,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              29,
+              [
+                15
+              ],
+              29
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_HYPER_VOICE": {
+          "hits": [
+            34
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 91,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_SHADOW_CLAW": {
+          "hits": [
+            27
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "protect_DOUBLE_SLAP": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DOUBLE_KICK": {
+          "hits": [12, 12],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              1,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ],
+            [
+              2,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_DOUBLE_KICK": {
+          "hits": [24, 24],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ],
+            [
+              2,
+              "took damage",
+              101
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 77,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              24,
+              [
+                15
+              ],
+              24
+            ],
+            [
+              2,
+              24,
+              [
+                15
+              ],
+              24
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "miss_PIN_MISSILE": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "middle_ROCK_BLAST": {
+          "hits": [
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 33,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              5,
+              "hit count",
+              5
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              2,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              3,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              4,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              5,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "middle_BONEMERANG": {
+          "hits": [20, 20],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              21
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "trainer_ordinary": {
+      "turns": 415,
+      "inputs_sha256": "0e99cd931e244973c157bd6af23ba5515d0c4f4d33e6f24be1a4a9a60fc5862f",
+      "sha256": "6117b3875d84a8043239599b3f53c7066442a7914888d4ff29c79571b853cd8c",
+      "samples": {
+        "dodge_SCRATCH": {
+          "hits": [],
+          "messages": [
+            "avoided at the player's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "fragile_DOUBLE_EDGE": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 74,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_ICE_BEAM": {
+          "hits": [
+            17
+          ],
+          "messages": [
+            "not very effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              17
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              17,
+              [
+                15
+              ],
+              17
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DRAINING_KISS": {
+          "hits": [
+            20
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              20
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 90,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_BRAVE_BIRD": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 64,
+          "substitute_hp": 80,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_DRAIN_PUNCH": {
+          "hits": [
+            29
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 76,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              29,
+              [
+                15
+              ],
+              29
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_HYPER_VOICE": {
+          "hits": [
+            34
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 91,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_SHADOW_CLAW": {
+          "hits": [
+            27
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "protect_DOUBLE_SLAP": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DOUBLE_KICK": {
+          "hits": [12, 12],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              1,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ],
+            [
+              2,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_DOUBLE_KICK": {
+          "hits": [],
+          "messages": [
+            "doesn't affect"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [],
+          "policy_speed": 0
+        },
+        "miss_PIN_MISSILE": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "middle_ROCK_BLAST": {
+          "hits": [
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 33,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              5,
+              "hit count",
+              5
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              2,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              3,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              4,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              5,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "middle_BONEMERANG": {
+          "hits": [20, 20],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              21
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    },
+    "trainer_inverse": {
+      "turns": 415,
+      "inputs_sha256": "38e9a6f9ea031ca6eaf85f16a9a4adad26547bd266c1098002bf86ce0c6923eb",
+      "sha256": "e4d1df4bee6093031b54737652f23eabd127622877bbb301eab727598a5c38af",
+      "samples": {
+        "dodge_SCRATCH": {
+          "hits": [],
+          "messages": [
+            "avoided at the player's shout",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              10,
+              1,
+              [
+                0
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              16,
+              [
+                15
+              ],
+              16
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "fragile_DOUBLE_EDGE": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 74,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_ICE_BEAM": {
+          "hits": [
+            68
+          ],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              68
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              68,
+              [
+                15
+              ],
+              68
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DRAINING_KISS": {
+          "hits": [
+            20
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              20
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 90,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_BRAVE_BIRD": {
+          "hits": [
+            45
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 64,
+          "substitute_hp": 80,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              45,
+              [
+                15
+              ],
+              45
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_DRAIN_PUNCH": {
+          "hits": [
+            29
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 76,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              29,
+              [
+                15
+              ],
+              29
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "intact_HYPER_VOICE": {
+          "hits": [
+            34
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 91,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              34,
+              [
+                15
+              ],
+              34
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "fragile_SHADOW_CLAW": {
+          "hits": [
+            27
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              1
+            ],
+            [
+              1,
+              "faded",
+              0
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              3,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              27,
+              [
+                15
+              ],
+              27
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "protect_DOUBLE_SLAP": {
+          "hits": [],
+          "messages": [
+            "protecting itself"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              7,
+              [
+                15
+              ],
+              7
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "exact_DOUBLE_KICK": {
+          "hits": [12, 12],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 12,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              1,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              12,
+              [
+                15
+              ],
+              12
+            ],
+            [
+              2,
+              12,
+              [
+                15
+              ],
+              12
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "ghost_DOUBLE_KICK": {
+          "hits": [24, 24],
+          "messages": [
+            "super effective"
+          ],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              125
+            ],
+            [
+              2,
+              "took damage",
+              101
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 77,
+          "checks": [
+            [
+              100,
+              75,
+              [
+                74
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              24,
+              [
+                15
+              ],
+              24
+            ],
+            [
+              2,
+              24,
+              [
+                15
+              ],
+              24
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "miss_PIN_MISSILE": {
+          "hits": [],
+          "messages": [
+            "attack missed",
+            "Blunder Policy raised Speed"
+          ],
+          "pp": [9, 9],
+          "user_item": "NONE",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [],
+          "actor_hp": 75,
+          "substitute_hp": 125,
+          "checks": [
+            [
+              100,
+              71,
+              [
+                71
+              ],
+              false
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 2
+        },
+        "middle_ROCK_BLAST": {
+          "hits": [
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 33,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              12
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              5,
+              "hit count",
+              5
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              2,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              3,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              4,
+              11,
+              [
+                15
+              ],
+              11
+            ],
+            [
+              5,
+              11,
+              [
+                15
+              ],
+              11
+            ]
+          ],
+          "policy_speed": 0
+        },
+        "middle_BONEMERANG": {
+          "hits": [20, 20],
+          "messages": [],
+          "pp": [9, 9],
+          "user_item": "BLUNDER_POLICY",
+          "target_item": "NONE",
+          "hp_lost": 0,
+          "sub_events": [
+            [
+              1,
+              "took damage",
+              21
+            ],
+            [
+              2,
+              "took damage",
+              1
+            ],
+            [
+              2,
+              "faded",
+              0
+            ],
+            [
+              2,
+              "hit count",
+              2
+            ]
+          ],
+          "actor_hp": 75,
+          "substitute_hp": 0,
+          "checks": [
+            [
+              100,
+              67,
+              [
+                66
+              ],
+              true
+            ]
+          ],
+          "critical": [
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ],
+            [
+              1,
+              [
+                12
+              ],
+              false
+            ]
+          ],
+          "variation": [
+            [
+              1,
+              20,
+              [
+                15
+              ],
+              20
+            ],
+            [
+              2,
+              20,
+              [
+                15
+              ],
+              20
+            ]
+          ],
+          "policy_speed": 0
+        }
+      }
+    }
+  }
+}

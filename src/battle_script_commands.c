@@ -13404,6 +13404,8 @@ void BS_MultiHitPlurality(void)
 {
     NATIVE_ARGS();
 
+    gBattleScripting.savedStringId = UsesPolishedBattleRules(gBattlerAttacker, gBattlerTarget) && IsPolishedMultiHitMove(gCurrentMove)
+                                   ? STRINGID_POLISHED_HIT_TIMES : STRINGID_HITXTIMES;
     if (gBattleScripting.multihitString[4] == 1)
     {
         PREPARE_STRING_BUFFER(gBattleTextBuff2, STRINGID_EMPTYSTRING3);

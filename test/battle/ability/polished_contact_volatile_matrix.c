@@ -343,7 +343,8 @@ SINGLE_BATTLE_TEST("Polished volatile contact Double Kick reevaluates after a Su
         if (B_POLISHED_MOVE_BALANCE) ABILITY_POPUP(target, sAbilities[ability]);
         HP_BAR(target);
         if (!B_POLISHED_MOVE_BALANCE || ability == 1) ABILITY_POPUP(target, sAbilities[ability]);
-        MESSAGE("The Pokémon was hit 2 times!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Hit 2 times!");
+        else MESSAGE("The Pokémon was hit 2 times!");
     } THEN {
         if (ability == 1) EXPECT_EQ(user->statStages[STAT_SPEED], DEFAULT_STAT_STAGE - (B_POLISHED_MOVE_BALANCE ? 2 : 1));
     }

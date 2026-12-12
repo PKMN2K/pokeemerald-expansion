@@ -6,6 +6,12 @@ static const enum Move sAllMoves[] = {MOVE_DOUBLE_SLAP, MOVE_DOUBLE_KICK, MOVE_P
 static const enum Move sContactMoves[] = {MOVE_DOUBLE_SLAP, MOVE_POLISHED_FURY_STRIKES, MOVE_DOUBLE_KICK};
 static const u8 sSourceCounts[] = {2, 3, 4, 5, 2, 3};
 
+// These singles run under both the source and Expansion move profiles.
+#define HIT_COUNT_MESSAGE(countText) do { \
+    if (B_POLISHED_MOVE_BALANCE) MESSAGE("Hit " countText "!"); \
+    else MESSAGE("The Pokémon was hit " countText "!"); \
+} while (0)
+
 static u32 MaxHits(enum Move move)
 {
     return move == MOVE_DOUBLE_KICK || move == MOVE_BONEMERANG ? 2 : 5;
@@ -96,8 +102,38 @@ SINGLE_BATTLE_TEST("Polished multihit accuracy is checked once for the entire se
         TURN { MOVE(player, move); }
     } SCENE {
         for (u32 hit = 0; hit < MaxHits(move); hit++) ANIMATION(ANIM_TYPE_MOVE, move, player);
-        if (MaxHits(move) == 2) MESSAGE("The Pokémon was hit 2 times!");
-        else MESSAGE("The Pokémon was hit 5 times!");
+        if (MaxHits(move) == 2) HIT_COUNT_MESSAGE("2 times");
+        else HIT_COUNT_MESSAGE("5 times");
+    }
+}
+
+SINGLE_BATTLE_TEST("Polished Double Kick keeps a fragile Substitute on a miss and hits the defender after it breaks")
+{
+    GIVEN {
+        ASSUME(B_POLISHED_MOVE_BALANCE);
+        PLAYER(SPECIES_HITMONLEE) { Level(50); Ability(ABILITY_NONE); Item(ITEM_BLUNDER_POLICY); Speed(100); }
+        OPPONENT(SPECIES_WOBBUFFET) { HP(204); MaxHP(204); Ability(ABILITY_NONE); Item(ITEM_BRIGHT_POWDER); Speed(50); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPLASH); MOVE(opponent, MOVE_SUBSTITUTE); }
+        TURN { MOVE(player, MOVE_SEISMIC_TOSS, hit: TRUE); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_DOUBLE_KICK, WITH_RNG(RNG_ACCURACY, FALSE)); MOVE(opponent, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_DOUBLE_KICK); MOVE(opponent, MOVE_PROTECT); }
+        TURN { MOVE(player, MOVE_DOUBLE_KICK, hit: TRUE); MOVE(opponent, MOVE_SPLASH); }
+    } SCENE {
+        MESSAGE("Hitmonlee used Seismic Toss!");
+        SUB_HIT(opponent);
+        MESSAGE("Hitmonlee used Double Kick!");
+        MESSAGE("Hitmonlee's attack missed!");
+        MESSAGE("Hitmonlee used Double Kick!");
+        MESSAGE("The opposing Wobbuffet is protecting itself!");
+        MESSAGE("Hitmonlee used Double Kick!");
+        SUB_HIT(opponent, subBreak: TRUE);
+        HP_BAR(opponent);
+        MESSAGE("Hit 2 times!");
+    } THEN {
+        EXPECT_LT(opponent->hp, 153);
+        EXPECT_EQ(player->item, ITEM_NONE);
+        EXPECT_EQ(player->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + 2);
     }
 }
 
@@ -160,7 +196,7 @@ SINGLE_BATTLE_TEST("Polished multihit target fainting stops further strikes and 
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, move, user);
         HP_BAR(target);
-        MESSAGE("The Pokémon was hit 1 time!");
+        HIT_COUNT_MESSAGE("1 time");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TACKLE, user);
         HP_BAR(target);
     } THEN {
@@ -276,7 +312,7 @@ SINGLE_BATTLE_TEST("Polished multihit Loaded Dice gives four and five hits equal
         TURN { MOVE(player, move); }
     } SCENE {
         for (u32 hit = 0; hit < 4; hit++) ANIMATION(ANIM_TYPE_MOVE, move, player);
-        MESSAGE("The Pokémon was hit 4 times!");
+        HIT_COUNT_MESSAGE("4 times");
     }
 }
 
@@ -296,8 +332,8 @@ SINGLE_BATTLE_TEST("Polished multihit uses active Skill Link and Loaded Dice aft
         TURN { MOVE(user, move, WITH_RNG(mode == 2 ? RNG_LOADED_DICE : RNG_HITS, mode == 2 ? 4 : B_POLISHED_MOVE_BALANCE ? 0 : 2)); }
     } SCENE {
         for (u32 hit = 0; hit < (mode == 2 ? 4 : 2); hit++) { ANIMATION(ANIM_TYPE_MOVE, move, user); HP_BAR(target); }
-        if (mode == 2) MESSAGE("The Pokémon was hit 4 times!");
-        else MESSAGE("The Pokémon was hit 2 times!");
+        if (mode == 2) HIT_COUNT_MESSAGE("4 times");
+        else HIT_COUNT_MESSAGE("2 times");
     }
 }
 
@@ -410,10 +446,10 @@ SINGLE_BATTLE_TEST("Polished multihit selects every source slot independently of
             ANIMATION(ANIM_TYPE_MOVE, move, user);
             HP_BAR(target);
         }
-        if (sSourceCounts[roll] == 2) MESSAGE("The Pokémon was hit 2 times!");
-        if (sSourceCounts[roll] == 3) MESSAGE("The Pokémon was hit 3 times!");
-        if (sSourceCounts[roll] == 4) MESSAGE("The Pokémon was hit 4 times!");
-        if (sSourceCounts[roll] == 5) MESSAGE("The Pokémon was hit 5 times!");
+        if (sSourceCounts[roll] == 2) HIT_COUNT_MESSAGE("2 times");
+        if (sSourceCounts[roll] == 3) HIT_COUNT_MESSAGE("3 times");
+        if (sSourceCounts[roll] == 4) HIT_COUNT_MESSAGE("4 times");
+        if (sSourceCounts[roll] == 5) HIT_COUNT_MESSAGE("5 times");
     } THEN {
         EXPECT_EQ(user->pp[0], 9);
         EXPECT_EQ(gMultiHitCounter, 0);
@@ -437,7 +473,7 @@ SINGLE_BATTLE_TEST("Polished multihit fixed double strikes ignore Skill Link and
         TURN { MOVE(user, move); }
     } SCENE {
         for (u32 hit = 0; hit < 2; hit++) { ANIMATION(ANIM_TYPE_MOVE, move, user); HP_BAR(target); }
-        MESSAGE("The Pokémon was hit 2 times!");
+        HIT_COUNT_MESSAGE("2 times");
     }
 }
 
@@ -457,7 +493,7 @@ SINGLE_BATTLE_TEST("Polished multihit Skill Link takes priority over the Loaded 
         TURN { MOVE(user, move, WITH_RNG(RNG_LOADED_DICE, 4)); }
     } SCENE {
         for (u32 hit = 0; hit < 5; hit++) { ANIMATION(ANIM_TYPE_MOVE, move, user); HP_BAR(target); }
-        MESSAGE("The Pokémon was hit 5 times!");
+        HIT_COUNT_MESSAGE("5 times");
     }
 }
 
@@ -477,8 +513,8 @@ SINGLE_BATTLE_TEST("Polished multihit Loaded Dice resolves either endpoint on bo
         TURN { MOVE(user, move, WITH_RNG(RNG_LOADED_DICE, hits)); }
     } SCENE {
         for (u32 hit = 0; hit < hits; hit++) { ANIMATION(ANIM_TYPE_MOVE, move, user); HP_BAR(target); }
-        if (hits == 4) MESSAGE("The Pokémon was hit 4 times!");
-        else MESSAGE("The Pokémon was hit 5 times!");
+        if (hits == 4) HIT_COUNT_MESSAGE("4 times");
+        else HIT_COUNT_MESSAGE("5 times");
     }
 }
 
@@ -524,7 +560,7 @@ SINGLE_BATTLE_TEST("Polished multihit source probability for 2 hits covers every
         TURN { MOVE(player, move); }
     } SCENE {
         for (u32 hit = 0; hit < 2; hit++) ANIMATION(ANIM_TYPE_MOVE, move, player);
-        MESSAGE("The Pokémon was hit 2 times!");
+        HIT_COUNT_MESSAGE("2 times");
     }
 }
 
@@ -542,7 +578,7 @@ SINGLE_BATTLE_TEST("Polished multihit source probability for 3 hits covers every
         TURN { MOVE(player, move); }
     } SCENE {
         for (u32 hit = 0; hit < 3; hit++) ANIMATION(ANIM_TYPE_MOVE, move, player);
-        MESSAGE("The Pokémon was hit 3 times!");
+        HIT_COUNT_MESSAGE("3 times");
     }
 }
 
@@ -560,7 +596,7 @@ SINGLE_BATTLE_TEST("Polished multihit source probability for 4 hits covers every
         TURN { MOVE(player, move); }
     } SCENE {
         for (u32 hit = 0; hit < 4; hit++) ANIMATION(ANIM_TYPE_MOVE, move, player);
-        MESSAGE("The Pokémon was hit 4 times!");
+        HIT_COUNT_MESSAGE("4 times");
     }
 }
 
@@ -578,7 +614,7 @@ SINGLE_BATTLE_TEST("Polished multihit source probability for 5 hits covers every
         TURN { MOVE(player, move); }
     } SCENE {
         for (u32 hit = 0; hit < 5; hit++) ANIMATION(ANIM_TYPE_MOVE, move, player);
-        MESSAGE("The Pokémon was hit 5 times!");
+        HIT_COUNT_MESSAGE("5 times");
     }
 }
 

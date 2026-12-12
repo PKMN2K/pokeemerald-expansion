@@ -15,6 +15,7 @@ import fire_grass_absorption
 import bulletproof_turns
 import soundproof_turns
 import direct_attack_turns
+import substitute_attacks
 import ground_accuracy
 import ground_matchups
 import water_absorption
@@ -142,6 +143,33 @@ class BattleSuiteTest(unittest.TestCase):
             changed['groups']['trainer_inverse']['samples'][key][field] = stale
             with self.subTest(key=key), self.assertRaises(ValueError):
                 bulletproof_turns.verify(changed, 'a' * 64)
+
+    def test_substitute_attacks_require_per_strike_routing_and_applied_damage(self):
+        groups = json.loads(substitute_attacks.REFERENCE.read_text())['groups']
+        report = dict(source_commit=suite.source.PIN, production_rom_sha256='a' * 64, groups=groups)
+        substitute_attacks.verify(report, 'a' * 64)
+        self.assertEqual(len(set(substitute_attacks.ATTACKS)), 130)
+        self.assertEqual(set(groups), {'player_ordinary', 'player_inverse', 'trainer_ordinary', 'trainer_inverse'})
+        for name, group in groups.items():
+            self.assertEqual(group['turns'], 415)
+            samples = group['samples']
+            blast = samples['middle_ROCK_BLAST']
+            self.assertEqual((blast['hp_lost'], blast['sub_events']),
+                             (33, [[1, 'took damage', 12], [2, 'took damage', 1], [2, 'faded', 0], [5, 'hit count', 5]]))
+            self.assertEqual(samples['exact_DOUBLE_KICK']['sub_events'], [[1, 'took damage', 12], [1, 'faded', 0], [2, 'hit count', 2]])
+            self.assertEqual(samples['fragile_DOUBLE_EDGE']['actor_hp'], 74)
+            self.assertEqual(samples['fragile_DRAIN_PUNCH']['actor_hp'], 76)
+            self.assertEqual(samples['intact_HYPER_VOICE']['hp_lost'], 0)
+            self.assertEqual(samples['ghost_DOUBLE_KICK']['messages'],
+                             ['super effective'] if name.endswith('inverse') else [ground_matchups.IMMUNE_MESSAGE])
+            self.assertEqual(samples['miss_PIN_MISSILE']['policy_speed'], 2)
+            self.assertFalse(samples['protect_DOUBLE_SLAP']['sub_events'])
+        for key, field, stale in [('middle_ROCK_BLAST', 'sub_events', [[1, 'faded', 0]]),
+                                  ('fragile_DOUBLE_EDGE', 'actor_hp', 60), ('exact_DOUBLE_KICK', 'hp_lost', 24)]:
+            changed = copy.deepcopy(report)
+            changed['groups']['trainer_inverse']['samples'][key][field] = stale
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                substitute_attacks.verify(changed, 'a' * 64)
 
     def test_typed_direct_attacks_require_both_charts_and_record_discarded_damage(self):
         groups = json.loads(direct_attack_turns.REFERENCE.read_text())['groups']

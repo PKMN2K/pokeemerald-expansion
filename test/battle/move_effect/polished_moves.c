@@ -23,7 +23,8 @@ SINGLE_BATTLE_TEST("Polished Fury Strikes uses the source two-hit probability")
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_POLISHED_FURY_STRIKES, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_POLISHED_FURY_STRIKES, player);
-        MESSAGE("The Pokémon was hit 2 times!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Hit 2 times!");
+        else MESSAGE("The Pokémon was hit 2 times!");
     }
 }
 
@@ -38,7 +39,8 @@ SINGLE_BATTLE_TEST("Polished Fury Strikes uses the source five-hit probability")
     } SCENE {
         for (u32 i = 0; i < 5; i++)
             ANIMATION(ANIM_TYPE_MOVE, MOVE_POLISHED_FURY_STRIKES, player);
-        MESSAGE("The Pokémon was hit 5 times!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Hit 5 times!");
+        else MESSAGE("The Pokémon was hit 5 times!");
     }
 }
 
@@ -57,7 +59,8 @@ SINGLE_BATTLE_TEST("Polished Fury Strikes preserves Skill Link and Loaded Dice")
     } SCENE {
         for (u32 i = 0; i < 5; i++)
             ANIMATION(ANIM_TYPE_MOVE, MOVE_POLISHED_FURY_STRIKES, player);
-        MESSAGE("The Pokémon was hit 5 times!");
+        if (B_POLISHED_MOVE_BALANCE) MESSAGE("Hit 5 times!");
+        else MESSAGE("The Pokémon was hit 5 times!");
     }
 }
 

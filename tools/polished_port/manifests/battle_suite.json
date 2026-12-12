@@ -38814,6 +38814,11 @@
       "path": "test/battle/move_effect/polished_multihit.c"
     },
     {
+      "name": "Polished Double Kick keeps a fragile Substitute on a miss and hits the defender after it breaks",
+      "kind": "SINGLE_BATTLE_TEST",
+      "path": "test/battle/move_effect/polished_multihit.c"
+    },
+    {
       "name": "Polished multihit processes intact and broken Substitute separately on each strike",
       "kind": "SINGLE_BATTLE_TEST",
       "path": "test/battle/move_effect/polished_multihit.c"

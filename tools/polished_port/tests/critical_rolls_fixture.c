@@ -71,6 +71,7 @@ struct CriticalTrial
     struct BindingTrial binding;
     struct GroundMatchup ground;
     struct AbsorptionTrial absorption;
+    bool8 observeSubstitute;
 };
 
 static const struct CriticalTrial sTrials[] = {/* TRIALS */};
@@ -92,6 +93,8 @@ EWRAM_DATA volatile u8 gCritTargetStages[2] = {};
 EWRAM_DATA volatile u16 gCritActorHP = 0;
 EWRAM_DATA volatile u8 gCritFlashFire = 0, gCritTargetAttack = 0, gCritRampage = 0;
 EWRAM_DATA volatile u8 gCritSubLoss = 0, gCritTargetTrapped = 0;
+// Up to five strikes on the substitute, one fade and one hit-count message.
+EWRAM_DATA volatile u8 gCritSubEventCount = 0, gCritSubEvents[7][3] = {};
 
 EWRAM_DATA volatile u8 gCritConsumed = 0, gCritSpeed = 0;
 EWRAM_DATA volatile u8 gCritPolicySpeed = 0;
@@ -482,6 +485,29 @@ void __wrap_CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, boo
 void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId);
 void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId)
 {
+    if (sTrial && sTrial->observeSubstitute
+     && (stringId == STRINGID_SUBSTITUTEDAMAGED || stringId == STRINGID_PKMNSUBSTITUTEFADED || stringId == STRINGID_POLISHED_HIT_TIMES))
+    {
+        enum BattlerId target = GetOppositeBattler(sActor);
+        u32 n = gCritSubEventCount;
+        if (n >= ARRAY_COUNT(gCritSubEvents) || !gCritStrikes || gBattlerAttacker != sActor || gBattlerTarget != target)
+            gCritErrors++;
+        else
+        {
+            gCritSubEvents[n][0] = gCritStrikes;
+            if (stringId == STRINGID_POLISHED_HIT_TIMES)
+            {
+                gCritSubEvents[n][1] = 2;
+                gCritSubEvents[n][2] = gBattleTextBuff1[4];
+            }
+            else
+            {
+                gCritSubEvents[n][1] = (stringId == STRINGID_PKMNSUBSTITUTEFADED);
+                gCritSubEvents[n][2] = gBattleMons[target].volatiles.substituteHP;
+            }
+            gCritSubEventCount++;
+        }
+    }
     if (sTrial && sTrial->ground.enabled)
     {
         switch (stringId)

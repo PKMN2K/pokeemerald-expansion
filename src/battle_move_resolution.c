@@ -2594,13 +2594,14 @@ static enum CancelerResult PolishedAccuracyFailure(struct BattleCalcValues *cv)
 
 static bool32 UsesPolishedEarlyAttackAccuracy(enum Move move)
 {
-    if (!B_POLISHED_MOVE_BALANCE)
+    if (!B_POLISHED_MOVE_BALANCE || !UsesPolishedActionRules(move) || IsBattleMoveStatus(move))
         return FALSE;
 
     enum Type type = GetMoveType(move);
     bool32 fixedType = type == TYPE_ELECTRIC || type == TYPE_WATER || type == TYPE_FIRE || type == TYPE_GRASS;
-    return (IsPolishedDirectAttack(move) || IsPolishedBulletMove(move) || (fixedType && GetBattleMoveType(move) == type))
-        && !IsBattleMoveStatus(move) && UsesPolishedActionRules(move);
+    // The multi-hit scripts check accuracy once after startloop. Later strikes resume at critical.
+    return IsPolishedDirectAttack(move) || IsPolishedMultiHitMove(move) || IsPolishedBulletMove(move)
+        || (fixedType && GetBattleMoveType(move) == type);
 }
 
 // A Prankster attack skips Soundproof at checkpriority. Like a projectile against
@@ -3043,12 +3044,14 @@ static void SetPossibleNewSmartTarget(u32 move)
         gBattlerTarget = partner;
 }
 
+bool32 IsPolishedMultiHitMove(enum Move move)
+{
+    return move < MOVES_COUNT && sPolishedMultiHitKind[move] != 0;
+}
+
 static bool32 UsesPolishedMultiHitRules(struct BattleCalcValues *cv)
 {
-    return B_POLISHED_MOVE_BALANCE && cv->move < MOVES_COUNT
-        && sPolishedMultiHitKind[cv->move] != 0 && !IsDoubleBattle()
-        && GetActiveGimmick(cv->battlerAtk) == GIMMICK_NONE
-        && GetActiveGimmick(cv->battlerDef) == GIMMICK_NONE;
+    return UsesPolishedBattleRules(cv->battlerAtk, cv->battlerDef) && IsPolishedMultiHitMove(cv->move);
 }
 
 static void SetRandomMultiHitCounter(struct BattleCalcValues *cv)

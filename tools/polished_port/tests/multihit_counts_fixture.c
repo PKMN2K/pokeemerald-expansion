@@ -107,7 +107,7 @@ void __wrap_BtlController_EmitHealthBarUpdate(enum BattlerId battler, u32 buffer
 void __real_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId);
 void __wrap_BtlController_EmitPrintString(enum BattlerId battler, u32 buffer, enum StringID stringId)
 {
-    if (sTrial && stringId == STRINGID_HITXTIMES)
+    if (sTrial && stringId == STRINGID_POLISHED_HIT_TIMES)
     {
         if (gCountMessage || !gBattleTextBuff1[4])
             gCountErrors++;
