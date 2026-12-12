@@ -1,4 +1,5 @@
 #include "global.h"
+#include "polished_rewards.h"
 #include "malloc.h"
 #include "berry_powder.h"
 #include "fake_rtc.h"
@@ -194,6 +195,9 @@ void LoadPlayerParty(void)
         data = gParties[B_TRAINER_PLAYER][i].status;
         SetBoxMonData(&gParties[B_TRAINER_PLAYER][i].box, MON_DATA_STATUS, &data);
     }
+#if POLISHED_JOHTO_DEMO
+    PolishedNormalizePartyEVs();
+#endif
 }
 
 void SaveObjectEvents(void)

@@ -49,6 +49,7 @@
 #include "tv.h"
 #include "overworld.h"
 #include "vs_seeker.h"
+#include "wild_encounter.h"
 #include "wild_encounter_ow.h"
 #include "window.h"
 #include "constants/battle_frontier.h"
@@ -524,8 +525,9 @@ static void StartCatchTutorialBattle(enum Species species, bool32 isLyra)
 {
     sTutorialIsLyra = isLyra;
     if (isLyra)
-        ZeroEnemyPartyMons();
-    CreateMaleMon(&gParties[B_TRAINER_OPPONENT_A][0], species, 5);
+        CreateWildMon(species, 5);
+    else
+        CreateMaleMon(&gParties[B_TRAINER_OPPONENT_A][0], species, 5);
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_ReturnToFieldContinueScriptPlayMapMusic;
     gBattleTypeFlags = BATTLE_TYPE_CATCH_TUTORIAL;
@@ -1668,6 +1670,9 @@ static void CB2_EndTrainerBattle(void)
         else
         {
             gSpecialVar_Result = FALSE;
+            if (B_POLISHED_MOVE_BALANCE && (GetRivalBattleFlags() & RIVAL_BATTLE_HEAL_AFTER)
+             && PolishedGetTrainerItems(TRAINER_BATTLE_PARAM.opponentA) != NULL)
+                HealPlayerParty();
         }
         DowngradeBadPoison();
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);

@@ -138,6 +138,12 @@
 #define FLAG_POLISHED_CLASSIC_CATEGORIES 0x2B2
 // Source traded-as-OT starts disabled; an unset flag preserves existing saves.
 #define FLAG_POLISHED_TRADED_AS_OT 0x2B3
+#define FLAG_POLISHED_SCALED_EXP 0x2B4
+#define FLAG_POLISHED_NO_EXP 0x2B5
+#define FLAG_POLISHED_DEFER_EVOLUTION 0x2B6
+#define FLAG_POLISHED_ELM_MASTER_BALL 0x2B7
+#define FLAG_POLISHED_ALL_EVS 0x2B8
+#define FLAG_POLISHED_NO_EV_STATS 0x2B9
 #define FLAG_POLISHED_ROOST 0x4F9
 #define FLAG_POLISHED_EGG_CALL 0x4FA
 #define FLAG_POLISHED_EGG_GIVEN 0x28E
@@ -834,12 +840,12 @@
 // Reserved for shared FLAG_POLISHED_AFFECTION.
 // Reserved for shared FLAG_POLISHED_CLASSIC_CATEGORIES.
 // Reserved for shared FLAG_POLISHED_TRADED_AS_OT.
-#define FLAG_UNUSED_0x2B4  0x2B4 // Unused Flag
-#define FLAG_UNUSED_0x2B5  0x2B5 // Unused Flag
-#define FLAG_UNUSED_0x2B6  0x2B6 // Unused Flag
-#define FLAG_UNUSED_0x2B7  0x2B7 // Unused Flag
-#define FLAG_UNUSED_0x2B8  0x2B8 // Unused Flag
-#define FLAG_UNUSED_0x2B9  0x2B9 // Unused Flag
+// Reserved for shared FLAG_POLISHED_SCALED_EXP.
+// Reserved for shared FLAG_POLISHED_NO_EXP.
+// Reserved for shared FLAG_POLISHED_DEFER_EVOLUTION.
+// Reserved for shared FLAG_POLISHED_ELM_MASTER_BALL.
+// Reserved for shared FLAG_POLISHED_ALL_EVS.
+// Reserved for shared FLAG_POLISHED_NO_EV_STATS.
 #define FLAG_UNUSED_0x2BA  0x2BA // Unused Flag
 #define FLAG_UNUSED_0x2BB  0x2BB // Unused Flag
 

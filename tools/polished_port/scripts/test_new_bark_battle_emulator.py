@@ -198,6 +198,38 @@ def finish_battle(game, maps, label, lose=False, expected=None):
             'party_after_heal': healed, 'voluntary_switches': switches, 'status_turns': status_turns}
 
 
+def forfeit_lyra(game, maps):
+    from test_cherrygrove_emulator import money
+    from test_suite3_contexts_emulator import displayed
+    lab = maps['PolishedElmsLab']
+    before = money(game)
+    assert before > 0 and var(game, 'lab_scene') == 6
+    walk(game, lab, (4, 5))
+    game.step(DOWN)
+    advance(game, lambda: controller(game, 'HandleInputChooseAction'))
+    prompt = 'Are you sure you want to forfeit?'
+    for key in (A, B, DOWN):
+        choose_cell(game, 'gActionSelectionCursor', 3)
+        advance(game, lambda: controller(game, 'PlayerHandleYesNoInput'))
+        assert displayed(game) == prompt and game.read(game.sym['gMultiUsePlayerCursor'], 1) == bytes([0])
+        game.press(key, 15)
+        if key == DOWN:
+            assert game.read(game.sym['gMultiUsePlayerCursor'], 1) == bytes([1])
+            game.press(A, 30)
+        else:
+            advance(game, lambda: controller(game, 'HandleInputChooseAction'))
+            assert money(game) == before
+    advance(game, lambda: var(game, 'lab_scene') == 5 and not script_active(game))
+    assert game.read(game.sym['gBattleOutcome'], 1) == bytes([2])
+    assert game.position() == (4, 6) and resident_id(lab, 'LOCALID_ELMS_LAB_LYRA') not in actors(game)
+    assert all(mon['hp'] == mon['max_hp'] and not mon['status'] for mon in party(game, details=True))
+    save_game(game)
+    continue_game(game)
+    assert var(game, 'lab_scene') == 5 and money(game) == before
+    return dict(prompt=prompt, cancellations=['No', 'B'], outcome='loss', wallet_before=before,
+                wallet_after_continue=money(game), healed=True, continued_scene=5)
+
+
 def take_potion(game, maps, x, label):
     lab = maps['PolishedElmsLab']
     before = potion_count(game)
@@ -248,6 +280,9 @@ def check_battle(game, maps, species, lyra_species, index, checks):
         travel(game, town, lab)
         assert var(game, 'lab_scene') == 2 and lyra not in actors(game)
         (game.output / 'battle-loss.json').write_text(json.dumps(loss, indent=2) + '\n')
+        game.restore('before-lyra-battle')
+        forfeit = forfeit_lyra(game, maps)
+        (game.output / 'battle-forfeit.json').write_text(json.dumps(forfeit, indent=2) + '\n')
         game.restore('after-lyra-win')
         checks.append('Lyra loss continues in the lab, heals the entire party and saves her departure without whiteout or rematch')
     checks.append(f'Lyra uses Lv5 {lyra_species}; {species} branch wins, heals, grants one Potion and persists scenes 6/5/2')

@@ -1654,7 +1654,8 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
         HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
         PlaySE(SE_SELECT);
 
-        if (gMultiUsePlayerCursor != 0)
+        bool32 confirmed = gMultiUsePlayerCursor == (UsesPolishedTrainerForfeit() ? 1 : 0);
+        if (!confirmed)
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_UNK_14, 0);
         else
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_NOTHING_FAINTED, 0);
@@ -2082,9 +2083,13 @@ static void PlayerHandleYesNoBox(enum BattlerId battler)
     if (IsOnPlayerSide(battler))
     {
         HandleBattleWindow(YESNOBOX_X_Y, 0);
-        BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
-        gMultiUsePlayerCursor = 1;
-        BattleCreateYesNoCursorAt(1);
+        bool32 polished = UsesPolishedTrainerForfeit();
+        const u8 *choices = polished
+            ? COMPOUND_STRING("{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}No\nYes")
+            : gText_BattleYesNoChoice;
+        BattlePutTextOnWindow(choices, B_WIN_YESNO);
+        gMultiUsePlayerCursor = polished ? 0 : 1;
+        BattleCreateYesNoCursorAt(gMultiUsePlayerCursor);
         gBattlerControllerFuncs[battler] = PlayerHandleYesNoInput;
     }
     else

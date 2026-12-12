@@ -674,3 +674,5 @@ gSpecials::
 	def_special PolishedRockSmashHideItem
 
 	def_special PolishedFlashIlluminate
+	def_special PolishedElmRecognizesTogepi
+	def_special PolishedElmBadgeCount

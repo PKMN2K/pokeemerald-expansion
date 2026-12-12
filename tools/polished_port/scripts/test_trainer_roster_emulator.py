@@ -9,6 +9,7 @@ import struct
 import tempfile
 import zlib
 
+import build_battle_settlements as settlements
 import build_trainer_portraits as art
 import build_trainer_roster as roster
 from audit_moves_machines import compile_probe
@@ -37,6 +38,7 @@ def fixture(classes, records, directory):
         pixels = art.pixels(inputs[pic],directory/'reference.png')
         art_rows.append(f'    {{TRAINER_PIC_PC_{cls}, {zlib.crc32(pixels)}u, {zlib.crc32(art.palette(inputs[pal]))}u}},')
     mons, teams = [], []
+    classic_rows = bytearray()
     for r in records:
         first = len(mons)
         for m in r['mons']:
@@ -47,12 +49,20 @@ def fixture(classes, records, directory):
                 moves.append('{'+', '.join(four+['MOVE_NONE']*(4-len(four)))+'}')
             spread = 'TRAINER_PARTY_IVS('+', '.join(map(str,m['ivs']))+')'
             evs = '{'+', '.join(map(str,m['evs']))+'}'
+            classic = [m['classic_ev']] * 6
+            if 'MOVE_GYRO_BALL' in m['moves']:
+                classic[3] = 0
+            if r['cls'] != 'INVER':
+                classic_rows.extend(classic)
+            classic_evs = '{' + ', '.join(map(str, classic)) + '}'
             mons.append(f'    {{{m["species"]}, {m["item"]}, {m["nature"]}, MON_{m["gender"]}, {m["ability"]}, '
-                        f'{int(m["shiny"])}, {{{levels[0]}, {levels[1]}}}, {spread}, {evs}, {{{", ".join(moves)}}}}},')
+                        f'{int(m["shiny"])}, {{{levels[0]}, {levels[1]}}}, {spread}, {evs}, {classic_evs}, {{{", ".join(moves)}}}}},')
         layers = ('BASIC','SETUP','TYPES','OFFENSIVE','SMART','OPPORTUNIST','AGGRESSIVE','CAUTIOUS','STATUS','RISKY')
         flags = classes[r['cls']]['source_ai_layers']
         mask = sum(1<<i for i,name in enumerate(layers) if 'AI_'+name in flags)
         teams.append(f'    {{{r["key"]}, {first}, {len(r["mons"])}, {mask}}},')
+    original = json.loads(settlements.FIXTURE.read_text())['trainer_effort_sha256']
+    assert [hashlib.sha256(classic_rows).hexdigest()] * 2 == original, 'Original trainer EV spreads differ'
     encoded = (ROOT/'tools/polished_port/fixtures/battle_logic/inverse_type_matchups.asm').read_bytes()
     assert hashlib.sha1(b'blob '+str(len(encoded)).encode()+b'\x00'+encoded).hexdigest() == 'cf12f3cfd04f51b88b01c96b43b32902d3c31cdb'
     table = {(a,b):v for a,b,v in re.findall(r'^\s*db (\w+),\s*(\w+),\s*(\w+)', encoded.decode(), re.M)}
@@ -86,17 +96,18 @@ def run(driver, output):
                         return state
                 raise AssertionError(('trainer roster timeout',result()))
             checked = wait(2)
-            assert checked[4:7] == (1912,154,127),checked
+            assert checked[4:7] == (3824,154,127),checked
             game.command('reset')
             saved = wait(3)
             assert saved[7] == 934,saved
         finally:
             game.close()
     data = dict(source_commit=roster.archive.source.PIN, production_rom_sha256=hashlib.sha256((ROOT/'pokeemerald-johto-demo.gba').read_bytes()).hexdigest(),
-                source_parties=len(records), roster_entries=sum(len(r['mons']) for r in records), party_builds=checked[4],
+                source_parties=len(records), roster_entries=sum(len(r['mons']) for r in records), party_builds=2 * len(records),
+                alternative_ev_party_builds=checked[4] - 2 * len(records),
                 portraits_and_palettes=checked[5], inver_omissions=7, inverse_matchups=324, saved_trainer_flags=saved[7], trainer_badge_policies=17*len(records))
     (output/'report.json').write_text(json.dumps(data,indent=2)+'\n')
-    print('PASS: 956 trainer records at zero and sixteen badges, all seven Inver omissions, 154 portraits/palettes and 934 flags after Flash reset')
+    print('PASS: 956 trainer records in all three EV modes, all seven Inver omissions, 154 portraits/palettes and 934 flags after Flash reset')
 
 
 if __name__=='__main__':

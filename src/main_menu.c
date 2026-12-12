@@ -1084,7 +1084,7 @@ static void Task_HandleMainMenuAPressed(u8 taskId)
             gSaveBlock2Ptr->playerGender = MALE;
             DestroyTask(taskId);
             FreeAllWindowBuffers();
-            SetMainCallback2(CB2_NewGame);
+            SetMainCallback2(CB2_InitPolishedInitialOptions);
             return;
 #endif
             if (IS_FRLG)

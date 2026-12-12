@@ -2868,6 +2868,11 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
         stringPtr = gBattleStruct->trainerSlideMsg;
         break;
 #if POLISHED_JOHTO_DEMO
+    case STRINGID_QUESTIONFORFEITBATTLE:
+        stringPtr = UsesPolishedTrainerForfeit()
+            ? COMPOUND_STRING("Are you sure you\nwant to forfeit?")
+            : gBattleStringsTable[stringID];
+        break;
     case STRINGID_ENEMYABOUTTOSWITCHPKMN:
     {
         bool32 plural = PolishedTrainerHasPluralName(TRAINER_BATTLE_PARAM.opponentA);

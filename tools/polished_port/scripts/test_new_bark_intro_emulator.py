@@ -71,7 +71,7 @@ def var(game, name):
     return struct.unpack("<H", game.read(addr, 2))[0]
 
 
-def party(game, enemy=False, details=False):
+def party(game, enemy=False, details=False, rewards=False, friendship=False):
     data = layout()
     count = game.read(game.u32(game.sym["gEnemyPartyCountPtr" if enemy else "gPlayerPartyCountPtr"]), 1)[0]
     base = game.u32(game.sym["gEnemyPartyPtr" if enemy else "gPlayerPartyPtr"])
@@ -87,6 +87,12 @@ def party(game, enemy=False, details=False):
         species, item = struct.unpack_from("<HH", decoded, offset)
         result.append({"species": species & 0x7FF, "item": item & 0x3FF, "level": raw[data["level"]],
             "personality": personality, "trainer": trainer, "nickname": raw[8:18].hex()})
+        if friendship:
+            result[-1].update(friendship=decoded[offset + 9], ball=decoded[offset + 10] & 0x3f)
+        if rewards:
+            efforts = game.read(game.sym['sSubstructOffsets'] + 48 + personality % 24, 1)[0] * data['substruct_size']
+            result[-1].update(experience=struct.unpack_from('<I', decoded, offset + 4)[0] & 0x1fffff,
+                              evs=list(decoded[efforts:efforts + 6]))
         if details:
             result[-1]["polished_form"] = (item >> 10) & 31
             attacks = game.read(game.sym["sSubstructOffsets"] + 24 + personality % 24, 1)[0] * data["substruct_size"]

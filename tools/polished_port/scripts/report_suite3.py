@@ -15,6 +15,8 @@ import run_attack_suite as battle
 from build_pokemon_base_data import MANIFEST as SPECIES_BASE_DATA
 from build_pokemon_learnsets import MOVE_IDENTITIES
 from build_wild_gender import ROM_DIGEST, SYM_DIGEST
+from build_experience_awards import EXPERIENCE_DIGEST
+from build_battle_settlements import SETTLEMENT_DIGEST
 from trainer_hazard_pack_cases import HAZARD_CONTROLS, HAZARD_PACK_REFERENCE, HAZARD_PACKS, field_observation, hazard_group
 from trainer_move_history_cases import CALLED_MOVES
 import trainer_skill_swap_pack_cases as skill_swap
@@ -70,18 +72,19 @@ import smart_ai_tactics_cases as tactics_cases
 # required in addition to these distinguishing cases from each owned domain.
 DOMAIN_CHECKS = {
     'setup': (
-        ['trainer-roster/report.json', 'suite3-contexts/report.json', 'battle-systems/report.json', 'new-bark/sprout-validation.json', 'new-bark/falkner-validation.json',
+        ['trainer-roster/report.json', 'experience-awards/report.json', 'new-bark/departure-branches.json', 'suite3-contexts/report.json', 'battle-systems/report.json', 'new-bark/sprout-validation.json', 'new-bark/falkner-validation.json',
          'shift-source/shift-switch-validation.json', 'shift-native/shift-switch-validation.json'],
         ['Polished systems trainer generation preserves source slots stats gender and friendship',
          'Polished systems trainer ability selection uses source species byte trainer ID and one based slot']),
     'capture_escape': (
-        ['suite3-contexts/report.json', 'capture-storage/report.json', 'escape-storage/report.json', 'shift-source/shift-switch-validation.json',
+        ['new-bark/departure-branches.json', 'suite3-contexts/report.json', 'capture-storage/report.json', 'escape-storage/report.json', 'shift-source/shift-switch-validation.json',
          'shift-native/shift-switch-validation.json'],
         ['Polished Dusk Ball triples catch probability in Dark Cave and uses normal odds in Sprout Tower',
          'Polished systems Friend Ball delivers source friendship with capture EXP',
          'Polished escape resolves inclusive random boundaries and repeated attempts through Run']),
     'rewards': (
-        ['suite3-contexts/report.json', 'factory-points/report.json', 'friendship-storage/report.json', 'new-bark/battle-loss.json'],
+        ['suite3-contexts/report.json', 'factory-points/report.json', 'friendship-storage/report.json', 'new-bark/battle-loss.json',
+         'experience-awards/report.json', 'new-bark/departure-branches.json', 'new-bark/battle-forfeit.json', 'new-bark/falkner-validation.json'],
         ['Polished systems EXP combines participant and held share fractions before rounding',
          'Polished systems Safari rewards exclude the unsent lead and retain held shares']),
     'ai': (
@@ -162,6 +165,52 @@ def check_probe(path, rom_hash, pin):
         raise ValueError('missing probe results')
     if data.get('source_commit', pin) != pin:
         raise ValueError('unexpected source commit')
+    if path.parent.name == 'experience-awards':
+        other = ['TRADED_AS_OT', 'DEFER_EVOLUTION', 'CLASSIC_CATEGORIES', 'AFFECTION']
+        if (data['source_commit'] != pin or data['production_rom_sha256'] != rom_hash
+                or data['release_fixture_sha256'] != EXPERIENCE_DIGEST
+                or (data['species_forms'], data['awards'], data['growth_thresholds'], data['level_boundaries'], data['effort_cases'], data['restored_parties'])
+                != (391, 1997, 39100, 796, 1653, 63)
+                or data['ev_consumers'] != dict(vitamins=18, tyrogue=9, rentals=1296)
+                or data['flash_options'] != {'old': [], 'new': ['SCALED_EXP', *other, 'ALL_EVS'], 'no': ['NO_EXP', *other, 'NO_EV_STATS']}
+                or data['settlements'] != dict(trainer_teams=951, badge_counts=17, trainer_prizes=16167,
+                                                whiteouts=340, boss_friendship_checks=2868, fixture_sha256=SETTLEMENT_DIGEST)):
+            raise ValueError('missing cartridge rewards, wallet balances or new-game Flash choices')
+        levels = [[11, 12, 13, 13, 13], [15, 16, 17, 17, 17], [24, 25, 26, 26, 26], [43, 44, 44, 45, 45, 45]]
+        teams = [dict(team=i + 1, levels=row, outcome='win' if i == 0 else 'forfeit',
+                      gift='Master Ball' if i == 3 else 'Odd Souvenir', saved=True) for i, row in enumerate(levels)]
+        growth = [dict(mode=mode, saved_experience_gain=gain, saved_evs=[3, 1, 0, 1, 0, 1])
+                  for mode, gain in (('old', 434), ('new', 97), ('no', 0))]
+        evolutions = [dict(evolution=timing, cancelled=cancel, after_first_faint=during, after_continue=after)
+                      for timing, cancel, during, after in (('during battle', False, 20, 20),
+                          ('during battle', True, 19, 19), ('deferred', False, 19, 20), ('deferred', True, 19, 19))]
+        if data['elm'] != [*teams, 'first OT mismatch', 'unhatched', 'full Item Pocket', 'full Ball Pocket',
+                           dict(teams[0], outcome='forfeit'), *growth, *evolutions]:
+            raise ValueError('Elm team, gift eligibility, pocket limits or Flash state mismatch')
+    if path.name == 'departure-branches.json':
+        branches = data['tutorial_branches']
+        if (len(branches) != 4 or {(r['approach_row'], r['accepted']) for r in branches}
+                != {(row, accept) for row in (8, 9) for accept in (False, True)}):
+            raise ValueError('missing Route 29 tutorial choice')
+        for row in branches:
+            if (row['refusal_recorded'] == row['accepted'] or not row['party_preserved']
+                    or not row['box_and_dex_preserved'] or row['balls_after_continue'] != row['balls_before'] + 5):
+                raise ValueError('tutorial altered party, storage, Dex or gift after Continue')
+            if row['accepted'] and (row['opponent_species'] != 16 or row['opponent_level'] != 5
+                    or not row['backpic_and_palette_in_vram'] or not row['tutorial_ball_pocket_checked']
+                    or len(row['opponent_ivs']) != 6 or any(iv not in range(0, 32, 2) for iv in row['opponent_ivs'])):
+                raise ValueError('missing source tutorial Pidgey or bag evidence')
+    if path.name == 'falkner-validation.json':
+        result = data['forfeit']
+        if (not result['friendship_before'] or result['friendship_on_entry'] != result['friendship_after_continue']
+                or result['fee'] <= 0 or result['fee'] != min(result['wallet_before'], 8 * result['highest_level'])
+                or result['wallet_after_continue'] != result['wallet_before'] - result['fee']):
+            raise ValueError('Falkner did not charge exactly one saved zero-badge whiteout')
+    if path.name == 'battle-forfeit.json':
+        if (data['prompt'] != 'Are you sure you want to forfeit?' or data['cancellations'] != ['No', 'B']
+                or data['outcome'] != 'loss' or not data['healed'] or data['continued_scene'] != 5
+                or data['wallet_before'] <= 0 or data['wallet_before'] != data['wallet_after_continue']):
+            raise ValueError('Lyra forfeit, wallet or field persistence mismatch')
     if path.parent.name == 'mon-pictures':
         if (data['identities'], data['egg'], data['palettes'], data['playback_sequences'],
                 data['expansion_control']) != (391, True, 784, 784, 'RAYQUAZA') or (data['playback_steps'], data['stationary_egg_from_cycle']) != (12733, 11):
@@ -209,7 +258,7 @@ def check_probe(path, rom_hash, pin):
                 or data['difficulty_rows'] != 8 or not data['third_slot_history_repeats']):
             raise ValueError('missing Tower sets, tier, third-slot repeat or Flash history evidence')
     if path.parent.name == 'trainer-roster':
-        if data['trainer_badge_policies'] != 16252:
+        if data['trainer_badge_policies'] != 16252 or data['alternative_ev_party_builds'] != 1912:
             raise ValueError('missing source trainer class and badge policy combinations')
         if (data['source_parties'], data['roster_entries'], data['party_builds'],
                 data['portraits_and_palettes'], data['inver_omissions'], data['saved_trainer_flags'], data['inverse_matchups']) != (956, 2659, 1912, 154, 7, 934, 324):

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "event_data.h"
 #include "battle.h"
 #include "battle_controllers.h"
 #include "battle_util.h"
@@ -39,6 +40,7 @@ bool32 PolishedBattleEvolutionIsRunning(void)
 bool32 PolishedCanEvolveDuringBattle(u32 partyId)
 {
     if (!GetConfig(POLISHED_EVOLUTIONS) || partyId >= PARTY_SIZE
+        || (POLISHED_JOHTO_DEMO && FlagGet(FLAG_POLISHED_DEFER_EVOLUTION))
         || !(gBattleTypeFlags & BATTLE_TYPE_TRAINER) || gBattleOutcome != 0
         || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK
             | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_TRAINER_HILL | BATTLE_TYPE_SAFARI

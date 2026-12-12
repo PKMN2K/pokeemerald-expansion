@@ -240,6 +240,7 @@ void NewGameInitData(void)
     ResetDexNav();
     ClearFollowerNPCData();
 #if POLISHED_JOHTO_DEMO
+    ApplyPolishedInitialOptions();
     // Equipment for exercising the imported field poses in the isolated garden.
     CreateRandomMon(&gParties[B_TRAINER_PLAYER][0], SPECIES_TOTODILE, 10);
     SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][0], MOVE_SURF, 0);

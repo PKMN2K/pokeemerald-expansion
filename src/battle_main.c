@@ -530,6 +530,9 @@ void CB2_InitBattle(void)
 static void CB2_InitBattleInternal(void)
 {
     s32 i;
+#if POLISHED_JOHTO_DEMO
+    PolishedNormalizePartyEVs();
+#endif
 
     SetHBlankCallback(NULL);
     SetVBlankCallback(NULL);
@@ -5466,6 +5469,14 @@ static void HandleEndTurn_RanFromBattle(void)
         gBattlescriptCurrInstr = BattleScript_PrintPlayerForfeited;
         gBattleOutcome = B_OUTCOME_FORFEITED;
     }
+    else if (UsesPolishedTrainerForfeit())
+    {
+        // The source records a loss. CANLOSE trainers return to their map
+        // script here, while an ordinary trainer goes through whiteout once.
+        gBattleOutcome = B_OUTCOME_LOST;
+        HandleEndTurn_BattleLost();
+        return;
+    }
     else if (CanPlayerForfeitNormalTrainerBattle())
     {
         gBattlescriptCurrInstr = BattleScript_ForfeitBattleGaveMoney;
@@ -6177,6 +6188,13 @@ bool32 CanPlayerForfeitNormalTrainerBattle(void)
         return FALSE;
 
     return (gBattleTypeFlags & BATTLE_TYPE_TRAINER);
+}
+
+bool32 UsesPolishedTrainerForfeit(void)
+{
+    return CanPlayerForfeitNormalTrainerBattle()
+        && UsesPolishedBattleRules(B_BATTLER_0, B_BATTLER_1)
+        && PolishedGetTrainerItems(TRAINER_BATTLE_PARAM.opponentA) != NULL;
 }
 
 bool32 DidPlayerForfeitNormalTrainerBattle(void)

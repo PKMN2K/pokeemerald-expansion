@@ -11,6 +11,7 @@
 #include "polished_tower.h"
 #include "polished_pokemon_data.h"
 #include "polished_growth.h"
+#include "polished_rewards.h"
 #include "random.h"
 #include "trainer_util.h"
 #include "tv.h"
@@ -152,6 +153,8 @@ static bool32 IsLegalOpponentTeam(const u16 *team, bool32 rental)
 static void CreateTowerMon(struct Pokemon *mon, u32 index, u32 ev, struct TrainerGenerator *generator)
 {
     const struct PolishedTowerSet *set = &sTowerSets[index];
+    if (PolishedGetEVMode() == POLISHED_EVS_510)
+        ev /= 3;
     u8 evs[NUM_STATS] = {ev, ev, ev, ev, ev, ((set->iv >> 15) & 31) ? ev : 0};
     struct TrainerMon definition = {
         .species = set->species, .heldItem = set->item, .lvl = 50, .ball = BALL_POKE,
@@ -170,7 +173,7 @@ bool32 PolishedCreateRentalMon(struct Pokemon *mon, u16 id)
         return FALSE;
     struct TrainerGenerator generator = {.name = {EOS}, .otID = OTID_STRUCT_PRESET(READ_OTID_FROM_SAVE),
         .localRngState = LocalRandomSeed(id)};
-    CreateTowerMon(mon, id - POLISHED_RENTAL_BASE, 84, &generator);
+    CreateTowerMon(mon, id - POLISHED_RENTAL_BASE, 252, &generator);
     return TRUE;
 }
 
@@ -478,7 +481,7 @@ void PolishedBuildTowerParty(u32 wins)
         .localRngState = LocalRandomSeed(team[0] + 1)};
     for (u32 i = 0; i < FRONTIER_PARTY_SIZE; i++)
     {
-        CreateTowerMon(&gParties[B_TRAINER_OPPONENT_A][i], team[i], min(wins * 16, 252u) / 3, &generator);
+        CreateTowerMon(&gParties[B_TRAINER_OPPONENT_A][i], team[i], min(wins * 16, 252u), &generator);
     }
 }
 #endif

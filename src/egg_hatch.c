@@ -319,6 +319,10 @@ static void AddHatchedMonToParty(u8 id)
     SetMonData(mon, MON_DATA_IS_EGG, &isEgg);
 
     species = GetMonData(mon, MON_DATA_SPECIES);
+#if POLISHED_JOHTO_DEMO
+    if (species == SPECIES_TOGEPI && VarGet(VAR_POLISHED_ELM_EGG_STAGE) <= POLISHED_ELM_EGG_WAITING)
+        VarSet(VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_HATCHED);
+#endif
     StringCopy(name, GetSpeciesName(species));
     SetMonData(mon, MON_DATA_NICKNAME, name);
 

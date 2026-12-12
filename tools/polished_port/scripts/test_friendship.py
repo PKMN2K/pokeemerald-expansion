@@ -24,7 +24,11 @@ class FriendshipTest(unittest.TestCase):
         self.assertEqual(report['events']['HAPPINESS_GAINLEVELATHOME'], [6, 4, 0])
         self.assertEqual(report['events']['HAPPINESS_GYMBATTLE'], [5, 3, 0])
         bosses = report['registered_boss_bindings']
-        self.assertEqual([k for k,v in bosses.items() if v], ['TRAINER_POLISHED_FALKNER', 'TRAINER_POLISHED_GIOVANNI1'])
+        self.assertEqual(len(bosses), 956)
+        for trainer in ('TRAINER_POLISHED_FALKNER', 'TRAINER_POLISHED_GIOVANNI1',
+                        'TRAINER_PC_FALKNER_2', 'TRAINER_PC_BUGSY_1', 'TRAINER_PC_RED_1'):
+            self.assertTrue(bosses[trainer], trainer)
+        self.assertFalse(bosses['TRAINER_PC_PROF_ELM_4'])
         self.assertFalse(bosses['TRAINER_POLISHED_SPROUT_LI'])
 
     def test_scoped_reproducible_reference(self):

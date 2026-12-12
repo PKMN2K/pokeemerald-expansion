@@ -30,10 +30,10 @@ def constants():
     for area in ('ROUTE_31', 'DARK_CAVE_VIOLET_ENTRANCE'):
         body = source_files()['data/wild/johto_grass.asm'].decode().split('def_grass_wildmons ' + area + '\n')[1].split('end_grass_wildmons')[0]
         names += ['SPECIES_' + sp for sp in re.findall(r'wildmon \d+, (\w+)', body)]
-    names += ['ITEM_TM_ROOST','ITEM_PECHA_BERRY','FLAG_BADGE01_GET','FLAG_BADGE05_GET','FLAG_TEMP_1','FLAG_TEMP_2','FLAG_TEMP_3','FLAG_TEMP_4']
+    names += ['BALL_LUXURY','ITEM_SOOTHE_BELL','ITEM_TM_ROOST','ITEM_PECHA_BERRY','FLAG_BADGE01_GET','FLAG_BADGE05_GET','FLAG_TEMP_1','FLAG_TEMP_2','FLAG_TEMP_3','FLAG_TEMP_4']
     names += re.findall(r'^#define (FLAG_POLISHED_\w+)', (ROOT/'include/constants/flags.h').read_text(), re.M)
     names += ['FLAG_POLISHED_' + n for n in ('CAVE_DONE','CAVE_POTION','CAVE_DUSK_STONE','CAVE_HYPER_POTION','CAVE_DIRE_HIT','ROD','ABE','FALKNER','ZEPHYR_BADGE','ROOST','EGG_CALL','EGG_GIVEN','EGG_REFUSED','AIDE_IN_VIOLET')]
-    code = '#include "global.h"\n#include "constants/opponents.h"\nconst u32 values[] = {' + ','.join(names) + '};\n'
+    code = '#include "global.h"\n#include "constants/opponents.h"\n#include "constants/pokeball.h"\nconst u32 values[] = {' + ','.join(names) + '};\n'
     r = subprocess.run(['arm-none-eabi-gcc','-mcpu=arm7tdmi','-mthumb','-mabi=apcs-gnu','-DMODERN=1','-DEMERALD','-std=gnu17','-iquote','include','-iquote','.','-S','-x','c','-o','-','-'],cwd=ROOT,input=code,text=True,capture_output=True,check=True)
     return {**sprout_constants(), **dict(zip(names, map(int,re.findall(r'\.word\s+(\d+)',r.stdout)),strict=True))}
 
@@ -302,6 +302,43 @@ def check_falkner(game, city, checks):
     check_gym(game,city,checks,report)
 
 
+def forfeit_falkner(game, center):
+    before = money(game)
+    entrants = party(game, details=True, friendship=True)
+    level = max(mon['level'] for mon in entrants)
+    bonds = [mon['friendship'] for mon in entrants]
+    expected = []
+    for mon in entrants:
+        change = 0
+        if mon['hp'] and not mon['is_egg']:
+            change = (5, 3, 0)[int(mon['friendship'] >= 100) + int(mon['friendship'] >= 160)]
+            change += (mon['ball'] == constants()['BALL_LUXURY']) + (mon['item'] == constants()['ITEM_SOOTHE_BELL'])
+        expected.append(min(255, mon['friendship'] + change))
+    fee = min(before, level * 8)  # Zero source badges, even on older Surf-enabled saves.
+    assert fee > 0
+    game.face(UP)
+    game.press(A, 60)
+    advance(game, lambda: controller(game, 'HandleInputChooseAction'))
+    assert [mon['friendship'] for mon in party(game, friendship=True)] == expected, (bonds, expected)
+    choose_cell(game, 'gActionSelectionCursor', 3)
+    advance(game, lambda: controller(game, 'PlayerHandleYesNoInput'))
+    game.press(DOWN, 12)
+    game.press(A, 40)
+    advance(game, lambda: game.map_number() == map_id(game, center) and not script_active(game)
+            and game.u32(game.sym['gMain'] + 4) == game.sym['CB2_Overworld'] | 1
+            and not game.read(game.sym['sLockFieldControls'], 1)[0], limit=500)
+    assert money(game) == before - fee and game.read(game.sym['gBattleOutcome'], 1) == bytes([2])
+    assert not flag(game, constants()['FLAG_POLISHED_FALKNER'])
+    assert all(mon['hp'] == mon['max_hp'] for mon in party(game, details=True))
+    save_game(game)
+    continue_game(game)
+    assert game.map_number() == map_id(game, center) and money(game) == before - fee
+    saved = [mon['friendship'] for mon in party(game, friendship=True)]
+    assert saved == expected, (bonds, expected, saved)
+    return dict(wallet_before=before, fee=fee, highest_level=level, wallet_after_continue=money(game),
+                friendship_before=bonds, friendship_on_entry=expected, friendship_after_continue=saved)
+
+
 def check_gym(game, city, checks, report):
     c=constants();gym=map_data('PolishedVioletGym');center=map_data('PolishedVioletPokeCenter1F')
     enter_building(game,city,gym,report)
@@ -324,6 +361,8 @@ def check_gym(game, city, checks, report):
     advance(game,lambda:not script_active(game),limit=400);leave(game,center,city)
     enter_building(game,city,gym,report);walk(game,gym,(5,2),report)
     game.snapshot('falkner-ready')
+    report['forfeit'] = forfeit_falkner(game, center)
+    game.restore('falkner-ready')
     game.face(UP);game.press(A,60);settle(game,report)
     assert set(report['trainers'])==set(TRAINERS),report
     assert flag(game,c['FLAG_POLISHED_ZEPHYR_BADGE']) and flag(game,c['FLAG_BADGE01_GET'])

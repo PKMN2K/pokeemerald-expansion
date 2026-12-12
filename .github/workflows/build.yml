@@ -168,6 +168,8 @@ jobs:
           python3 tools/polished_port/scripts/build_trainer_roster.py --check
           python3 tools/polished_port/scripts/build_tower_parties.py --check
           python3 tools/polished_port/scripts/build_wild_gender.py --check
+          python3 tools/polished_port/scripts/build_experience_awards.py --check
+          python3 tools/polished_port/scripts/build_battle_settlements.py --check
           python3 tools/polished_port/scripts/build_trainer_portraits.py --check
           python3 tools/polished_port/scripts/build_mon_pictures.py --check
           python3 tools/polished_port/scripts/test_battle_systems.py
@@ -276,6 +278,11 @@ jobs:
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
         timeout-minutes: 5
         run: python3 tools/polished_port/scripts/test_battle_systems_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/battle-systems
+
+      - name: Compare experience, trainer prizes, whiteouts and Elm encounters with Polished Crystal
+        if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}
+        timeout-minutes: 10
+        run: python3 tools/polished_port/scripts/test_experience_awards_emulator.py --driver /tmp/johto-demo-driver --output /tmp/johto-validation/experience-awards
 
       - name: Verify Conversion choices over a two-GBA serial cable
         if: ${{ !cancelled() && steps.johto_driver.outcome == 'success' }}

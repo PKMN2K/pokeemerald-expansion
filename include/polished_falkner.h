@@ -5,5 +5,7 @@ u16 PolishedFalknerFlashLevel(void);
 void PolishedFalknerPrepareBadges(void);
 void PolishedFalknerAwardBadge(void);
 u16 PolishedFalknerGiveEgg(void);
+u16 PolishedElmRecognizesTogepi(void);
+u16 PolishedElmBadgeCount(void);
 
 #endif

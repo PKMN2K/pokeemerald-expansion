@@ -38,7 +38,10 @@ def walk(game, data, goal, avoid=(), _replans=0):
     for local_id, row in enumerate(data["object_events"], 1):
         if local_id not in live or live[local_id]["invisible"]:
             continue
-        x, y = live[local_id]["position"]
+        blocked.add(live[local_id]["position"])
+        if not (row["movement_range_x"] or row["movement_range_y"]):
+            continue
+        x, y = live[local_id]["origin"]
         for dx in range(-row["movement_range_x"], row["movement_range_x"] + 1):
             for dy in range(-row["movement_range_y"], row["movement_range_y"] + 1):
                 blocked.add((x + dx, y + dy))
@@ -106,7 +109,8 @@ def actors(game):
     for start in range(0, len(raw), 0x24):
         actor = raw[start:start + 0x24]
         if actor[0] & 1 and actor[9:11] == bytes((number, group)) and not actor[2] & 1:
-            result[actor[8]] = {"position": tuple(v - 7 for v in struct.unpack_from("<hh", actor, 0x10)),
+            result[actor[8]] = {"origin": tuple(v - 7 for v in struct.unpack_from("<hh", actor, 0x0c)),
+                "position": tuple(v - 7 for v in struct.unpack_from("<hh", actor, 0x10)),
                 "graphics": struct.unpack_from("<H", actor, 4)[0], "direction": actor[0x18] & 15,
                 "invisible": bool(actor[1] & 0x20)}
     return result

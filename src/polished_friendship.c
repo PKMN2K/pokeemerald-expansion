@@ -47,11 +47,10 @@ u32 PolishedFriendshipAfterEvent(u8 friendship, u32 event, bool32 sootheBell, bo
 bool32 PolishedIsBossTrainer(u32 trainer)
 {
 #if !IS_FRLG
-    for (u32 i = 0; i < ARRAY_COUNT(sPolishedBossTrainers); i++)
-        if (trainer == sPolishedBossTrainers[i])
-            return TRUE;
-#endif
+    return trainer < ARRAY_COUNT(sPolishedBossTrainers) && sPolishedBossTrainers[trainer];
+#else
     return FALSE;
+#endif
 }
 
 bool32 UsesPolishedBattleItemFriendship(u32 battler, enum Item item)
@@ -96,7 +95,7 @@ bool32 PolishedTryAdjustFriendship(struct Pokemon *mon, u32 event)
             return TRUE;
         // Unregistered optional trainers retain native class rules. Every
         // imported trainer is checked against the authenticated source class.
-        if (PolishedGetTrainerAttributes(TRAINER_BATTLE_PARAM.opponentA, 0) == NULL)
+        if (PolishedGetTrainerItems(TRAINER_BATTLE_PARAM.opponentA) == NULL)
             return FALSE;
         if (!PolishedIsBossTrainer(TRAINER_BATTLE_PARAM.opponentA) || GetMonData(mon, MON_DATA_HP) == 0)
             return TRUE;

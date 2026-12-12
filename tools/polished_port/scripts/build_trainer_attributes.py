@@ -86,7 +86,7 @@ def build():
     for cls, row in zip(classes, class_rows):
         ev, hpAtk, defSpe, satSdf, gender = row.replace('PERFECT_DVS', '$FF, $FF, $FF')[3:].split(',')
         dvs = [int(c, 16) for word in (hpAtk, defSpe, satSdf) for c in word.strip().removeprefix('$')]
-        defaults[cls] = dict(evs=[int(ev)//3]*6, dvs=dvs, gender=gender.strip())
+        defaults[cls] = dict(evs=[int(ev)//3]*6, classic_ev=int(ev), dvs=dvs, gender=gender.strip())
     attribute_lines = [line for line in archive.source.default_lines(files['data/trainers/attributes.asm'])
                        if line.startswith(('db ', 'dw '))]
     assert len(attribute_lines) == 4 * len(classes)
@@ -129,11 +129,12 @@ def build():
             dv = re.search(r'^tr_dvs (.*)', mon, re.M)
             evs = spread(ev[1] if ev else None, 0) if customEV else defaults[cls]['evs'][:]
             dvs = spread(dv[1] if dv else None, 15) if customDV else defaults[cls]['dvs'][:]
+            classic_ev = min(252, sum(evs) // 2) if customEV else defaults[cls]['classic_ev']
             if 'GYRO_BALL' in mon:
                 dvs[3] &= 1
                 evs[3] = 0
             mons.append(dict(species=data['target_species'], source_species=sp, source_level=level,
-                ivs=[2*d for d in dvs], evs=evs, ability_slot=ability, ability=data['abilities'][ability],
+                ivs=[2*d for d in dvs], evs=evs, classic_ev=classic_ev, ability_slot=ability, ability=data['abilities'][ability],
                 nature='NATURE_'+nature, gender='GENDERLESS' if data['gender_ratio'] == 255 else gender or defaults[cls]['gender'], friendship=160))
         records.append(dict(target_trainer='TRAINER_POLISHED_'+target, source_class=cls, source_id=ordinal, source_name=name,
             items=['ITEM_'+s if s != '0' else 'ITEM_NONE' for s in defaults[cls]['items']],
@@ -151,7 +152,7 @@ def build():
         out.append('        .items = {'+', '.join(r['items'])+'}, .mons = {')
         for mon in r['mons']:
             out += ['            {', f'                .species = {mon["species"]}, .abilitySlot = {mon["ability_slot"]},',
-                    f'                .nature = {mon["nature"]}, .gender = TRAINER_MON_{"RANDOM_GENDER" if mon["gender"] == "GENDERLESS" else mon["gender"]},',
+                    f'                .classicEV = {mon["classic_ev"]}, .nature = {mon["nature"]}, .gender = TRAINER_MON_{"RANDOM_GENDER" if mon["gender"] == "GENDERLESS" else mon["gender"]},',
                     '                .iv = TRAINER_PARTY_IVS('+', '.join(map(str, mon['ivs']))+'),',
                     '                .ev = {'+', '.join(str(mon['evs'][i]) for i in (0,1,2,4,5,3))+'},', '            },']
         out += ['        },', '    },']

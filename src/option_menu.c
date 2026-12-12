@@ -1,5 +1,7 @@
 #include "global.h"
 #include "option_menu.h"
+#include "event_data.h"
+#include "overworld.h"
 #include "bg.h"
 #include "gpu_regs.h"
 #include "international_string_util.h"
@@ -177,6 +179,95 @@ static void VBlankCB(void)
     TransferPlttBuffer();
 }
 
+#if POLISHED_JOHTO_DEMO
+// These settings belong to a new game. The normal Options screen operates on
+// the current save and must never alter them when returning from the pause menu.
+enum { INITIAL_BEGIN, INITIAL_EXP, INITIAL_TRADE, INITIAL_EVOLVE, INITIAL_SPLIT, INITIAL_AFFECTION, INITIAL_EVS, INITIAL_COUNT };
+static const struct
+{
+    const u8 *label;
+    const u8 *choices[3];
+    u16 flags[3];
+} sInitialOptions[INITIAL_COUNT] = {
+    [INITIAL_BEGIN] = {.label = COMPOUND_STRING("Start game")},
+    [INITIAL_EXP] = {COMPOUND_STRING("Experience gain"),
+        {COMPOUND_STRING("Old"), COMPOUND_STRING("New"), COMPOUND_STRING("No")},
+        {0, FLAG_POLISHED_SCALED_EXP, FLAG_POLISHED_NO_EXP}},
+    [INITIAL_TRADE] = {COMPOUND_STRING("Traded Pokémon obey"),
+        {COMPOUND_STRING("No"), COMPOUND_STRING("Yes")}, {0, FLAG_POLISHED_TRADED_AS_OT}},
+    [INITIAL_EVOLVE] = {COMPOUND_STRING("Evolve in battle"),
+        {COMPOUND_STRING("Yes"), COMPOUND_STRING("No")}, {0, FLAG_POLISHED_DEFER_EVOLUTION}},
+    [INITIAL_SPLIT] = {COMPOUND_STRING("Phys/Spcl split"),
+        {COMPOUND_STRING("Yes"), COMPOUND_STRING("No")}, {0, FLAG_POLISHED_CLASSIC_CATEGORIES}},
+    [INITIAL_AFFECTION] = {COMPOUND_STRING("Affection bonus"),
+        {COMPOUND_STRING("No"), COMPOUND_STRING("Yes")}, {0, FLAG_POLISHED_AFFECTION}},
+    [INITIAL_EVS] = {COMPOUND_STRING("EV gain"),
+        {COMPOUND_STRING("510"), COMPOUND_STRING("No"), COMPOUND_STRING("All")},
+        {0, FLAG_POLISHED_NO_EV_STATS, FLAG_POLISHED_ALL_EVS}},
+};
+
+static EWRAM_DATA bool8 sInInitialOptions = FALSE;
+static EWRAM_DATA u8 sInitialChoices[INITIAL_COUNT] = {0};
+
+void CB2_InitPolishedInitialOptions(void)
+{
+    memset(sInitialChoices, 0, sizeof(sInitialChoices));
+    sInInitialOptions = TRUE;
+    gMain.savedCallback = CB2_NewGame;
+    SetMainCallback2(CB2_InitOptionMenu);
+}
+
+void ApplyPolishedInitialOptions(void)
+{
+    // NewGameInitData has already cleared the old save's event flags here.
+    for (u32 row = 1; row < INITIAL_COUNT; row++)
+    {
+        u16 flag = sInitialOptions[row].flags[sInitialChoices[row]];
+        if (flag)
+            FlagSet(flag);
+    }
+    memset(sInitialChoices, 0, sizeof(sInitialChoices));
+}
+
+static void DrawInitialOptions(void)
+{
+    FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
+    for (u32 row = 0; row < INITIAL_COUNT; row++)
+    {
+        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, sInitialOptions[row].label, 8, 16 * row + 1, TEXT_SKIP_DRAW, NULL);
+        if (row != INITIAL_BEGIN)
+            AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, sInitialOptions[row].choices[sInitialChoices[row]],
+                                        150, 16 * row + 1, TEXT_SKIP_DRAW, NULL);
+    }
+    CopyWindowToVram(WIN_OPTIONS, COPYWIN_FULL);
+}
+
+static void Task_InitialOptionsInput(u8 taskId)
+{
+    if (gPaletteFade.active)
+        return;
+    u32 row = gTasks[taskId].tMenuSelection;
+    if (JOY_NEW(START_BUTTON | B_BUTTON) || (row == INITIAL_BEGIN && JOY_NEW(A_BUTTON)))
+    {
+        sInInitialOptions = FALSE;
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        gTasks[taskId].func = Task_OptionMenuFadeOut;
+    }
+    else if (JOY_NEW(DPAD_UP | DPAD_DOWN))
+    {
+        row = (row + (JOY_NEW(DPAD_UP) ? INITIAL_COUNT - 1 : 1)) % INITIAL_COUNT;
+        gTasks[taskId].tMenuSelection = row;
+        HighlightOptionMenuItem(row);
+    }
+    else if (row != INITIAL_BEGIN && JOY_NEW(DPAD_LEFT | DPAD_RIGHT | A_BUTTON))
+    {
+        u32 count = sInitialOptions[row].choices[2] != NULL ? 3 : 2;
+        sInitialChoices[row] = (sInitialChoices[row] + (JOY_NEW(DPAD_LEFT) ? count - 1 : 1)) % count;
+        DrawInitialOptions();
+    }
+}
+#endif
+
 void CB2_InitOptionMenu(void)
 {
     switch (gMain.state)
@@ -245,7 +336,12 @@ void CB2_InitOptionMenu(void)
         break;
     case 8:
         PutWindowTilemap(WIN_OPTIONS);
-        DrawOptionMenuTexts();
+#if POLISHED_JOHTO_DEMO
+        if (sInInitialOptions)
+            DrawInitialOptions();
+        else
+#endif
+            DrawOptionMenuTexts();
         gMain.state++;
     case 9:
         DrawBgWindowFrames();
@@ -253,6 +349,15 @@ void CB2_InitOptionMenu(void)
         break;
     case 10:
     {
+#if POLISHED_JOHTO_DEMO
+        if (sInInitialOptions)
+        {
+            CreateTask(Task_InitialOptionsInput, 0);
+            HighlightOptionMenuItem(INITIAL_BEGIN);
+            gMain.state++;
+            break;
+        }
+#endif
         u8 taskId = CreateTask(Task_OptionMenuFadeIn, 0);
 
         gTasks[taskId].tMenuSelection = 0;
@@ -671,7 +776,12 @@ static void ButtonMode_DrawChoices(u8 selection)
 static void DrawHeaderText(void)
 {
     FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
-    AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, gText_Option, 8, 1, TEXT_SKIP_DRAW, NULL);
+    const u8 *title = gText_Option;
+#if POLISHED_JOHTO_DEMO
+    if (sInInitialOptions)
+        title = COMPOUND_STRING("Initial battle options");
+#endif
+    AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, title, 8, 1, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
 }
 

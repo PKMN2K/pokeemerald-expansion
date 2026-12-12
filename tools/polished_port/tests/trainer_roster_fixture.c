@@ -20,7 +20,7 @@ struct ExpectedMon
     u16 species, item;
     u8 nature, gender, ability, shiny, level[2];
     u32 iv;
-    u8 ev[6];
+    u8 ev[6], classicEVs[6];
     u16 moves[2][MAX_MON_MOVES];
 };
 static const struct ExpectedMon sMons[] = {
@@ -49,7 +49,7 @@ static void Check(u32 actual, u32 expected, u32 field)
     }
 }
 
-static void CheckTeam(const struct Team *t, u32 badges)
+static void CheckTeam(const struct Team *t, u32 badges, bool32 classic)
 {
     if (!badges)
     {
@@ -94,7 +94,7 @@ static void CheckTeam(const struct Team *t, u32 badges)
         Check(GetMonData(mon, MON_DATA_IVS), expected->iv, 10);
         Check(GetMonData(mon, MON_DATA_FRIENDSHIP), 160, 11);
         for (u32 j = 0; j < NUM_STATS; j++)
-            Check(GetMonData(mon, MON_DATA_HP_EV + j), expected->ev[j], 12 + j);
+            Check(GetMonData(mon, MON_DATA_HP_EV + j), classic ? expected->classicEVs[j] : expected->ev[j], 12 + j);
         for (u32 j = 0; j < MAX_MON_MOVES; j++)
         {
             Check(GetMonData(mon, MON_DATA_MOVE1 + j), expected->moves[badges][j], 20 + j);
@@ -151,16 +151,23 @@ void CB2_MoveMachineAudit(void)
         gRosterResult[5]++;
         return;
     }
-    if (gRosterResult[4] < 2 * ARRAY_COUNT(sTeams))
+    if (gRosterResult[4] < 4 * ARRAY_COUNT(sTeams))
     {
         u32 pass = gRosterResult[4] / ARRAY_COUNT(sTeams);
         u32 index = gRosterResult[4] % ARRAY_COUNT(sTeams);
         gRosterResult[1] = index;
-        VarSet(VAR_POLISHED_EARNED_BADGES, pass ? 0xffff : 0);
-        CheckTeam(&sTeams[index], pass);
+        if (index == 0 && pass == 2)
+            FlagSet(FLAG_POLISHED_ALL_EVS);
+        if (index == 0 && pass == 3)
+        {
+            FlagClear(FLAG_POLISHED_ALL_EVS);
+            FlagSet(FLAG_POLISHED_NO_EV_STATS);
+        }
+        VarSet(VAR_POLISHED_EARNED_BADGES, (pass & 1) ? 0xffff : 0);
+        CheckTeam(&sTeams[index], pass & 1, pass >= 2);
         if (sTeams[index].trainer == TRAINER_PC_INVER_1)
             for (u32 i = 0; i < 128 && !gRosterResult[3] && gRosterResult[6] != 127; i++)
-                CheckTeam(&sTeams[index], pass);
+                CheckTeam(&sTeams[index], pass & 1, pass >= 2);
         gRosterResult[4]++;
         return;
     }

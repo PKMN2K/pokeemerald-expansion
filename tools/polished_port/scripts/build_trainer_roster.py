@@ -69,6 +69,7 @@ def mon_record(section, defaults, flags, base, move_ids, hidden, ordinal, slot):
         dv_spec = next(('DVS_' + m for m in moves if m.startswith('HP_')), None)
     dvs = spread(hidden.get(dv_spec, dv_spec), 15) if flags['dvs'] else defaults['dvs'][:]
     evs = spread(attrs.get('tr_evs'), 0) if flags['evs'] else defaults['evs'][:]
+    classic_ev = min(252, sum(evs) // 2) if flags['evs'] else defaults['classic_ev']
     if 'GYRO_BALL' in moves:
         dvs[3] &= 1
         evs[3] = 0
@@ -86,7 +87,7 @@ def mon_record(section, defaults, flags, base, move_ids, hidden, ordinal, slot):
     source_level = int(level) if level.isdigit() else 178 + int(level.split('LEVEL_FROM_BADGES')[1].replace(' ', ''))
     return dict(species=data['target_species'], level=source_level, nickname=nickname, item=item(held_item or 'NO_ITEM'),
                 moves=[move_ids['HIDDEN_POWER' if m.startswith('HP_') else m] for m in moves],
-                nature='NATURE_' + nature, shiny=shiny, ability=ability, gender=gender, ivs=[v*2 for v in dvs], evs=evs,
+                nature='NATURE_' + nature, shiny=shiny, ability=ability, gender=gender, ivs=[v*2 for v in dvs], evs=evs, classic_ev=classic_ev,
                 regional_arbok=(sp == 'ARBOK' and form is None))
 
 
@@ -241,7 +242,7 @@ def build():
             iv = ', '.join(map(str,m['ivs']))
             gender = 'RANDOM_GENDER' if m['gender']=='GENDERLESS' else m['gender']
             attrs.append(f'            {{.iv = TRAINER_PARTY_IVS({iv}), .species = {m["species"]}, .ev = {{{ev}}}, '
-                         f'.abilitySlot = {m["ability"]}, .nature = {m["nature"]}, .gender = TRAINER_MON_{gender} }},')
+                         f'.classicEV = {m["classic_ev"]}, .abilitySlot = {m["ability"]}, .nature = {m["nature"]}, .gender = TRAINER_MON_{gender} }},')
             fields = [f'.species = {m["species"]}', f'.lvl = {m["level"]}']
             if m['item'] != 'ITEM_NONE':
                 fields.append('.heldItem = '+m['item'])

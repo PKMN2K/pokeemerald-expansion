@@ -286,6 +286,112 @@ def events(name, script, header, files, text, define):
     return (cave if name == "DarkCaveVioletEntrance" else gym)(script, header, files, text, define)
 
 
+def elm_battle_and_gifts(script, text, define):
+    code = """PolishedElm_CheckGifts::
+    goto_if_set FLAG_POLISHED_ELM_MASTER_BALL, PolishedElm_CheckEgg
+    goto_if_set FLAG_POLISHED_RISING_BADGE, PolishedElm_MasterBall
+PolishedElm_CheckEgg::
+    goto_if_eq VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SOUVENIR, PolishedElm_CheckBattle
+    goto_if_eq VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SHOWN, PolishedElm_Souvenir
+    goto_if_eq VAR_POLISHED_ELM_BATTLE, 1, PolishedElm_Invite
+    goto_if_unset FLAG_POLISHED_EGG_GIVEN, PolishedElm_BeforeEgg
+    specialvar VAR_RESULT, PolishedElmRecognizesTogepi
+    goto_if_eq VAR_RESULT, FALSE, PolishedEgg_ElmWaiting
+    msgbox PolishedElm_ShowElmTogepiText1, MSGBOX_DEFAULT
+    closemessage
+    applymovement LOCALID_ELMS_LAB_ELM, PolishedIntro_Exclamation
+    waitmovement 0
+    setvar VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SHOWN
+    msgbox PolishedElm_ShowElmTogepiText2, MSGBOX_DEFAULT
+    msgbox PolishedElm_ShowElmTogepiText3, MSGBOX_DEFAULT
+PolishedElm_Souvenir::
+    msgbox PolishedElm_ElmGiveOddSouvenirText1, MSGBOX_DEFAULT
+    setvar VAR_0x8000, ITEM_POLISHED_ODD_SOUVENIR
+    bufferstring STR_VAR_3, PolishedElm_ItemPocket
+    call PolishedElm_GiveItem
+    goto_if_eq VAR_RESULT, FALSE, PolishedElm_End
+    setvar VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SOUVENIR
+    msgbox PolishedElm_ElmGiveOddSouvenirText2, MSGBOX_DEFAULT
+    goto PolishedElm_AlsoBattle
+PolishedElm_MasterBall::
+    msgbox PolishedElm_ElmGiveMasterBallText1, MSGBOX_DEFAULT
+    setvar VAR_0x8000, ITEM_MASTER_BALL
+    bufferstring STR_VAR_3, PolishedElm_BallPocket
+    call PolishedElm_GiveItem
+    goto_if_eq VAR_RESULT, FALSE, PolishedElm_End
+    setflag FLAG_POLISHED_ELM_MASTER_BALL
+    msgbox PolishedElm_ElmGiveMasterBallText2, MSGBOX_DEFAULT
+PolishedElm_AlsoBattle::
+    goto_if_eq VAR_POLISHED_ELM_BATTLE, 2, PolishedElm_End
+    msgbox PolishedElm_ElmByTheWayText, MSGBOX_DEFAULT
+    goto PolishedElm_Invite
+PolishedElm_CheckBattle::
+    goto_if_eq VAR_POLISHED_ELM_BATTLE, 2, PolishedElm_CallYou
+    goto_if_unset FLAG_POLISHED_FALKNER, PolishedElm_CallYou
+    msgbox PolishedElm_ElmBeforeBattleText, MSGBOX_DEFAULT
+PolishedElm_Invite::
+    setvar VAR_POLISHED_ELM_BATTLE, 1
+    msgbox PolishedElm_ElmAskBattleText, MSGBOX_YESNO
+    goto_if_eq VAR_RESULT, NO, PolishedElm_Refuse
+    msgbox PolishedElm_ElmSeenText, MSGBOX_DEFAULT
+    closemessage
+    setvar VAR_LAST_TALKED, LOCALID_ELMS_LAB_ELM
+    setvar VAR_POLISHED_ELM_BATTLE, 2
+    specialvar VAR_RESULT, PolishedElmBadgeCount
+    goto_if_lt VAR_RESULT, 2, PolishedElm_Team1
+    goto_if_lt VAR_RESULT, 4, PolishedElm_Team2
+    goto_if_lt VAR_RESULT, 8, PolishedElm_Team3
+    goto PolishedElm_Team4
+"""
+    for team in range(1, 5):
+        code += f"""PolishedElm_Team{team}::
+    trainerbattle_earlyrival TRAINER_PC_PROF_ELM_{team}, RIVAL_BATTLE_HEAL_AFTER, PolishedElm_ElmWinText, PolishedElm_ElmLoseText
+    goto PolishedElm_AfterBattle
+"""
+    code += """PolishedElm_AfterBattle::
+    lockall
+    special HealPlayerParty
+    faceplayer
+    msgbox PolishedElm_ElmAfterBattleText, MSGBOX_DEFAULT
+    goto PolishedElm_End
+PolishedElm_Refuse::
+    msgbox PolishedElm_ElmRefusedBattleText, MSGBOX_DEFAULT
+    goto PolishedElm_End
+PolishedElm_CallYou::
+    msgbox PolishedElm_ElmText_CallYou, MSGBOX_DEFAULT
+PolishedElm_End::
+    releaseall
+    end
+PolishedElm_GiveItem::
+    additem VAR_0x8000, 1
+    copyvar VAR_0x8007, VAR_RESULT
+    bufferitemname STR_VAR_2, VAR_0x8000
+    message PolishedRockSmash_GainedText
+    waitmessage
+    special PolishedRockSmashShowItem
+    goto_if_eq VAR_0x8007, FALSE, PolishedElm_PocketFull
+    playfanfare MUS_OBTAIN_ITEM
+    waitfanfare
+    waitbuttonpress
+    msgbox PolishedElm_PutAway, MSGBOX_DEFAULT
+    goto PolishedElm_HideItem
+PolishedElm_PocketFull::
+    waitbuttonpress
+    msgbox PolishedElm_Full, MSGBOX_DEFAULT
+PolishedElm_HideItem::
+    special PolishedRockSmashHideItem
+    copyvar VAR_RESULT, VAR_0x8007
+    return
+"""
+    code += define("PolishedElm_ItemPocket", "Item Pocket$") + define("PolishedElm_BallPocket", "Ball Pocket$")
+    code += define("PolishedElm_PutAway", r"{PLAYER} put the\n{STR_VAR_2} in\lthe {STR_VAR_3}.$")
+    code += define("PolishedElm_Full", r"The {STR_VAR_3}\nis full…$")
+    labels = sorted(set(re.findall(r'PolishedElm_((?:ShowElm|Elm)\w+)\b', code)))
+    for label in labels:
+        code += define('PolishedElm_' + label, text(script, label))
+    return code
+
+
 def adapt(name, script, header, files, code, text, define):
     if name in ("VioletCity", "Route31"):
         x, y, width = (18, 17, 20) if name == "VioletCity" else (34, 5, 22)
@@ -318,7 +424,8 @@ PolishedEgg_Call::
         code += define("PolishedEgg_CallText", text(files["data/phone/text/elm.asm"].decode(), "ElmPhoneEggAssistantText"))
     if name == "ElmsLab":
         next(o for o in header["object_events"] if o["local_id"] == "LOCALID_ELMS_LAB_AIDE")["flag"] = "FLAG_POLISHED_AIDE_IN_VIOLET"
-        code = code.replace("PolishedReturn_ElmStudying::\n", "PolishedReturn_ElmStudying::\n    goto_if_set FLAG_POLISHED_EGG_GIVEN, PolishedEgg_ElmWaiting\n    goto_if_set FLAG_POLISHED_ZEPHYR_BADGE, PolishedEgg_ElmAide\n")
+        code = code.replace("PolishedReturn_ElmStudying::\n", "PolishedReturn_ElmStudying::\n    goto PolishedElm_CheckGifts\nPolishedElm_BeforeEgg::\n    goto_if_set FLAG_POLISHED_ZEPHYR_BADGE, PolishedEgg_ElmAide\n")
+        code += elm_battle_and_gifts(script, text, define)
         for suffix, label in (("ElmWaiting", "ElmWaitingEggHatchText"), ("ElmAide", "ElmAideHasEggText")):
             code += f"PolishedEgg_{suffix}::\n    msgbox PolishedEgg_{suffix}Text, MSGBOX_DEFAULT\n    releaseall\n    end\n"
             code += define("PolishedEgg_" + suffix + "Text", text(script, label))

@@ -2453,7 +2453,8 @@ static void Cmd_getexp(void)
                 gBattleScripting.getexpState = 5;
                 gBattleStruct->battlerExpReward = 0;
             }
-            else if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_LEVEL) == MAX_LEVEL)
+            else if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_LEVEL) == MAX_LEVEL
+                     || (sourceRewards && FlagGet(FLAG_POLISHED_NO_EXP)))
             {
                 gBattleScripting.getexpState = 5;
                 gBattleStruct->battlerExpReward = 0;
@@ -2461,7 +2462,7 @@ static void Cmd_getexp(void)
                 {
                     PolishedGainBattleEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
 #if POLISHED_JOHTO_DEMO
-                    // GiveBattleEVs reads the defeated species. A level-100 recipient skips EXP.
+                    // GiveBattleEVs reads the defeated species. A capped or no-EXP recipient skips the growth lookup.
                     gBattleStruct->polishedAiRewardBaseSpecies = faintedSpecies;
 #endif
                 }
@@ -4383,9 +4384,10 @@ static u32 GetTrainerMoneyToGive(u16 trainerId)
     else
     {
         const struct TrainerMon *party = GetTrainerPartyFromId(trainerId);
-        if (party == NULL)
+        u32 count = GetTrainerPartySizeFromId(trainerId);
+        if (party == NULL || count == 0)
             return 20;
-        lastMonLevel = GetPolishedTrainerLevel(trainerId, party[GetTrainerPartySizeFromId(trainerId) - 1].lvl);
+        lastMonLevel = GetPolishedTrainerLevel(trainerId, party[count - 1].lvl);
         trainerMoney = gTrainerClasses[GetTrainerClassFromId(trainerId)].money ?: 5;
         if (B_POLISHED_MOVE_BALANCE && PolishedGetTrainerBaseMoney(trainerId))
             trainerMoney = PolishedGetTrainerBaseMoney(trainerId);

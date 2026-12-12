@@ -798,7 +798,8 @@ PolishedReturn_ElmDone::
 	releaseall
 	end
 PolishedReturn_ElmStudying::
-    goto_if_set FLAG_POLISHED_EGG_GIVEN, PolishedEgg_ElmWaiting
+    goto PolishedElm_CheckGifts
+PolishedElm_BeforeEgg::
     goto_if_set FLAG_POLISHED_ZEPHYR_BADGE, PolishedEgg_ElmAide
 	msgbox PolishedReturn_ElmStudyingEggText, MSGBOX_DEFAULT
 	releaseall
@@ -944,6 +945,167 @@ PolishedReturn_ElmsLabWindowText1:
 
 PolishedReturn_ElmsLabWindowText2:
 	.string "He broke in\nthrough here!$"
+
+PolishedElm_CheckGifts::
+    goto_if_set FLAG_POLISHED_ELM_MASTER_BALL, PolishedElm_CheckEgg
+    goto_if_set FLAG_POLISHED_RISING_BADGE, PolishedElm_MasterBall
+PolishedElm_CheckEgg::
+    goto_if_eq VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SOUVENIR, PolishedElm_CheckBattle
+    goto_if_eq VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SHOWN, PolishedElm_Souvenir
+    goto_if_eq VAR_POLISHED_ELM_BATTLE, 1, PolishedElm_Invite
+    goto_if_unset FLAG_POLISHED_EGG_GIVEN, PolishedElm_BeforeEgg
+    specialvar VAR_RESULT, PolishedElmRecognizesTogepi
+    goto_if_eq VAR_RESULT, FALSE, PolishedEgg_ElmWaiting
+    msgbox PolishedElm_ShowElmTogepiText1, MSGBOX_DEFAULT
+    closemessage
+    applymovement LOCALID_ELMS_LAB_ELM, PolishedIntro_Exclamation
+    waitmovement 0
+    setvar VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SHOWN
+    msgbox PolishedElm_ShowElmTogepiText2, MSGBOX_DEFAULT
+    msgbox PolishedElm_ShowElmTogepiText3, MSGBOX_DEFAULT
+PolishedElm_Souvenir::
+    msgbox PolishedElm_ElmGiveOddSouvenirText1, MSGBOX_DEFAULT
+    setvar VAR_0x8000, ITEM_POLISHED_ODD_SOUVENIR
+    bufferstring STR_VAR_3, PolishedElm_ItemPocket
+    call PolishedElm_GiveItem
+    goto_if_eq VAR_RESULT, FALSE, PolishedElm_End
+    setvar VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_SOUVENIR
+    msgbox PolishedElm_ElmGiveOddSouvenirText2, MSGBOX_DEFAULT
+    goto PolishedElm_AlsoBattle
+PolishedElm_MasterBall::
+    msgbox PolishedElm_ElmGiveMasterBallText1, MSGBOX_DEFAULT
+    setvar VAR_0x8000, ITEM_MASTER_BALL
+    bufferstring STR_VAR_3, PolishedElm_BallPocket
+    call PolishedElm_GiveItem
+    goto_if_eq VAR_RESULT, FALSE, PolishedElm_End
+    setflag FLAG_POLISHED_ELM_MASTER_BALL
+    msgbox PolishedElm_ElmGiveMasterBallText2, MSGBOX_DEFAULT
+PolishedElm_AlsoBattle::
+    goto_if_eq VAR_POLISHED_ELM_BATTLE, 2, PolishedElm_End
+    msgbox PolishedElm_ElmByTheWayText, MSGBOX_DEFAULT
+    goto PolishedElm_Invite
+PolishedElm_CheckBattle::
+    goto_if_eq VAR_POLISHED_ELM_BATTLE, 2, PolishedElm_CallYou
+    goto_if_unset FLAG_POLISHED_FALKNER, PolishedElm_CallYou
+    msgbox PolishedElm_ElmBeforeBattleText, MSGBOX_DEFAULT
+PolishedElm_Invite::
+    setvar VAR_POLISHED_ELM_BATTLE, 1
+    msgbox PolishedElm_ElmAskBattleText, MSGBOX_YESNO
+    goto_if_eq VAR_RESULT, NO, PolishedElm_Refuse
+    msgbox PolishedElm_ElmSeenText, MSGBOX_DEFAULT
+    closemessage
+    setvar VAR_LAST_TALKED, LOCALID_ELMS_LAB_ELM
+    setvar VAR_POLISHED_ELM_BATTLE, 2
+    specialvar VAR_RESULT, PolishedElmBadgeCount
+    goto_if_lt VAR_RESULT, 2, PolishedElm_Team1
+    goto_if_lt VAR_RESULT, 4, PolishedElm_Team2
+    goto_if_lt VAR_RESULT, 8, PolishedElm_Team3
+    goto PolishedElm_Team4
+PolishedElm_Team1::
+    trainerbattle_earlyrival TRAINER_PC_PROF_ELM_1, RIVAL_BATTLE_HEAL_AFTER, PolishedElm_ElmWinText, PolishedElm_ElmLoseText
+    goto PolishedElm_AfterBattle
+PolishedElm_Team2::
+    trainerbattle_earlyrival TRAINER_PC_PROF_ELM_2, RIVAL_BATTLE_HEAL_AFTER, PolishedElm_ElmWinText, PolishedElm_ElmLoseText
+    goto PolishedElm_AfterBattle
+PolishedElm_Team3::
+    trainerbattle_earlyrival TRAINER_PC_PROF_ELM_3, RIVAL_BATTLE_HEAL_AFTER, PolishedElm_ElmWinText, PolishedElm_ElmLoseText
+    goto PolishedElm_AfterBattle
+PolishedElm_Team4::
+    trainerbattle_earlyrival TRAINER_PC_PROF_ELM_4, RIVAL_BATTLE_HEAL_AFTER, PolishedElm_ElmWinText, PolishedElm_ElmLoseText
+    goto PolishedElm_AfterBattle
+PolishedElm_AfterBattle::
+    lockall
+    special HealPlayerParty
+    faceplayer
+    msgbox PolishedElm_ElmAfterBattleText, MSGBOX_DEFAULT
+    goto PolishedElm_End
+PolishedElm_Refuse::
+    msgbox PolishedElm_ElmRefusedBattleText, MSGBOX_DEFAULT
+    goto PolishedElm_End
+PolishedElm_CallYou::
+    msgbox PolishedElm_ElmText_CallYou, MSGBOX_DEFAULT
+PolishedElm_End::
+    releaseall
+    end
+PolishedElm_GiveItem::
+    additem VAR_0x8000, 1
+    copyvar VAR_0x8007, VAR_RESULT
+    bufferitemname STR_VAR_2, VAR_0x8000
+    message PolishedRockSmash_GainedText
+    waitmessage
+    special PolishedRockSmashShowItem
+    goto_if_eq VAR_0x8007, FALSE, PolishedElm_PocketFull
+    playfanfare MUS_OBTAIN_ITEM
+    waitfanfare
+    waitbuttonpress
+    msgbox PolishedElm_PutAway, MSGBOX_DEFAULT
+    goto PolishedElm_HideItem
+PolishedElm_PocketFull::
+    waitbuttonpress
+    msgbox PolishedElm_Full, MSGBOX_DEFAULT
+PolishedElm_HideItem::
+    special PolishedRockSmashHideItem
+    copyvar VAR_RESULT, VAR_0x8007
+    return
+PolishedElm_ItemPocket:
+	.string "Item Pocket$"
+
+PolishedElm_BallPocket:
+	.string "Ball Pocket$"
+
+PolishedElm_PutAway:
+	.string "{PLAYER} put the\n{STR_VAR_2} in\lthe {STR_VAR_3}.$"
+
+PolishedElm_Full:
+	.string "The {STR_VAR_3}\nis full…$"
+
+PolishedElm_ElmAfterBattleText:
+	.string "Elm: I'm proud\nof you, {PLAYER}.\pI was right to\ntrust you with\la POKéMON!$"
+
+PolishedElm_ElmAskBattleText:
+	.string "I could use some\npractice battling\pa talented trainer\nlike yourself.\pHow about it,\n{PLAYER}?$"
+
+PolishedElm_ElmBeforeBattleText:
+	.string "Elm: {PLAYER}!\nHow is your POKé-\ljourney so far?$"
+
+PolishedElm_ElmByTheWayText:
+	.string "While you're here,\n{PLAYER}…$"
+
+PolishedElm_ElmGiveMasterBallText1:
+	.string "Elm: Hi, {PLAYER}!\nThanks to you, my\presearch is going\ngreat!\pTake this as a\ntoken of my\lappreciation.$"
+
+PolishedElm_ElmGiveMasterBallText2:
+	.string "The Master Ball is\nthe best!\pIt's the ultimate\nBall! It'll catch\pany POKéMON with-\nout fail.\pIt's given only to\nrecognized POKéMON\lresearchers.\pI think you can\nmake much better\puse of it than I\ncan, {PLAYER}!$"
+
+PolishedElm_ElmGiveOddSouvenirText1:
+	.string "Thanks, {PLAYER}!\nYou're helping\punravel POKéMON\nmysteries for us!\pI want you to have\nthis as a token of\lour appreciation.$"
+
+PolishedElm_ElmGiveOddSouvenirText2:
+	.string "That's an oddity\nI was given by\lMr. POKéMON.\pHe told me it's a\nsouvenir from his\ptrip to a tropical\nisland.\pSupposedly there\nare a few species\pof POKéMON that\nlike to hold it.$"
+
+PolishedElm_ElmLoseText:
+	.string "Were you going\neasy on me?$"
+
+PolishedElm_ElmRefusedBattleText:
+	.string "If your POKéMON\nneed healing,\pjust use the\nmachine here.$"
+
+PolishedElm_ElmSeenText:
+	.string "Show me how much\nyou've grown since\pyou left New Bark\nTown!$"
+
+PolishedElm_ElmText_CallYou:
+	.string "Elm: {PLAYER}, I'll\ncall you if any-\lthing comes up.$"
+
+PolishedElm_ElmWinText:
+	.string "Astounding!$"
+
+PolishedElm_ShowElmTogepiText1:
+	.string "Elm: {PLAYER}, you\nlook great!$"
+
+PolishedElm_ShowElmTogepiText2:
+	.string "What?\nThat POKéMON?!$"
+
+PolishedElm_ShowElmTogepiText3:
+	.string "The Egg hatched!\nSo, POKéMON are\lborn from Eggs…\pNo, perhaps not\nall POKéMON are.\pWow, there's still\na lot of research\lto be done.$"
 
 PolishedEgg_ElmWaiting::
     msgbox PolishedEgg_ElmWaitingText, MSGBOX_DEFAULT

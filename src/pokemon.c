@@ -5,6 +5,7 @@
 #include "polished_capture.h"
 #include "polished_forms.h"
 #include "polished_items.h"
+#include "polished_rewards.h"
 #include "malloc.h"
 #include "apprentice.h"
 #include "battle.h"
@@ -1409,11 +1410,15 @@ void CalculateMonStatsCont(struct Pokemon *mon, bool32 updateSpeedStat)
     bool32 hyperTrained[NUM_STATS]; //In a battle test, hyper training flag indicates a fixed stat
     s32 iv[NUM_STATS];
     s32 ev[NUM_STATS];
+    bool32 applyEVs = TRUE;
+#if POLISHED_JOHTO_DEMO
+    applyEVs = !PolishedGetSpeciesBaseData(species) || PolishedGetEVMode() != POLISHED_EVS_NO;
+#endif
     for (u32 i = 0; i < NUM_STATS; i++)
     {
         hyperTrained[i] = GetMonData(mon, MON_DATA_HYPER_TRAINED_HP + i);
         iv[i] = GetMonData(mon, MON_DATA_HP_IV + i);
-        ev[i] = GetMonData(mon, MON_DATA_HP_EV + i);
+        ev[i] = applyEVs ? GetMonData(mon, MON_DATA_HP_EV + i) : 0;
 
         if (hyperTrained[i])
         {
@@ -3576,6 +3581,11 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, enum Item item, u8 partyIndex, 
     // Determine the EV cap to use
     u32 maxAllowedEVs = !B_EV_ITEMS_CAP ? MAX_TOTAL_EVS : GetCurrentEVCap();
 
+#if POLISHED_JOHTO_DEMO
+    if (PolishedGetSpeciesBaseData(GetMonData(mon, MON_DATA_SPECIES)) && PolishedGetEVMode() != POLISHED_EVS_510)
+        maxAllowedEVs = NUM_STATS * MAX_PER_STAT_EVS;
+#endif
+
     // Get item hold effect
     heldItem = GetMonData(mon, MON_DATA_HELD_ITEM);
     holdEffect = GetItemHoldEffect(heldItem);
@@ -3586,6 +3596,11 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, enum Item item, u8 partyIndex, 
 
     // Get item effect
     itemEffect = GetItemEffect(item);
+#if POLISHED_JOHTO_DEMO
+    if (!usedByAI && ((itemEffect[10] & ITEM10_IS_VITAMIN) || (itemEffect[3] & ITEM3_LEVEL_UP)
+        || (item >= ITEM_HEALTH_FEATHER && item <= ITEM_SWIFT_FEATHER)))
+        PolishedNormalizePartyEVs();
+#endif
     isLevelUpItem = (itemEffect[3] & ITEM3_LEVEL_UP) != 0;
     levelBefore = GetMonData(mon, MON_DATA_LEVEL, NULL);
 

@@ -1,11 +1,19 @@
 #ifndef GUARD_POLISHED_REWARDS_H
 #define GUARD_POLISHED_REWARDS_H
 
+enum PolishedEVMode
+{
+    POLISHED_EVS_NO, POLISHED_EVS_ALL, POLISHED_EVS_510
+};
+
+enum PolishedEVMode PolishedGetEVMode(void);
+void PolishedNormalizePartyEVs(void);
+
 struct PolishedExpContext
 {
     u16 baseExp;
-    u8 defeatedLevel, participants, holders;
-    bool8 participant, holder, traded, trainer, luckyEgg;
+    u8 defeatedLevel, recipientLevel, participants, holders;
+    bool8 participant, holder, traded, trainer, luckyEgg, scaled;
 };
 
 bool32 UsesPolishedPostBattleAbilities(void);

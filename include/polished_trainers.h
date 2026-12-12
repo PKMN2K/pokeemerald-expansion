@@ -72,7 +72,7 @@ struct PolishedTrainerAttributes
     u32 iv;
     u16 species;
     u8 ev[6]; // TrainerMon/Showdown order.
-    u8 abilitySlot, nature, gender;
+    u8 abilitySlot, nature, gender, classicEV;
 };
 
 const struct PolishedTrainerAttributes *PolishedGetTrainerAttributes(u32 trainer, u32 slot);

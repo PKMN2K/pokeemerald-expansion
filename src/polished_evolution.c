@@ -1,5 +1,6 @@
 #include "global.h"
 #include "polished_forms.h"
+#include "polished_rewards.h"
 #include "battle.h"
 #include "config_changes.h"
 #include "overworld.h"
@@ -120,6 +121,13 @@ enum Species PolishedFindEvolution(struct Pokemon *mon, enum EvolutionMode mode,
         {
             u32 attack = GetMonData(mon, MON_DATA_ATK);
             u32 defense = GetMonData(mon, MON_DATA_DEF);
+#if POLISHED_JOHTO_DEMO
+            if (PolishedGetEVMode() == POLISHED_EVS_NO)
+            {
+                attack = GetMonData(mon, MON_DATA_ATK_IV) / 2;
+                defense = GetMonData(mon, MON_DATA_DEF_IV) / 2;
+            }
+#endif
             matches = level >= argument && heldItem != ITEM_EVERSTONE
                 && ((rules->extra == POLISHED_ATK_GT_DEF && attack > defense)
                  || (rules->extra == POLISHED_ATK_LT_DEF && attack < defense)

@@ -9,20 +9,36 @@
 #include "polished_pokemon_data.h"
 #include "polished_rewards.h"
 #include "random.h"
+#include "event_data.h"
+#include "data/polished_scaled_experience.h"
 
 u32 PolishedExperience(const struct PolishedExpContext *ctx)
 {
-    u32 exp = ctx->baseExp * ctx->defeatedLevel / 7;
+    u32 exp = ctx->baseExp * ctx->defeatedLevel / (ctx->scaled ? 5 : 7);
     if ((!ctx->participant && !ctx->holder) || (!ctx->participants && !ctx->holders))
         return 0;
-    if (ctx->traded) exp = exp * 3 / 2;
-    if (ctx->trainer) exp = exp * 3 / 2;
-    if (ctx->luckyEgg) exp = exp * 3 / 2;
+    if (ctx->traded)
+        exp = exp * 3 / 2;
+    if (ctx->trainer)
+        exp = exp * 3 / 2;
+    if (ctx->luckyEgg)
+        exp = exp * 3 / 2;
+
     if (ctx->participants && ctx->holders)
         exp = exp * ((ctx->holder ? ctx->participants : 0) + (ctx->participant ? ctx->holders : 0))
             / (2 * ctx->participants * ctx->holders);
     else
         exp /= ctx->participants ? ctx->participants : ctx->holders;
+
+    if (ctx->scaled)
+    {
+        u32 numerator = 2 * ctx->defeatedLevel + 10;
+        u32 denominator = ctx->defeatedLevel + ctx->recipientLevel + 10;
+        // GiveExperiencePoints.MaybeScaleExp truncates after each division.
+        exp = exp * numerator / denominator;
+        exp = exp * numerator / denominator;
+        exp = exp * Sqrt(numerator) / Sqrt(denominator);
+    }
     return max(1, exp);
 }
 
@@ -35,7 +51,8 @@ bool32 UsesPolishedRewardRules(enum BattlerId defeated)
 bool32 PolishedIsTraded(struct Pokemon *mon)
 {
     // The source has a two-byte public ID, and never compares OT name/language.
-    return (u16)GetMonData(mon, MON_DATA_OT_ID)
+    return !FlagGet(FLAG_POLISHED_TRADED_AS_OT)
+        && (u16)GetMonData(mon, MON_DATA_OT_ID)
         != (gSaveBlock2Ptr->playerTrainerId[0] | gSaveBlock2Ptr->playerTrainerId[1] << 8);
 }
 
@@ -77,9 +94,14 @@ u32 PolishedBattleExperience(u32 partyId, enum BattlerId defeated)
     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][partyId];
     enum Species species = GetMonData(GetBattlerMon(defeated), MON_DATA_SPECIES);
     const struct SpeciesBaseData *base = PolishedGetSpeciesBaseData(species);
+    if (FlagGet(FLAG_POLISHED_NO_EXP))
+        return 0;
+    bool32 scaled = FlagGet(FLAG_POLISHED_SCALED_EXP);
     GetGroups(&participants, &holders);
     struct PolishedExpContext ctx = {
-        .baseExp = base->expYield,
+        .baseExp = scaled ? sPolishedScaledBaseExp[species] : base->expYield,
+        .scaled = scaled,
+        .recipientLevel = GetMonData(mon, MON_DATA_LEVEL),
         .defeatedLevel = gBattleMons[defeated].level,
         .participant = (participants & (1u << partyId)) != 0,
         .holder = (holders & (1u << partyId)) != 0,
@@ -95,6 +117,62 @@ u32 PolishedBattleExperience(u32 partyId, enum BattlerId defeated)
     return PolishedExperience(&ctx);
 }
 
+enum PolishedEVMode PolishedGetEVMode(void)
+{
+#if POLISHED_JOHTO_DEMO
+    if (FlagGet(FLAG_POLISHED_NO_EV_STATS))
+        return POLISHED_EVS_NO;
+    if (FlagGet(FLAG_POLISHED_ALL_EVS))
+        return POLISHED_EVS_ALL;
+#endif
+    return POLISHED_EVS_510;
+}
+
+#if POLISHED_JOHTO_DEMO
+void PolishedNormalizePartyEVs(void)
+{
+    if (PolishedGetEVMode() != POLISHED_EVS_510)
+        return;
+    for (u32 slot = 0; slot < min(gPartiesCount[B_TRAINER_PLAYER], PARTY_SIZE); slot++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][slot];
+        if (!PolishedGetSpeciesBaseData(GetMonData(mon, MON_DATA_SPECIES)) || GetMonEVCount(mon) <= MAX_TOTAL_EVS)
+            continue;
+        // FixPlayerEVs first rounds every stat down. It then subtracts four
+        // from each nonzero stat in source order until the total is legal.
+        u8 evs[NUM_STATS];
+        u32 total = 0;
+        for (u32 i = 0; i < NUM_STATS; i++)
+        {
+            evs[i] = GetMonData(mon, MON_DATA_HP_EV + i) & ~3u;
+            total += evs[i];
+        }
+        while (total > MAX_TOTAL_EVS)
+        {
+            for (u32 i = 0; i < NUM_STATS && total > MAX_TOTAL_EVS; i++)
+            {
+                if (evs[i])
+                {
+                    evs[i] -= 4;
+                    total -= 4;
+                }
+            }
+        }
+        s32 hp = GetMonData(mon, MON_DATA_HP);
+        s32 maxHP = GetMonData(mon, MON_DATA_MAX_HP);
+        for (u32 i = 0; i < NUM_STATS; i++)
+            SetMonData(mon, MON_DATA_HP_EV + i, &evs[i]);
+        CalculateMonStats(mon);
+        if (hp)
+        {
+            s32 newMax = GetMonData(mon, MON_DATA_MAX_HP);
+            u16 remaining = max(1, min(newMax, hp + newMax - maxHP));
+            SetMonData(mon, MON_DATA_HP, &remaining);
+        }
+    }
+}
+#endif
+
 void PolishedGainBattleEVs(struct Pokemon *mon, enum Species defeatedSpecies)
 {
     const struct SpeciesBaseData *base = PolishedGetSpeciesBaseData(defeatedSpecies);
@@ -107,6 +185,8 @@ void PolishedGainBattleEVs(struct Pokemon *mon, enum Species defeatedSpecies)
     u8 evs[NUM_STATS];
     u8 yields[NUM_STATS] = {base->evYield_HP, base->evYield_Attack, base->evYield_Defense,
         base->evYield_Speed, base->evYield_SpAttack, base->evYield_SpDefense};
+    // Even with stat bonuses disabled, the release stores up to 252 per stat.
+    bool32 limitTotal = PolishedGetEVMode() == POLISHED_EVS_510;
     u32 total = 0;
     if (effect == HOLD_EFFECT_MACHO_BRACE) multiplier *= 2;
     for (u32 i = 0; i < NUM_STATS; i++)
@@ -114,14 +194,19 @@ void PolishedGainBattleEVs(struct Pokemon *mon, enum Species defeatedSpecies)
         evs[i] = GetMonData(mon, MON_DATA_HP_EV + i);
         total += evs[i];
     }
-    for (u32 i = 0; i < NUM_STATS && total < 510; i++)
+    for (u32 i = 0; i < NUM_STATS; i++)
     {
         u32 gain = yields[i];
-        if (effect == HOLD_EFFECT_POWER_ITEM && powerStat == i) gain += 8;
-        gain = min(gain * multiplier, 510 - total);
-        gain = min(gain, 252 - min(252, evs[i]));
-        evs[i] += gain;
-        total += gain;
+        if (effect == HOLD_EFFECT_POWER_ITEM && powerStat == i)
+            gain += 8;
+        // The release revisits every stat even at 510 total. A stored EV of
+        // 253–255 drops to 252 on this award, freeing room for later stats.
+        u32 otherEVs = total - evs[i];
+        u32 value = min(evs[i] + gain * multiplier, MAX_PER_STAT_EVS);
+        if (limitTotal)
+            value = min(value, MAX_TOTAL_EVS - min(otherEVs, MAX_TOTAL_EVS));
+        evs[i] = value;
+        total = otherEVs + value;
         SetMonData(mon, MON_DATA_HP_EV + i, &evs[i]);
     }
 }

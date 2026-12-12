@@ -43,7 +43,40 @@ u16 PolishedFalknerGiveEgg(void)
     if (result != MON_CANT_GIVE)
     {
         FlagSet(FLAG_POLISHED_EGG_GIVEN);
+        VarSet(VAR_POLISHED_ELM_EGG_STAGE, POLISHED_ELM_EGG_WAITING);
         FlagClear(FLAG_POLISHED_AIDE_IN_VIOLET);
     }
     return result;
+}
+
+u16 PolishedElmRecognizesTogepi(void)
+{
+    static const enum Species line[] = {SPECIES_TOGEPI, SPECIES_TOGETIC, SPECIES_TOGEKISS};
+    u16 player = (u16)READ_OTID_FROM_SAVE;
+    u16 stage = VarGet(VAR_POLISHED_ELM_EGG_STAGE);
+    for (u32 i = 0; i < ARRAY_COUNT(line); i++)
+    {
+        for (u32 slot = 0; slot < gPartiesCount[B_TRAINER_PLAYER]; slot++)
+        {
+            struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][slot];
+            if (GetMonData(mon, MON_DATA_SPECIES) != line[i])
+                continue;
+            // FindThatSpeciesYourTrainerID only checks the first match of
+            // each species. It ignores the Secret ID and the traded-as-OT option.
+            if ((u16)GetMonData(mon, MON_DATA_OT_ID) == player)
+            {
+                // Older Johto saves recorded hatching in the mon's met data.
+                if (stage >= POLISHED_ELM_EGG_HATCHED || (stage == 0
+                 && !GetMonData(mon, MON_DATA_IS_EGG) && GetMonData(mon, MON_DATA_MET_LEVEL) == 0))
+                    return TRUE;
+            }
+            break;
+        }
+    }
+    return FALSE;
+}
+
+u16 PolishedElmBadgeCount(void)
+{
+    return __builtin_popcount((u32)VarGet(VAR_POLISHED_EARNED_BADGES));
 }

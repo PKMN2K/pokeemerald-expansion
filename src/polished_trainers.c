@@ -7,6 +7,7 @@
 #include "trainer_util.h"
 #include "constants/opponents.h"
 #include "polished_trainers.h"
+#include "polished_rewards.h"
 #include "regions.h"
 
 struct PolishedTrainerEntry
@@ -672,6 +673,17 @@ bool32 PolishedGenerateTrainerMon(struct Pokemon *mon, const struct TrainerMon *
 #endif
     source.iv = attrs->iv;
     source.ev = attrs->ev;
+#if POLISHED_JOHTO_DEMO
+    u8 classicEVs[NUM_STATS];
+    if (PolishedGetEVMode() != POLISHED_EVS_510)
+    {
+        memset(classicEVs, attrs->classicEV, sizeof(classicEVs));
+        for (u32 i = 0; i < MAX_MON_MOVES; i++)
+            if (source.moves[i] == MOVE_GYRO_BALL)
+                classicEVs[NUM_STATS - 1] = 0; // TrainerMon stores Speed last.
+        source.ev = classicEVs;
+    }
+#endif
     source.nature = attrs->nature;
     source.gender = attrs->gender;
     source.ability = GetSpeciesAbility(source.species, attrs->abilitySlot);

@@ -22,9 +22,11 @@ def fields():
         'done':'FLAG_POLISHED_CAUGHT_TUTORIAL','decline':'FLAG_POLISHED_DECLINED_TUTORIAL',
         'dst':'FLAG_POLISHED_DAYLIGHT_SAVING','balls':'offsetof(struct SaveBlock1, bag.pokeBalls)',
         'bag':'offsetof(struct SaveBlock1, bag)','bag_size':'sizeof(struct Bag)',
+        'dex_caught': 'offsetof(struct SaveBlock1, dexCaught)', 'dex_bytes': 'NUM_DEX_FLAG_BYTES',
+        'boxes': 'offsetof(struct PokemonStorage, boxes)', 'box_bytes': 'sizeof(((struct PokemonStorage *)0)->boxes)',
         'slots':'BAG_POKEBALLS_COUNT','ball':'ITEM_POKE_BALL','premier':'ITEM_PREMIER_BALL',
         'scarf':'ITEM_SILK_SCARF','pidgey':'SPECIES_PIDGEY','caught':'B_OUTCOME_CAUGHT'}
-    code='#include "global.h"\n#include "constants/items.h"\n#include "constants/battle.h"\n#include "constants/flags.h"\n#include "constants/vars.h"\nconst u32 fields[]={'+','.join(keys.values())+'};'
+    code='#include "global.h"\n#include "pokemon_storage_system.h"\n#include "constants/items.h"\n#include "constants/battle.h"\n#include "constants/flags.h"\n#include "constants/vars.h"\nconst u32 fields[]={'+','.join(keys.values())+'};'
     r=subprocess.run(['arm-none-eabi-gcc','-mcpu=arm7tdmi','-mthumb','-mabi=apcs-gnu','-DMODERN=1','-DEMERALD',
         '-std=gnu17','-iquote','include','-iquote','.','-S','-x','c','-o','-','-'],cwd=ROOT,input=code,text=True,capture_output=True,check=True)
     return dict(zip(keys,map(int,re.findall(r'\.word\s+(\d+)',r.stdout))))
@@ -151,11 +153,22 @@ def portrait(game):
     return game.read(game.sym['gPlttBufferFaded']+(16+(attr>>12))*32,32)==pal and game.read(0x6010000+(attr&0x3ff)*32,2048)==tile
 
 
+def caught_data(game):
+    save1 = game.u32(game.sym['gSaveBlock1Ptr'])
+    save2 = game.u32(game.sym['gSaveBlock2Ptr'])
+    boxes = game.u32(game.sym['gPokemonStoragePtr']) + fields()['boxes']
+    size = fields()['box_bytes']
+    return (game.read(save1 + fields()['dex_caught'], fields()['dex_bytes']),
+            game.read(save2 + layout()['pokedex_forms'], layout()['pokedex_forms_size']),
+            b''.join(game.read(boxes + i, min(4096, size - i)) for i in range(0, size, 4096)))
+
+
 def tutorial(game,town,route,y,accept):
     walk(game,town,(0,y));game.step(LEFT);game.frames(100)
     route_walk(game,route,(54,y),[])
-    before=party(game,details=True);n=balls(game,fields()['ball']);premier=balls(game,fields()['premier'])
+    before=party(game,details=True,rewards=True);n=balls(game,fields()['ball']);premier=balls(game,fields()['premier'])
     original_bag = inventory(game)
+    original_caught = caught_data(game)
     wallet=money(game);name=game.read(game.u32(game.sym['gSaveBlock2Ptr']),8)
     game.step(LEFT);choice_prompt(game,'PolishedDeparture_CatchingTutorialIntroText')
     lyra=resident_id(route,'LOCALID_ROUTE29_LYRA')
@@ -171,6 +184,7 @@ def tutorial(game,town,route,y,accept):
                 if portrait(game):
                     pic=True;enemy=party(game,enemy=True,details=True)
                     assert [(m['species'],m['level']) for m in enemy]==[(fields()['pidgey'],5)],enemy
+                    assert all(iv % 2 == 0 for iv in enemy[0]['ivs']) and enemy[0]['hp'] > 0, enemy
                     game.screenshot('departure-lyra-backpic')
             if not bag and task_active(game,'Task_WallyTutorialBagMenu'):
                 assert balls(game,fields()['ball'])==10 and balls(game,fields()['premier'])==1
@@ -179,7 +193,7 @@ def tutorial(game,town,route,y,accept):
         else:
             raise AssertionError(('Tutorial stalled',game.position(),pic,bag,game.u32(game.sym['gMain']+4)))
         assert pic and bag and game.read(game.sym['gBattleOutcome'],1)[0]==fields()['caught'],(pic,bag)
-        assert party(game,details=True)==before and game.position()==(50,11)
+        assert party(game,details=True,rewards=True)==before and game.position()==(50,11)
         assert inventory(game) == original_bag
         assert balls(game,fields()['ball'])==n and balls(game,fields()['premier'])==premier
     else:
@@ -187,7 +201,7 @@ def tutorial(game,town,route,y,accept):
         assert game.position()==(53,y)
         assert inventory(game) == original_bag
     advance(game,lambda:flag(game,fields()['done']) and not script_active(game))
-    assert lyra not in actors(game) and party(game,details=True)==before
+    assert lyra not in actors(game) and party(game,details=True,rewards=True)==before
     assert name==game.read(game.u32(game.sym['gSaveBlock2Ptr']),8) and money(game)==wallet
     assert flag(game,fields()['decline'])!=accept and balls(game,fields()['ball'])==n+5
     save_game(game);continue_game(game)
@@ -195,6 +209,7 @@ def tutorial(game,town,route,y,accept):
         route_walk(game,route,(53,row),[])
         assert not script_active(game) and lyra not in actors(game)
     assert balls(game,fields()['ball'])==n+5 and flag(game,fields()['done'])
+    assert caught_data(game) == original_caught and party(game, details=True, rewards=True) == before
     print('PASS: Route 29 tutorial',y,'accept' if accept else 'decline',flush=True)
     return {
         'approach_row': y,
@@ -206,7 +221,9 @@ def tutorial(game,town,route,y,accept):
         'opponent_level': enemy[0]['level'] if accept else None,
         'backpic_and_palette_in_vram': pic if accept else None,
         'tutorial_ball_pocket_checked': bag if accept else None,
-        'party_preserved': party(game, details=True) == before,
+        'opponent_ivs': enemy[0]['ivs'] if accept else None,
+        'box_and_dex_preserved': True,
+        'party_preserved': party(game, details=True, rewards=True) == before,
     }
 
 
