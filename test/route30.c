@@ -16,9 +16,10 @@ TEST("Route 30 fruit trees keep separate saved harvests and consume Mulch only o
     struct ItemSlot berries[BAG_BERRIES_COUNT], items[BAG_ITEMS_COUNT];
     const u16 vars[] = {
         VAR_POLISHED_ROUTE29_FRUIT_DAY, VAR_POLISHED_ROUTE30_ORAN_DAY, VAR_POLISHED_ROUTE30_PECHA_DAY,
-        VAR_POLISHED_ROUTE31_PERSIM_DAY, VAR_POLISHED_VIOLET_CHERI_DAY,
+        VAR_POLISHED_ROUTE31_PERSIM_DAY, VAR_POLISHED_VIOLET_CHERI_DAY, VAR_POLISHED_OUTSKIRTS_RAWST_DAY,
     };
     u16 saved[ARRAY_COUNT(vars)], selected = gSpecialVar_0x8005;
+    u16 preparedItem = gSpecialVar_0x8006, originalResult = gSpecialVar_Result;
     u32 i;
     memcpy(berries, gSaveBlock1Ptr->bag.berries, sizeof(berries));
     memcpy(items, gSaveBlock1Ptr->bag.items, sizeof(items));
@@ -78,17 +79,41 @@ TEST("Route 30 fruit trees keep separate saved harvests and consume Mulch only o
     EXPECT_EQ(VarGet(vars[3]), 12);
     EXPECT_EQ(VarGet(vars[1]), 11);
     EXPECT(!PolishedFruitAvailable());
+    gSpecialVar_0x8005 = 5;
+    PolishedFruitPrepare();
+    EXPECT_EQ(gSpecialVar_0x8006, ITEM_RAWST_BERRY);
+    EXPECT(PolishedFruitAvailable());
+    PolishedFruitPick();
+    EXPECT(gSpecialVar_Result >= 1 && gSpecialVar_Result <= 3);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_RAWST_BERRY), gSpecialVar_Result);
+    EXPECT_EQ(VarGet(VAR_POLISHED_OUTSKIRTS_RAWST_DAY), 12);
+    PolishedFruitPick();
+    EXPECT_EQ(gSpecialVar_Result, 0);
+
+    EXPECT(AddBagItem(ITEM_POLISHED_MULCH, 2));
+    PolishedFruitUseMulch();
+    EXPECT_EQ(gSpecialVar_Result, TRUE);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_POLISHED_MULCH), 1);
+    EXPECT_EQ(VarGet(VAR_POLISHED_OUTSKIRTS_RAWST_DAY), 0);
+    EXPECT_EQ(VarGet(VAR_POLISHED_VIOLET_CHERI_DAY), 12);
+
     gSpecialVar_0x8005 = ARRAY_COUNT(vars);
+    PolishedFruitPrepare();
+    EXPECT_EQ(gSpecialVar_0x8006, ITEM_NONE);
+    EXPECT(!PolishedFruitAvailable());
     PolishedFruitPick();
     EXPECT_EQ(gSpecialVar_Result, 0);
     PolishedFruitUseMulch();
     EXPECT_EQ(gSpecialVar_Result, FALSE);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_POLISHED_MULCH), 1);
     for (i = 0; i < ARRAY_COUNT(vars); i++)
         VarSet(vars[i], saved[i]);
     memcpy(gSaveBlock1Ptr->bag.berries, berries, sizeof(berries));
     memcpy(gSaveBlock1Ptr->bag.items, items, sizeof(items));
     gSaveBlock2Ptr->localTimeOffset = clock;
     gSpecialVar_0x8005 = selected;
+    gSpecialVar_0x8006 = preparedItem;
+    gSpecialVar_Result = originalResult;
     RtcCalcLocalTime();
 }
 
